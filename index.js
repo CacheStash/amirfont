@@ -5009,9 +5009,12 @@ ${fontUrls}
             `${supabaseUrl}/rest/v1/font_history?transaction_id=eq.${encodeURIComponent(transactionId)}&select=id,user_id,download_date,metadata`,
             { headers: { 'apikey': serviceRoleKey, 'Authorization': `Bearer ${serviceRoleKey}` } }
           );
-          const historyRows = await checkRes.json();
+          const historyRows = checkRes.ok ? await checkRes.json() : [];
+          if (!checkRes.ok) {
+            console.error("[download-zip] font_history lookup failed:", checkRes.status);
+          }
           
-          if (historyRows && historyRows.length > 0 && historyRows[0].user_id) {
+          if (Array.isArray(historyRows) && historyRows.length > 0 && historyRows[0].user_id) {
             const histRow = historyRows[0];
             const targetUserId = histRow.user_id;
 
@@ -5022,8 +5025,10 @@ ${fontUrls}
             const isExpired = !isNaN(purchaseTime) && (now - purchaseTime) > SEVEN_DAYS_MS;
 
             // 2. Cek Batas Frekuensi: Maksimal 7 Kali Download via Email Link
-            const currentMeta = histRow.metadata || {};
-            const emailDownloadCount = typeof currentMeta.email_download_count === 'number' ? currentMeta.email_download_count : 0;
+            const currentMeta = (histRow.metadata && typeof histRow.metadata === 'object') ? histRow.metadata : {};
+            const emailDownloadCount = typeof currentMeta.email_download_count === 'number'
+              ? currentMeta.email_download_count
+              : (typeof currentMeta.download_count === 'number' ? currentMeta.download_count : 0);
             const isLimitReached = emailDownloadCount >= 7;
 
             if (isExpired || isLimitReached) {
@@ -5070,8 +5075,8 @@ ${fontUrls}
               `${supabaseUrl}/rest/v1/fontbuyer?id=eq.${targetUserId}&select=email,full_name,address`,
               { headers: { 'apikey': serviceRoleKey, 'Authorization': `Bearer ${serviceRoleKey}` } }
             );
-            const buyerRows = await buyerRes.json();
-            const record = buyerRows?.[0];
+            const buyerRows = buyerRes.ok ? await buyerRes.json() : [];
+            const record = Array.isArray(buyerRows) ? buyerRows[0] : null;
             
             if (record && record.email?.toLowerCase().trim() === email.toLowerCase().trim()) {
               isAuthorized = true;
@@ -5090,7 +5095,37 @@ ${fontUrls}
         }
 // --- END FIX ---
 
-        if (!isAuthorized) return new Response("UNAUTHORIZED_ACCESS", { status: 401 });
+        if (!isAuthorized) {
+          const wantsHtml = (request.headers.get('Accept') || '').includes('text/html') && !authHeader;
+          if (wantsHtml) {
+            return new Response(
+              `<!DOCTYPE html>
+              <html>
+              <head>
+                <meta charset="utf-8">
+                <title>Sign In Required - Subqi Studio</title>
+                <meta name="viewport" content="width=device-width, initial-scale=1">
+                <style>
+                  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace; background: #EDEBE6; color: #111; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 24px; box-sizing: border-box; }
+                  .card { background: #fff; border: 2px solid #000; padding: 36px 28px; max-width: 480px; width: 100%; box-shadow: 6px 6px 0px #000; text-align: center; }
+                  h1 { font-size: 22px; font-weight: 900; text-transform: uppercase; margin: 0 0 12px 0; font-style: italic; }
+                  p { font-size: 13px; line-height: 1.6; color: #444; margin: 0 0 24px 0; }
+                  .btn { display: inline-block; background: #000; color: #fff; padding: 14px 28px; text-decoration: none; font-weight: 800; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; border: 2px solid #000; }
+                </style>
+              </head>
+              <body>
+                <div class="card">
+                  <h1>Sign In to Download</h1>
+                  <p>We could not verify this quick-access link automatically. Please log in to your <strong>User Vault</strong> with your purchase email and Order ID for permanent access.</p>
+                  <a href="https://subqi.com/user/auth${email && transactionId ? `?email=${encodeURIComponent(email)}&key=${encodeURIComponent(transactionId)}` : ''}" class="btn">Log In to User Vault</a>
+                </div>
+              </body>
+              </html>`,
+              { status: 401, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+            );
+          }
+          return new Response("UNAUTHORIZED_ACCESS", { status: 401 });
+        }
 
         // 2. Ekstrak dan Bersihkan Nama File (AGAR TIDAK REFERENCE ERROR)
         const fontFile = decodeURIComponent(rawFile).split('/').pop();
