@@ -1,69 +1,75 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useReducer, useRef, useCallback } from 'react';
 import { supabase } from '../../lib/supabase';
-import { Send, Megaphone, ShieldCheck, Trash2, ArrowLeft, Calendar, History, Inbox, CheckCheck } from 'lucide-react';
+import { Send, Megaphone, ShieldCheck, Trash2, ArrowLeft, Calendar, History, Inbox, CheckCheck, RefreshCw } from 'lucide-react';
+import {
+  messagesMachineReducer,
+  initialMessagesMachineState,
+  MailboxMessage
+} from '../../lib/machines/messagesMachine';
 
 const PAGE_SIZE = 10;
 
 const UserMessages = () => {
-  const [messages, setMessages] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [showForm, setShowForm] = useState(false);
-  const [selectedMessage, setSelectedMessage] = useState<any>(null);
-  const [tab, setTab] = useState<'inbox' | 'sent'>('inbox');
-  
-  // Stats & Pagination
-  const [unreadCount, setUnreadCount] = useState(0);
-  const [currentPage, setCurrentPage] = useState(0);
-  const [totalCount, setTotalCount] = useState(0);
+  const [state, dispatch] = useReducer(messagesMachineReducer, initialMessagesMachineState);
+  const { tab, currentPage, view, fetchPhase, sendPhase, messages, unreadCount, totalCount } = state;
 
-  // Form States
+  // Form Input States
   const [subject, setSubject] = useState('');
   const [content, setContent] = useState('');
   const [replyContent, setReplyContent] = useState('');
-  const [sending, setSending] = useState(false);
 
-  useEffect(() => { fetchMessages(); }, [tab, currentPage]);
+  // Race-condition & unmount guards
+  const requestSeqRef = useRef(0);
+  const mountedRef = useRef(true);
 
-  const fetchMessages = async () => {
-    setLoading(true);
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
+  const selectedMessage = view.mode === 'detail' ? view.message : null;
+  const showForm = view.mode === 'compose';
+  const loading = fetchPhase.status === 'loading';
+  const sending = sendPhase.status === 'sending';
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      requestSeqRef.current += 1;
+    };
+  }, []);
+
+  const fetchMessages = useCallback(async (silent = false) => {
+    const seq = ++requestSeqRef.current;
+    dispatch({ type: 'FETCH_START', silent });
 
     try {
+      const { data: { user }, error: authErr } = await supabase.auth.getUser();
+      if (authErr) throw authErr;
+      if (!user) {
+        if (mountedRef.current && seq === requestSeqRef.current) {
+          dispatch({ type: 'FETCH_ERROR', message: 'Please sign in to view your messages.' });
+        }
+        return;
+      }
+
       const userJoinedAt = user.created_at;
 
-      // 1. Ambil ID Pesan yang SUDAH DIBACA (untuk Broadcast)
-      const { data: readData } = await supabase
-        .from('font_message_reads')
-        .select('message_id')
-        .eq('user_id', user.id);
-      const readIds = readData?.map(r => r.message_id) || [];
+      const [readRes, hiddenRes, unreadRes] = await Promise.all([
+        supabase.from('font_message_reads').select('message_id').eq('user_id', user.id),
+        supabase.from('font_message_hides').select('message_id').eq('user_id', user.id),
+        supabase
+          .from('font_messages')
+          .select('id, recipient_id, is_read, created_at')
+          .or(`recipient_id.eq.${user.id},and(recipient_id.is.null,created_at.gte.${userJoinedAt})`)
+      ]);
 
-      // 2. Ambil ID Pesan yang DISEMBUNYIKAN
-      const { data: hiddenData } = await supabase
-        .from('font_message_hides')
-        .select('message_id')
-        .eq('user_id', user.id);
-      const hiddenIds = hiddenData?.map(h => h.message_id) || [];
+      if (!mountedRef.current || seq !== requestSeqRef.current) return;
 
-      // 3. Hitung Unread Count (Direct + Broadcast Filtered by Date)
-      const { data: unreadData } = await supabase
-        .from('font_messages')
-        .select('id, recipient_id, is_read, created_at')
-        .or(`recipient_id.eq.${user.id},and(recipient_id.is.null,created_at.gte.${userJoinedAt})`);
+      const readIds = readRes.data?.map(r => r.message_id) || [];
+      const hiddenIds = hiddenRes.data?.map(h => h.message_id) || [];
 
-      const actualUnread = unreadData?.filter(m => {
+      const actualUnread = unreadRes.data?.filter(m => {
         if (hiddenIds.includes(m.id)) return false;
-        if (m.recipient_id === null) {
-          return !readIds.includes(m.id);
-        } else {
-          return !m.is_read;
-        }
+        return m.recipient_id === null ? !readIds.includes(m.id) : !m.is_read;
       }).length || 0;
-      
-      setUnreadCount(actualUnread);
 
-      // 4. Main Query Data dengan filter tanggal untuk Broadcast
       let query = supabase.from('font_messages').select('*', { count: 'exact' });
       if (tab === 'inbox') {
         query = query.or(`recipient_id.eq.${user.id},and(recipient_id.is.null,created_at.gte.${userJoinedAt})`);
@@ -76,52 +82,80 @@ const UserMessages = () => {
         .range(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE - 1);
 
       if (error) throw error;
+      if (!mountedRef.current || seq !== requestSeqRef.current) return;
 
-      if (data) {
-        const processed = data.map(m => ({
-          ...m,
-          is_actually_read: m.recipient_id === null ? readIds.includes(m.id) : m.is_read
-        }));
-        
-        const filtered = tab === 'inbox' ? processed.filter(m => !hiddenIds.includes(m.id)) : processed;
-        setMessages(filtered);
-        setTotalCount(count || 0);
-      }
+      const processed: MailboxMessage[] = (data || []).map((m: any) => ({
+        ...m,
+        is_actually_read: m.recipient_id === null ? readIds.includes(m.id) : m.is_read
+      }));
+
+      const filtered = tab === 'inbox' ? processed.filter(m => !hiddenIds.includes(m.id)) : processed;
+      dispatch({
+        type: 'FETCH_SUCCESS',
+        messages: filtered,
+        unreadCount: actualUnread,
+        totalCount: count || 0
+      });
     } catch (err: any) {
-      console.error("FETCH_ERROR:", err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const markAsRead = async (message: any) => {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
-
-    if (tab === 'inbox' && !message.is_actually_read) {
-      if (message.recipient_id === null) {
-        await supabase.from('font_message_reads').insert([{ user_id: user.id, message_id: message.id }]);
-      } else {
-        await supabase.from('font_messages').update({ is_read: true }).eq('id', message.id);
+      console.error('[UserMessages] FETCH_ERROR:', err);
+      if (mountedRef.current && seq === requestSeqRef.current) {
+        dispatch({
+          type: 'FETCH_ERROR',
+          message: err?.message || 'Failed to load messages. Please try again.'
+        });
       }
-      fetchMessages();
     }
-    setSelectedMessage(message);
+  }, [tab, currentPage]);
+
+  useEffect(() => {
+    fetchMessages(false);
+  }, [fetchMessages]);
+
+  // Tab visibility resilience: silently refresh inbox when user returns to tab
+  useEffect(() => {
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        fetchMessages(true);
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => document.removeEventListener('visibilitychange', handleVisibility);
+  }, [fetchMessages]);
+
+  const markAsRead = async (message: MailboxMessage) => {
+    dispatch({ type: 'OPEN_DETAIL', message });
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      if (tab === 'inbox' && !message.is_actually_read) {
+        if (message.recipient_id === null) {
+          const { error } = await supabase.from('font_message_reads').insert([{ user_id: user.id, message_id: message.id }]);
+          if (error) console.warn('[UserMessages] Mark broadcast read warning:', error.message);
+        } else {
+          const { error } = await supabase.from('font_messages').update({ is_read: true }).eq('id', message.id);
+          if (error) console.warn('[UserMessages] Mark direct read warning:', error.message);
+        }
+        fetchMessages(true);
+      }
+    } catch (err) {
+      console.error('[UserMessages] markAsRead error:', err);
+    }
   };
 
   const handleSend = async (e: React.FormEvent, isReply = false) => {
     e.preventDefault();
-    setSending(true);
+    if (sending) return;
+    dispatch({ type: 'SEND_START' });
+
     try {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error("AUTH_SESSION_MISSING");
+      if (!user) throw new Error('AUTH_SESSION_MISSING');
 
-      const { data: admin } = await supabase.from('fontadmin').select('id').limit(1).single();
-      
-      // FIX TS18047: Pengecekan null guard untuk admin
-      if (!admin) throw new Error("ADMIN_NOT_FOUND");
+      const { data: admin, error: adminErr } = await supabase.from('fontadmin').select('id').limit(1).single();
+      if (adminErr || !admin) throw new Error('ADMIN_NOT_FOUND');
 
-      const payload = isReply ? {
+      const payload = isReply && selectedMessage ? {
         sender_id: user.id,
         recipient_id: admin.id,
         subject: `RE: ${selectedMessage.subject}`,
@@ -137,26 +171,41 @@ const UserMessages = () => {
 
       const { error } = await supabase.from('font_messages').insert([payload]);
       if (error) throw error;
-      alert("MESSAGE_SENT");
-      setSubject(''); setContent(''); setReplyContent(''); 
-      setShowForm(false); setSelectedMessage(null); fetchMessages();
+
+      if (!mountedRef.current) return;
+      setSubject('');
+      setContent('');
+      setReplyContent('');
+      dispatch({ type: 'SEND_SUCCESS', message: 'MESSAGE_SENT' });
+      fetchMessages(true);
     } catch (err: any) {
-      alert("ERROR: " + err.message);
-    } finally {
-      setSending(false);
+      console.error('[UserMessages] SEND_ERROR:', err);
+      if (mountedRef.current) {
+        dispatch({ type: 'SEND_ERROR', message: err?.message || 'FAILED_TO_SEND' });
+      }
     }
   };
 
   const handleDelete = async (id: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
-    if (!confirm("Hapus dari inbox?")) return;
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
+    if (!confirm('Remove this message from your inbox?')) return;
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
 
-    await supabase.from('font_message_hides').insert([{ user_id: user.id, message_id: id }]);
-    setMessages(messages.filter(m => m.id !== id));
-    if (selectedMessage?.id === id) setSelectedMessage(null);
-    fetchMessages();
+      const { error } = await supabase.from('font_message_hides').insert([{ user_id: user.id, message_id: id }]);
+      if (error) throw error;
+
+      if (mountedRef.current) {
+        dispatch({ type: 'REMOVE_MESSAGE_OPTIMISTIC', id });
+        fetchMessages(true);
+      }
+    } catch (err: any) {
+      console.error('[UserMessages] DELETE_ERROR:', err);
+      if (mountedRef.current) {
+        dispatch({ type: 'SEND_ERROR', message: err?.message || 'FAILED_TO_DELETE' });
+      }
+    }
   };
 
   return (
@@ -172,7 +221,7 @@ const UserMessages = () => {
               <div className="flex border-2 border-black bg-white">
                 {/* TAB INBOX DENGAN FLOATING BADGE */}
                 <button 
-                  onClick={() => {setTab('inbox'); setCurrentPage(0);}} 
+                  onClick={() => dispatch({ type: 'SWITCH_TAB', tab: 'inbox' })} 
                   className={`px-6 py-2 text-[10px] font-black flex items-center gap-2 relative transition-all ${tab === 'inbox' ? 'bg-black text-white' : 'hover:bg-gray-100'}`}
                 >
                   <Inbox size={14}/> INBOX
@@ -182,11 +231,11 @@ const UserMessages = () => {
                     </span>
                   )}
                 </button>
-                <button onClick={() => {setTab('sent'); setCurrentPage(0);}} className={`px-6 py-2 text-[10px] font-black border-l-2 border-black flex items-center gap-2 transition-all ${tab === 'sent' ? 'bg-black text-white' : 'hover:bg-gray-100'}`}>
+                <button onClick={() => dispatch({ type: 'SWITCH_TAB', tab: 'sent' })} className={`px-6 py-2 text-[10px] font-black border-l-2 border-black flex items-center gap-2 transition-all ${tab === 'sent' ? 'bg-black text-white' : 'hover:bg-gray-100'}`}>
                   <History size={14}/> SENT
                 </button>
               </div>
-              <button onClick={() => setShowForm(!showForm)} className="bg-black text-white px-6 py-2 text-[10px] font-black border-2 border-black ml-auto">
+              <button onClick={() => dispatch({ type: showForm ? 'CLOSE_COMPOSE' : 'OPEN_COMPOSE' })} className="bg-black text-white px-6 py-2 text-[10px] font-black border-2 border-black ml-auto">
                 {showForm ? 'CLOSE' : 'NEW_TICKET'}
               </button>
             </div>
@@ -194,11 +243,25 @@ const UserMessages = () => {
         )}
       </div>
 
+      {sendPhase.status === 'success' && (
+        <div role="status" className="border-2 border-black bg-emerald-100 px-4 py-3 text-xs font-black flex items-center justify-between">
+          <span>{sendPhase.message}</span>
+          <button onClick={() => dispatch({ type: 'CLEAR_FEEDBACK' })} className="underline text-[10px]">DISMISS</button>
+        </div>
+      )}
+
+      {sendPhase.status === 'error' && (
+        <div role="alert" className="border-2 border-red-600 bg-red-50 px-4 py-3 text-xs font-black text-red-700 flex items-center justify-between">
+          <span>{sendPhase.message}</span>
+          <button onClick={() => dispatch({ type: 'CLEAR_FEEDBACK' })} className="underline text-[10px]">DISMISS</button>
+        </div>
+      )}
+
       {selectedMessage ? (
         /* DETAIL VIEW */
         <div className="border-2 border-black bg-white animate-in slide-in-from-bottom-2">
           <div className="p-4 border-b-2 border-black flex justify-between items-center bg-gray-50">
-            <button onClick={() => setSelectedMessage(null)} className="flex items-center gap-2 font-black text-[10px] hover:underline cursor-pointer">
+            <button onClick={() => dispatch({ type: 'CLOSE_DETAIL' })} className="flex items-center gap-2 font-black text-[10px] hover:underline cursor-pointer">
               <ArrowLeft size={14} /> BACK_TO_LIST
             </button>
             {tab === 'inbox' && <button onClick={() => handleDelete(selectedMessage.id)} className="text-red-500 p-2 hover:bg-red-50 transition-all"><Trash2 size={18} /></button>}
@@ -234,6 +297,14 @@ const UserMessages = () => {
         <div className="space-y-4">
           <div className="space-y-2">
             {loading ? <div className="animate-pulse font-black text-xs italic">SYNCING_STREAMS...</div> : 
+             fetchPhase.status === 'error' ? (
+              <div role="alert" className="p-10 border-2 border-red-600 bg-red-50 text-center space-y-3">
+                <p className="text-xs font-black text-red-700">{fetchPhase.message}</p>
+                <button onClick={() => fetchMessages(false)} className="bg-black text-white px-5 py-2 text-[10px] font-black inline-flex items-center gap-2">
+                  <RefreshCw size={12} /> RETRY
+                </button>
+              </div>
+             ) :
              messages.length === 0 ? <div className="p-20 border-2 border-dashed border-black text-center opacity-20 font-bold italic">NO_MESSAGES_FOUND</div> : (
               messages.map(m => (
                 <div 
@@ -257,9 +328,9 @@ const UserMessages = () => {
           </div>
           {totalCount > PAGE_SIZE && (
             <div className="flex justify-center items-center gap-4 pt-4 font-black text-[10px]">
-              <button disabled={currentPage === 0} onClick={() => setCurrentPage(p => p - 1)} className="border-2 border-black p-2 disabled:opacity-30 active:bg-black active:text-white transition-all">PREV</button>
+              <button disabled={currentPage === 0} onClick={() => dispatch({ type: 'SET_PAGE', page: currentPage - 1 })} className="border-2 border-black p-2 disabled:opacity-30 active:bg-black active:text-white transition-all">PREV</button>
               <span>{currentPage + 1} / {Math.ceil(totalCount / PAGE_SIZE)}</span>
-              <button disabled={(currentPage + 1) * PAGE_SIZE >= totalCount} onClick={() => setCurrentPage(p => p + 1)} className="border-2 border-black p-2 disabled:opacity-30 active:bg-black active:text-white transition-all">NEXT</button>
+              <button disabled={(currentPage + 1) * PAGE_SIZE >= totalCount} onClick={() => dispatch({ type: 'SET_PAGE', page: currentPage + 1 })} className="border-2 border-black p-2 disabled:opacity-30 active:bg-black active:text-white transition-all">NEXT</button>
             </div>
           )}
         </div>
