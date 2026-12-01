@@ -379,7 +379,7 @@ const AffiliateLanding: React.FC = () => {
   const cityOptions = getCitiesForState(country, stateProvince);
 
   return (
-    <div className="min-h-screen bg-[#EDEBE6] text-black font-mono selection:bg-black selection:text-white pb-24 relative overflow-x-hidden">
+    <div className="min-h-screen bg-transparent text-black font-mono selection:bg-black selection:text-white pb-24 relative overflow-x-hidden">
       {/* Background Orbs selaras dengan Canvas & Home */}
 
       {/* 1. HEADER ORB */}

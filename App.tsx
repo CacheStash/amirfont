@@ -230,9 +230,13 @@ const App: React.FC = () => {
           </>
         ) : (
           <div className="min-h-screen bg-[#EDEBE6] text-black font-sans selection:bg-black selection:text-white relative flex flex-col">
+            {/* Global Subqi Brand Atmosphere: Consistent corner grain orbs across all pages */}
+            <div className="grain-orb-base orb-top-right pointer-events-none" aria-hidden="true" />
+            <div className="grain-orb-base orb-bottom-left pointer-events-none" aria-hidden="true" />
+
             <Navbar onStateChange={setIsNavActive} />
             
-            <main className="flex-grow">
+            <main className="flex-grow relative z-10">
               <Suspense fallback={<PageLoader />}>
                 <Routes>
                   <Route path="/" element={<Home />} />

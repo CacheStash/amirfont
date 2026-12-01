@@ -61,7 +61,7 @@ const CanvasLanding: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#EDEBE6] text-black font-mono selection:bg-black selection:text-white pb-24 relative overflow-x-hidden">
+    <div className="min-h-screen bg-transparent text-black font-mono selection:bg-black selection:text-white pb-24 relative overflow-x-hidden">
       {/* Background Orbs agar selaras dengan Home & Fonts */}
 
       {/* 1. HEADER ORB (Atas Kanan) */}

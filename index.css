@@ -20,11 +20,39 @@
   --ease-unslop: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Base Styles - Clean warm Swiss studio paper surface (#EDEBE6), zero blurred blobs */
+/* Base Styles - Warm studio paper (#EDEBE6) with Subqi signature corner grain orbs */
 body {
   background-color: #EDEBE6;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+}
+
+.grain-orb-base {
+  position: fixed;
+  border-radius: 50%;
+  z-index: 0;
+  pointer-events: none;
+  width: 80vw;
+  height: 80vw;
+  min-width: 600px;
+  min-height: 600px;
+  background-image:
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.15'/%3E%3C/svg%3E"),
+    radial-gradient(circle, rgba(255, 100, 0, 0.3) 0%, rgba(255, 160, 0, 0.15) 50%, transparent 70%);
+  background-blend-mode: overlay, normal;
+  filter: blur(60px);
+}
+
+.orb-top-right {
+  top: 0;
+  right: 0;
+  transform: translate(40%, -40%);
+}
+
+.orb-bottom-left {
+  bottom: 0;
+  left: 0;
+  transform: translate(-40%, 40%);
 }
 
 /* Alternate Popover Buttons in TypeTester */
