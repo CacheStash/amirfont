@@ -313,8 +313,6 @@ const Home: React.FC = () => {
 
     
     <>
-      <div className="grain-orb-base orb-top-right" />
-      <div className="grain-orb-base orb-bottom-left" />
 
       {/* OVERFLOW-X-HIDDEN ADDED HERE TO FIX MOBILE SCROLL ISSUE */}
       <div className="relative z-10 text-black font-sans selection:bg-black selection:text-white min-h-screen bg-transparent overflow-x-hidden">
@@ -339,7 +337,7 @@ const Home: React.FC = () => {
               <div className="flex flex-col items-end gap-6 text-right">
                 <button 
                   onClick={() => document.getElementById('collection-start')?.scrollIntoView({ behavior: 'smooth' })}
-                  className="group flex items-center gap-2 text-sm font-bold border border-black px-4 py-2 bg-transparent hover:bg-black hover:text-white transition-all"
+                  className="group flex items-center gap-2 text-sm font-bold border border-black px-4 py-2 bg-transparent hover:bg-black hover:text-white transition-colors"
                 >
                   <MousePointer2 size={16} />
                   <span>START YOUR COLLECTION</span>
@@ -355,7 +353,7 @@ const Home: React.FC = () => {
 
 
         {activeTag && (
-          <div className="w-full border-b border-black bg-white/10 backdrop-blur-md px-6 py-4 md:px-8 flex justify-between items-center sticky top-0 z-50 transition-all">
+          <div className="w-full border-b border-black bg-white/10 backdrop-blur-md px-6 py-4 md:px-8 flex justify-between items-center sticky top-0 z-50 transition-colors">
             <div className="text-xs md:text-sm uppercase font-bold flex items-center gap-2">
               FILTER ACTIVE: <span className="bg-black text-white px-2 py-1 rounded-full">{activeTag}</span>
             </div>
@@ -423,7 +421,7 @@ const Home: React.FC = () => {
                   <button
                     key={promo.id}
                     onClick={() => setActivePromoId(activePromoId === promo.id ? null : promo.id)}
-                    className={`px-3 md:px-4 py-1 border border-black text-[10px] md:text-xs font-bold uppercase transition-all flex items-center gap-2 ${
+                    className={`px-3 md:px-4 py-1 border border-black text-[10px] md:text-xs font-bold uppercase transition-colors flex items-center gap-2 ${
                       activePromoId === promo.id ? 'bg-orange-600 text-white border-orange-600' : 'bg-transparent text-black hover:bg-black/5'
                     }`}
                   >
@@ -588,7 +586,7 @@ const Home: React.FC = () => {
                     <div className={`relative min-h-[400px] border-b-0 lg:border-b-0 order-2 flex items-stretch overflow-hidden ${isEven ? 'lg:order-3' : 'lg:order-1'}`}>
                         <div className={`absolute inset-0 z-30 bg-white transition-transform duration-700 ease-in-out ${isExpanded ? 'translate-x-0 translate-y-0' : ''} ${!isExpanded ? (isEven ? 'lg:-translate-x-full -translate-y-full lg:translate-y-0' : 'lg:translate-x-full -translate-y-full lg:translate-y-0') : ''}`}>
                           <ScrollableImageStack images={fontPreviews} onImageClick={(index, allResolved) => { setActiveGallery(allResolved); setActiveIndex(index); setSelectedImage(allResolved[index]); }} />
-                          <button onClick={(e) => { e.stopPropagation(); setExpandedFontId(null); }} className="absolute top-4 right-4 z-50 p-2 bg-black text-white rounded-full hover:scale-110 transition-transform shadow-xl"><X size={16} /></button>
+                          <button onClick={(e) => { e.stopPropagation(); setExpandedFontId(null); }} className="absolute top-4 right-4 z-50 p-2 bg-black text-white rounded-full hover:bg-[#FF5C00] hover:text-black transition-colors duration-150"><X size={16} strokeWidth={1.75} /></button>
                         </div>
                         <div className="w-full h-full flex items-center">
                           <TypeTester config={displayFont} isEven={isEven} defaultText={isEven ? "The quick brown fox jumps over the lazy dog." : undefined} />
@@ -609,14 +607,14 @@ const Home: React.FC = () => {
                            activeDiscount: discountPercent 
                          });
                        }}
-                       className="flex items-center justify-center gap-4 py-8 border-r border-black hover:bg-black hover:text-white transition-all group/cart text-black"
+                       className="flex items-center justify-center gap-4 py-8 border-r border-black hover:bg-black hover:text-white transition-colors group/cart text-black"
                      >
                         <Plus size={32} strokeWidth={1} className="transition-transform duration-300 group-hover/cart:rotate-90 flex-shrink-0" />
                         <span className="text-[11px] font-normal uppercase tracking-widest whitespace-nowrap">Add to Cart</span>
                      </button>
                      <button 
                        onClick={() => navigate(`/font/${font.id}`)} // FIXED: Navigasi ke halaman detail
-                       className="flex items-center justify-center gap-4 py-8 hover:bg-black hover:text-white transition-all group/view text-black"
+                       className="flex items-center justify-center gap-4 py-8 hover:bg-black hover:text-white transition-colors group/view text-black"
                      >
                         <Eye size={32} strokeWidth={1} className="transition-transform duration-300 group-hover/view:scale-125 flex-shrink-0" />
                         <span className="text-[11px] font-normal uppercase tracking-widest whitespace-nowrap">Font Details</span>
@@ -636,7 +634,7 @@ const Home: React.FC = () => {
                           setCopiedFontId(font.id);
                           setTimeout(() => setCopiedFontId(null), 2000);
                         }}
-                        className="bg-black text-white px-3 py-1 text-[10px] font-bold uppercase tracking-widest shrink-0 hover:bg-[#FF5C00] hover:text-black transition-all cursor-pointer"
+                        className="bg-black text-white px-3 py-1 text-[10px] font-bold uppercase tracking-widest shrink-0 hover:bg-[#FF5C00] hover:text-black transition-colors cursor-pointer"
                       >
                         {copiedFontId === font.id ? 'COPIED' : 'COPY LINK'}
                       </button>
@@ -657,14 +655,14 @@ const Home: React.FC = () => {
                   <button 
                     onClick={() => { setCurrentPage(1); document.getElementById('collection-start')?.scrollIntoView({ behavior: 'smooth' }); }}
                     disabled={currentPage === 1}
-                    className="flex items-center justify-center py-8 border-r border-black hover:bg-black hover:text-white transition-all disabled:opacity-20 group/page"
+                    className="flex items-center justify-center py-8 border-r border-black hover:bg-black hover:text-white transition-colors disabled:opacity-20 group/page"
                   >
                     <ChevronsLeft size={32} strokeWidth={1} className="transition-transform group-hover/page:-translate-x-1" />
                   </button>
                   <button 
                     onClick={() => { setCurrentPage(prev => Math.max(1, prev - 1)); document.getElementById('collection-start')?.scrollIntoView({ behavior: 'smooth' }); }}
                     disabled={currentPage === 1}
-                    className="flex items-center justify-center py-8 border-r border-black hover:bg-black hover:text-white transition-all disabled:opacity-20 group/page"
+                    className="flex items-center justify-center py-8 border-r border-black hover:bg-black hover:text-white transition-colors disabled:opacity-20 group/page"
                   >
                     <ChevronLeft size={32} strokeWidth={1} className="transition-transform group-hover/page:-translate-x-1" />
                   </button>
@@ -674,21 +672,21 @@ const Home: React.FC = () => {
                   <button 
                     onClick={() => { setCurrentPage(prev => Math.min(totalPages, prev + 1)); document.getElementById('collection-start')?.scrollIntoView({ behavior: 'smooth' }); }}
                     disabled={currentPage === totalPages}
-                    className="flex items-center justify-center py-8 border-r border-black hover:bg-black hover:text-white transition-all disabled:opacity-20 group/page"
+                    className="flex items-center justify-center py-8 border-r border-black hover:bg-black hover:text-white transition-colors disabled:opacity-20 group/page"
                   >
                     <ChevronRight size={32} strokeWidth={1} className="transition-transform group-hover/page:translate-x-1" />
                   </button>
                   <button 
                     onClick={() => { setCurrentPage(totalPages); document.getElementById('collection-start')?.scrollIntoView({ behavior: 'smooth' }); }}
                     disabled={currentPage === totalPages}
-                    className="flex items-center justify-center py-8 hover:bg-black hover:text-white transition-all disabled:opacity-20 group/page"
+                    className="flex items-center justify-center py-8 hover:bg-black hover:text-white transition-colors disabled:opacity-20 group/page"
                   >
                   <ChevronsRight size={32} strokeWidth={1} className="transition-transform group-hover/page:translate-x-1" />
                   </button>
                 </div>
                 <button 
                   onClick={() => navigate('/fonts')}
-                  className="w-full h-12 border-b border-black flex items-center justify-center hover:bg-black hover:text-white transition-all text-[11px] font-normal uppercase tracking-widest text-black bg-transparent relative z-50"
+                  className="w-full h-12 border-b border-black flex items-center justify-center hover:bg-black hover:text-white transition-colors text-[11px] font-normal uppercase tracking-widest text-black bg-transparent relative z-50"
                 >
                   Browse All Fonts
                 </button>
@@ -719,13 +717,13 @@ const Home: React.FC = () => {
             <>
               <button 
                 onClick={prevImage}
-                className="absolute left-4 md:left-8 p-4 text-white/50 hover:text-white transition-all bg-white/5 rounded-full hover:bg-white/10"
+                className="absolute left-4 md:left-8 p-4 text-white/50 hover:text-white transition-colors bg-white/5 rounded-full hover:bg-white/10"
               >
                 <ChevronLeft size={32} />
               </button>
               <button 
                 onClick={nextImage}
-                className="absolute right-4 md:right-8 p-4 text-white/50 hover:text-white transition-all bg-white/5 rounded-full hover:bg-white/10"
+                className="absolute right-4 md:right-8 p-4 text-white/50 hover:text-white transition-colors bg-white/5 rounded-full hover:bg-white/10"
               >
                 <ChevronRight size={32} />
               </button>

@@ -16,46 +16,15 @@
   font-display: swap;
 }
 
-/* Base Styles - PENTING: Warna dasar #EDEBE6 agar tidak putih */
+:root {
+  --ease-unslop: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Base Styles - Clean warm Swiss studio paper surface (#EDEBE6), zero blurred blobs */
 body {
   background-color: #EDEBE6;
   overflow-x: hidden;
-}
-
-.grain-orb-base {
-  position: fixed;
-  border-radius: 50%;
-  z-index: 0; /* Di belakang konten */
-  pointer-events: none;
-  /* Ukuran besar agar melebihi layar */
-  width: 80vw;
-  height: 80vw;
-  min-width: 600px; /* Minimum size agar tidak terlalu kecil di HP */
-  min-height: 600px;
-
-  /* Efek Noise + Gradasi Oranye (Sama seperti sebelumnya) */
-  background-image: 
-    url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.15'/%3E%3C/svg%3E"),
-    radial-gradient(circle, rgba(255, 100, 0, 0.3) 0%, rgba(255, 160, 0, 0.15) 50%, transparent 70%);
-  
-  background-blend-mode: overlay, normal;
-  filter: blur(60px); /* Blur lebih besar agar pinggiran makin halus di pojok */
-}
-
-/* Posisi Kanan Atas */
-.orb-top-right {
-  top: 0;
-  right: 0;
-  /* Geser titik tengahnya ke arah pojok kanan atas keluar layar (40% dari ukurannya sendiri) */
-  transform: translate(40%, -40%);
-}
-
-/* Posisi Kiri Bawah */
-.orb-bottom-left {
-  bottom: 0;
-  left: 0;
-  /* Geser titik tengahnya ke arah pojok kiri bawah keluar layar */
-  transform: translate(-40%, 40%);
+  -webkit-font-smoothing: antialiased;
 }
 
 /* Alternate Popover Buttons in TypeTester */
@@ -63,7 +32,7 @@ body {
   background-color: transparent !important;
   color: #000000 !important;
   border: 1px solid rgba(0, 0, 0, 0.2) !important;
-  transition: all 0.15s ease-in-out;
+  transition: background-color 140ms var(--ease-unslop), color 140ms var(--ease-unslop), border-color 140ms var(--ease-unslop);
 }
 .alt-popover-btn .alt-glyph-preview {
   color: #000000;
@@ -107,20 +76,24 @@ body {
   background-color: transparent !important;
   color: #000000 !important;
   border: 2px solid #000000 !important;
-  transition: all 0.25s ease-in-out !important;
+  transition: background-color 160ms var(--ease-unslop), color 160ms var(--ease-unslop), border-color 160ms var(--ease-unslop), transform 120ms var(--ease-unslop) !important;
 }
 
 .canvas-explore-btn:hover {
   border-color: #FF5C00 !important;
   color: #FF5C00 !important;
-  background-color: rgba(255, 92, 0, 0.12) !important;
+  background-color: rgba(255, 92, 0, 0.08) !important;
+}
+
+.canvas-explore-btn:active {
+  transform: scale(0.98);
 }
 
 .canvas-buynow-btn {
   background-color: #FF5C00 !important;
   color: #000000 !important;
   border: 2px solid #000000 !important;
-  transition: all 0.25s ease-in-out !important;
+  transition: background-color 160ms var(--ease-unslop), color 160ms var(--ease-unslop), border-color 160ms var(--ease-unslop), transform 120ms var(--ease-unslop) !important;
 }
 
 .canvas-buynow-btn:hover {
@@ -129,15 +102,23 @@ body {
   color: #000000 !important;
 }
 
+.canvas-buynow-btn:active {
+  transform: scale(0.98);
+}
+
 .canvas-editor-btn {
   background-color: #000000 !important;
   color: #ffffff !important;
   border: 2px solid #000000 !important;
-  transition: all 0.25s ease-in-out !important;
+  transition: background-color 160ms var(--ease-unslop), color 160ms var(--ease-unslop), border-color 160ms var(--ease-unslop), transform 120ms var(--ease-unslop) !important;
 }
 
 .canvas-editor-btn:hover {
   background-color: transparent !important;
   border-color: #000000 !important;
   color: #000000 !important;
+}
+
+.canvas-editor-btn:active {
+  transform: scale(0.98);
 }

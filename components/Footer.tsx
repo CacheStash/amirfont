@@ -100,7 +100,7 @@ const Footer = () => {
             <button 
               type="submit" 
               disabled={status === 'loading'}
-              className="bg-black text-white px-8 md:px-12 font-black text-xs md:text-sm hover:bg-[#FF5C00] hover:text-black transition-all border-l border-black uppercase disabled:opacity-50 whitespace-nowrap"
+              className="bg-black text-white px-8 md:px-12 font-black text-xs md:text-sm hover:bg-[#FF5C00] hover:text-black transition-colors border-l border-black uppercase disabled:opacity-50 whitespace-nowrap"
             >
               {status === 'loading' ? 'WAITING...' : 'Subscribe'}
             </button>
@@ -141,19 +141,19 @@ const Footer = () => {
             href="https://canvas.subqi.com" 
             target="_blank" 
             rel="noopener noreferrer" 
-            className="hover:underline tracking-widest w-fit flex items-center gap-1.5"
+            className="hover:underline tracking-wider w-fit flex items-center gap-2"
           >
             <span>FONTCANVAS STUDIO</span>
-            <span className="bg-black text-[#FF5C00] text-[7px] px-1 py-0 h-3 leading-none flex items-center font-bold rounded-[2px] self-start -mt-0.5">BETA</span>
+            <span className="text-[9px] font-mono opacity-65 tracking-normal">Beta</span>
           </a>
           <a 
             href="https://fontshift.subqi.com" 
             target="_blank" 
             rel="noopener noreferrer" 
-            className="hover:underline tracking-widest w-fit flex items-center gap-1.5"
+            className="hover:underline tracking-wider w-fit flex items-center gap-2"
           >
             <span>FONTSHIFT CONVERTER</span>
-            <span className="bg-black text-[#FF5C00] text-[7px] px-1 py-0 h-3 leading-none flex items-center font-bold rounded-[2px] self-start -mt-0.5">FREE</span>
+            <span className="text-[9px] font-mono opacity-65 tracking-normal">Free</span>
           </a>
           <a 
             href="https://fontopsy.subqi.com" 

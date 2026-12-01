@@ -63,8 +63,6 @@ const CanvasLanding: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#EDEBE6] text-black font-mono selection:bg-black selection:text-white pb-24 relative overflow-x-hidden">
       {/* Background Orbs agar selaras dengan Home & Fonts */}
-      <div className="grain-orb-base orb-top-right pointer-events-none" />
-      <div className="grain-orb-base orb-bottom-left pointer-events-none" />
 
       {/* 1. HEADER ORB (Atas Kanan) */}
       <div className="absolute top-[-100px] right-[-100px] w-[800px] h-[600px] pointer-events-none z-0 hidden md:block opacity-60">
@@ -116,7 +114,7 @@ const CanvasLanding: React.FC = () => {
               href={CANVAS_APP_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="bg-black text-white hover:bg-[#FF5C00] hover:text-black transition-all px-8 py-4 font-bold text-sm uppercase tracking-widest flex items-center gap-3 border border-black group"
+              className="bg-black text-white hover:bg-[#FF5C00] hover:text-black transition-colors px-8 py-4 font-bold text-sm uppercase tracking-widest flex items-center gap-3 border border-black group"
             >
               <span>Launch FontCanvas Editor</span>
               <ArrowUpRight size={18} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
@@ -318,7 +316,7 @@ const CanvasLanding: React.FC = () => {
                     <div>
                       <div className="flex items-center justify-between mb-6">
                         <span className="text-2xl font-black">04</span>
-                        <Sparkles size={24} className="text-[#FF5C00]" />
+                        <Layers size={20} strokeWidth={1.5} className="text-[#FF5C00]" />
                       </div>
                       <h3 className="text-xl font-bold uppercase tracking-tight mb-3">
                         {p4.title}
@@ -479,7 +477,7 @@ const CanvasLanding: React.FC = () => {
                 href={CANVAS_APP_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-3 bg-[#FF5C00] text-black hover:bg-white hover:text-black transition-all px-10 py-5 font-black text-sm uppercase tracking-widest"
+                className="inline-flex items-center gap-3 bg-[#FF5C00] text-black hover:bg-white hover:text-black transition-colors px-10 py-5 font-black text-sm uppercase tracking-widest"
               >
                 <span>Launch FontCanvas Studio</span>
                 <ArrowUpRight size={20} />

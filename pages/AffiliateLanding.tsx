@@ -381,8 +381,6 @@ const AffiliateLanding: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#EDEBE6] text-black font-mono selection:bg-black selection:text-white pb-24 relative overflow-x-hidden">
       {/* Background Orbs selaras dengan Canvas & Home */}
-      <div className="grain-orb-base orb-top-right pointer-events-none" />
-      <div className="grain-orb-base orb-bottom-left pointer-events-none" />
 
       {/* 1. HEADER ORB */}
       <div className="absolute top-[-100px] right-[-100px] w-[800px] h-[600px] pointer-events-none z-0 hidden md:block opacity-60">
@@ -433,7 +431,7 @@ const AffiliateLanding: React.FC = () => {
             {existingAffiliate ? (
               <Link
                 to="/user/dashboard"
-                className="bg-black text-white hover:bg-[#FF5C00] hover:text-black transition-all px-8 py-4 font-bold text-sm uppercase tracking-widest flex items-center gap-3 border border-black group"
+                className="bg-black text-white hover:bg-[#FF5C00] hover:text-black transition-colors px-8 py-4 font-bold text-sm uppercase tracking-widest flex items-center gap-3 border border-black group"
               >
                 <span>Go to Affiliate Hub</span>
                 <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
@@ -441,7 +439,7 @@ const AffiliateLanding: React.FC = () => {
             ) : (
               <a
                 href="#register-section"
-                className="bg-black text-white hover:bg-[#FF5C00] hover:text-black transition-all px-8 py-4 font-bold text-sm uppercase tracking-widest flex items-center gap-3 border border-black group"
+                className="bg-black text-white hover:bg-[#FF5C00] hover:text-black transition-colors px-8 py-4 font-bold text-sm uppercase tracking-widest flex items-center gap-3 border border-black group"
               >
                 <span>Activate Partner Code</span>
                 <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
@@ -593,7 +591,7 @@ const AffiliateLanding: React.FC = () => {
                     <div>
                       <div className="flex items-center justify-between mb-6">
                         <span className="text-2xl font-black">03</span>
-                        <Sparkles size={24} className="text-[#FF5C00]" />
+                        <Award size={20} strokeWidth={1.5} className="text-[#FF5C00]" />
                       </div>
                       <h3 className="text-xl font-bold uppercase tracking-tight mb-3">
                         {a3.title}
@@ -963,7 +961,7 @@ const AffiliateLanding: React.FC = () => {
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-black pb-6">
                   <div>
                     <div className="flex items-center gap-2 mb-2">
-                      <Sparkles size={18} className="text-[#FF5C00]" />
+                      <Award size={18} strokeWidth={1.5} className="text-[#FF5C00]" />
                       <span className="text-xs uppercase font-bold tracking-widest text-[#FF5C00]">
                         ACTIVE PARTNER STATUS
                       </span>

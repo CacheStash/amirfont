@@ -149,7 +149,7 @@ const Navbar: React.FC<NavbarProps> = ({ onStateChange }) => {
   }, []);
 
   return (
-    <nav className={`w-full sticky top-0 z-[100] transition-all duration-300 mb-[-1px] ${
+    <nav className={`w-full sticky top-0 z-[100] transition-colors duration-300 mb-[-1px] ${
       isScrolled ? 'backdrop-blur-xl bg-[#EDEBE6]/70' : 'bg-[#EDEBE6]'
     }`}>
       
@@ -184,7 +184,7 @@ const Navbar: React.FC<NavbarProps> = ({ onStateChange }) => {
           </Link>
           <Link to="/canvas" className="flex items-center gap-1.5 hover:text-[#FF5C00] transition-colors py-2">
             <span>CANVAS</span>
-            <span className="bg-[#FF5C00] text-black text-[7px] font-black px-1 py-0 h-3 leading-none flex items-center rounded-[2px] self-start -mt-0.5">BETA</span>
+            <span className="text-[#FF5C00] text-[9px] font-mono font-semibold tracking-normal self-start -mt-0.5">Beta</span>
           </Link>
 
           {/* Tools Dropdown */}
@@ -258,17 +258,17 @@ const Navbar: React.FC<NavbarProps> = ({ onStateChange }) => {
                     <div className="absolute top-full right-[-1px] w-48 bg-[#EDEBE6] border-x border-b border-black hidden group-hover/acc:block z-[140] animate-in slide-in-from-top-1 duration-200">
                       <Link 
                         to={isAdmin ? "/backstage" : "/user/dashboard"} 
-                        className="flex items-center justify-between p-4 border-b border-black hover:bg-black hover:text-white transition-all group/item"
+                        className="flex items-center justify-between p-4 border-b border-black hover:bg-black hover:text-white transition-colors group/item"
                       >
                         <span>{isAdmin ? "BACKSTAGE" : "DASHBOARD"}</span>
-                        <ArrowRight size={16} className="opacity-0 -translate-x-2 group-hover/item:opacity-100 group-hover/item:translate-x-0 transition-all" />
+                        <ArrowRight size={16} className="opacity-0 -translate-x-2 group-hover/item:opacity-100 group-hover/item:translate-x-0 transition-colors" />
                       </Link>
                       <button 
                         onClick={handleLogout}
-                        className="w-full flex items-center justify-between p-4 hover:bg-black hover:text-white transition-all group/item text-left"
+                        className="w-full flex items-center justify-between p-4 hover:bg-black hover:text-white transition-colors group/item text-left"
                       >
                         <span>LOGOUT</span>
-                        <ArrowRight size={16} className="opacity-0 -translate-x-2 group-hover/item:opacity-100 group-hover/item:translate-x-0 transition-all" />
+                        <ArrowRight size={16} className="opacity-0 -translate-x-2 group-hover/item:opacity-100 group-hover/item:translate-x-0 transition-colors" />
                       </button>
                     </div>
                   </>
@@ -341,7 +341,7 @@ const Navbar: React.FC<NavbarProps> = ({ onStateChange }) => {
                     <Link
                       key={index}
                       to={item.path}
-                      className="flex items-center justify-between p-4 md:px-8 hover:bg-black hover:text-white transition-all group"
+                      className="flex items-center justify-between p-4 md:px-8 hover:bg-black hover:text-white transition-colors group"
                     >
                       <div className="flex flex-col">
                         <span className="text-[10px] font-black opacity-40 uppercase tracking-widest">
@@ -359,14 +359,14 @@ const Navbar: React.FC<NavbarProps> = ({ onStateChange }) => {
                                   alt={`${item.title} preview ${i}`} 
                                   loading="lazy"
                                   decoding="async"
-                                  className="h-12 md:h-16 w-auto object-contain grayscale-0 group-hover:grayscale transition-all duration-500" 
+                                  className="h-12 md:h-16 w-auto object-contain grayscale-0 group-hover:grayscale transition-colors duration-500" 
                                 />
                               </div>
                             ))}
                           </div>
                         )}
                       </div>
-                      <ArrowRight size={24} className="opacity-0 -translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
+                      <ArrowRight size={24} className="opacity-0 -translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-colors" />
                     </Link>
                   ))}
                 </div>
@@ -391,7 +391,7 @@ const Navbar: React.FC<NavbarProps> = ({ onStateChange }) => {
                         <Link 
                           key={item} 
                           to={`/${item.toLowerCase()}`}
-                         className="text-3xl lg:text-6xl font-normal uppercase tracking-tighter px-3 lg:px-8 py-6 lg:py-10 border-b border-black hover:bg-black hover:text-white transition-all flex justify-between items-center group"
+                         className="text-3xl lg:text-6xl font-normal uppercase tracking-tighter px-3 lg:px-8 py-6 lg:py-10 border-b border-black hover:bg-black hover:text-white transition-colors flex justify-between items-center group"
                         >
                           <span className="flex items-center gap-3">
                             <span>{item}</span>
@@ -401,7 +401,7 @@ const Navbar: React.FC<NavbarProps> = ({ onStateChange }) => {
                               </span>
                             )}
                           </span>
-                          <ArrowRight size={32} className="opacity-0 -translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
+                          <ArrowRight size={32} className="opacity-0 -translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-colors" />
                         </Link>
                       ))}
                   </div>
@@ -415,7 +415,7 @@ const Navbar: React.FC<NavbarProps> = ({ onStateChange }) => {
                               <button
                                 type="button"
                                 onClick={() => setIsToolsDrawerOpen(prev => !prev)}
-                                className="w-full text-3xl lg:text-6xl font-normal uppercase tracking-tighter px-3 lg:px-8 py-6 lg:py-10 hover:bg-black hover:text-white transition-all flex justify-between items-center group cursor-pointer text-left"
+                                className="w-full text-3xl lg:text-6xl font-normal uppercase tracking-tighter px-3 lg:px-8 py-6 lg:py-10 hover:bg-black hover:text-white transition-colors flex justify-between items-center group cursor-pointer text-left"
                               >
                                 <span className="flex items-center gap-3">
                                   <span>Tools</span>
@@ -443,7 +443,7 @@ const Navbar: React.FC<NavbarProps> = ({ onStateChange }) => {
                                         }
                                         setIsOpen(false);
                                       }}
-                                      className="px-6 lg:px-12 py-4 hover:bg-black hover:text-white transition-all flex justify-between items-center group/tool"
+                                      className="px-6 lg:px-12 py-4 hover:bg-black hover:text-white transition-colors flex justify-between items-center group/tool"
                                     >
                                       <span className="flex items-center gap-3 font-mono text-sm lg:text-lg font-bold tracking-widest uppercase">
                                         <span>{tool.name}</span>
@@ -451,7 +451,7 @@ const Navbar: React.FC<NavbarProps> = ({ onStateChange }) => {
                                           {tool.badge}
                                         </span>
                                       </span>
-                                      <ArrowRight size={18} className="opacity-0 -translate-x-2 group-hover/tool:opacity-100 group-hover/tool:translate-x-0 transition-all" />
+                                      <ArrowRight size={18} className="opacity-0 -translate-x-2 group-hover/tool:opacity-100 group-hover/tool:translate-x-0 transition-colors" />
                                     </a>
                                   ))}
                                 </div>
@@ -464,10 +464,10 @@ const Navbar: React.FC<NavbarProps> = ({ onStateChange }) => {
                           <Link 
                             key={item} 
                             to={`/${item.toLowerCase()}`}
-                            className="text-3xl lg:text-6xl font-normal uppercase tracking-tighter px-3 lg:px-8 py-6 lg:py-10 border-b border-black hover:bg-black hover:text-white transition-all flex justify-between items-center group"
+                            className="text-3xl lg:text-6xl font-normal uppercase tracking-tighter px-3 lg:px-8 py-6 lg:py-10 border-b border-black hover:bg-black hover:text-white transition-colors flex justify-between items-center group"
                           >
                             <span>{item}</span>
-                            <ArrowRight size={32} className="opacity-0 -translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
+                            <ArrowRight size={32} className="opacity-0 -translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 transition-colors" />
                           </Link>
                         );
                       })}

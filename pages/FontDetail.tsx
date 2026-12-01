@@ -172,8 +172,6 @@ const FontDetail: React.FC = () => {
   return (
     <div className="relative z-10 text-black font-sans selection:bg-black selection:text-white min-h-screen bg-transparent overflow-x-hidden">
       {/* BACKGROUND ORBS - Selaras dengan Home */}
-      <div className="grain-orb-base orb-top-right" />
-      <div className="grain-orb-base orb-bottom-left" />
 
       {/* 1. HEADER: CLEAN SECTION (No Images) */}
       <header className="relative w-full border-b border-black bg-transparent overflow-hidden">
@@ -211,7 +209,7 @@ const FontDetail: React.FC = () => {
                   directCheckout: true 
                 });
               }}
-              className="w-full md:w-64 bg-black text-white px-8 py-5 text-xs font-bold uppercase tracking-widest border border-black hover:bg-[#FF5C00] hover:text-black transition-all flex items-center justify-center cursor-pointer shadow-xs"
+              className="w-full md:w-64 bg-black text-white px-8 py-5 text-xs font-bold uppercase tracking-widest border border-black hover:bg-[#FF5C00] hover:text-black transition-colors flex items-center justify-center cursor-pointer shadow-xs"
             >
               BUY LICENSE
             </button>
@@ -225,14 +223,14 @@ const FontDetail: React.FC = () => {
                   initialOption: 'trial' // Mengaktifkan opsi trial/demo secara otomatis
                 });
               }}
-              className="w-full md:w-64 bg-white text-black border border-black px-8 py-4 text-xs font-bold uppercase tracking-widest hover:bg-black hover:text-white transition-all flex items-center justify-center cursor-pointer shadow-xs"
+              className="w-full md:w-64 bg-white text-black border border-black px-8 py-4 text-xs font-bold uppercase tracking-widest hover:bg-black hover:text-white transition-colors flex items-center justify-center cursor-pointer shadow-xs"
             >
               Free Trial
             </button>
 
             <button 
               onClick={() => navigate(-1)} 
-              className="w-full md:w-64 bg-white text-black border border-black px-8 py-4 text-xs font-bold uppercase tracking-widest hover:bg-black hover:text-white transition-all flex items-center justify-center gap-3 cursor-pointer shadow-xs"
+              className="w-full md:w-64 bg-white text-black border border-black px-8 py-4 text-xs font-bold uppercase tracking-widest hover:bg-black hover:text-white transition-colors flex items-center justify-center gap-3 cursor-pointer shadow-xs"
             >
               <ChevronLeft size={16} /> Back to Collection
             </button>
@@ -253,7 +251,7 @@ const FontDetail: React.FC = () => {
               setAffiliateCopied(true);
               setTimeout(() => setAffiliateCopied(false), 2000);
             }}
-            className="bg-black text-white px-3 py-1 text-[10px] font-bold uppercase tracking-widest shrink-0 hover:bg-[#FF5C00] hover:text-black transition-all cursor-pointer"
+            className="bg-black text-white px-3 py-1 text-[10px] font-bold uppercase tracking-widest shrink-0 hover:bg-[#FF5C00] hover:text-black transition-colors cursor-pointer"
           >
             {affiliateCopied ? 'COPIED' : 'COPY LINK'}
           </button>

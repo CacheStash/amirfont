@@ -202,8 +202,6 @@ const Fonts: React.FC = () => {
   return (
     <div className="relative z-10 text-black font-sans selection:bg-black selection:text-white min-h-screen bg-transparent overflow-x-hidden">
       {/* Background Orbs agar selaras dengan Home */}
-      <div className="grain-orb-base orb-top-right" />
-      <div className="grain-orb-base orb-bottom-left" />
 
       {/* 1. HEADER ORB (Atas Kanan) */}
       <div className="absolute top-[-100px] right-[-100px] w-[800px] h-[600px] pointer-events-none z-0 hidden md:block opacity-50">
@@ -251,7 +249,7 @@ const Fonts: React.FC = () => {
                   <button
                     key={promo.id}
                     onClick={() => { setActivePromoId(activePromoId === promo.id ? null : promo.id); setCurrentPage(1); }}
-                    className={`px-3 md:px-4 py-1 border border-black text-[10px] md:text-xs font-bold uppercase transition-all flex items-center gap-2 ${
+                    className={`px-3 md:px-4 py-1 border border-black text-[10px] md:text-xs font-bold uppercase transition-colors flex items-center gap-2 ${
                       activePromoId === promo.id ? 'bg-orange-600 text-white border-orange-600' : 'bg-transparent text-black hover:bg-black/5'
                     }`}
                   >
@@ -385,7 +383,7 @@ const Fonts: React.FC = () => {
                           activeDiscount: discountPercent 
                         });
                       }}
-                      className="flex items-center justify-center p-4 border-r lg:border-r-0 lg:border-b border-black hover:bg-black hover:text-white transition-all duration-300 group/cart"
+                      className="flex items-center justify-center p-4 border-r lg:border-r-0 lg:border-b border-black hover:bg-black hover:text-white transition-colors duration-300 group/cart"
                     >
                       <Plus 
                         size={32} 
@@ -395,7 +393,7 @@ const Fonts: React.FC = () => {
                     </button>
                     <button 
                       onClick={() => navigate(`/font/${getFontSlug(font)}`)}
-                      className="flex items-center justify-center p-4 hover:bg-black hover:text-white transition-all duration-300 group/view"
+                      className="flex items-center justify-center p-4 hover:bg-black hover:text-white transition-colors duration-300 group/view"
                     >
                       <Eye 
                         size={32} 
@@ -418,7 +416,7 @@ const Fonts: React.FC = () => {
                           setCopiedFontId(font.id);
                           setTimeout(() => setCopiedFontId(null), 2000);
                         }}
-                        className="bg-black text-white px-3 py-1 text-[10px] font-bold uppercase tracking-widest shrink-0 hover:bg-[#FF5C00] hover:text-black transition-all cursor-pointer"
+                        className="bg-black text-white px-3 py-1 text-[10px] font-bold uppercase tracking-widest shrink-0 hover:bg-[#FF5C00] hover:text-black transition-colors cursor-pointer"
                       >
                         {copiedFontId === font.id ? 'COPIED' : 'COPY LINK'}
                       </button>
@@ -444,14 +442,14 @@ const Fonts: React.FC = () => {
             <button 
               onClick={() => { setCurrentPage(1); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
               disabled={currentPage === 1}
-              className="flex items-center justify-center py-8 border-r border-black hover:bg-black hover:text-white transition-all disabled:opacity-20 group/page"
+              className="flex items-center justify-center py-8 border-r border-black hover:bg-black hover:text-white transition-colors disabled:opacity-20 group/page"
             >
               <ChevronsLeft size={32} strokeWidth={1} className="transition-transform group-hover/page:-translate-x-1" />
             </button>
             <button 
               onClick={() => { setCurrentPage(prev => Math.max(1, prev - 1)); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
               disabled={currentPage === 1}
-              className="flex items-center justify-center py-8 border-r border-black hover:bg-black hover:text-white transition-all disabled:opacity-20 group/page"
+              className="flex items-center justify-center py-8 border-r border-black hover:bg-black hover:text-white transition-colors disabled:opacity-20 group/page"
             >
               <ChevronLeft size={32} strokeWidth={1} className="transition-transform group-hover/page:-translate-x-1" />
             </button>
@@ -461,14 +459,14 @@ const Fonts: React.FC = () => {
             <button 
               onClick={() => { setCurrentPage(prev => Math.min(totalPages, prev + 1)); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
               disabled={currentPage === totalPages}
-              className="flex items-center justify-center py-8 border-r border-black hover:bg-black hover:text-white transition-all disabled:opacity-20 group/page"
+              className="flex items-center justify-center py-8 border-r border-black hover:bg-black hover:text-white transition-colors disabled:opacity-20 group/page"
             >
               <ChevronRight size={32} strokeWidth={1} className="transition-transform group-hover/page:translate-x-1" />
             </button>
             <button 
               onClick={() => { setCurrentPage(totalPages); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
               disabled={currentPage === totalPages}
-              className="flex items-center justify-center py-8 hover:bg-black hover:text-white transition-all disabled:opacity-20 group/page"
+              className="flex items-center justify-center py-8 hover:bg-black hover:text-white transition-colors disabled:opacity-20 group/page"
             >
               <ChevronsRight size={32} strokeWidth={1} className="transition-transform group-hover/page:translate-x-1" />
             </button>
