@@ -27,9 +27,12 @@ const FontDetail: React.FC = () => {
   const [affiliateCopied, setAffiliateCopied] = useState(false);
 
   useEffect(() => {
-    if (initialCachedFont && !font) {
+    if (initialCachedFont) {
       setFont(initialCachedFont);
       setLoading(false);
+    } else {
+      setFont(null);
+      setLoading(true);
     }
     fetchData();
   }, [id]);
@@ -38,7 +41,7 @@ const FontDetail: React.FC = () => {
   useEffect(() => {
     if (font && font.name) {
       const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id || '');
-      if (isUuid) {
+      if (isUuid && font.id === id) {
         const slug = getFontSlug(font);
         if (slug) {
           navigate(`/font/${slug}${location.search}`, { replace: true });
