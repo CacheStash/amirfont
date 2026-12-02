@@ -20,9 +20,43 @@ const resolvePreviewUrl = (filename: string) => {
 
 const ScrollableImageStack: React.FC<{ 
   images: string[], 
+  isActive?: boolean,
   onImageClick: (index: number, resolvedImages: string[]) => void 
-}> = ({ images, onImageClick }) => {
+}> = ({ images, isActive = false, onImageClick }) => {
+  const scrollRef = useRef<HTMLDivElement>(null);
   const resolvedImages = images.map(resolvePreviewUrl).filter(Boolean) as string[];
+
+  useEffect(() => {
+    if (!isActive || resolvedImages.length === 0) return;
+
+    const handleWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || e.metaKey || Math.abs(e.deltaY) === 0) return;
+      const el = scrollRef.current;
+      if (!el) return;
+
+      // Only intercept while the expanded preview slider is visible in the viewport
+      const rect = el.getBoundingClientRect();
+      if (rect.bottom <= 40 || rect.top >= window.innerHeight - 40) return;
+
+      const maxScroll = el.scrollHeight - el.clientHeight;
+      if (maxScroll <= 1) return;
+
+      let dy = e.deltaY;
+      if (e.deltaMode === 1) dy *= 32;
+      else if (e.deltaMode === 2) dy *= el.clientHeight;
+
+      const canScrollDown = dy > 0 && el.scrollTop < maxScroll - 1;
+      const canScrollUp = dy < 0 && el.scrollTop > 1;
+
+      if (canScrollDown || canScrollUp) {
+        e.preventDefault();
+        el.scrollTop = Math.max(0, Math.min(maxScroll, el.scrollTop + dy));
+      }
+    };
+
+    window.addEventListener('wheel', handleWheel, { passive: false });
+    return () => window.removeEventListener('wheel', handleWheel);
+  }, [isActive, resolvedImages.length]);
 
   if (resolvedImages.length === 0) return (
     <div className="w-full h-full flex items-center justify-center text-xs font-bold text-gray-400 bg-white uppercase tracking-widest">
@@ -31,7 +65,7 @@ const ScrollableImageStack: React.FC<{
   );
 
   return (
-    <div className="h-full w-full overflow-y-auto bg-white scrollbar-hide cursor-zoom-in">
+    <div ref={scrollRef} className="h-full w-full overflow-y-auto bg-white scrollbar-hide cursor-zoom-in">
        {resolvedImages.map((img, i) => (
          <img 
            key={i} 
@@ -585,7 +619,7 @@ const Home: React.FC = () => {
                     {/* COLUMN: TESTER */}
                     <div className={`relative min-h-[400px] border-b-0 lg:border-b-0 order-2 flex items-stretch overflow-hidden ${isEven ? 'lg:order-3' : 'lg:order-1'}`}>
                         <div className={`absolute inset-0 z-30 bg-white transition-transform duration-700 ease-in-out ${isExpanded ? 'translate-x-0 translate-y-0' : ''} ${!isExpanded ? (isEven ? 'lg:-translate-x-full -translate-y-full lg:translate-y-0' : 'lg:translate-x-full -translate-y-full lg:translate-y-0') : ''}`}>
-                          <ScrollableImageStack images={fontPreviews} onImageClick={(index, allResolved) => { setActiveGallery(allResolved); setActiveIndex(index); setSelectedImage(allResolved[index]); }} />
+                          <ScrollableImageStack isActive={isExpanded && !selectedImage} images={fontPreviews} onImageClick={(index, allResolved) => { setActiveGallery(allResolved); setActiveIndex(index); setSelectedImage(allResolved[index]); }} />
                           <button onClick={(e) => { e.stopPropagation(); setExpandedFontId(null); }} className="absolute top-4 right-4 z-50 p-2 bg-black text-white rounded-full hover:bg-[#FF5C00] hover:text-black transition-colors duration-150"><X size={16} strokeWidth={1.75} /></button>
                         </div>
                         <div className="w-full h-full flex items-center">
