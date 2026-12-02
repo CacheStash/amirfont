@@ -21,10 +21,22 @@ const resolvePreviewUrl = (filename: string) => {
 const ScrollableImageStack: React.FC<{ 
   images: string[], 
   isActive?: boolean,
+  isExpanded?: boolean,
   onImageClick: (index: number, resolvedImages: string[]) => void 
-}> = ({ images, isActive = false, onImageClick }) => {
+}> = ({ images, isActive = false, isExpanded = false, onImageClick }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const resolvedImages = images.map(resolvePreviewUrl).filter(Boolean) as string[];
+
+  // Auto-reset ke gambar cover paling atas saat slider ditutup/collapse (tunggu animasi slide-out selesai)
+  useEffect(() => {
+    if (isExpanded) return;
+    const timer = setTimeout(() => {
+      if (scrollRef.current) {
+        scrollRef.current.scrollTop = 0;
+      }
+    }, 700);
+    return () => clearTimeout(timer);
+  }, [isExpanded]);
 
   useEffect(() => {
     if (!isActive || resolvedImages.length === 0) return;
@@ -619,7 +631,7 @@ const Home: React.FC = () => {
                     {/* COLUMN: TESTER */}
                     <div className={`relative min-h-[400px] border-b-0 lg:border-b-0 order-2 flex items-stretch overflow-hidden ${isEven ? 'lg:order-3' : 'lg:order-1'}`}>
                         <div className={`absolute inset-0 z-30 bg-white transition-transform duration-700 ease-in-out ${isExpanded ? 'translate-x-0 translate-y-0' : ''} ${!isExpanded ? (isEven ? 'lg:-translate-x-full -translate-y-full lg:translate-y-0' : 'lg:translate-x-full -translate-y-full lg:translate-y-0') : ''}`}>
-                          <ScrollableImageStack isActive={isExpanded && !selectedImage} images={fontPreviews} onImageClick={(index, allResolved) => { setActiveGallery(allResolved); setActiveIndex(index); setSelectedImage(allResolved[index]); }} />
+                          <ScrollableImageStack isExpanded={isExpanded} isActive={isExpanded && !selectedImage} images={fontPreviews} onImageClick={(index, allResolved) => { setActiveGallery(allResolved); setActiveIndex(index); setSelectedImage(allResolved[index]); }} />
                           <button onClick={(e) => { e.stopPropagation(); setExpandedFontId(null); }} className="absolute top-4 right-4 z-50 p-2 bg-black text-white rounded-full hover:bg-[#FF5C00] hover:text-black transition-colors duration-150"><X size={16} strokeWidth={1.75} /></button>
                         </div>
                         <div className="w-full h-full flex items-center">
