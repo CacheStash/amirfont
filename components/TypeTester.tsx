@@ -134,6 +134,7 @@ const TypeTester: React.FC<TypeTesterProps> = ({
   
   const [activeStyleIndex, setActiveStyleIndex] = useState(config.metadata?.primary_font_index || 0);
   const [detectedStyleNames, setDetectedStyleNames] = useState<Record<number, string>>({});
+  const [loadedFontFamilies, setLoadedFontFamilies] = useState<Record<number, boolean>>({});
 
   const [activeFeatures, setActiveFeatures] = useState<Record<string, boolean>>({});
   const [dynamicFeatures, setDynamicFeatures] = useState<{ tag: string; name: string }[]>([]);
@@ -302,7 +303,12 @@ const TypeTester: React.FC<TypeTesterProps> = ({
       const url = appendMetricProjectionParam(baseUrl, file);
       const fontNameIdentifier = `${config.name}-${index}`;
 
-      loadProtectedFontFace(fontNameIdentifier, url).catch((err) => console.error(err));
+      loadProtectedFontFace(fontNameIdentifier, url)
+        .then(() => setLoadedFontFamilies(prev => (prev[index] ? prev : { ...prev, [index]: true })))
+        .catch((err) => {
+          console.error(err);
+          setLoadedFontFamilies(prev => (prev[index] ? prev : { ...prev, [index]: true }));
+        });
 
       if (detectedStyleNames[index] && loadedFontsMap[index]) return;
 
@@ -1196,7 +1202,7 @@ const TypeTester: React.FC<TypeTesterProps> = ({
                   /* SINGLE STYLE DISPLAY */
                   <div 
                     ref={(el) => { layerContainerRefs.current['single'] = el; }}
-                    className="relative w-full pt-4 pr-4 pb-8 pl-6 md:pl-8 whitespace-pre-wrap wrap-break-word z-25 pointer-events-auto select-none min-h-full"
+                    className={`relative w-full pt-4 pr-4 pb-8 pl-6 md:pl-8 whitespace-pre-wrap wrap-break-word z-25 pointer-events-auto select-none min-h-full transition-opacity duration-200 ${loadedFontFamilies[activeStyleIndex] ? 'opacity-100' : 'opacity-0'}`}
                     style={{ 
                       ...commonFontStyle, 
                       fontSize: `${fontSize}px`, 
@@ -1227,7 +1233,7 @@ const TypeTester: React.FC<TypeTesterProps> = ({
                         <div 
                           key={layer.id}
                           ref={(el) => { layerContainerRefs.current[layer.id] = el; }}
-                          className={`${isFirstVisible ? 'relative' : 'absolute inset-0'} w-full pt-4 pr-4 pb-8 pl-6 md:pl-8 whitespace-pre-wrap wrap-break-word select-none z-25 pointer-events-auto min-h-full`}
+                          className={`${isFirstVisible ? 'relative' : 'absolute inset-0'} w-full pt-4 pr-4 pb-8 pl-6 md:pl-8 whitespace-pre-wrap wrap-break-word select-none z-25 pointer-events-auto min-h-full transition-opacity duration-200 ${loadedFontFamilies[layer.fontIndex] ? 'opacity-100' : 'opacity-0'}`}
                           style={{ 
                             ...commonFontStyle,
                             fontFamily: `"${config.name}-${layer.fontIndex}"`,

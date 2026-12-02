@@ -122,6 +122,8 @@ const Fonts: React.FC = () => {
     fetchData();
   }, []);
 
+  const [loadedPreviewFonts, setLoadedPreviewFonts] = useState<Record<string, boolean>>({});
+
   useEffect(() => {
     if (fonts.length > 0) {
       // 1. Immediate Phase: Load primary font for each typeface (subset=basic for non-editable dummy text)
@@ -131,7 +133,10 @@ const Fonts: React.FC = () => {
         const primaryFile = files[pIdx] || files[0];
         if (!primaryFile) return;
         const version = new Date(f.updated_at || f.created_at || Date.now()).getTime();
-        loadProtectedFontFace(`${f.name}-preview-${pIdx}`, appendMetricProjectionParam(`/api/fonts-preview/${primaryFile}?subset=basic&v=s4_${version}`, primaryFile));
+        const familyKey = `${f.name}-preview-${pIdx}`;
+        loadProtectedFontFace(familyKey, appendMetricProjectionParam(`/api/fonts-preview/${primaryFile}?subset=basic&v=s4_${version}`, primaryFile))
+          .then(() => setLoadedPreviewFonts(prev => (prev[familyKey] ? prev : { ...prev, [familyKey]: true })))
+          .catch(() => setLoadedPreviewFonts(prev => (prev[familyKey] ? prev : { ...prev, [familyKey]: true })));
       });
 
       // 2. Idle Phase: Defer secondary weights to prevent network bottlenecks
@@ -365,7 +370,7 @@ const Fonts: React.FC = () => {
                   <div className="p-6 md:p-8 border-b md:border-b-0 md:border-r border-black flex items-center bg-transparent">
                     <span 
                       // FIXED: Menambahkan 'normal-case' agar tidak otomatis uppercase
-                      className="text-4xl md:text-6xl break-words w-full block opacity-90 transition-opacity group-hover:opacity-100 normal-case"
+                      className={`text-4xl md:text-6xl break-words w-full block transition-opacity duration-200 normal-case ${loadedPreviewFonts[`${font.name}-preview-${primaryIdx}`] ? 'opacity-90 group-hover:opacity-100' : 'opacity-0'}`}
                       style={{ fontFamily: fontFamilyStyle }}
                     >
                       {projectDisplayText(randomText, primaryFile)}
