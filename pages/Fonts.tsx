@@ -4,7 +4,7 @@ import { ChevronsLeft, ChevronsRight, MoveRight, ChevronLeft, ChevronRight, Eye 
 import { useNavigate } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import { useCart } from '../context/CartContext';
-import { loadProtectedFontFace } from '../utils/secureFontLoader';
+import { loadProtectedFontFace, appendMetricProjectionParam, projectDisplayText } from '../utils/secureFontLoader';
 import { setCachedFonts, setCachedPromos, getFontSlug } from '../utils/fontCache';
 
 // --- PARTIAL FIX ---
@@ -131,7 +131,7 @@ const Fonts: React.FC = () => {
         const primaryFile = files[pIdx] || files[0];
         if (!primaryFile) return;
         const version = new Date(f.updated_at || f.created_at || Date.now()).getTime();
-        loadProtectedFontFace(`${f.name}-preview-${pIdx}`, `/api/fonts-preview/${primaryFile}?subset=basic&v=s4_${version}`);
+        loadProtectedFontFace(`${f.name}-preview-${pIdx}`, appendMetricProjectionParam(`/api/fonts-preview/${primaryFile}?subset=basic&v=s4_${version}`, primaryFile));
       });
 
       // 2. Idle Phase: Defer secondary weights to prevent network bottlenecks
@@ -142,7 +142,7 @@ const Fonts: React.FC = () => {
           const version = new Date(f.updated_at || f.created_at || Date.now()).getTime();
           files.forEach((file: string, idx: number) => {
             if (!file || idx === pIdx) return;
-            loadProtectedFontFace(`${f.name}-preview-${idx}`, `/api/fonts-preview/${file}?subset=basic&v=s4_${version}`);
+            loadProtectedFontFace(`${f.name}-preview-${idx}`, appendMetricProjectionParam(`/api/fonts-preview/${file}?subset=basic&v=s4_${version}`, file));
           });
         });
       }, 600);
@@ -290,6 +290,8 @@ const Fonts: React.FC = () => {
               const basePrice = font.price || 25;
               const randomText = DUMMY_LIBRARY[idx % DUMMY_LIBRARY.length];
               const primaryIdx = font.metadata?.primary_font_index || 0;
+              const fontFiles = Array.isArray(font.font_files) ? font.font_files : [font.file_url];
+              const primaryFile = fontFiles[primaryIdx] || fontFiles[0];
               const fontFamilyStyle = `"${font.name}-preview-${primaryIdx}"`;
 
               return (
@@ -366,7 +368,7 @@ const Fonts: React.FC = () => {
                       className="text-4xl md:text-6xl break-words w-full block opacity-90 transition-opacity group-hover:opacity-100 normal-case"
                       style={{ fontFamily: fontFamilyStyle }}
                     >
-                      {randomText}
+                      {projectDisplayText(randomText, primaryFile)}
                     </span>
                   </div>
 

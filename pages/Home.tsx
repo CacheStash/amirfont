@@ -7,7 +7,7 @@ import { ChevronLeft, ChevronRight , ChevronDown} from 'lucide-react';
 import { ChevronsLeft, ChevronsRight, Plus, Eye } from 'lucide-react';
 import { useCart } from '../context/CartContext'; // Pastikan path benar
 import { useNavigate } from 'react-router-dom';
-import { loadProtectedFontFace } from '../utils/secureFontLoader';
+import { loadProtectedFontFace, appendMetricProjectionParam } from '../utils/secureFontLoader';
 import { setCachedFonts, setCachedPromos, getFontSlug } from '../utils/fontCache';
 
 
@@ -258,7 +258,7 @@ const Home: React.FC = () => {
         const primaryFile = files[pIdx] || files[0];
         if (!primaryFile) return;
         const version = new Date(f.updated_at || f.created_at || Date.now()).getTime();
-        loadProtectedFontFace(`${f.name}-${pIdx}`, `/api/fonts/${primaryFile}?v=s3_${version}`);
+        loadProtectedFontFace(`${f.name}-${pIdx}`, appendMetricProjectionParam(`/api/fonts/${primaryFile}?v=s4_${version}`, primaryFile));
       });
 
       // 2. Idle Phase: Defer secondary weights to prevent network bottlenecks
@@ -269,7 +269,7 @@ const Home: React.FC = () => {
           const version = new Date(f.updated_at || f.created_at || Date.now()).getTime();
           files.forEach((file: string, idx: number) => {
             if (!file || idx === pIdx) return;
-            loadProtectedFontFace(`${f.name}-${idx}`, `/api/fonts/${file}?v=s3_${version}`);
+            loadProtectedFontFace(`${f.name}-${idx}`, appendMetricProjectionParam(`/api/fonts/${file}?v=s4_${version}`, file));
           });
         });
       }, 600);
