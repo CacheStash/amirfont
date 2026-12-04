@@ -46,11 +46,19 @@ interface WarmLead {
   lastDate: string;
 }
 
+interface SourceStat {
+  name: string;
+  paid: number;
+  trial: number;
+  revenue: number;
+  value: number;
+}
+
 interface StatsResult {
   lineData: ChartPoint[];
   barData: ChartPoint[];
   pieData: ChartPoint[];
-  sourceData: ChartPoint[];
+  sourceData: SourceStat[];
   totalRevenue: number;
   paidCount: number;
   trialCount: number;
@@ -170,7 +178,7 @@ const Statistics: React.FC = () => {
       revenueOverTime: {} as Record<string, number>,
       salesPerFont: {} as Record<string, { count: number; revenue: number }>,
       usageDist: {} as Record<string, number>,
-      sourceDist: {} as Record<string, number>,
+      sourceDist: {} as Record<string, { paid: number; trial: number; revenue: number; total: number }>,
       paidCount: 0,
       trialCount: 0,
       paidEmailCounts: {} as Record<string, number>,
@@ -196,7 +204,14 @@ const Statistics: React.FC = () => {
       const srcLabel = curr.metadata?.affiliate_ref
         ? `affiliate:${curr.metadata.affiliate_ref}`
         : (curr.metadata?.traffic_source || 'direct / legacy');
-      acc.sourceDist[srcLabel] = (acc.sourceDist[srcLabel] || 0) + 1;
+      if (!acc.sourceDist[srcLabel]) acc.sourceDist[srcLabel] = { paid: 0, trial: 0, revenue: 0, total: 0 };
+      acc.sourceDist[srcLabel].total += 1;
+      if (isTrial) {
+        acc.sourceDist[srcLabel].trial += 1;
+      } else {
+        acc.sourceDist[srcLabel].paid += 1;
+        acc.sourceDist[srcLabel].revenue += price;
+      }
 
       if (isTrial) {
         acc.trialCount += 1;
@@ -239,10 +254,10 @@ const Statistics: React.FC = () => {
       value: processed.usageDist[name] 
     }));
 
-    const sourceData: ChartPoint[] = Object.entries(processed.sourceDist)
-      .map(([name, value]) => ({ name, value }))
-      .sort((a, b) => (b.value || 0) - (a.value || 0))
-      .slice(0, 8);
+    const sourceData: SourceStat[] = Object.entries(processed.sourceDist)
+      .map(([name, d]) => ({ name, paid: d.paid, trial: d.trial, revenue: Number(d.revenue.toFixed(2)), value: d.total }))
+      .sort((a, b) => b.revenue - a.revenue || b.value - a.value)
+      .slice(0, 10);
 
     const uniqueTrialEmails = Object.keys(processed.trialEmails);
     const convertedTrials = uniqueTrialEmails.filter(e => (processed.paidEmailCounts[e] || 0) > 0).length;
@@ -481,28 +496,53 @@ const Statistics: React.FC = () => {
         </div>
 
         <div className="border-2 border-black p-6 bg-white">
-          <h3 className="text-sm font-black mb-6 flex items-center gap-2"><Filter size={14}/> ORDER_ATTRIBUTION</h3>
-          <div className="space-y-3">
-            {stats.sourceData.length === 0 ? (
-              <p className="text-xs text-gray-400">NO_ATTRIBUTION_DATA</p>
-            ) : (
-              stats.sourceData.map((s, idx) => {
-                const maxVal = stats.sourceData[0]?.value || 1;
-                const pct = Math.round(((s.value || 0) / maxVal) * 100);
-                return (
-                  <div key={idx} className="space-y-1">
-                    <div className="flex justify-between text-xs font-bold">
-                      <span>{s.name}</span>
-                      <span className="text-gray-500">{s.value} ORDERS</span>
+          <h3 className="text-sm font-black mb-5 flex items-center gap-2"><Filter size={14}/> BUYER_ATTRIBUTION (GOOGLE, DAFONT, DIRECT)</h3>
+          {stats.sourceData.length === 0 ? (
+            <p className="text-xs text-gray-400">NO_ATTRIBUTION_DATA</p>
+          ) : (
+            <div className="space-y-5">
+              <div className="space-y-2.5">
+                {stats.sourceData.slice(0, 5).map((s, idx) => {
+                  const maxVal = Math.max(...stats.sourceData.map(x => x.value), 1);
+                  const pct = Math.round((s.value / maxVal) * 100);
+                  return (
+                    <div key={idx} className="space-y-1">
+                      <div className="flex justify-between text-xs font-bold">
+                        <span className="lowercase">{s.name}</span>
+                        <span className="text-gray-600">${s.revenue.toLocaleString()} · {s.paid}P / {s.trial}T</span>
+                      </div>
+                      <div className="w-full bg-gray-100 h-2 border border-black/20">
+                        <div className="bg-black h-full" style={{ width: `${pct}%` }} />
+                      </div>
                     </div>
-                    <div className="w-full bg-gray-100 h-2 border border-black/20">
-                      <div className="bg-black h-full" style={{ width: `${pct}%` }} />
-                    </div>
-                  </div>
-                );
-              })
-            )}
-          </div>
+                  );
+                })}
+              </div>
+
+              <div className="overflow-x-auto border-t-2 border-black pt-4">
+                <table className="w-full text-left text-[11px] font-mono">
+                  <thead>
+                    <tr className="border-b border-black text-gray-500">
+                      <th className="pb-2">SOURCE</th>
+                      <th className="pb-2 text-right">PAID</th>
+                      <th className="pb-2 text-right">TRIAL</th>
+                      <th className="pb-2 text-right">REVENUE</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100">
+                    {stats.sourceData.map((s, idx) => (
+                      <tr key={idx}>
+                        <td className="py-1.5 font-bold lowercase">{s.name}</td>
+                        <td className="py-1.5 text-right">{s.paid}</td>
+                        <td className="py-1.5 text-right">{s.trial}</td>
+                        <td className="py-1.5 text-right font-black">${s.revenue.toLocaleString()}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
