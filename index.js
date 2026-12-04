@@ -1972,7 +1972,7 @@ Sitemap: ${url.origin}/sitemap.xml
       try {
         let fontUrls = '';
         if (env.VITE_SUPABASE_URL && env.VITE_SUPABASE_ANON_KEY) {
-          const res = await fetch(`${env.VITE_SUPABASE_URL}/rest/v1/fonts?select=id,name,created_at`, {
+          const res = await fetch(`${env.VITE_SUPABASE_URL}/rest/v1/fonts?select=id,name,created_at,updated_at`, {
             headers: {
               'apikey': env.VITE_SUPABASE_ANON_KEY,
               'Authorization': `Bearer ${env.VITE_SUPABASE_ANON_KEY}`
@@ -1985,7 +1985,8 @@ Sitemap: ${url.origin}/sitemap.xml
                 const slug = f.name 
                   ? f.name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') 
                   : f.id;
-                const date = f.created_at ? f.created_at.split('T')[0] : '2026-10-20';
+                const rawDate = f.updated_at || f.created_at;
+                const date = rawDate ? rawDate.split('T')[0] : '2026-10-20';
                 return `  <url>
     <loc>${url.origin}/font/${slug}</loc>
     <lastmod>${date}</lastmod>
@@ -2023,6 +2024,11 @@ Sitemap: ${url.origin}/sitemap.xml
     <loc>${url.origin}/faq</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>${url.origin}/affiliate</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
   </url>
 ${fontUrls}
 </urlset>`;
@@ -5894,11 +5900,44 @@ ${fontUrls}
                 }
               });
 
+              let font = null;
               if (fontRes.ok) {
                 const fontDataList = await fontRes.json();
                 if (Array.isArray(fontDataList) && fontDataList.length > 0) {
-                  const font = fontDataList[0];
+                  font = fontDataList[0];
+                }
+              }
 
+              // Fallback normalized slug lookup for font names containing hyphens, punctuation, or ampersands
+              if (!font && !isUuid) {
+                const listRes = await fetch(`${env.VITE_SUPABASE_URL}/rest/v1/fonts?select=id,name`, {
+                  headers: {
+                    'apikey': env.VITE_SUPABASE_ANON_KEY,
+                    'Authorization': `Bearer ${env.VITE_SUPABASE_ANON_KEY}`
+                  }
+                });
+                if (listRes.ok) {
+                  const allFonts = await listRes.json();
+                  const targetSlug = fontSlug.toLowerCase();
+                  const matched = Array.isArray(allFonts)
+                    ? allFonts.find(f => f.name && f.name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') === targetSlug)
+                    : null;
+                  if (matched) {
+                    const detailRes = await fetch(`${env.VITE_SUPABASE_URL}/rest/v1/fonts?id=eq.${matched.id}&select=id,name,description,preview_images,price&limit=1`, {
+                      headers: {
+                        'apikey': env.VITE_SUPABASE_ANON_KEY,
+                        'Authorization': `Bearer ${env.VITE_SUPABASE_ANON_KEY}`
+                      }
+                    });
+                    if (detailRes.ok) {
+                      const dList = await detailRes.json();
+                      if (Array.isArray(dList) && dList.length > 0) font = dList[0];
+                    }
+                  }
+                }
+              }
+
+              if (font) {
                   // 301 Permanent Redirect if accessed via raw UUID instead of clean SEO slug
                   if (isUuid && font.name) {
                     const properSlug = font.name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
@@ -5920,17 +5959,36 @@ ${fontUrls}
                   const fontCanonical = `${url.origin}/font/${fontSlug}`;
                   const primaryImg = Array.isArray(font.preview_images) && font.preview_images[0] 
                     ? (font.preview_images[0].startsWith('http') ? font.preview_images[0] : `${url.origin}/api/images/${font.preview_images[0]}`)
-                    : `${url.origin}/LOGO2.png`;
+                    : `${url.origin}/Logo.png`;
 
-                  // Replace Title & Description in static HTML before delivery
+                  // Replace Title, Description, Canonical & strip default OG/Twitter tags to prevent duplicates
                   html = html.replace(/<title>.*?<\/title>/i, `<title>${fontTitle}</title>`);
                   html = html.replace(/<meta name="description" content=".*?" \/>/i, `<meta name="description" content="${fontDesc.replace(/"/g, '&quot;')}" />`);
                   html = html.replace(/<link rel="canonical" href=".*?" \/>/i, `<link rel="canonical" href="${fontCanonical}" />`);
+                  html = html.replace(/<meta property="og:[^"]+" content=".*?" \/>\s*/gi, '');
+                  html = html.replace(/<meta name="twitter:[^"]+" content=".*?" \/>\s*/gi, '');
 
-                  // Inject Rich OpenGraph & Twitter Cards into Head
+                  const edgeProductSchema = JSON.stringify({
+                    "@context": "https://schema.org",
+                    "@type": "Product",
+                    "name": `${font.name} Typeface`,
+                    "description": fontDesc,
+                    "image": primaryImg,
+                    "brand": { "@type": "Brand", "name": "Subqi Studio" },
+                    "offers": {
+                      "@type": "Offer",
+                      "price": font.price || 25,
+                      "priceCurrency": "USD",
+                      "availability": "https://schema.org/InStock",
+                      "url": fontCanonical
+                    }
+                  });
+
+                  // Inject Rich OpenGraph, Twitter Cards & Edge Product JSON-LD into Head
                   const openGraphTags = `
     <!-- Edge SEO Injected Tags for ${font.name} -->
     <meta property="og:type" content="product" />
+    <meta property="og:site_name" content="Subqi Studio Type Foundry" />
     <meta property="og:title" content="${fontTitle.replace(/"/g, '&quot;')}" />
     <meta property="og:description" content="${fontDesc.replace(/"/g, '&quot;')}" />
     <meta property="og:url" content="${fontCanonical}" />
@@ -5939,6 +5997,7 @@ ${fontUrls}
     <meta name="twitter:title" content="${fontTitle.replace(/"/g, '&quot;')}" />
     <meta name="twitter:description" content="${fontDesc.replace(/"/g, '&quot;')}" />
     <meta name="twitter:image" content="${primaryImg}" />
+    <script type="application/ld+json" id="edge-font-product-jsonld">${edgeProductSchema}</script>
   </head>`;
                   html = html.replace('</head>', openGraphTags);
 
@@ -5951,12 +6010,25 @@ ${fontUrls}
                     status: 200,
                     headers: injectedHeaders
                   });
-                }
               }
             } catch (err) {
               // Fallback gracefully
             }
           }
+        }
+
+        // Self-Referencing Canonical for Public Non-Font Routes
+        const publicPaths = ['/fonts', '/canvas', '/license', '/faq', '/policy', '/contact', '/affiliate'];
+        if (publicPaths.includes(url.pathname)) {
+          let html = await response.text();
+          const pageCanonical = `${url.origin}${url.pathname}`;
+          html = html.replace(/<link rel="canonical" href=".*?" \/>/i, `<link rel="canonical" href="${pageCanonical}" />`);
+          html = html.replace(/<meta property="og:url" content=".*?" \/>/i, `<meta property="og:url" content="${pageCanonical}" />`);
+          const newHeaders = new Headers(response.headers);
+          newHeaders.set('Content-Type', 'text/html; charset=utf-8');
+          newHeaders.set('Cache-Control', 'public, max-age=0, must-revalidate');
+          newHeaders.set('X-Edge-Cache-Shield', 'Active');
+          return new Response(html, { status: 200, headers: newHeaders });
         }
 
         const newHeaders = new Headers(response.headers);

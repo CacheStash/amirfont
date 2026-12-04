@@ -89,29 +89,30 @@ const CartCard: React.FC<CartCardProps> = ({ fontId, fontName, prices, font_file
     enterprise_unlimited: 'UNLIMITED VIEWS'
   };
 
-  // FIXED: Logic Auto-Switch HANYA jika nominal harga (Eceran + Bundle) >= Corporate
+  // FIXED: Logic Auto-Switch HANYA jika nominal harga (Eceran + Bundle >= $250) >= Corporate
   useEffect(() => {
     if (isTrial || isCorporate || !prices) return;
 
     let currentSum = 0;
+    let qualifyingCount = 0;
     selectedUsages.forEach(u => {
       const categoryData = (prices as any)[u];
-      if (categoryData) currentSum += categoryData[selectedTiers[u]] || 0;
+      const itemPrice = categoryData ? Number(categoryData[selectedTiers[u]]) || 0 : 0;
+      currentSum += itemPrice;
+      if (itemPrice >= 250) qualifyingCount++;
     });
 
     let bundleDiscount = 0;
-    if (selectedUsages.length === 3) bundleDiscount = 0.15;
-    else if (selectedUsages.length === 4) bundleDiscount = 0.20;
-    else if (selectedUsages.length >= 5) bundleDiscount = 0.25;
+    if (qualifyingCount === 3) bundleDiscount = 0.15;
+    else if (qualifyingCount === 4) bundleDiscount = 0.20;
+    else if (qualifyingCount >= 5) bundleDiscount = 0.25;
 
     const afterBundle = currentSum * (1 - bundleDiscount);
 
-    if (prices.corporate_full_suite > 0 && afterBundle >= prices.corporate_full_suite) {
-      setIsCorporate(true);
-      setIsTrial(false);
-      setSelectedUsages([]); 
+    if (prices.corporate_full_suite > 0 && afterBundle >= prices.corporate_full_suite && !isCorporate) {
+      dispatch({ type: 'SWITCH_MODE', mode: 'corporate' });
     }
-  }, [selectedUsages, selectedTiers, prices]);
+  }, [selectedUsages, selectedTiers, prices, isTrial, isCorporate]);
 
 
 
@@ -279,36 +280,48 @@ const handleAdd = (redirect: boolean = false) => {
               </button>
 
               {[
-                { id: 'desktop', label: 'DESKTOP / PRINT' },
-                { id: 'social_web', label: 'SOCIAL MEDIA & WEB' },
-                { id: 'logo_branding', label: 'LOGO & BRANDING' },
-                { id: 'app', label: 'APP / GAME / EBOOK' },
-                { id: 'server', label: 'SERVER' },
-                { id: 'broadcast', label: 'BROADCAST' },
+                { id: 'desktop', label: 'DESKTOP / PRINT', hint: 'Print, packaging, merch & commercial artwork' },
+                { id: 'social_web', label: 'SOCIAL MEDIA & WEB', hint: 'Websites, online stores & social content' },
+                { id: 'logo_branding', label: 'LOGO & BRANDING', hint: 'Wordmarks, logos & brand identity systems' },
+                { id: 'app', label: 'APP / GAME / EBOOK', hint: 'Embedded in mobile apps, games & digital publications' },
+                { id: 'server', label: 'SERVER', hint: 'Cloud tools, SaaS & on-demand design servers' },
+                { id: 'broadcast', label: 'BROADCAST', hint: 'TV, film, streaming & video commercials' },
               ].map((u) => {
                 const isActive = selectedUsages.includes(u.id);
                 // FIXED: Opsi eceran mati jika Corporate dipilih
                 const isDisabled = isCorporate;
+                const categoryPrices = (prices as any)?.[u.id] || {};
+                const minPrice = Object.values(categoryPrices).map(v => Number(v) || 0).filter(v => v > 0).sort((a, b) => a - b)[0];
 
                 return (
                   <div key={u.id} className="space-y-2">
                     {/* UI: 1-Column Layout License Button */}
                     <button onClick={() => toggleUsage(u.id)} 
                       disabled={isDisabled} 
-                      className={`w-full flex items-center justify-between p-5 border border-black transition-all ${ isDisabled ? 'opacity-20 cursor-not-allowed' : isActive ? 'bg-black text-white' : 'bg-transparent hover:bg-black/5' }`}>
-                      <span className="text-[11px] font-black tracking-widest">{u.label}</span>
-                      <Plus size={16} className={`transition-transform duration-300 ${isActive ? 'rotate-45' : ''}`} />
+                      className={`w-full flex items-center justify-between p-5 border border-black transition-all text-left ${ isDisabled ? 'opacity-20 cursor-not-allowed' : isActive ? 'bg-black text-white' : 'bg-transparent hover:bg-black/5' }`}>
+                      <div className="flex flex-col gap-0.5 pr-4">
+                        <span className="text-[11px] font-black tracking-widest">{u.label}</span>
+                        <span className={`text-[10px] normal-case font-normal tracking-normal ${isActive ? 'text-white/70' : 'text-black/50'}`}>{u.hint}</span>
+                      </div>
+                      <div className="flex items-center gap-3 shrink-0">
+                        {minPrice ? <span className={`text-[10px] font-mono font-bold ${isActive ? 'text-white/80' : 'text-black/50'}`}>FROM ${minPrice}</span> : null}
+                        <Plus size={16} className={`transition-transform duration-300 ${isActive ? 'rotate-45' : ''}`} />
+                      </div>
                     </button>
                     
                     {/* UI: Sub-Tier berjejer horizontal di desktop, stacking di mobile */}
                     {isActive && !isCorporate && (
                       <div className="flex flex-wrap md:flex-nowrap gap-1 pl-4 border-l-2 border-black/10 animate-in fade-in slide-in-from-top-1">
-                        {tierMap[u.id].map((t: {key: string, label: string}) => (
-                          <button key={t.key} onClick={() => handleTierSelect(u.id, t.key)}
-                            className={`flex-1 min-w-[120px] md:min-w-0 py-3 px-2 border border-black text-[9px] font-black text-center transition-all ${ selectedTiers[u.id] === t.key ? 'bg-orange-600 text-white border-orange-600' : 'bg-white hover:bg-gray-50' }`}>
-                            {t.label}
-                          </button>
-                        ))}
+                        {tierMap[u.id].map((t: {key: string, label: string}) => {
+                          const tierVal = Number(categoryPrices[t.key]) || 0;
+                          return (
+                            <button key={t.key} onClick={() => handleTierSelect(u.id, t.key)}
+                              className={`flex-1 min-w-[120px] md:min-w-0 py-3 px-2 border border-black text-[9px] font-black text-center transition-all ${ selectedTiers[u.id] === t.key ? 'bg-orange-600 text-white border-orange-600' : 'bg-white hover:bg-gray-50' }`}>
+                              <span className="block">{t.label}</span>
+                              {tierVal > 0 && <span className="block text-[9px] font-mono opacity-80 mt-0.5">${tierVal}</span>}
+                            </button>
+                          );
+                        })}
                       </div>
                     )}
                   </div>

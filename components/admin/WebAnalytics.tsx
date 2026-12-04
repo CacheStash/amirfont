@@ -237,7 +237,7 @@ const WebAnalytics: React.FC = () => {
         {/* DAILY LOG TABLE */}
         <div className="border border-black bg-white p-5">
           <h3 className="font-black text-sm uppercase tracking-wider mb-4 pb-2 border-b border-gray-200">
-            Aktivitas Harian
+            Daily Activity
           </h3>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs font-mono">
@@ -252,11 +252,11 @@ const WebAnalytics: React.FC = () => {
               <tbody className="divide-y divide-gray-100">
                 {loading ? (
                   <tr>
-                    <td colSpan={4} className="py-6 text-center text-gray-400">Memuat log aktivitas...</td>
+                    <td colSpan={4} className="py-6 text-center text-gray-400">Loading activity logs...</td>
                   </tr>
                 ) : data?.dailyTrend.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="py-6 text-center text-gray-400">Tidak ada data traffic</td>
+                    <td colSpan={4} className="py-6 text-center text-gray-400">No traffic data available</td>
                   </tr>
                 ) : (
                   data?.dailyTrend.map((row, idx) => (
@@ -276,13 +276,13 @@ const WebAnalytics: React.FC = () => {
         {/* TOP COUNTRIES */}
         <div className="border border-black bg-white p-5">
           <h3 className="font-black text-sm uppercase tracking-wider mb-4 pb-2 border-b border-gray-200">
-            Top Visitor Berdasarkan Negara
+            Top Visitors by Country
           </h3>
           <div className="space-y-3">
             {loading ? (
-              <div className="py-6 text-center text-gray-400 text-xs font-mono">Memuat sebaran negara...</div>
+              <div className="py-6 text-center text-gray-400 text-xs font-mono">Loading country breakdown...</div>
             ) : data?.topCountries.length === 0 ? (
-              <div className="py-6 text-center text-gray-400 text-xs font-mono">Belum ada request tercatat</div>
+              <div className="py-6 text-center text-gray-400 text-xs font-mono">No requests recorded yet</div>
             ) : (
               data?.topCountries.map((c, idx) => {
                 const maxVal = data.topCountries[0]?.requests || 1;

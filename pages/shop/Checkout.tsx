@@ -276,6 +276,7 @@ const Checkout: React.FC = () => {
             cart_items: cart,
             paypal_breakdown: paypalBreakdown || null,
             affiliate_ref: storedRef,
+            traffic_source: localStorage.getItem('first_touch_source') || 'direct',
             coupon_code: appliedCoupon?.code || (creatorMilestone ? `CREATOR-${creatorMilestone.discountPercent}OFF` : null),
             coupon_id: appliedCoupon?.id || null,
             creator_milestone_discount: creatorMilestone ? `${creatorMilestone.discountPercent}%` : null
@@ -380,7 +381,8 @@ const Checkout: React.FC = () => {
           type: 'trial',
           metadata: { 
             order_id: orderId,
-            cart_items: cart
+            cart_items: cart,
+            traffic_source: localStorage.getItem('first_touch_source') || 'direct'
           }
         })
       });
