@@ -279,6 +279,58 @@ const handleAdd = (redirect: boolean = false) => {
                 {isTrial ? <Check size={16} /> : <Plus size={16} />}
               </button>
 
+              {/* QUICK PRESETS FOR NON-CORPORATE BUYERS */}
+              <div className="pt-2 pb-1">
+                <span className="text-[9px] font-black tracking-[0.2em] text-[#FF5C00] block mb-2">
+                  QUICK PRESETS (MOST POPULAR)
+                </span>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  {[
+                    {
+                      label: 'Solo Creator',
+                      desc: 'Desktop (1 User) + Social/Web (50K)',
+                      usages: ['desktop', 'social_web'],
+                      tiers: { desktop: 'solo', social_web: 'small_50k' }
+                    },
+                    {
+                      label: 'Small Brand',
+                      desc: 'Desktop + Logo (1–10) + Web (50K)',
+                      usages: ['desktop', 'logo_branding', 'social_web'],
+                      tiers: { desktop: 'solo', logo_branding: 'solo', social_web: 'small_50k' }
+                    },
+                    {
+                      label: 'Agency Pack',
+                      desc: 'Desktop (30) + Logo (11–50) + Web (500K)',
+                      usages: ['desktop', 'logo_branding', 'social_web'],
+                      tiers: { desktop: 'team', logo_branding: 'team', social_web: 'medium_500k' }
+                    }
+                  ].map((preset) => {
+                    const isPresetActive =
+                      !isTrial &&
+                      !isCorporate &&
+                      preset.usages.length === selectedUsages.length &&
+                      preset.usages.every((u) => selectedUsages.includes(u) && selectedTiers[u] === (preset.tiers as any)[u]);
+                    return (
+                      <button
+                        key={preset.label}
+                        type="button"
+                        onClick={() => dispatch({ type: 'APPLY_PRESET', usages: preset.usages, tiers: preset.tiers })}
+                        className={`p-3 border border-black text-left transition-all cursor-pointer ${
+                          isPresetActive
+                            ? 'bg-black text-white'
+                            : 'bg-neutral-50 text-black hover:bg-black/5'
+                        }`}
+                      >
+                        <span className="block text-[10px] font-black tracking-widest">{preset.label}</span>
+                        <span className={`block text-[10px] normal-case font-normal mt-0.5 ${isPresetActive ? 'text-white/75' : 'text-black/60'}`}>
+                          {preset.desc}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               {[
                 { id: 'desktop', label: 'DESKTOP / PRINT', hint: 'Print, packaging, merch & commercial artwork' },
                 { id: 'social_web', label: 'SOCIAL MEDIA & WEB', hint: 'Websites, online stores & social content' },
@@ -316,9 +368,9 @@ const handleAdd = (redirect: boolean = false) => {
                           const tierVal = Number(categoryPrices[t.key]) || 0;
                           return (
                             <button key={t.key} onClick={() => handleTierSelect(u.id, t.key)}
-                              className={`flex-1 min-w-[120px] md:min-w-0 py-3 px-2 border border-black text-[9px] font-black text-center transition-all ${ selectedTiers[u.id] === t.key ? 'bg-orange-600 text-white border-orange-600' : 'bg-white hover:bg-gray-50' }`}>
-                              <span className="block">{t.label}</span>
-                              {tierVal > 0 && <span className="block text-[9px] font-mono opacity-80 mt-0.5">${tierVal}</span>}
+                              className={`flex-1 min-w-[120px] md:min-w-0 py-3 px-2 border border-black flex flex-col items-center justify-center gap-1 text-[9px] font-black text-center transition-all ${ selectedTiers[u.id] === t.key ? 'bg-orange-600 text-white border-orange-600' : 'bg-white hover:bg-gray-50' }`}>
+                              <span className="block leading-tight">{t.label}</span>
+                              {tierVal > 0 && <span className="block text-[10px] font-mono opacity-85 leading-tight">${tierVal}</span>}
                             </button>
                           );
                         })}
