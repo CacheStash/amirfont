@@ -1,0 +1,280 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, Clock, Tag, Check } from 'lucide-react';
+import { supabase } from '../lib/supabase';
+import { useCart } from '../context/CartContext';
+import { getFontSlug } from '../utils/fontCache';
+
+const resolvePreviewUrl = (filename?: string) => {
+  if (!filename) return null;
+  if (filename.startsWith('http')) return filename;
+  return `/api/images/${filename}`;
+};
+
+const formatCountdown = (ms: number) => {
+  if (ms <= 0) return { days: '00', hours: '00', mins: '00', secs: '00' };
+  const totalSec = Math.floor(ms / 1000);
+  const days = String(Math.floor(totalSec / 86400)).padStart(2, '0');
+  const hours = String(Math.floor((totalSec % 86400) / 3600)).padStart(2, '0');
+  const mins = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+  const secs = String(totalSec % 60).padStart(2, '0');
+  return { days, hours, mins, secs };
+};
+
+const Sale: React.FC = () => {
+  const { openConfigurator } = useCart();
+  const [promos, setPromos] = useState<any[]>([]);
+  const [fonts, setFonts] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [now, setNow] = useState(() => Date.now());
+  const [email, setEmail] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [subscribed, setSubscribed] = useState(false);
+
+  useEffect(() => {
+    const prevTitle = document.title;
+    document.title = 'Special Offers & Typeface Deals | Subqi Studio';
+    return () => { document.title = prevTitle; };
+  }, []);
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        const [promoRes, fontRes] = await Promise.all([
+          supabase.from('promotions').select('*').eq('is_active', true),
+          supabase.from('fonts').select('*').order('created_at', { ascending: false })
+        ]);
+        if (promoRes.data) setPromos(promoRes.data);
+        if (fontRes.data) setFonts(fontRes.data);
+      } catch (err) {
+        console.error('Failed to load sale data:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadData();
+  }, []);
+
+  const activePromos = useMemo(() => {
+    return promos
+      .filter((p) => {
+        const start = new Date(p.start_date).getTime();
+        const end = new Date(p.end_date).getTime();
+        return now >= start && now <= end;
+      })
+      .sort((a, b) => (b.discount_percent || 0) - (a.discount_percent || 0));
+  }, [promos, now]);
+
+  const primaryPromo = activePromos[0] || null;
+  const countdown = primaryPromo
+    ? formatCountdown(new Date(primaryPromo.end_date).getTime() - now)
+    : null;
+
+  const discountedFonts = useMemo(() => {
+    if (activePromos.length === 0) return [];
+    return fonts
+      .map((font) => {
+        const matched = activePromos.find((p) => {
+          const ids = typeof p.font_ids === 'string' ? JSON.parse(p.font_ids) : (p.font_ids || []);
+          return p.type === 'global' || ids.includes(font.id);
+        });
+        if (!matched) return null;
+        return { font, promo: matched };
+      })
+      .filter(Boolean) as Array<{ font: any; promo: any }>;
+  }, [fonts, activePromos]);
+
+  const handleWaitlistSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = email.trim().toLowerCase();
+    if (!cleaned || !cleaned.includes('@')) return;
+    setSubmitting(true);
+    try {
+      await supabase
+        .from('fontsubscribers')
+        .upsert({ email: cleaned, source: 'sale_waitlist', status: 'active' }, { onConflict: 'email' });
+      setSubscribed(true);
+      setEmail('');
+    } catch (err) {
+      console.error('Waitlist signup failed:', err);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center uppercase font-mono font-bold tracking-[0.3em] text-xs animate-pulse">
+        LOADING_ACTIVE_DEALS...
+      </div>
+    );
+  }
+
+  return (
+    <div className="pb-24 relative z-10 text-black px-4 md:px-8 max-w-[1600px] mx-auto font-sans">
+      {primaryPromo && discountedFonts.length > 0 ? (
+        <>
+          {/* ACTIVE EVENT HERO */}
+          <section className="text-center pt-12 pb-16 border-b border-black mb-14 max-w-4xl mx-auto">
+            <span className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.25em] bg-[#FF5C00] text-black px-4 py-1.5 border border-black mb-6">
+              <Tag size={12} /> Limited-Time Foundry Event
+            </span>
+            <h1 className="text-4xl sm:text-6xl md:text-7xl font-normal uppercase tracking-tighter leading-[0.9] mb-4">
+              {primaryPromo.name}
+            </h1>
+            <p className="text-sm md:text-base text-black/60 max-w-2xl mx-auto mb-10">
+              {primaryPromo.description || `Save up to ${primaryPromo.discount_percent}% on official commercial typeface licenses.`}
+            </p>
+
+            {/* LIVE COUNTDOWN */}
+            {countdown && (
+              <div className="inline-flex flex-wrap items-center justify-center gap-4 md:gap-6 border-2 border-black bg-white px-6 py-4 font-mono">
+                <span className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-[#FF5C00]">
+                  <Clock size={14} /> Ends In
+                </span>
+                {[
+                  { val: countdown.days, label: 'Days' },
+                  { val: countdown.hours, label: 'Hrs' },
+                  { val: countdown.mins, label: 'Min' },
+                  { val: countdown.secs, label: 'Sec' }
+                ].map((unit) => (
+                  <div key={unit.label} className="text-center min-w-[46px]">
+                    <span className="block text-2xl md:text-3xl font-black leading-none">{unit.val}</span>
+                    <span className="block text-[9px] uppercase tracking-widest text-black/50 mt-1">{unit.label}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* DISCOUNTED FONTS GRID */}
+          <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {discountedFonts.map(({ font, promo }) => {
+              const slug = getFontSlug(font);
+              const imgUrl = Array.isArray(font.preview_images) && font.preview_images[0]
+                ? resolvePreviewUrl(font.preview_images[0])
+                : null;
+              const basePrice = Number(font.price) || 25;
+              const salePrice = (basePrice * (1 - (promo.discount_percent || 0) / 100)).toFixed(0);
+
+              return (
+                <div key={font.id} className="border border-black bg-white flex flex-col justify-between group">
+                  <div>
+                    <Link to={`/font/${slug}`} className="block relative aspect-[3/2] overflow-hidden bg-neutral-100 border-b border-black">
+                      {imgUrl ? (
+                        <img
+                          src={imgUrl}
+                          alt={`${font.name} specimen`}
+                          loading="lazy"
+                          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center font-black uppercase text-2xl text-black/20">
+                          {font.name}
+                        </div>
+                      )}
+                      <span className="absolute top-3 left-3 bg-[#FF5C00] text-black border border-black text-[10px] font-black uppercase tracking-widest px-3 py-1">
+                        {promo.discount_percent}% OFF
+                      </span>
+                    </Link>
+
+                    <div className="p-6">
+                      <div className="flex items-start justify-between gap-4 mb-2">
+                        <Link to={`/font/${slug}`} className="text-2xl font-normal uppercase tracking-tighter hover:text-[#FF5C00] transition-colors">
+                          {font.name}
+                        </Link>
+                        <div className="text-right shrink-0 font-mono">
+                          <span className="text-xs line-through text-black/40 mr-2">${basePrice}</span>
+                          <span className="text-lg font-black text-[#FF5C00]">${salePrice}</span>
+                        </div>
+                      </div>
+                      <p className="text-xs text-black/60 line-clamp-2">
+                        {font.description || 'Commercial desktop, web & branding typeface family.'}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="p-6 pt-0 flex gap-2">
+                    <Link
+                      to={`/font/${slug}`}
+                      className="flex-1 py-3 text-center text-[10px] font-black uppercase tracking-widest border border-black hover:bg-black hover:text-white transition-colors"
+                    >
+                      Specimen
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openConfigurator({
+                          ...font,
+                          trialFileUrl: font.trial_file_url,
+                          activeDiscount: promo.discount_percent,
+                          directCheckout: false
+                        })
+                      }
+                      className="flex-1 py-3 text-[10px] font-black uppercase tracking-widest bg-black text-white border border-black hover:bg-[#FF5C00] hover:text-black transition-colors cursor-pointer"
+                    >
+                      Select License
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </section>
+        </>
+      ) : (
+        /* NO ACTIVE PROMO FALLBACK */
+        <section className="max-w-2xl mx-auto text-center py-20">
+          <span className="text-[10px] font-black uppercase tracking-[0.3em] text-[#FF5C00] block mb-4">
+            Seasonal Releases &amp; Deals
+          </span>
+          <h1 className="text-4xl md:text-6xl font-normal uppercase tracking-tighter leading-[0.9] mb-6">
+            No Active Sale Right Now
+          </h1>
+          <p className="text-sm md:text-base text-black/60 mb-10 leading-relaxed">
+            Join our early-access list to receive private discount codes and first notice whenever a foundry sale goes live.
+          </p>
+
+          {subscribed ? (
+            <div className="inline-flex items-center gap-2 border-2 border-black bg-white px-6 py-4 text-xs font-black uppercase tracking-widest mb-10">
+              <Check size={16} className="text-[#FF5C00]" /> You are on the priority sale list.
+            </div>
+          ) : (
+            <form onSubmit={handleWaitlistSubmit} className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto mb-10">
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Enter your email address"
+                className="flex-1 border-2 border-black bg-white px-4 py-3 text-xs font-mono outline-none"
+              />
+              <button
+                type="submit"
+                disabled={submitting}
+                className="bg-black text-white px-6 py-3 text-[10px] font-black uppercase tracking-widest border-2 border-black hover:bg-[#FF5C00] hover:text-black transition-colors disabled:opacity-50 cursor-pointer"
+              >
+                {submitting ? 'Saving...' : 'Notify Me'}
+              </button>
+            </form>
+          )}
+
+          <div>
+            <Link
+              to="/fonts"
+              className="inline-flex items-center gap-3 text-xs font-black uppercase tracking-widest border-b-2 border-black pb-1 hover:text-[#FF5C00] hover:border-[#FF5C00] transition-colors"
+            >
+              Explore Full Typeface Collection <ArrowRight size={14} />
+            </Link>
+          </div>
+        </section>
+      )}
+    </div>
+  );
+};
+
+export default Sale;
