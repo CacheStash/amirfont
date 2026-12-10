@@ -37,7 +37,7 @@ const StickyPromoBar: React.FC = () => {
 
   return (
     <div
-      className="w-full bg-black text-white border-b border-black px-4 py-2 text-center relative z-50 print:hidden"
+      className="w-full bg-black/85 backdrop-blur-md text-white border-b border-black px-4 py-2 text-center relative z-50 print:hidden"
       role="region"
       aria-label="Active Store Offer"
     >
