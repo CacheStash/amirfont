@@ -6,6 +6,7 @@ import { supabase } from '../lib/supabase';
 import { User } from '@supabase/supabase-js';
 import { createMetricSyncTicket, openFontopsyWithAuth } from '../lib/fontopsySession';
 import { openCanvasWithSession } from '../lib/canvasSession';
+import StickyPromoBar from './StickyPromoBar';
 
 interface NavbarProps {
   onStateChange?: (isActive: boolean) => void;
@@ -291,6 +292,8 @@ const Navbar: React.FC<NavbarProps> = ({ onStateChange }) => {
             </div>
         </div>
       </div>
+
+      <StickyPromoBar />
 
       {/* 2. SEARCH OVERLAY */}
       <div className={`fixed inset-0 top-0 w-full h-fit bg-[#EDEBE6] z-[120] border-b border-black transition-transform duration-700 cubic-bezier(0.85, 0, 0.15, 1) ${

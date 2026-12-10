@@ -7,7 +7,6 @@ import Navbar from './components/Navbar';
 import BackToTop from './components/BackToTop';
 import Footer from './components/Footer';
 import CartCard from './components/CartCard';
-import StickyPromoBar from './components/StickyPromoBar';
 import ContextMenu from './components/ContextMenu';
 import { CartProvider, useCart } from './context/CartContext';
 import { AdminProvider } from './context/AdminContext';
@@ -283,7 +282,6 @@ const App: React.FC = () => {
             <div className="grain-orb-base orb-top-right pointer-events-none" aria-hidden="true" />
             <div className="grain-orb-base orb-bottom-left pointer-events-none" aria-hidden="true" />
 
-            <StickyPromoBar />
             <Navbar onStateChange={setIsNavActive} />
             
             <main className="flex-grow relative z-10">
