@@ -158,19 +158,44 @@ const FluidText: React.FC<{ text: string; className?: string; baseWeight?: numbe
       className={`inline-block cursor-default ${className}`}
       aria-label={text}
     >
-      {text.split('').map((char, i) => (
-        <span
-          key={i}
-          ref={(el) => { charsRef.current[i] = el }}
-          className="inline-block transition-[font-variation-settings] duration-150 ease-out will-change-[font-variation-settings]"
-          style={{ 
-            fontFamily: '"Roboto Flex", sans-serif', 
-            fontVariationSettings: `"wght" ${baseWeight}` 
-          }}
-        >
-          {char === ' ' ? '\u00A0' : char}
-        </span>
-      ))}
+      {(() => {
+        let charIdx = 0;
+        const words = text.split(' ');
+        return words.map((word, wIdx) => (
+          <React.Fragment key={wIdx}>
+            <span className="inline-block whitespace-nowrap">
+              {word.split('').map((char) => {
+                const idx = charIdx++;
+                return (
+                  <span
+                    key={idx}
+                    ref={(el) => { charsRef.current[idx] = el; }}
+                    className="inline-block transition-[font-variation-settings] duration-150 ease-out will-change-[font-variation-settings]"
+                    style={{
+                      fontFamily: '"Roboto Flex", sans-serif',
+                      fontVariationSettings: `"wght" ${baseWeight}`,
+                    }}
+                  >
+                    {char}
+                  </span>
+                );
+              })}
+            </span>
+            {wIdx < words.length - 1 && (() => {
+              const spaceIdx = charIdx++;
+              return (
+                <span
+                  key={`sp-${wIdx}`}
+                  ref={(el) => { charsRef.current[spaceIdx] = el; }}
+                  className="inline"
+                >
+                  {' '}
+                </span>
+              );
+            })()}
+          </React.Fragment>
+        ));
+      })()}
     </div>
   );
 };

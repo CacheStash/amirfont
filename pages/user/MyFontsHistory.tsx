@@ -1,14 +1,25 @@
 import React, { useEffect, useState, useReducer } from 'react';
 import { supabase } from '../../lib/supabase';
-import { Link } from 'react-router-dom';
-import { Download, Info, ShoppingBag, Loader2 } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Download, Info, ShoppingBag, Loader2, Sparkles } from 'lucide-react';
 import { downloadMachineReducer, initialDownloadMachineState } from '../../lib/machines/downloadMachine';
+import { useCart } from '../../context/CartContext';
+import { getFontSlug } from '../../utils/fontCache';
+import { TRIAL_UPGRADE_CODE, TRIAL_UPGRADE_DISCOUNT } from '../../utils/promoSchedule';
 
 
 const MyFontsHistory = () => {
   const [history, setHistory] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [downloadMachine, dispatchDownload] = useReducer(downloadMachineReducer, initialDownloadMachineState);
+  const { setPendingPromoCode } = useCart();
+  const navigate = useNavigate();
+
+  const fullOwnedFontNames = new Set(
+    history
+      .filter((h) => h.download_type !== 'trial' && h.fonts?.name)
+      .map((h) => String(h.fonts.name).toLowerCase())
+  );
 
   useEffect(() => {
     fetchHistory();
@@ -165,6 +176,20 @@ const MyFontsHistory = () => {
                   <Info size={18} />
                   <span className="text-[10px] font-black uppercase">License Details</span>
                 </Link>
+
+                {item.download_type === 'trial' && item.fonts?.name && !fullOwnedFontNames.has(String(item.fonts.name).toLowerCase()) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPendingPromoCode(TRIAL_UPGRADE_CODE);
+                      navigate(`/font/${getFontSlug({ name: item.fonts.name })}`);
+                    }}
+                    className="bg-[#FFE500] text-black py-2 px-4 border border-black hover:bg-[#FF5C00] transition-all flex items-center gap-2 cursor-pointer"
+                  >
+                    <Sparkles size={16} />
+                    <span className="text-[10px] font-black uppercase">Upgrade ({TRIAL_UPGRADE_DISCOUNT}% OFF)</span>
+                  </button>
+                )}
               </div>
             </div>
           ))}

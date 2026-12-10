@@ -36,10 +36,12 @@ const WebAnalytics: React.FC = () => {
   const [timeRange, setTimeRange] = useState<'7' | '14' | '30'>('7');
 
   useEffect(() => {
-    fetchAnalytics();
+    const controller = new AbortController();
+    fetchAnalytics(controller.signal);
+    return () => controller.abort();
   }, [timeRange]);
 
-  const fetchAnalytics = async () => {
+  const fetchAnalytics = async (signal?: AbortSignal) => {
     setLoading(true);
     setError(null);
     try {
@@ -47,10 +49,12 @@ const WebAnalytics: React.FC = () => {
       const token = session?.access_token;
 
       if (!token) {
-        throw new Error('Sesi admin tidak ditemukan. Silakan login kembali.');
+        throw new Error('Admin session not found. Please log in again.');
       }
 
       const res = await fetch(`/api/admin/analytics?days=${timeRange}`, {
+        cache: 'no-store',
+        signal,
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -143,9 +147,10 @@ const WebAnalytics: React.FC = () => {
         }
       });
     } catch (err: any) {
-      setError(err.message || 'Gagal memuat data Cloudflare Analytics');
+      if (err?.name === 'AbortError') return;
+      setError(err.message || 'Failed to load Cloudflare Analytics data');
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) setLoading(false);
     }
   };
 
@@ -170,7 +175,7 @@ const WebAnalytics: React.FC = () => {
             ))}
           </div>
           <button
-            onClick={fetchAnalytics}
+            onClick={() => fetchAnalytics()}
             disabled={loading}
             className="flex items-center gap-2 px-4 py-1.5 text-xs font-bold uppercase border border-black bg-white hover:bg-gray-50 transition-all disabled:opacity-50"
           >

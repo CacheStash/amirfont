@@ -1,21 +1,25 @@
 import React, { useState, useMemo, useEffect, useReducer } from 'react';
 import { useCart } from '../../context/CartContext';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Plus, Copy, Sparkles, Lock } from 'lucide-react';
 import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
 import { supabase } from '../../lib/supabase';
 import { User } from '@supabase/supabase-js';
 import { calculateAffiliateMilestone, getClaimedMilestones, markMilestoneClaimed } from '../../utils/affiliateMilestone';
 import { checkoutMachineReducer, initialCheckoutMachineState } from '../../lib/machines/checkoutMachine';
+import { getActiveStorePromo, matchBuiltInPromoCode, TRIAL_UPGRADE_CODE, TRIAL_UPGRADE_DISCOUNT } from '../../utils/promoSchedule';
+import { getFontSlug } from '../../utils/fontCache';
 
 const Checkout: React.FC = () => {
+  const navigate = useNavigate();
+  const activeStorePromo = useMemo(() => getActiveStorePromo(), []);
 
   const handleCopy = (text: string, label: string) => {
     navigator.clipboard.writeText(text);
     alert(`${label} COPIED TO CLIPBOARD`);
   };
 
-  const { cart, clearCart, checkExistingTrials } = useCart();
+  const { cart, clearCart, checkExistingTrials, pendingPromoCode, setPendingPromoCode } = useCart();
   const [trialConflicts, setTrialConflicts] = useState<string[]>([]);
   
   const [user, setUser] = useState<User | null>(null);
@@ -112,7 +116,7 @@ const Checkout: React.FC = () => {
         .from('fontbuyer')
         .select('full_name, address')
         .eq('id', userId)
-        .single();
+        .maybeSingle();
       
       if (data && !error) {
         setName(data.full_name || '');
@@ -189,16 +193,25 @@ const Checkout: React.FC = () => {
     return calculated > 0 ? Number(calculated.toFixed(2)) : 0;
   }, [total, appliedCoupon, creatorMilestone]);
 
-  const handleApplyCoupon = async () => {
-    if (!couponCodeInput.trim()) return;
-    setIsApplyingCoupon(true);
-    setCouponMessage(null);
-    
+  const applyCouponByCode = async (rawCode: string) => {
+    const cleanCode = rawCode.trim().toUpperCase();
+    if (!cleanCode) return;
+    dispatchMachine({ type: 'START_COUPON' });
+
     try {
+      const builtIn = matchBuiltInPromoCode(cleanCode);
+      if (builtIn) {
+        const successText = `${builtIn.label.toUpperCase()}: ${builtIn.discount_value}% OFF APPLIED`;
+        dispatchMachine({ type: 'COUPON_SUCCESS', coupon: builtIn, message: successText });
+        setCouponCodeInput(builtIn.code);
+        setPendingPromoCode(builtIn.code);
+        return;
+      }
+
       const { data: coupon, error } = await supabase
         .from('coupons')
         .select('*')
-        .ilike('code', couponCodeInput.trim())
+        .ilike('code', cleanCode)
         .eq('is_active', true)
         .single();
 
@@ -235,20 +248,30 @@ const Checkout: React.FC = () => {
         }
       }
 
-      const successText = `COUPON APPLIED: ${coupon.discount_type === 'percentage' ? coupon.discount_value + '% OFF' : '$' + coupon.discount_value + ' OFF'}`;
+      const successText = `PROMO APPLIED: ${coupon.discount_type === 'percentage' ? coupon.discount_value + '% OFF' : '$' + coupon.discount_value + ' OFF'}`;
       dispatchMachine({ type: 'COUPON_SUCCESS', coupon, message: successText });
     } catch (err: any) {
-      let msg = "INVALID COUPON CODE";
+      let msg = "INVALID PROMO CODE";
       if (err.message === "SELF_COUPON_NOT_ALLOWED") msg = "YOU CANNOT USE YOUR OWN AFFILIATE PROMO CODE";
-      else if (err.message === "COUPON_EXPIRED") msg = "THIS COUPON HAS EXPIRED OR NOT YET ACTIVE";
-      else if (err.message === "COUPON_USAGE_LIMIT_REACHED") msg = "COUPON USAGE LIMIT HAS BEEN REACHED";
+      else if (err.message === "COUPON_EXPIRED") msg = "THIS PROMO CODE HAS EXPIRED OR NOT YET ACTIVE";
+      else if (err.message === "COUPON_USAGE_LIMIT_REACHED") msg = "PROMO CODE USAGE LIMIT HAS BEEN REACHED";
       dispatchMachine({ type: 'COUPON_ERROR', message: msg });
     }
   };
 
+  const handleApplyCoupon = () => applyCouponByCode(couponCodeInput);
+
+  useEffect(() => {
+    if (total > 0 && pendingPromoCode && !appliedCoupon && !isPaid) {
+      setCouponCodeInput(pendingPromoCode);
+      applyCouponByCode(pendingPromoCode);
+    }
+  }, [total, pendingPromoCode, appliedCoupon, isPaid]);
+
   const handleRemoveCoupon = () => {
     dispatchMachine({ type: 'REMOVE_COUPON' });
     setCouponCodeInput('');
+    setPendingPromoCode(null);
   };
 
   const handlePurchaseSuccess = async (
@@ -305,8 +328,9 @@ const Checkout: React.FC = () => {
 
       dispatchMachine({ type: 'SETTLEMENT_SUCCESS', orderId: finalOrderId, items: [...cart] });
       clearCart();
+      setPendingPromoCode(null);
 
-      if (appliedCoupon) {
+      if (appliedCoupon && !appliedCoupon.isBuiltIn) {
         const { error: couponUpdateError } = await supabase.rpc('increment_coupon_usage', {
           p_coupon_id: appliedCoupon.id
         });
@@ -560,36 +584,51 @@ const Checkout: React.FC = () => {
                       </div>
                     )}
 
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="bg-black text-white px-2 py-1 text-[10px] font-black tracking-[0.2em] uppercase">
-                        BARGAIN / PROMO CODE
+                        PROMO / DISCOUNT CODE
                       </span>
-                      <span className="text-[10px] font-black italic tracking-widest opacity-70">
-                        CLAIM NEGOTIATED DEAL*
+                      <span className="text-[10px] font-bold tracking-wider opacity-80 normal-case">
+                        Applies to all commercial &amp; corporate licenses
                       </span>
                     </div>
+
+                    {!appliedCoupon && !creatorMilestone && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 p-3 bg-white border-2 border-black text-xs font-sans normal-case">
+                        <span>
+                          <strong>{activeStorePromo.title}:</strong> Save {activeStorePromo.discountPercent}% with code <code className="font-mono font-black">{activeStorePromo.code}</code>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => applyCouponByCode(activeStorePromo.code)}
+                          className="px-3 py-1 bg-black text-[#FFE500] text-[10px] font-black uppercase tracking-widest hover:bg-[#FF5C00] hover:text-black border border-black transition-colors cursor-pointer"
+                        >
+                          1-Click Apply
+                        </button>
+                      </div>
+                    )}
                     
-                    <div className="flex gap-2">
+                    <div className="flex flex-col sm:flex-row gap-2">
                       <input 
                         type="text" 
                         value={couponCodeInput}
                         onChange={(e) => setCouponCodeInput(e.target.value.toUpperCase().replace(/\s/g, ''))}
                         disabled={!!appliedCoupon || isApplyingCoupon}
-                        className="flex-1 border-2 border-black p-4 font-mono font-bold uppercase text-sm outline-none bg-white placeholder:text-black/40 disabled:bg-gray-200"
-                        placeholder="PASTE COUPON CODE HERE"
+                        className="flex-1 min-w-0 border-2 border-black p-3.5 sm:p-4 font-mono font-bold uppercase text-sm outline-none bg-white placeholder:text-black/40 disabled:bg-gray-200"
+                        placeholder="ENTER PROMO CODE"
                       />
                       {!appliedCoupon ? (
                         <button 
                           onClick={handleApplyCoupon}
                           disabled={isApplyingCoupon || !couponCodeInput.trim()}
-                          className="bg-black text-white px-6 md:px-8 font-black uppercase tracking-widest text-xs hover:bg-white hover:text-black border-2 border-black disabled:opacity-50 transition-all"
+                          className="shrink-0 bg-black text-white px-6 md:px-8 py-3.5 sm:py-0 font-black uppercase tracking-widest text-xs hover:bg-white hover:text-black border-2 border-black disabled:opacity-50 transition-all cursor-pointer"
                         >
                           {isApplyingCoupon ? 'VERIFYING...' : 'APPLY'}
                         </button>
                       ) : (
                         <button 
                           onClick={handleRemoveCoupon}
-                          className="bg-red-600 text-white px-6 md:px-8 font-black uppercase tracking-widest text-xs hover:bg-black border-2 border-black transition-all"
+                          className="shrink-0 bg-red-600 text-white px-6 md:px-8 py-3.5 sm:py-0 font-black uppercase tracking-widest text-xs hover:bg-black border-2 border-black transition-all cursor-pointer"
                         >
                           REMOVE
                         </button>
@@ -608,11 +647,11 @@ const Checkout: React.FC = () => {
                 {/* 00. MANDATORY PURCHASER INFO */}
                 {!isPaid && (
                   <div className="mb-10 p-6 border border-black bg-[#FF5C00] text-black">
-                <div className="flex items-center justify-between mb-4">
-                  <label className="block text-[10px] font-black tracking-[0.2em] italic">00. PROVIDE_PURCHASER_INFO*</label>
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                  <label className="block text-[11px] font-black tracking-[0.18em] uppercase">Purchaser &amp; License Holder Details</label>
                   {Boolean(user) && (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-black text-white text-[9px] font-black tracking-wider uppercase font-mono">
-                      <Lock size={11} className="text-[#FF5C00]" /> PROFILE_LOCKED
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-black text-white text-[9px] font-black tracking-wider uppercase font-mono shrink-0">
+                      <Lock size={11} className="text-[#FF5C00]" /> Account Verified
                     </span>
                   )}
                 </div>
@@ -704,48 +743,44 @@ const Checkout: React.FC = () => {
             {!isPaid && (
               <div className="mb-10 p-6 md:p-8 border-2 border-black bg-white space-y-6">
                 <div className="space-y-4">
-                  <h4 className="text-sm md:text-base font-black tracking-[0.2em] underline">
-                    ASSET_DELIVERY_PROTOCOL:
+                  <h4 className="text-sm md:text-base font-black tracking-[0.18em] uppercase">
+                    Instant Delivery &amp; Library Access
                   </h4>
                   
-                  <div className="space-y-4 text-xs md:text-sm font-bold leading-relaxed normal-case text-black">
+                  <div className="space-y-3 text-xs md:text-sm font-medium leading-relaxed normal-case text-black">
                     <p>
-                      For maximum reliability, digital files for <span className="bg-black text-white px-1">PAID PURCHASES</span> will now be delivered via email links through our backup Gmail server (this bypasses strict corporate spam filters that often block domain-based emails).
-                    </p>
-                    <p>
-                      <span className="italic opacity-60">Note: Trial/Demo assets are only included in email delivery if purchased in a "Mixed Cart" alongside a Paid Font.</span> 
-                      In the event of an automated delivery delay or technical error, your <span className="underline decoration-orange-500 decoration-2 font-black">USER DASHBOARD VAULT</span> remains the ultimate secure fortress to access your files 24/7.
+                      Your font files (OTF) and official commercial license certificate are unlocked for <strong className="font-black">immediate download</strong> right after payment, and stored permanently in your <strong className="underline decoration-orange-500 decoration-2 font-black">User Dashboard</strong> for 24/7 access.
                     </p>
                   </div>
                 </div>
 
                 <div className="pt-6 border-t-2 border-black border-dashed space-y-4">
-                  <h4 className="text-[10px] font-black tracking-widest opacity-40 italic uppercase">
-                    ACCOUNT_ACCESS_CREDENTIALS:
+                  <h4 className="text-[10px] font-black tracking-widest opacity-50 uppercase">
+                    Dashboard Login Details
                   </h4>
                   
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="border border-black p-4 bg-gray-50 flex justify-between items-center group">
-                      <div>
-                        <span className="text-[9px] font-black opacity-40 block mb-1 uppercase">Username</span>
-                        <span className="text-xs md:text-sm font-bold">{email || "YOUR_EMAIL"}</span>
+                      <div className="min-w-0 pr-2">
+                        <span className="text-[9px] font-black opacity-50 block mb-1 uppercase">Username</span>
+                        <span className="text-xs md:text-sm font-bold break-all">{email || "YOUR EMAIL"}</span>
                       </div>
                       <button 
                         onClick={() => handleCopy(email, "USERNAME")}
-                        className="p-2 hover:bg-black hover:text-white transition-all border border-transparent hover:border-black"
+                        className="p-2 hover:bg-black hover:text-white transition-all border border-transparent hover:border-black shrink-0"
                         title="Copy Username"
                       >
                         <Copy size={14} />
                       </button>
                     </div>
                     <div className="border border-black p-4 bg-gray-50 flex justify-between items-center group">
-                      <div>
-                        <span className="text-[9px] font-black opacity-40 block mb-1 uppercase">Access Key (Pass/Resetter)</span>
+                      <div className="min-w-0 pr-2">
+                        <span className="text-[9px] font-black opacity-50 block mb-1 uppercase">Order Access Key</span>
                         <span className="text-xs md:text-sm font-bold">{orderId}</span>
                       </div>
                       <button 
                         onClick={() => handleCopy(orderId, "ACCESS KEY")}
-                        className="p-2 hover:bg-black hover:text-white transition-all border border-transparent hover:border-black"
+                        className="p-2 hover:bg-black hover:text-white transition-all border border-transparent hover:border-black shrink-0"
                         title="Copy Access Key"
                       >
                         <Copy size={14} />
@@ -753,9 +788,8 @@ const Checkout: React.FC = () => {
                     </div>
                   </div>
 
-                  <p className="text-[10px] font-bold leading-tight normal-case opacity-70">
-                    If this is your **First Purchase**, this Order ID is your **Initial Password**. For subsequent transactions, this new code acts as an **Additional Valid Resetter**. <br />
-                    You can change your password in account settings at any time. However, your **Order ID** will remain your **Permanent Password Resetter** forever if you forget your custom password.
+                  <p className="text-[11px] font-medium leading-relaxed normal-case opacity-75">
+                    For your <strong>First Purchase</strong>, this Order ID acts as your <strong>Initial Password</strong>. You can update your password anytime in Account Settings, and keep your <strong>Order ID</strong> as a backup recovery key.
                   </p>
                 </div>
               </div>
@@ -783,6 +817,43 @@ const Checkout: React.FC = () => {
                       DOWNLOAD_{item.name.replace(/\s+/g, '_')}{Number(item.price) === 0 ? '_TRIAL' : ''}_ZIP
                     </button>
                   ))}
+
+                  {/* ZERO-GAS TRIAL-TO-COMMERCIAL UPGRADE OFFER */}
+                  {purchasedItems.length > 0 && purchasedItems.every(item => Number(item.price) === 0) && (
+                    <div className="mt-6 p-6 border-2 border-black bg-[#FFE500] text-left text-black space-y-4">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-black pb-3">
+                        <div>
+                          <span className="bg-black text-white px-2 py-0.5 text-[9px] font-black tracking-widest uppercase">
+                            PERSONAL TRIAL ONLY
+                          </span>
+                          <h5 className="text-lg font-black uppercase tracking-tight mt-1">
+                            Ready for Commercial or Client Work? Save {TRIAL_UPGRADE_DISCOUNT}%
+                          </h5>
+                        </div>
+                        <span className="font-mono text-xs font-black px-3 py-1 bg-black text-[#FFE500] w-fit">
+                          CODE: {TRIAL_UPGRADE_CODE}
+                        </span>
+                      </div>
+                      <p className="text-xs font-bold leading-relaxed normal-case font-sans">
+                        This trial build is strictly for personal testing and internal client mockups. When your client approves the design, upgrade to a full Commercial, Logo, or Brand license with <strong>{TRIAL_UPGRADE_DISCOUNT}% OFF</strong> — including full OpenType alternates and VIP Canvas Studio access.
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {purchasedItems.map((item) => (
+                          <button
+                            key={`upgrade-${item.cartId}`}
+                            type="button"
+                            onClick={() => {
+                              setPendingPromoCode(TRIAL_UPGRADE_CODE);
+                              navigate(`/font/${getFontSlug({ name: item.name, id: item.id })}`);
+                            }}
+                            className="bg-black text-white px-5 py-2.5 text-[10px] font-black uppercase tracking-widest border-2 border-black hover:bg-[#FF5C00] hover:text-black transition-colors cursor-pointer"
+                          >
+                            Upgrade {item.name} ({TRIAL_UPGRADE_DISCOUNT}% OFF) →
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
                   {/* FONT CANVAS USER VAULT PERKS */}
                   {purchasedItems.some(item => Number(item.price) > 0) && (
@@ -920,7 +991,7 @@ const Checkout: React.FC = () => {
             </div>
           </div>
           
-          <div className="mt-12 text-[10px] opacity-20 print:hidden font-bold">** END OF RECEIPT **</div>
+          <div className="mt-10 text-[10px] opacity-40 print:hidden font-bold tracking-widest uppercase">Subqi Studio — Official Order Receipt</div>
         </div>
       </div>
     </PayPalScriptProvider>

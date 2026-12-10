@@ -209,13 +209,16 @@ const FontDetail: React.FC = () => {
                   ...font, 
                   trialFileUrl: font.trial_file_url,
                   activeDiscount: discountPercent,
-                  directCheckout: true 
+                  directCheckout: false 
                 });
               }}
               className="w-full md:w-64 bg-black text-white px-8 py-5 text-xs font-bold uppercase tracking-widest border border-black hover:bg-[#FF5C00] hover:text-black transition-colors flex items-center justify-center cursor-pointer shadow-xs"
             >
               BUY LICENSE
             </button>
+            <p className="w-full md:w-64 text-[10px] font-mono text-black/70 text-center leading-snug normal-case">
+              Instant Download · Commercial License · VIP Canvas Studio Access
+            </p>
             <button 
               onClick={() => {
                 const discountPercent = activePromo ? activePromo.discount_percent : 0;
@@ -223,12 +226,13 @@ const FontDetail: React.FC = () => {
                   ...font, 
                   trialFileUrl: font.trial_file_url,
                   activeDiscount: discountPercent,
-                  initialOption: 'trial' // Mengaktifkan opsi trial/demo secara otomatis
+                  initialOption: 'trial',
+                  directCheckout: false
                 });
               }}
-              className="w-full md:w-64 bg-white text-black border border-black px-8 py-4 text-xs font-bold uppercase tracking-widest hover:bg-black hover:text-white transition-colors flex items-center justify-center cursor-pointer shadow-xs"
+              className="w-full md:w-64 bg-white text-black border border-black/40 px-8 py-3.5 text-[11px] font-bold uppercase tracking-widest hover:bg-black hover:text-white transition-colors flex items-center justify-center cursor-pointer"
             >
-              Free Trial
+              Free Trial (Personal Only)
             </button>
 
             <button 

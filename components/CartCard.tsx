@@ -1,8 +1,9 @@
 import React, { useState, useMemo, useEffect, useReducer } from 'react';
-import { Plus, Info, ArrowRight, Check, X, ShoppingCart, ArrowLeft } from 'lucide-react';
+import { Plus, Info, ArrowRight, Check, X, ShoppingCart, ChevronDown, ShieldCheck, AlertCircle, Tag } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { configuratorReducer, createInitialConfiguratorState } from '../lib/machines/configuratorMachine';
+import { getActiveStorePromo } from '../utils/promoSchedule';
 
 interface TierPrices {
   solo: number;
@@ -40,8 +41,10 @@ initialOption?: 'trial' | 'corporate';
 }
 
 const CartCard: React.FC<CartCardProps> = ({ fontId, fontName, prices, font_files, trialFileUrl, discount = 0, directCheckout = false, initialOption }) => {
-  const { addToCart, closeConfigurator } = useCart();
+  const { addToCart, closeConfigurator, setPendingPromoCode } = useCart();
   const navigate = useNavigate(); // FIXED: Inisialisasi navigasi
+  const [showEnterprise, setShowEnterprise] = useState(initialOption === 'corporate');
+  const activeStorePromo = useMemo(() => getActiveStorePromo(), []);
 
   // Explicit Deterministic State Machine
   const [machineState, dispatch] = useReducer(
@@ -253,6 +256,61 @@ const handleAdd = (redirect: boolean = false) => {
     </div>
   );
 
+  const licenseCoverage = useMemo(() => {
+    if (isTrial) {
+      return {
+        included: ['Personal evaluation & internal client mockups', 'Desktop testing in design applications'],
+        notAllowed: [
+          'Commercial products, client deliverables, or published work (choose Desktop or Small Brand)',
+          'Logos, wordmarks, or trademarked brand identities (choose Logo & Branding)',
+          'Websites, monetized YouTube/TikTok, or merchandise (choose Social Media & Web)',
+        ],
+      };
+    }
+    if (isCorporate) {
+      return {
+        included: [
+          'Unlimited desktop seats, web/social views, and worldwide commercial distribution',
+          'Full Logo & Branding, App/Game/eBook, Server, and Broadcast rights included',
+          'VIP access to Subqi Canvas Studio & full OpenType alternates',
+        ],
+        notAllowed: [],
+      };
+    }
+    const inc: string[] = [];
+    const excl: string[] = [];
+    if (selectedUsages.includes('desktop')) {
+      inc.push('Print, packaging, commercial artwork & static graphics');
+    } else {
+      excl.push('Desktop installation & print/packaging production (add Desktop / Print)');
+    }
+    if (selectedUsages.includes('logo_branding')) {
+      inc.push('Brand logos, wordmarks & commercial identity systems');
+    } else {
+      excl.push('Company logos, brand wordmarks & trademarked identities (add Logo & Branding)');
+    }
+    if (selectedUsages.includes('social_web')) {
+      inc.push('Website embedding (@font-face) & monetized social/video channels');
+    } else {
+      excl.push('Websites, online stores & monetized social media channels (add Social Media & Web)');
+    }
+    if (selectedUsages.includes('app')) {
+      inc.push('Embedding inside mobile apps, games & digital publications');
+    } else {
+      excl.push('Mobile apps, video games & embedded eBooks (add App / Game / eBook)');
+    }
+    if (selectedUsages.includes('server')) {
+      inc.push('Cloud SaaS & on-demand design server rendering');
+    }
+    if (selectedUsages.includes('broadcast')) {
+      inc.push('TV, film, streaming & video broadcast commercials');
+    }
+    if (inc.length > 0) {
+      inc.push('Instant download + Official License Certificate + VIP Canvas Studio access');
+    }
+    return { included: inc, notAllowed: excl };
+  }, [isTrial, isCorporate, selectedUsages]);
+
   return (
     <div className="w-[95vw] max-w-[850px] bg-white border-x border-black relative font-sans text-black overflow-hidden uppercase shadow-2xl">
       <div className="absolute top-0 left-0 w-full z-20"><TicketEdges /></div>
@@ -261,114 +319,147 @@ const handleAdd = (redirect: boolean = false) => {
         <X size={20} />
       </button>
 
-      <div className="p-6 md:p-12 pt-14 pb-14">
-        <div className="border-b border-black pb-8 mb-10 text-left">
-          <span className="text-[10px] tracking-[0.3em] font-bold text-gray-400 block mb-2">LICENSE CONFIGURATOR</span>
-          <h2 className="text-5xl md:text-7xl font-normal tracking-tighter leading-[0.8]">{fontName}</h2>
+      <div className="p-6 md:p-10 pt-12 pb-12">
+        <div className="border-b border-black pb-6 mb-7 text-left">
+          <span className="text-[10px] tracking-[0.3em] font-bold text-gray-500 block mb-1.5">
+            {isTrial ? 'FREE PERSONAL TRIAL' : 'COMMERCIAL LICENSE CONFIGURATOR'}
+          </span>
+          <h2 className="text-4xl md:text-6xl font-normal tracking-tighter leading-[0.85]">{fontName}</h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
-          {/* 02. LICENSE CATEGORIES & SPECIFIC TIERS */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
           <div className="md:col-span-12">
-            <label className="text-[10px] font-bold tracking-[0.2em] mb-6 block text-black/40 uppercase">LICENSE CATEGORIES (CAN SELECT MULTIPLE)</label>
-            <div className="flex flex-col gap-4 mb-3">
-              {/* FIXED: Tombol TRY IT FIRST di posisi paling atas & otomatis disabled jika ada paid license */}
-              <button onClick={handleTrialToggle} 
-                className={`flex items-center justify-between p-5 border border-black transition-all ${isTrial ? 'bg-black text-white' : 'bg-transparent hover:bg-black/5'}`}>
-                <span className="text-[11px] font-black tracking-widest">TRY IT FIRST (FREE DEMO VERSION)</span>
-                {isTrial ? <Check size={16} /> : <Plus size={16} />}
-              </button>
-
-              {/* QUICK PRESETS FOR NON-CORPORATE BUYERS */}
-              <div className="pt-2 pb-1">
-                <span className="text-[9px] font-black tracking-[0.2em] text-[#FF5C00] block mb-2">
-                  QUICK PRESETS (MOST POPULAR)
-                </span>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  {[
-                    {
-                      label: 'Solo Creator',
-                      desc: 'Desktop (1 User) + Social/Web (50K)',
-                      usages: ['desktop', 'social_web'],
-                      tiers: { desktop: 'solo', social_web: 'small_50k' }
-                    },
-                    {
-                      label: 'Small Brand',
-                      desc: 'Desktop + Logo (1–10) + Web (50K)',
-                      usages: ['desktop', 'logo_branding', 'social_web'],
-                      tiers: { desktop: 'solo', logo_branding: 'solo', social_web: 'small_50k' }
-                    },
-                    {
-                      label: 'Agency Pack',
-                      desc: 'Desktop (30) + Logo (11–50) + Web (500K)',
-                      usages: ['desktop', 'logo_branding', 'social_web'],
-                      tiers: { desktop: 'team', logo_branding: 'team', social_web: 'medium_500k' }
-                    }
-                  ].map((preset) => {
-                    const isPresetActive =
-                      !isTrial &&
-                      !isCorporate &&
-                      preset.usages.length === selectedUsages.length &&
-                      preset.usages.every((u) => selectedUsages.includes(u) && selectedTiers[u] === (preset.tiers as any)[u]);
-                    return (
-                      <button
-                        key={preset.label}
-                        type="button"
-                        onClick={() => dispatch({ type: 'APPLY_PRESET', usages: preset.usages, tiers: preset.tiers })}
-                        className={`p-3 border border-black text-left transition-all cursor-pointer ${
-                          isPresetActive
-                            ? 'bg-black text-white'
-                            : 'bg-neutral-50 text-black hover:bg-black/5'
-                        }`}
-                      >
-                        <span className="block text-[10px] font-black tracking-widest">{preset.label}</span>
-                        <span className={`block text-[10px] normal-case font-normal mt-0.5 ${isPresetActive ? 'text-white/75' : 'text-black/60'}`}>
-                          {preset.desc}
-                        </span>
-                      </button>
-                    );
-                  })}
+            <div className="flex flex-col gap-3.5 mb-3">
+              {/* QUICK PRESETS FOR COMMERCIAL BUYERS */}
+              {!isTrial && (
+                <div className="pb-1">
+                  <span className="text-[9px] font-black tracking-[0.2em] text-[#FF5C00] block mb-2">
+                    RECOMMENDED PACKAGES
+                  </span>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    {[
+                      {
+                        label: 'Solo Creator',
+                        desc: 'Desktop (1 User) + Social/Web (50K)',
+                        badge: null as string | null,
+                        usages: ['desktop', 'social_web'],
+                        tiers: { desktop: 'solo', social_web: 'small_50k' }
+                      },
+                      {
+                        label: 'Small Brand',
+                        desc: 'Desktop + Logo (1–10) + Web (50K)',
+                        badge: 'MOST POPULAR',
+                        usages: ['desktop', 'logo_branding', 'social_web'],
+                        tiers: { desktop: 'solo', logo_branding: 'solo', social_web: 'small_50k' }
+                      },
+                      {
+                        label: 'Agency Pack',
+                        desc: 'Desktop (30) + Logo (11–50) + Web (500K)',
+                        badge: 'BEST FOR CLIENTS',
+                        usages: ['desktop', 'logo_branding', 'social_web'],
+                        tiers: { desktop: 'team', logo_branding: 'team', social_web: 'medium_500k' }
+                      }
+                    ].map((preset) => {
+                      const presetSum = preset.usages.reduce((acc, u) => {
+                        return acc + (Number((prices as any)?.[u]?.[(preset.tiers as any)[u]]) || 0);
+                      }, 0);
+                      const isPresetActive =
+                        !isTrial &&
+                        !isCorporate &&
+                        preset.usages.length === selectedUsages.length &&
+                        preset.usages.every((u) => selectedUsages.includes(u) && selectedTiers[u] === (preset.tiers as any)[u]);
+                      return (
+                        <button
+                          key={preset.label}
+                          type="button"
+                          onClick={() => dispatch({ type: 'APPLY_PRESET', usages: preset.usages, tiers: preset.tiers })}
+                          className={`p-3.5 border-2 text-left transition-all cursor-pointer ${
+                            isPresetActive
+                              ? 'bg-black text-white border-black'
+                              : preset.badge === 'MOST POPULAR'
+                                ? 'bg-[#FFF7ED] border-[#FF5C00] text-black hover:bg-black hover:text-white'
+                                : 'bg-neutral-50 border-black text-black hover:bg-black/5'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2 mb-1">
+                            <span className="text-[11px] font-black tracking-wider">{preset.label}</span>
+                            {presetSum > 0 && (
+                              <span className={`text-xs font-mono font-black ${isPresetActive ? 'text-[#FFE500]' : 'text-[#FF5C00]'}`}>
+                                ${presetSum}
+                              </span>
+                            )}
+                          </div>
+                          {preset.badge && (
+                            <span className={`inline-block text-[8px] font-black tracking-widest px-1.5 py-0.5 mb-1.5 ${
+                              isPresetActive ? 'bg-[#FF5C00] text-black' : 'bg-black text-[#FFE500]'
+                            }`}>
+                              {preset.badge}
+                            </span>
+                          )}
+                          <span className={`block text-[10px] normal-case font-medium leading-snug ${isPresetActive ? 'text-white/80' : 'text-black/70'}`}>
+                            {preset.desc}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
+              )}
+
+              {isTrial && (
+                <button
+                  type="button"
+                  onClick={handleTrialToggle}
+                  className="flex items-center justify-between p-4 border-2 border-black bg-black text-white transition-all cursor-pointer"
+                >
+                  <span className="text-[11px] font-black tracking-widest">PERSONAL DEMO SELECTED — CLICK TO SWITCH TO COMMERCIAL</span>
+                  <Check size={16} />
+                </button>
+              )}
+
+              <label className="text-[10px] font-bold tracking-[0.2em] pt-1 block text-black/50 uppercase">
+                CUSTOMIZE LICENSE CATEGORIES
+              </label>
 
               {[
-                { id: 'desktop', label: 'DESKTOP / PRINT', hint: 'Print, packaging, merch & commercial artwork' },
-                { id: 'social_web', label: 'SOCIAL MEDIA & WEB', hint: 'Websites, online stores & social content' },
-                { id: 'logo_branding', label: 'LOGO & BRANDING', hint: 'Wordmarks, logos & brand identity systems' },
-                { id: 'app', label: 'APP / GAME / EBOOK', hint: 'Embedded in mobile apps, games & digital publications' },
-                { id: 'server', label: 'SERVER', hint: 'Cloud tools, SaaS & on-demand design servers' },
-                { id: 'broadcast', label: 'BROADCAST', hint: 'TV, film, streaming & video commercials' },
+                { id: 'desktop', label: 'DESKTOP / PRINT', hint: 'Print, packaging, merch & commercial artwork', popular: false },
+                { id: 'social_web', label: 'SOCIAL MEDIA & WEB', hint: 'Websites, online stores & monetized social channels', popular: false },
+                { id: 'logo_branding', label: 'LOGO & BRANDING', hint: 'Wordmarks, client logos & brand identity systems', popular: true },
               ].map((u) => {
                 const isActive = selectedUsages.includes(u.id);
-                // FIXED: Opsi eceran mati jika Corporate dipilih
                 const isDisabled = isCorporate;
                 const categoryPrices = (prices as any)?.[u.id] || {};
                 const minPrice = Object.values(categoryPrices).map(v => Number(v) || 0).filter(v => v > 0).sort((a, b) => a - b)[0];
 
                 return (
                   <div key={u.id} className="space-y-2">
-                    {/* UI: 1-Column Layout License Button */}
                     <button onClick={() => toggleUsage(u.id)} 
                       disabled={isDisabled} 
-                      className={`w-full flex items-center justify-between p-5 border border-black transition-all text-left ${ isDisabled ? 'opacity-20 cursor-not-allowed' : isActive ? 'bg-black text-white' : 'bg-transparent hover:bg-black/5' }`}>
+                      className={`w-full flex items-center justify-between p-4 border border-black transition-all text-left cursor-pointer ${ isDisabled ? 'opacity-20 cursor-not-allowed' : isActive ? 'bg-black text-white' : 'bg-transparent hover:bg-black/5' }`}>
                       <div className="flex flex-col gap-0.5 pr-4">
-                        <span className="text-[11px] font-black tracking-widest">{u.label}</span>
-                        <span className={`text-[10px] normal-case font-normal tracking-normal ${isActive ? 'text-white/70' : 'text-black/50'}`}>{u.hint}</span>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-[11px] font-black tracking-widest">{u.label}</span>
+                          {u.popular && (
+                            <span className={`text-[8px] font-black tracking-widest px-1.5 py-0.5 ${isActive ? 'bg-[#FF5C00] text-black' : 'bg-black text-[#FFE500]'}`}>
+                              MOST POPULAR
+                            </span>
+                          )}
+                        </div>
+                        <span className={`text-[10px] normal-case font-normal tracking-normal ${isActive ? 'text-white/75' : 'text-black/60'}`}>{u.hint}</span>
                       </div>
                       <div className="flex items-center gap-3 shrink-0">
-                        {minPrice ? <span className={`text-[10px] font-mono font-bold ${isActive ? 'text-white/80' : 'text-black/50'}`}>FROM ${minPrice}</span> : null}
+                        {minPrice ? <span className={`text-[10px] font-mono font-bold ${isActive ? 'text-white/85' : 'text-black/60'}`}>FROM ${minPrice}</span> : null}
                         <Plus size={16} className={`transition-transform duration-300 ${isActive ? 'rotate-45' : ''}`} />
                       </div>
                     </button>
                     
-                    {/* UI: Sub-Tier berjejer horizontal di desktop, stacking di mobile */}
                     {isActive && !isCorporate && (
-                      <div className="flex flex-wrap md:flex-nowrap gap-1 pl-4 border-l-2 border-black/10 animate-in fade-in slide-in-from-top-1">
+                      <div className="flex flex-wrap md:flex-nowrap gap-1 pl-4 border-l-2 border-black/15 animate-in fade-in slide-in-from-top-1">
                         {tierMap[u.id].map((t: {key: string, label: string}) => {
                           const tierVal = Number(categoryPrices[t.key]) || 0;
                           return (
                             <button key={t.key} onClick={() => handleTierSelect(u.id, t.key)}
-                              className={`flex-1 min-w-[120px] md:min-w-0 py-3 px-2 border border-black flex flex-col items-center justify-center gap-1 text-[9px] font-black text-center transition-all ${ selectedTiers[u.id] === t.key ? 'bg-orange-600 text-white border-orange-600' : 'bg-white hover:bg-gray-50' }`}>
+                              className={`flex-1 min-w-[120px] md:min-w-0 py-3 px-2 border border-black flex flex-col items-center justify-center gap-1 text-[9px] font-black text-center transition-all cursor-pointer ${ selectedTiers[u.id] === t.key ? 'bg-orange-600 text-white border-orange-600' : 'bg-white hover:bg-gray-50' }`}>
                               <span className="block leading-tight">{t.label}</span>
                               {tierVal > 0 && <span className="block text-[10px] font-mono opacity-85 leading-tight">${tierVal}</span>}
                             </button>
@@ -379,13 +470,130 @@ const handleAdd = (redirect: boolean = false) => {
                   </div>
                 );
               })}
-              
-              {/* CORPORATE BUTTON: Mematikan opsi eceran jika dipilih */}
-              <button onClick={handleCorporateToggle} 
-                className={`flex items-center justify-between p-5 border border-black transition-all mt-4 ${isCorporate ? 'bg-black text-white' : 'bg-transparent hover:bg-black/5'}`}>
-                <span className="text-[11px] font-black tracking-widest text-orange-600">CORPORATE (ALL-IN-ONE PACKAGE)</span>
-                {isCorporate ? <Check size={16} /> : <Plus size={16} />}
-              </button>
+
+              {/* COLLAPSIBLE ENTERPRISE & SPECIALTY LICENSES */}
+              <div className="pt-1">
+                <button
+                  type="button"
+                  onClick={() => setShowEnterprise((prev) => !prev)}
+                  className="w-full py-3 px-4 border border-black bg-neutral-100 hover:bg-black hover:text-white transition-colors flex items-center justify-between text-[10px] font-black tracking-widest cursor-pointer"
+                >
+                  <span>MORE LICENSES (APP, SERVER, BROADCAST &amp; CORPORATE)</span>
+                  <ChevronDown size={15} className={`transition-transform duration-200 ${showEnterprise ? 'rotate-180' : ''}`} />
+                </button>
+
+                {(showEnterprise || isCorporate || selectedUsages.some((u) => ['app', 'server', 'broadcast'].includes(u))) && (
+                  <div className="pt-3 space-y-3">
+                    {[
+                      { id: 'app', label: 'APP / GAME / EBOOK', hint: 'Embedded in mobile apps, games & digital publications' },
+                      { id: 'server', label: 'SERVER', hint: 'Cloud tools, SaaS & on-demand design servers' },
+                      { id: 'broadcast', label: 'BROADCAST', hint: 'TV, film, streaming & video commercials' },
+                    ].map((u) => {
+                      const isActive = selectedUsages.includes(u.id);
+                      const isDisabled = isCorporate;
+                      const categoryPrices = (prices as any)?.[u.id] || {};
+                      const minPrice = Object.values(categoryPrices).map(v => Number(v) || 0).filter(v => v > 0).sort((a, b) => a - b)[0];
+
+                      return (
+                        <div key={u.id} className="space-y-2">
+                          <button onClick={() => toggleUsage(u.id)} 
+                            disabled={isDisabled} 
+                            className={`w-full flex items-center justify-between p-4 border border-black transition-all text-left cursor-pointer ${ isDisabled ? 'opacity-20 cursor-not-allowed' : isActive ? 'bg-black text-white' : 'bg-transparent hover:bg-black/5' }`}>
+                            <div className="flex flex-col gap-0.5 pr-4">
+                              <span className="text-[11px] font-black tracking-widest">{u.label}</span>
+                              <span className={`text-[10px] normal-case font-normal tracking-normal ${isActive ? 'text-white/75' : 'text-black/60'}`}>{u.hint}</span>
+                            </div>
+                            <div className="flex items-center gap-3 shrink-0">
+                              {minPrice ? <span className={`text-[10px] font-mono font-bold ${isActive ? 'text-white/85' : 'text-black/60'}`}>FROM ${minPrice}</span> : null}
+                              <Plus size={16} className={`transition-transform duration-300 ${isActive ? 'rotate-45' : ''}`} />
+                            </div>
+                          </button>
+                          
+                          {isActive && !isCorporate && (
+                            <div className="flex flex-wrap md:flex-nowrap gap-1 pl-4 border-l-2 border-black/15 animate-in fade-in slide-in-from-top-1">
+                              {tierMap[u.id].map((t: {key: string, label: string}) => {
+                                const tierVal = Number(categoryPrices[t.key]) || 0;
+                                return (
+                                  <button key={t.key} onClick={() => handleTierSelect(u.id, t.key)}
+                                    className={`flex-1 min-w-[120px] md:min-w-0 py-3 px-2 border border-black flex flex-col items-center justify-center gap-1 text-[9px] font-black text-center transition-all cursor-pointer ${ selectedTiers[u.id] === t.key ? 'bg-orange-600 text-white border-orange-600' : 'bg-white hover:bg-gray-50' }`}>
+                                    <span className="block leading-tight">{t.label}</span>
+                                    {tierVal > 0 && <span className="block text-[10px] font-mono opacity-85 leading-tight">${tierVal}</span>}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+
+                    <button onClick={handleCorporateToggle} 
+                      className={`w-full flex items-center justify-between p-4 border-2 border-black transition-all cursor-pointer ${isCorporate ? 'bg-black text-white' : 'bg-[#FFF7ED] hover:bg-black hover:text-white'}`}>
+                      <div className="text-left">
+                        <span className="block text-[11px] font-black tracking-widest text-[#FF5C00]">CORPORATE (ALL-IN-ONE PACKAGE)</span>
+                        <span className={`block text-[10px] normal-case font-medium mt-0.5 ${isCorporate ? 'text-white/80' : 'text-black/70'}`}>
+                          Unlimited seats, worldwide web, logos, apps, server &amp; broadcast
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-3 shrink-0">
+                        {prices?.corporate_full_suite ? <span className="text-xs font-mono font-black">${prices.corporate_full_suite}</span> : null}
+                        {isCorporate ? <Check size={16} /> : <Plus size={16} />}
+                      </div>
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* DYNAMIC SELF-QUALIFICATION COVERAGE BLOCK */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 normal-case font-sans">
+                <div className="p-4 border border-black bg-neutral-50 space-y-2">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-green-700 flex items-center gap-1.5">
+                    <ShieldCheck size={13} /> Included In Your Selection
+                  </span>
+                  <ul className="space-y-1.5 text-xs font-medium text-black/85 leading-snug">
+                    {licenseCoverage.included.map((line) => (
+                      <li key={line} className="flex items-start gap-2">
+                        <Check size={12} className="text-green-700 shrink-0 mt-0.5" />
+                        <span>{line}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {licenseCoverage.notAllowed.length > 0 && (
+                  <div className="p-4 border border-[#FF5C00] bg-[#FFF7ED] space-y-2">
+                    <span className="text-[10px] font-black uppercase tracking-wider text-[#FF5C00] flex items-center gap-1.5">
+                      <AlertCircle size={13} /> Not Covered (Upgrade Needed)
+                    </span>
+                    <ul className="space-y-1.5 text-xs font-medium text-black/80 leading-snug">
+                      {licenseCoverage.notAllowed.map((line) => (
+                        <li key={line} className="flex items-start gap-2">
+                          <X size={12} className="text-[#FF5C00] shrink-0 mt-0.5" />
+                          <span>{line}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] normal-case font-sans text-black/70 pt-1">
+                <span>
+                  Need a custom or exclusive buyout license?{' '}
+                  <Link to="/contact" onClick={closeConfigurator} className="underline font-bold text-black hover:text-[#FF5C00]">
+                    Contact us
+                  </Link>
+                </span>
+                {!isTrial && (
+                  <button
+                    type="button"
+                    onClick={() => setPendingPromoCode(activeStorePromo.code)}
+                    className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-[#FF5C00] hover:text-black transition-colors cursor-pointer"
+                  >
+                    <Tag size={11} /> Save {activeStorePromo.discountPercent}% at checkout with code {activeStorePromo.code}
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -443,22 +651,18 @@ const handleAdd = (redirect: boolean = false) => {
             
            {!isAdded ? (
               <div className="flex gap-2 w-full md:w-auto">
-                {/* FIXED: Tombol ADD TO CART hanya muncul jika directCheckout bernilai false */}
-                {!directCheckout && (
-                  <button 
-                    onClick={() => handleAdd(false)} 
-                    disabled={!isValidSelection}
-                    className="flex-1 md:w-[180px] bg-white text-black border border-black py-5 px-4 flex items-center justify-center gap-3 hover:bg-black hover:text-white transition-all group font-black text-[10px] tracking-widest uppercase disabled:opacity-20 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-black"
-                  >
-                    ADD TO CART
-                  </button>
-                )}
+                <button 
+                  onClick={() => handleAdd(false)} 
+                  disabled={!isValidSelection}
+                  className="flex-1 md:w-[175px] bg-white text-black border border-black py-5 px-4 flex items-center justify-center gap-3 hover:bg-black hover:text-white transition-all group font-black text-[10px] tracking-widest uppercase disabled:opacity-20 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  ADD TO CART
+                </button>
                 
-                {/* TOMBOL DIRECT CHECKOUT - Selalu muncul namun disabled jika tidak ada pilihan */}
                 <button 
                   onClick={() => handleAdd(true)} 
                   disabled={!isValidSelection}
-                  className={`flex-1 ${directCheckout ? 'md:w-[280px]' : 'md:w-[180px]'} bg-black text-white py-5 px-4 flex items-center justify-center gap-3 hover:bg-[#FF5C00] hover:text-black transition-all group font-bold text-[11px] tracking-widest uppercase disabled:opacity-20 disabled:cursor-not-allowed disabled:hover:bg-black disabled:hover:text-white cursor-pointer shadow-xs`}
+                  className="flex-1 md:w-[185px] bg-black text-white py-5 px-4 flex items-center justify-center gap-3 hover:bg-[#FF5C00] hover:text-black transition-all group font-bold text-[11px] tracking-widest uppercase disabled:opacity-20 disabled:cursor-not-allowed cursor-pointer shadow-xs"
                 >
                   CHECKOUT
                   <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
