@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Plus, X, Loader2, Search, Send, Calculator, MailCheck, UserCheck } from 'lucide-react';
+import { Plus, X, Loader2, Search, Send, Calculator, MailCheck, UserCheck, Sparkles, Clock } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { getActiveStorePromo, getNextUpcomingPromo, getUpcomingAnnualSchedule } from '../../utils/promoSchedule';
 
 interface PromotionsManagerProps {
   onNavigateTab?: (tab: string) => void;
@@ -423,7 +424,114 @@ const PromotionsManager: React.FC<PromotionsManagerProps> = ({ onNavigateTab }) 
 
       {/* TAB 1: PROMO LIST (STORE CAMPAIGNS) */}
       {activeTab === 'campaigns' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="space-y-8">
+          {/* AUTO-SCHEDULE PROMO ENGINE MONITOR */}
+          {(() => {
+            const activeAuto = getActiveStorePromo();
+            const nextAuto = getNextUpcomingPromo();
+            const upcomingList = getUpcomingAnnualSchedule();
+            return (
+              <div className="border-2 border-black bg-white p-6 space-y-6">
+                <div className="border-b-2 border-black pb-4">
+                  <span className="text-[11px] font-black uppercase tracking-widest text-[#FF5C00] flex items-center gap-1.5">
+                    <Sparkles size={13} /> Auto-Schedule Global Promo Engine (Live)
+                  </span>
+                  <p className="text-xs text-gray-700 mt-1">
+                    100% deterministic global calendar (New Year, Ramadan, Eid al-Fitr, St. Patrick&apos;s, Earth Day, Halloween, Black Friday/Cyber Monday, Christmas). Adjacent events (&le; 3 days) auto-merge; gaps default to 15% OFF.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="p-4 border-2 border-black bg-[#FFE500]">
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                      <span className="text-[10px] font-black uppercase tracking-widest bg-black text-white px-2 py-0.5">
+                        ACTIVE NOW ON STOREFRONT
+                      </span>
+                      <span className="text-xs font-mono font-black">
+                        {activeAuto.discountPercent}% OFF
+                      </span>
+                    </div>
+                    <h4 className="text-xl font-black uppercase">{activeAuto.title}</h4>
+                    <div className="mt-2 flex flex-wrap items-center gap-3 text-xs font-bold">
+                      <span>Code: <strong className="font-mono">{activeAuto.code}</strong></span>
+                      <span>· {activeAuto.endsLabel}</span>
+                      <span className="text-[10px] uppercase px-1.5 py-0.5 bg-white border border-black">
+                        {activeAuto.isDefaultFallback ? 'Default 15% Gap Offer' : activeAuto.isMerged ? 'Auto-Merged Event' : 'Scheduled Event'}
+                      </span>
+                    </div>
+                  </div>
+
+                  {nextAuto && (
+                    <div className="p-4 border-2 border-black bg-neutral-50">
+                      <div className="flex items-center justify-between gap-2 mb-2">
+                        <span className="text-[10px] font-black uppercase tracking-widest text-[#FF5C00] flex items-center gap-1">
+                          <Clock size={11} /> NEXT SCHEDULED EVENT
+                        </span>
+                        <span className="text-[10px] font-mono font-black px-2 py-0.5 border border-black bg-white">
+                          In {nextAuto.daysUntil} day{nextAuto.daysUntil === 1 ? '' : 's'}
+                        </span>
+                      </div>
+                      <h4 className="text-xl font-black uppercase">{nextAuto.title}</h4>
+                      <div className="mt-2 flex flex-wrap items-center gap-3 text-xs font-medium text-gray-800">
+                        <span>Code: <strong className="font-mono font-black">{nextAuto.code}</strong></span>
+                        <span>· <strong>{nextAuto.discountPercent}% OFF</strong></span>
+                        <span>· {nextAuto.start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – {nextAuto.end.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div>
+                  <span className="text-[10px] font-black uppercase tracking-widest text-gray-600 block mb-2.5">
+                    Upcoming 12-Month Global Calendar ({upcomingList.length} Events)
+                  </span>
+                  <div className="overflow-x-auto border-2 border-black">
+                    <table className="w-full text-left text-xs">
+                      <thead>
+                        <tr className="bg-black text-white text-[10px] uppercase tracking-wider">
+                          <th className="p-2.5">Event Title</th>
+                          <th className="p-2.5">Window</th>
+                          <th className="p-2.5">Discount</th>
+                          <th className="p-2.5">Code</th>
+                          <th className="p-2.5">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {upcomingList.map((ev) => (
+                          <tr key={ev.id} className="border-b border-black/15 last:border-0">
+                            <td className="p-2.5 font-bold">
+                              {ev.title}
+                              {ev.isMerged && (
+                                <span className="ml-2 text-[9px] font-mono uppercase px-1.5 py-0.5 bg-[#FFE500] border border-black">
+                                  Merged
+                                </span>
+                              )}
+                            </td>
+                            <td className="p-2.5 font-mono text-[11px]">
+                              {ev.start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – {ev.end.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                            </td>
+                            <td className="p-2.5 font-mono font-black text-[#FF5C00]">{ev.discountPercent}% OFF</td>
+                            <td className="p-2.5 font-mono font-black">{ev.code}</td>
+                            <td className="p-2.5">
+                              <span className={`text-[9px] font-black uppercase px-2 py-0.5 border border-black ${
+                                ev.status === 'active' ? 'bg-green-400 text-black' : 'bg-gray-100 text-gray-700'
+                              }`}>
+                                {ev.status}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
+          <div>
+            <h3 className="text-xs font-black uppercase tracking-widest text-gray-500 mb-4">Manual Override Campaigns (Supabase)</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {loading ? (
             <div className="col-span-2 p-20 text-center font-bold text-xs uppercase animate-pulse tracking-widest text-gray-400">Loading campaigns...</div>
           ) : promos.length === 0 ? (
@@ -457,6 +565,8 @@ const PromotionsManager: React.FC<PromotionsManagerProps> = ({ onNavigateTab }) 
               </div>
             ))
           )}
+            </div>
+          </div>
         </div>
       )}
 

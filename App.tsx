@@ -283,6 +283,7 @@ const App: React.FC = () => {
             <div className="grain-orb-base orb-top-right pointer-events-none" aria-hidden="true" />
             <div className="grain-orb-base orb-bottom-left pointer-events-none" aria-hidden="true" />
 
+            <StickyPromoBar />
             <Navbar onStateChange={setIsNavActive} />
             
             <main className="flex-grow relative z-10">
@@ -358,7 +359,6 @@ const App: React.FC = () => {
             <ContextMenu />
 
             {!isNavActive && <BackToTop />}
-            {!isNavActive && <StickyPromoBar />}
             {!isNavActive && (
               <Suspense fallback={null}>
                 <LicenseAssistant />

@@ -9,6 +9,7 @@ import { useCart } from '../context/CartContext'; // Pastikan path benar
 import { useNavigate } from 'react-router-dom';
 import { loadProtectedFontFace, appendMetricProjectionParam } from '../utils/secureFontLoader';
 import { setCachedFonts, setCachedPromos, getFontSlug } from '../utils/fontCache';
+import HomePromoSection from '../components/HomePromoSection';
 
 
 
@@ -772,6 +773,7 @@ const Home: React.FC = () => {
           )}
         </main>
       </div>
+      <HomePromoSection />
       {/* FULL SCREEN GALLERY MODAL */}
       {selectedImage && (
         <div 

@@ -4,6 +4,10 @@ import { Tag, Check, Copy, X } from 'lucide-react';
 import { getActiveStorePromo } from '../utils/promoSchedule';
 import { useCart } from '../context/CartContext';
 
+/**
+ * Top Announcement Bar (Subqi Brutalist Style)
+ * Placed cleanly above Navbar across storefront pages — zero overlap with BackToTop or License Guide.
+ */
 const StickyPromoBar: React.FC = () => {
   const { pathname } = useLocation();
   const { setPendingPromoCode, pendingPromoCode } = useCart();
@@ -33,55 +37,47 @@ const StickyPromoBar: React.FC = () => {
 
   return (
     <div
-      className="fixed bottom-5 right-5 z-40 max-w-[calc(100vw-2.5rem)] sm:max-w-sm print:hidden"
+      className="w-full bg-black text-white border-b border-black px-4 py-2 text-center relative z-50 print:hidden"
       role="region"
       aria-label="Active Store Offer"
     >
-      <div className="bg-[#FFE500] border-2 border-black shadow-[4px_4px_0px_#000] px-3.5 py-2.5 text-black flex items-center gap-3">
-        <div className="shrink-0 w-8 h-8 bg-black text-[#FFE500] flex items-center justify-center">
-          <Tag size={14} />
-        </div>
-
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-[10px] font-black uppercase tracking-wider text-black">
-              {promo.discountPercent}% OFF · {promo.title}
-            </span>
-            <span className="text-[9px] font-mono font-bold uppercase text-black/65">
-              {promo.endsLabel}
-            </span>
-          </div>
-          <p className="text-[11px] font-sans font-bold text-black/85 leading-snug mt-0.5 truncate">
-            All fonts &amp; commercial licenses · Code <strong className="font-mono">{promo.code}</strong>
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={handleApplyAndCopy}
-          className="shrink-0 px-2.5 py-1.5 bg-black text-white text-[9px] font-black uppercase tracking-widest hover:bg-[#FF5C00] hover:text-black border border-black transition-colors flex items-center gap-1 cursor-pointer"
-          title="Copy code and auto-apply at checkout"
-        >
-          {copied || isApplied ? (
-            <>
-              <Check size={11} /> {copied ? 'Applied' : 'Active'}
-            </>
-          ) : (
-            <>
-              <Copy size={11} /> Apply
-            </>
-          )}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setDismissed(true)}
-          className="shrink-0 p-1 text-black/60 hover:text-black transition-colors cursor-pointer"
-          aria-label="Dismiss offer"
-        >
-          <X size={13} />
-        </button>
+      <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 pr-6 text-[11px] font-sans">
+        <span className="inline-flex items-center gap-1.5 font-black uppercase tracking-wider text-[#FFE500]">
+          <Tag size={12} /> {promo.discountPercent}% OFF · {promo.title}
+        </span>
+        <span className="text-white/80 hidden sm:inline">
+          All fonts &amp; commercial/corporate licenses · {promo.endsLabel}
+        </span>
+        <span className="inline-flex items-center gap-2">
+          <code className="px-2 py-0.5 bg-white/10 border border-white/30 font-mono text-[10px] font-black tracking-wider text-[#FFE500]">
+            {promo.code}
+          </code>
+          <button
+            type="button"
+            onClick={handleApplyAndCopy}
+            className="px-2.5 py-0.5 bg-[#FFE500] text-black text-[9px] font-black uppercase tracking-widest hover:bg-[#FF5C00] transition-colors inline-flex items-center gap-1 cursor-pointer"
+          >
+            {copied || isApplied ? (
+              <>
+                <Check size={10} /> {copied ? 'Applied' : 'Active'}
+              </>
+            ) : (
+              <>
+                <Copy size={10} /> Copy &amp; Apply
+              </>
+            )}
+          </button>
+        </span>
       </div>
+
+      <button
+        type="button"
+        onClick={() => setDismissed(true)}
+        className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-white/50 hover:text-white transition-colors cursor-pointer"
+        aria-label="Dismiss announcement"
+      >
+        <X size={13} />
+      </button>
     </div>
   );
 };
