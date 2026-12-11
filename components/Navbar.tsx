@@ -259,8 +259,9 @@ const Navbar: React.FC<NavbarProps> = ({ onStateChange }) => {
             </div>
           </div>
 
-          {/* RIGHT: Search, Account, Cart, Light/Dark Toggle */}
+          {/* RIGHT: Search, Light/Dark Toggle, Cart, Account (left -> right) */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {/* 1. SEARCH */}
             <button
               type="button"
               onClick={() => {
@@ -273,7 +274,32 @@ const Navbar: React.FC<NavbarProps> = ({ onStateChange }) => {
               {isSearchOpen ? <X size={16} /> : <Search size={16} />}
             </button>
 
-            {/* ACCOUNT / LOGIN (Compact People Icon on Mobile, Text on Desktop) */}
+            {/* 2. LIGHT / DARK THEME TOGGLE */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="w-9 h-9 border border-[var(--rule)] bg-[var(--surface)] hover:border-[var(--ink)] text-[var(--ink)] flex items-center justify-center transition-colors cursor-pointer"
+              aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+            >
+              {dark ? <Sun size={15} /> : <Moon size={15} />}
+            </button>
+
+            {/* 3. CART */}
+            <Link
+              to="/cart"
+              className="relative w-9 h-9 border border-[var(--rule)] bg-[var(--surface)] hover:border-[var(--ink)] text-[var(--ink)] flex items-center justify-center transition-colors"
+              aria-label="Shopping Cart"
+            >
+              <ShoppingCart size={16} />
+              {cartCount > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 bg-[var(--accent)] text-[var(--on-accent)] text-[10px] font-mono-tech font-semibold flex items-center justify-center">
+                  {cartCount}
+                </span>
+              )}
+            </Link>
+
+            {/* 4. ACCOUNT / LOGIN (FAR RIGHT — Compact People Icon on Mobile, Text on Desktop) */}
             <div className="relative group/acc">
               {user ? (
                 <>
@@ -320,31 +346,6 @@ const Navbar: React.FC<NavbarProps> = ({ onStateChange }) => {
                 </Link>
               )}
             </div>
-
-            {/* CART */}
-            <Link
-              to="/cart"
-              className="relative w-9 h-9 border border-[var(--rule)] bg-[var(--surface)] hover:border-[var(--ink)] text-[var(--ink)] flex items-center justify-center transition-colors"
-              aria-label="Shopping Cart"
-            >
-              <ShoppingCart size={16} />
-              {cartCount > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 bg-[var(--accent)] text-[var(--on-accent)] text-[10px] font-mono-tech font-semibold flex items-center justify-center">
-                  {cartCount}
-                </span>
-              )}
-            </Link>
-
-            {/* LIGHT / DARK THEME TOGGLE (FAR RIGHT) */}
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="w-9 h-9 border border-[var(--rule)] bg-[var(--surface)] hover:border-[var(--ink)] text-[var(--ink)] flex items-center justify-center transition-colors cursor-pointer"
-              aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-              title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-            >
-              {dark ? <Sun size={15} /> : <Moon size={15} />}
-            </button>
           </div>
         </div>
       </div>

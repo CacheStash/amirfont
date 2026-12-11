@@ -111,12 +111,18 @@ export function ScrollConstellation({ dark }: { dark: boolean }) {
     let pointerX = -999
     let pointerY = -999
     let rafId = 0
+    let lastDrawAt = 0
+    let lastBoundsAt = 0
+    let cachedWhiteRect: DOMRect | null = null
+    let cachedBlueRect: DOMRect | null = null
 
     const resize = () => {
       vw = window.innerWidth
       vh = window.innerHeight
       docH = Math.max(vh * 2, document.documentElement.scrollHeight)
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const dpr = vw < 768
+        ? Math.min(window.devicePixelRatio || 1, 1.25)
+        : Math.min(window.devicePixelRatio || 1, 1.75)
       canvas.width = vw * dpr
       canvas.height = vh * dpr
       canvas.style.width = `${vw}px`
@@ -148,6 +154,17 @@ export function ScrollConstellation({ dark }: { dark: boolean }) {
     }
 
     const draw = (now: number) => {
+      // Pause while tab is hidden and throttle mobile to ~30fps to prevent GPU/battery jank
+      if (document.hidden) {
+        rafId = requestAnimationFrame(draw)
+        return
+      }
+      if (vw < 768 && now - lastDrawAt < 32) {
+        rafId = requestAnimationFrame(draw)
+        return
+      }
+      lastDrawAt = now
+
       smoothScrollY += (targetScrollY - smoothScrollY) * (prefersReduced ? 1 : 0.14)
       ctx.clearRect(0, 0, vw, vh)
 
@@ -158,9 +175,14 @@ export function ScrollConstellation({ dark }: { dark: boolean }) {
       const accentRgb = isDark ? 'rgba(92, 150, 255,' : 'rgba(0, 68, 255,'
       const sparkRgb = isDark ? 'rgba(220, 236, 255,' : 'rgba(0, 68, 255,'
 
-      // Read live vertical bounds of colored sections so constellation adapts per-element
-      const whiteRect = document.getElementById('layered')?.getBoundingClientRect()
-      const blueRect = document.getElementById('variable')?.getBoundingClientRect()
+      // Refresh section bounds at ~120ms intervals instead of every animation frame (avoids layout thrashing)
+      if (now - lastBoundsAt > 120) {
+        lastBoundsAt = now
+        cachedWhiteRect = document.getElementById('layered')?.getBoundingClientRect() || null
+        cachedBlueRect = document.getElementById('variable')?.getBoundingClientRect() || null
+      }
+      const whiteRect = cachedWhiteRect
+      const blueRect = cachedBlueRect
       const onWhiteSection = (y: number) =>
         Boolean(whiteRect && y >= whiteRect.top && y <= whiteRect.bottom)
       const inBlue = (y: number) =>

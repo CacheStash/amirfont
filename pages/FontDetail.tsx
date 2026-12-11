@@ -32,6 +32,14 @@ const FontDetail: React.FC = () => {
   const [affiliateCopied, setAffiliateCopied] = useState(false);
   const [showTryFree, setShowTryFree] = useState(false);
 
+  // Always start at the top of FontDetail on navigation (prevents mobile scroll-anchoring into #buy)
+  useEffect(() => {
+    if (!location.hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+      document.documentElement.scrollTop = 0;
+    }
+  }, [id, font?.id, location.hash]);
+
   useEffect(() => {
     if (initialCachedFont) {
       setFont(initialCachedFont);

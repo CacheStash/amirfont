@@ -98,7 +98,8 @@ const ScrollToHash = () => {
         }, 100);
       }
     } else if (!pathname.startsWith('/cart')) {
-      window.scrollTo({ top: 0, behavior: 'auto' });
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+      document.documentElement.scrollTop = 0;
     }
   }, [hash, pathname]);
   return null;
