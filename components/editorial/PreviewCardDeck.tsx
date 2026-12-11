@@ -41,25 +41,23 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
 
   const count = validUrls.length;
 
-  // Large, dramatic preview cards whose overlap scales dynamically with preview count
-  // so the full set spans 0% -> 100% of container width cleanly without cropping
+  // Large cinematic preview cards (74%–82% of full container width) that overlap cleanly
+  // across 0% -> 100% of the container so every specimen detail is bold & unmistakable
   const { cardWidthPct, slots } = useMemo(() => {
     if (count <= 1) {
       return {
-        cardWidthPct: 78,
-        slots: [{ leftPct: 11, startP: 0, endP: 0.01 }],
+        cardWidthPct: 92,
+        slots: [{ leftPct: 4, startP: 0, endP: 0.01 }],
       };
     }
     const widthPct =
       count === 2
-        ? 62
-        : count === 3
-          ? 58
-          : count <= 5
-            ? 54
-            : count <= 8
-              ? 50
-              : 46;
+        ? 82
+        : count <= 4
+          ? 78
+          : count <= 7
+            ? 74
+            : 70;
     const maxLeft = 100 - widthPct;
     const stepLeft = maxLeft / (count - 1);
     const stepP = 0.94 / (count - 1);
@@ -198,7 +196,7 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
             </div>
 
             {/* Stage: Large Uncropped Natural-Ratio Previews Overlapping Cleanly on Desktop, Sticky Stack on Mobile */}
-            <div className="relative flex flex-col gap-5 lg:block lg:flex-1 lg:min-h-[460px] lg:my-auto">
+            <div className="relative flex flex-col gap-5 lg:block lg:flex-1 lg:min-h-[540px] lg:my-auto">
               {validUrls.map((url, idx) => {
                 const slot = slots[idx];
                 const isHovered = hoveredIdx === idx;
@@ -206,7 +204,7 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
                   isDesktop && count > 1
                     ? {
                         left: `${slot.leftPct}%`,
-                        top: '50%',
+                        top: '2%',
                         width: `${cardWidthPct}%`,
                         zIndex: isHovered ? 50 : 10 + idx,
                       }
@@ -224,9 +222,7 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
                     onMouseEnter={() => setHoveredIdx(idx)}
                     onMouseLeave={() => setHoveredIdx(null)}
                     style={cardStyle}
-                    className={`group sticky lg:absolute w-full ${
-                      isDesktop && count > 1 ? 'lg:-mt-[22%]' : ''
-                    } border border-[var(--rule)] hover:border-[var(--accent)] bg-[#0f0f0e] overflow-hidden will-change-transform transition-[border-color,box-shadow] duration-300 shadow-[0_32px_80px_-24px_rgba(0,0,0,0.75)]`}
+                    className="group sticky lg:absolute w-full border border-[var(--rule)] hover:border-[var(--accent)] bg-[#0f0f0e] overflow-hidden will-change-transform transition-[border-color,box-shadow] duration-300 shadow-[0_32px_80px_-24px_rgba(0,0,0,0.75)]"
                   >
                     <div className="relative w-full bg-[#0f0f0e]">
                       <img
@@ -234,7 +230,7 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
                         alt={`${fontName} Preview ${idx + 1}`}
                         loading="lazy"
                         decoding="async"
-                        className="w-full h-auto max-h-[66vh] object-contain block mx-auto"
+                        className="w-full h-auto max-h-[75vh] object-contain block mx-auto"
                       />
                       <span className="absolute top-3 left-3 px-2.5 py-0.5 bg-black/80 backdrop-blur-sm border border-white/25 font-mono-tech text-[10px] text-white">
                         {String(idx + 1).padStart(2, '0')}
