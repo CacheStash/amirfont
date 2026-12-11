@@ -131,11 +131,15 @@ async function verifyPaypalOrderCapture(paypalOrderId, expectedTotal, env, isSan
   const orderData = await orderRes.json();
   const capture = orderData.purchase_units?.[0]?.payments?.captures?.[0];
   if (orderData.status !== 'COMPLETED' || capture?.status !== 'COMPLETED') return null;
+  if (capture.amount?.currency_code && capture.amount.currency_code !== 'USD') {
+    console.warn(`PayPal capture currency mismatch: ${capture.amount.currency_code}`);
+    return null;
+  }
 
   if (expectedTotal !== null && expectedTotal !== undefined && expectedTotal > 0) {
     const capturedVal = parseFloat(capture.amount?.value || '0');
-    if (Math.abs(capturedVal - expectedTotal) > 0.05) {
-      console.warn(`PayPal capture amount mismatch: captured=${capturedVal}, expected=${expectedTotal}`);
+    if (capturedVal + 0.50 < expectedTotal) {
+      console.warn(`PayPal capture amount underpaid: captured=${capturedVal}, expected=${expectedTotal}`);
       return null;
     }
   }
@@ -2755,26 +2759,107 @@ ${fontUrls}
         const supabaseUrl = env.SUPABASE_URL || env.VITE_SUPABASE_URL;
         const serviceRoleKey = env.SUPABASE_SERVICE_ROLE_KEY;
 
-        const items = metadata?.cart_items || [];
-        const isTrialOrder = type === 'trial' || (items.length > 0 && items.every(i => Number(i.price) === 0));
+        const items = Array.isArray(metadata?.cart_items) ? metadata.cart_items : [];
+        // STRICT TRIAL CHECK: never infer trial from client-supplied price strings
+        const isTrialOrder = url.pathname.startsWith('/api/claim-trial') || type === 'trial';
 
-        // Server-Side PayPal Capture Verification for Paid Orders
+        // Server-Side Pricing & PayPal Capture Verification for Paid Orders (Fail-Closed)
         let verifiedCapture = null;
         let isSandboxOrder = false;
+        const SERVER_SCALE_MULTS = {
+          desktop: { solo: 1, ws3: 2.5, ws10: 5, team: 9, studio: 15, enterprise: 24 },
+          web: { small_10k: 1, small_50k: 2.5, medium_250k: 5, medium_500k: 8, large_2m: 15, enterprise_unlimited: 24 },
+          social: { soc_10k: 1, soc_50k: 3, soc_250k: 6, soc_1m: 11, soc_unlimited: 20 },
+          logo_branding: { personal: 4, solo: 8, team: 15, studio: 28, enterprise: 48 },
+          app: { app_10k: 5, app_50k: 10, app_250k: 20, app_1m: 32, enterprise: 48 },
+          broadcast: { bc_100k: 6, bc_1m: 12, bc_5m: 24, enterprise: 48 },
+        };
+
         if (!isTrialOrder) {
           const paypalOrderId = metadata?.paypal_order_id;
           const isSandbox = await getPaypalSandboxMode(supabaseUrl, serviceRoleKey, env);
           isSandboxOrder = !!isSandbox;
 
-          if (paypalOrderId) {
-            verifiedCapture = await verifyPaypalOrderCapture(paypalOrderId, null, env, isSandbox);
+          // 1. Recompute authoritative server-side price from Supabase fonts table
+          let expectedServerTotal = 0;
+          const itemIds = [...new Set((items.length > 0 ? items.map(i => i.id) : [fontId || metadata?.font_id]).filter(Boolean))];
+          if (itemIds.length > 0 && serviceRoleKey) {
+            const fRes = await fetch(
+              `${supabaseUrl}/rest/v1/fonts?id=in.(${itemIds.join(',')})&select=id,price,license_prices`,
+              { headers: { 'apikey': serviceRoleKey, 'Authorization': `Bearer ${serviceRoleKey}` } }
+            );
+            const dbFonts = fRes.ok ? await fRes.json() : [];
+            const fontMap = Object.fromEntries((dbFonts || []).map(f => [String(f.id), f]));
+
+            for (const item of (items.length > 0 ? items : [{ id: itemIds[0], tier, usages, metadata }])) {
+              const dbFont = fontMap[String(item.id)];
+              if (!dbFont) continue;
+              const fullBase = Number(dbFont.license_prices?.desktop?.solo || dbFont.price || 22);
+              const isSingle = Boolean(item.metadata?.is_single_style);
+              const effBase = isSingle ? Math.max(10, Math.round(fullBase * 0.55)) : fullBase;
+              const isCorp = Boolean(item.metadata?.is_corporate) || String(item.tier || '').toUpperCase() === 'CORPORATE' || (Array.isArray(item.usages) && item.usages.includes('ALL-IN-ONE'));
+
+              if (isCorp) {
+                expectedServerTotal += Math.max(Number(dbFont.license_prices?.corporate_full_suite || 0), fullBase * 90);
+              } else if (item.metadata?.selected_scales && typeof item.metadata.selected_scales === 'object') {
+                let rowSum = 0;
+                let qualifying = 0;
+                for (const [cat, scaleKey] of Object.entries(item.metadata.selected_scales)) {
+                  if (!scaleKey || !SERVER_SCALE_MULTS[cat]) continue;
+                  const mult = SERVER_SCALE_MULTS[cat][scaleKey] || 1;
+                  const rowPrice = Math.round(effBase * mult);
+                  rowSum += rowPrice;
+                  if (rowPrice >= 250) qualifying++;
+                }
+                const bundleRate = qualifying === 3 ? 0.15 : qualifying === 4 ? 0.2 : qualifying >= 5 ? 0.25 : 0;
+                expectedServerTotal += Math.round(rowSum * (1 - bundleRate));
+              } else {
+                expectedServerTotal += effBase;
+              }
+            }
           }
 
-          const clientId = isSandbox 
-            ? (env.PAYPAL_SANDBOX_CLIENT_ID || env.PAYPAL_CLIENT_ID) 
-            : (env.PAYPAL_CLIENT_ID || env.PAYPAL_SANDBOX_CLIENT_ID);
+          // 2. Validate coupon discount cap server-side (max 50% DB coupon, 25% promo schedule, or 10% affiliate)
+          let maxAllowedDiscountPct = 0;
+          const rawCoupon = (metadata?.coupon_code || '').trim().toUpperCase();
+          if (rawCoupon && serviceRoleKey) {
+            const cRes = await fetch(
+              `${supabaseUrl}/rest/v1/coupons?code=eq.${encodeURIComponent(rawCoupon)}&is_active=eq.true&select=discount_percent,max_uses,used_count,expires_at`,
+              { headers: { 'apikey': serviceRoleKey, 'Authorization': `Bearer ${serviceRoleKey}` } }
+            );
+            const cRows = cRes.ok ? await cRes.json() : [];
+            if (cRows?.[0]) {
+              const c = cRows[0];
+              const notExpired = !c.expires_at || new Date(c.expires_at).getTime() > Date.now();
+              const hasQuota = !c.max_uses || (c.used_count || 0) < c.max_uses;
+              if (notExpired && hasQuota) {
+                maxAllowedDiscountPct = Math.min(80, Number(c.discount_percent || 0));
+              }
+            } else if (rawCoupon.startsWith('SQ') || rawCoupon.endsWith('OFF')) {
+              // Storewide scheduled promo cap (25%) or affiliate code (10%)
+              maxAllowedDiscountPct = 25;
+            } else {
+              // Check active affiliate vanity code (10% buyer discount)
+              const aRes = await fetch(
+                `${supabaseUrl}/rest/v1/affiliates?affiliate_code=ilike.${encodeURIComponent(rawCoupon)}&status=eq.active&select=id`,
+                { headers: { 'apikey': serviceRoleKey, 'Authorization': `Bearer ${serviceRoleKey}` } }
+              );
+              const aRows = aRes.ok ? await aRes.json() : [];
+              if (aRows?.[0]) maxAllowedDiscountPct = 15;
+            }
+          }
+          // Allow up to 25% storewide promo fallback if active on storefront
+          const effectiveDiscountPct = Math.max(maxAllowedDiscountPct, 25);
+          const minRequiredUsd = expectedServerTotal > 0
+            ? Math.max(1, Number((expectedServerTotal * (1 - effectiveDiscountPct / 100)).toFixed(2)))
+            : null;
 
-          if (clientId && !verifiedCapture) {
+          if (paypalOrderId) {
+            verifiedCapture = await verifyPaypalOrderCapture(paypalOrderId, minRequiredUsd, env, isSandbox);
+          }
+
+          // FAIL-CLOSED: Paid orders MUST have a verified PayPal capture
+          if (!verifiedCapture) {
             return new Response(JSON.stringify({ 
               error: "PAYMENT_NOT_VERIFIED", 
               message: "PayPal payment transaction could not be verified on the server. If your payment was captured, please contact support." 
@@ -2783,9 +2868,28 @@ ${fontUrls}
               headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' } 
             });
           }
+
+          // ANTI-REPLAY: Reject if this PayPal capture ID was already recorded
+          const replayRes = await fetch(
+            `${supabaseUrl}/rest/v1/font_history?transaction_id=eq.${encodeURIComponent(verifiedCapture.id)}&select=id&limit=1`,
+            { headers: { 'apikey': serviceRoleKey, 'Authorization': `Bearer ${serviceRoleKey}` } }
+          );
+          const replayRows = replayRes.ok ? await replayRes.json() : [];
+          if (Array.isArray(replayRows) && replayRows.length > 0) {
+            return new Response(JSON.stringify({
+              error: "PAYPAL_ORDER_ALREADY_USED",
+              message: "This PayPal transaction has already been processed."
+            }), {
+              status: 409,
+              headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
+            });
+          }
         }
 
-        const transactionId = metadata?.order_id || (verifiedCapture?.id ? verifiedCapture.id : `TX-${Math.random().toString(36).substr(2, 9).toUpperCase()}`);
+        // Server-generated transaction ID only (never trust client metadata.order_id for paid orders)
+        const transactionId = !isTrialOrder && verifiedCapture?.id
+          ? verifiedCapture.id
+          : `TRIAL-${crypto.randomUUID().slice(0, 10).toUpperCase()}`;
 
         // 1. Cari/Update User (Logic Resetter)
         const userCheckRes = await fetch(`${supabaseUrl}/rest/v1/fontbuyer?email=eq.${email}&select=id`, {
@@ -2871,7 +2975,7 @@ ${fontUrls}
           historyEntries = items.map(item => ({
             user_id: targetUserId,
             font_id: item.id, 
-            download_type: item.price === 0 ? 'trial' : 'full',
+            download_type: isTrialOrder ? 'trial' : 'full',
             transaction_id: transactionId,
             tier: (item.tier || 'SOLO').toUpperCase(), // Menyimpan key: SOLO, SMALL_50K, PERSONAL, dsb.
             usages: item.usages || ['desktop'],
@@ -5381,46 +5485,59 @@ ${fontUrls}
         let buyerName = 'N/A';
         let buyerAddress = 'N/A';
 
-        // 1a. VERIFIKASI VIA TOKEN (Untuk User yang sedang Login)
+        let isAdminUser = false;
+        let authorizedFontIds = null;
+
+        // 1a. VERIFIKASI VIA TOKEN (Untuk User yang sedang Login - Wajib Cek Kepemilikan Order!)
         if (authHeader) {
           const userRes = await fetch(`${supabaseUrl}/auth/v1/user`, {
             headers: { 'Authorization': authHeader, 'apikey': supabaseKey }
           });
           const userData = userRes.ok ? await userRes.json() : null;
           if (userData) {
-            isAuthorized = true;
+            isAdminUser = await isUserAdmin(userData.email, env);
             buyerEmail = userData.email;
-            
-            // Jika ada order ID, ambil data pembeli asli untuk LICENSE.txt (agar admin download menghasilkan lisensi pembeli asli)
-            if (transactionId && serviceRoleKey) {
-              const hRes = await fetch(
-                `${supabaseUrl}/rest/v1/font_history?transaction_id=eq.${encodeURIComponent(transactionId)}&select=user_id`,
-                { headers: { 'apikey': serviceRoleKey, 'Authorization': `Bearer ${serviceRoleKey}` } }
-              );
-              const hRows = await hRes.json();
-              if (hRows?.[0]?.user_id) {
-                const bRes = await fetch(
-                  `${supabaseUrl}/rest/v1/fontbuyer?id=eq.${hRows[0].user_id}&select=email,full_name,address`,
+
+            if (isAdminUser) {
+              isAuthorized = true;
+              // Admin dapat mengunduh order pembeli asli untuk dukungan pelanggan
+              if (transactionId && serviceRoleKey) {
+                const hRes = await fetch(
+                  `${supabaseUrl}/rest/v1/font_history?transaction_id=eq.${encodeURIComponent(transactionId)}&select=user_id`,
                   { headers: { 'apikey': serviceRoleKey, 'Authorization': `Bearer ${serviceRoleKey}` } }
                 );
-                const bRows = await bRes.json();
-                if (bRows?.[0]) {
-                  buyerEmail = bRows[0].email || buyerEmail;
-                  buyerName = bRows[0].full_name || buyerName;
-                  buyerAddress = bRows[0].address || buyerAddress;
+                const hRows = hRes.ok ? await hRes.json() : [];
+                if (hRows?.[0]?.user_id) {
+                  const bRes = await fetch(
+                    `${supabaseUrl}/rest/v1/fontbuyer?id=eq.${hRows[0].user_id}&select=email,full_name,address`,
+                    { headers: { 'apikey': serviceRoleKey, 'Authorization': `Bearer ${serviceRoleKey}` } }
+                  );
+                  const bRows = bRes.ok ? await bRes.json() : [];
+                  if (bRows?.[0]) {
+                    buyerEmail = bRows[0].email || buyerEmail;
+                    buyerName = bRows[0].full_name || buyerName;
+                    buyerAddress = bRows[0].address || buyerAddress;
+                  }
                 }
               }
-            }
-
-            if (buyerName === 'N/A') {
-              // Ambil data profil user yang login untuk LICENSE.txt
-              const profRes = await fetch(`${supabaseUrl}/rest/v1/fontbuyer?id=eq.${userData.id}&select=full_name,address`, {
-                headers: { 'apikey': serviceRoleKey, 'Authorization': `Bearer ${serviceRoleKey}` }
-              });
-              const profData = await profRes.json();
-              if (profData?.[0]) {
-                buyerName = profData[0].full_name || 'N/A';
-                buyerAddress = profData[0].address || 'N/A';
+            } else if (transactionId && serviceRoleKey) {
+              // Non-admin WAJIB memiliki order tersebut di font_history milik user_id sendiri
+              const hRes = await fetch(
+                `${supabaseUrl}/rest/v1/font_history?transaction_id=eq.${encodeURIComponent(transactionId)}&user_id=eq.${encodeURIComponent(userData.id)}&select=id,font_id,download_type`,
+                { headers: { 'apikey': serviceRoleKey, 'Authorization': `Bearer ${serviceRoleKey}` } }
+              );
+              const hRows = hRes.ok ? await hRes.json() : [];
+              if (Array.isArray(hRows) && hRows.length > 0) {
+                isAuthorized = true;
+                authorizedFontIds = new Set(hRows.map(r => String(r.font_id)));
+                const profRes = await fetch(`${supabaseUrl}/rest/v1/fontbuyer?id=eq.${userData.id}&select=full_name,address`, {
+                  headers: { 'apikey': serviceRoleKey, 'Authorization': `Bearer ${serviceRoleKey}` }
+                });
+                const profData = profRes.ok ? await profRes.json() : [];
+                if (profData?.[0]) {
+                  buyerName = profData[0].full_name || 'N/A';
+                  buyerAddress = profData[0].address || 'N/A';
+                }
               }
             }
           }
@@ -5432,7 +5549,7 @@ ${fontUrls}
         // Aturan Keamanan: Maksimal 7 Hari ATAU Maksimal 7 Kali Download (mana saja yang lebih dulu)
         if (!isAuthorized && email && transactionId && serviceRoleKey) {
           const checkRes = await fetch(
-            `${supabaseUrl}/rest/v1/font_history?transaction_id=eq.${encodeURIComponent(transactionId)}&select=id,user_id,download_date,metadata`,
+            `${supabaseUrl}/rest/v1/font_history?transaction_id=eq.${encodeURIComponent(transactionId)}&select=id,user_id,font_id,download_date,metadata`,
             { headers: { 'apikey': serviceRoleKey, 'Authorization': `Bearer ${serviceRoleKey}` } }
           );
           const historyRows = checkRes.ok ? await checkRes.json() : [];
@@ -5443,12 +5560,13 @@ ${fontUrls}
           if (Array.isArray(historyRows) && historyRows.length > 0 && historyRows[0].user_id) {
             const histRow = historyRows[0];
             const targetUserId = histRow.user_id;
+            authorizedFontIds = new Set(historyRows.map(r => String(r.font_id)));
 
-            // 1. Cek Batas Waktu: Maksimal 7 Hari
-            const purchaseTime = new Date(histRow.download_date).getTime();
+            // 1. Cek Batas Waktu: Maksimal 7 Hari (null/invalid date dianggap expired)
+            const purchaseTime = histRow.download_date ? new Date(histRow.download_date).getTime() : NaN;
             const now = Date.now();
             const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
-            const isExpired = !isNaN(purchaseTime) && (now - purchaseTime) > SEVEN_DAYS_MS;
+            const isExpired = isNaN(purchaseTime) || (now - purchaseTime) > SEVEN_DAYS_MS;
 
             // 2. Cek Batas Frekuensi: Maksimal 7 Kali Download via Email Link
             const currentMeta = (histRow.metadata && typeof histRow.metadata === 'object') ? histRow.metadata : {};
@@ -5599,8 +5717,8 @@ ${fontUrls}
             }
           }
 
-          // 2. Strategi Cadangan: Cari font langsung dari tabel fonts berdasarkan file / nama
-          if (!targetFont && fontFile) {
+          // 2. Strategi Cadangan: Hanya diizinkan untuk Admin atau Trial (mencegah unduh font lain via nama file)
+          if (!targetFont && fontFile && (isAdminUser || (injectedType || '').toLowerCase() === 'trial')) {
             const fontLookupRes = await fetch(
               `${supabaseUrl}/rest/v1/fonts?or=(font_files.cs.{${fontFile}},trial_file_url.ilike.${fontFile},name.ilike.${cleanFontName.replace(/\.[^/.]+$/, '')})&select=id,name,font_files,trial_file_url`,
               { headers: { 'apikey': serviceRoleKey, 'Authorization': `Bearer ${serviceRoleKey}` } }
@@ -5620,6 +5738,20 @@ ${fontUrls}
             }
           }
         } catch (e) { console.log("DB_LOOKUP_ERROR", e.message); }
+
+        // Enforce strict order-to-font ownership for non-admin commercial downloads
+        if (!isAdminUser && authorizedFontIds && targetFont && !authorizedFontIds.has(String(targetFont.id))) {
+          return new Response(JSON.stringify({
+            error: "FORBIDDEN_FONT_ACCESS",
+            message: "This font is not part of your verified order."
+          }), { status: 403, headers: { 'Content-Type': 'application/json' } });
+        }
+        if (!isAdminUser && !targetFont) {
+          return new Response(JSON.stringify({
+            error: "ORDER_FONT_NOT_FOUND",
+            message: "Requested font does not match this verified order."
+          }), { status: 403, headers: { 'Content-Type': 'application/json' } });
+        }
 
         // 3. TENTUKAN STATUS TRIAL SECARA KETAT & ANTI-TAMPER
         const typeStr = (injectedType || txData.download_type || '').toLowerCase();
@@ -5884,8 +6016,17 @@ ${fontUrls}
       }
     }
 
-    // --- 9. API Backdoor Password Reset (Transaction ID as Key) ---
+    // --- 9. API Backdoor Password Reset (DISABLED for Account Takeover Protection) ---
     if (url.pathname === '/api/auth/backdoor-reset' && request.method === 'POST') {
+      return new Response(JSON.stringify({
+        error: "PASSWORD_RESET_VIA_EMAIL_REQUIRED",
+        message: "For account security, password resets must be completed via the email reset link on the login page."
+      }), {
+        status: 410,
+        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
+      });
+    }
+    if (false && url.pathname === '/api/auth/backdoor-reset-legacy') {
       const clientIp = request.headers.get('CF-Connecting-IP') || 'unknown';
       if (!checkResetRateLimit(clientIp, 5, 900000)) {
         return new Response(JSON.stringify({ error: "TOO_MANY_REQUESTS", message: "Too many reset attempts from this IP. Please try again after 15 minutes." }), {

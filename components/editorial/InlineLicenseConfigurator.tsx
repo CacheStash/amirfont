@@ -29,11 +29,11 @@ const LICENSE_ROWS: LicenseRowDef[] = [
     label: 'Print / Desktop License',
     scales: [
       { key: 'solo', label: '1 workstation', multiplier: 1 },
-      { key: 'ws3', label: 'Up to 3 workstations', multiplier: 2 },
-      { key: 'ws10', label: 'Up to 10 workstations', multiplier: 3.5 },
-      { key: 'team', label: 'Up to 30 workstations', multiplier: 5 },
-      { key: 'studio', label: 'Up to 100 workstations', multiplier: 8 },
-      { key: 'enterprise', label: 'Unlimited workstations', multiplier: 12 },
+      { key: 'ws3', label: 'Up to 3 workstations', multiplier: 2.5 },
+      { key: 'ws10', label: 'Up to 10 workstations', multiplier: 5 },
+      { key: 'team', label: 'Up to 30 workstations', multiplier: 9 },
+      { key: 'studio', label: 'Up to 100 workstations', multiplier: 15 },
+      { key: 'enterprise', label: 'Unlimited workstations', multiplier: 24 },
     ],
   },
   {
@@ -41,11 +41,11 @@ const LICENSE_ROWS: LicenseRowDef[] = [
     label: 'Web License',
     scales: [
       { key: 'small_10k', label: 'Up to 10k Pageviews/Mo', multiplier: 1 },
-      { key: 'small_50k', label: 'Up to 50k Pageviews/Mo', multiplier: 1.6 },
-      { key: 'medium_250k', label: 'Up to 250k Pageviews/Mo', multiplier: 3 },
-      { key: 'medium_500k', label: 'Up to 500k Pageviews/Mo', multiplier: 4.5 },
-      { key: 'large_2m', label: 'Up to 2M Pageviews/Mo', multiplier: 8 },
-      { key: 'enterprise_unlimited', label: 'Unlimited Pageviews', multiplier: 12 },
+      { key: 'small_50k', label: 'Up to 50k Pageviews/Mo', multiplier: 2.5 },
+      { key: 'medium_250k', label: 'Up to 250k Pageviews/Mo', multiplier: 5 },
+      { key: 'medium_500k', label: 'Up to 500k Pageviews/Mo', multiplier: 8 },
+      { key: 'large_2m', label: 'Up to 2M Pageviews/Mo', multiplier: 15 },
+      { key: 'enterprise_unlimited', label: 'Unlimited Pageviews', multiplier: 24 },
     ],
   },
   {
@@ -53,10 +53,10 @@ const LICENSE_ROWS: LicenseRowDef[] = [
     label: 'Social Media License',
     scales: [
       { key: 'soc_10k', label: 'Up to 10k Followers', multiplier: 1 },
-      { key: 'soc_50k', label: 'Up to 50k Followers', multiplier: 1.8 },
-      { key: 'soc_250k', label: 'Up to 250k Followers', multiplier: 3.5 },
-      { key: 'soc_1m', label: 'Up to 1M Followers', multiplier: 6 },
-      { key: 'soc_unlimited', label: 'Unlimited Followers', multiplier: 10 },
+      { key: 'soc_50k', label: 'Up to 50k Followers', multiplier: 3 },
+      { key: 'soc_250k', label: 'Up to 250k Followers', multiplier: 6 },
+      { key: 'soc_1m', label: 'Up to 1M Followers', multiplier: 11 },
+      { key: 'soc_unlimited', label: 'Unlimited Followers', multiplier: 20 },
     ],
   },
   {
@@ -64,32 +64,32 @@ const LICENSE_ROWS: LicenseRowDef[] = [
     label: 'Logo & Branding License',
     badge: 'MOST POPULAR',
     scales: [
-      { key: 'personal', label: 'Personal / Solo Brand', multiplier: 2.2 },
-      { key: 'solo', label: '1–10 Employees', multiplier: 3.5 },
-      { key: 'team', label: '11–50 Employees', multiplier: 6.5 },
-      { key: 'studio', label: '51–250 Employees', multiplier: 12 },
-      { key: 'enterprise', label: '251+ Employees', multiplier: 20 },
+      { key: 'personal', label: 'Personal / Solo Brand', multiplier: 4 },
+      { key: 'solo', label: '1–10 Employees', multiplier: 8 },
+      { key: 'team', label: '11–50 Employees', multiplier: 15 },
+      { key: 'studio', label: '51–250 Employees', multiplier: 28 },
+      { key: 'enterprise', label: '251+ Employees', multiplier: 48 },
     ],
   },
   {
     id: 'app',
     label: 'App / Game License',
     scales: [
-      { key: 'app_10k', label: 'Up to 10k Active Users/Mo', multiplier: 4 },
-      { key: 'app_50k', label: 'Up to 50k Active Users/Mo', multiplier: 7 },
-      { key: 'app_250k', label: 'Up to 250k Active Users/Mo', multiplier: 12 },
-      { key: 'app_1m', label: 'Up to 1M Active Users/Mo', multiplier: 20 },
-      { key: 'enterprise', label: 'Unlimited Active Users', multiplier: 30 },
+      { key: 'app_10k', label: 'Up to 10k Active Users/Mo', multiplier: 5 },
+      { key: 'app_50k', label: 'Up to 50k Active Users/Mo', multiplier: 10 },
+      { key: 'app_250k', label: 'Up to 250k Active Users/Mo', multiplier: 20 },
+      { key: 'app_1m', label: 'Up to 1M Active Users/Mo', multiplier: 32 },
+      { key: 'enterprise', label: 'Unlimited Active Users', multiplier: 48 },
     ],
   },
   {
     id: 'broadcast',
     label: 'Broadcast License',
     scales: [
-      { key: 'bc_100k', label: 'Up to 100k Impressions', multiplier: 4 },
-      { key: 'bc_1m', label: 'Up to 1M Impressions', multiplier: 8 },
-      { key: 'bc_5m', label: 'Up to 5M Impressions', multiplier: 15 },
-      { key: 'enterprise', label: 'Worldwide Broadcast', multiplier: 25 },
+      { key: 'bc_100k', label: 'Up to 100k Impressions', multiplier: 6 },
+      { key: 'bc_1m', label: 'Up to 1M Impressions', multiplier: 12 },
+      { key: 'bc_5m', label: 'Up to 5M Impressions', multiplier: 24 },
+      { key: 'enterprise', label: 'Worldwide Broadcast', multiplier: 48 },
     ],
   },
 ];
@@ -111,7 +111,10 @@ export const InlineLicenseConfigurator: React.FC<InlineLicenseConfiguratorProps>
   const fontFiles: string[] = Array.isArray(font?.font_files) ? font.font_files : [];
   const styleCount = Math.max(1, fontFiles.length);
   const fullFamilyBase = Number(font?.license_prices?.desktop?.solo || font?.price || 22);
-  const corporateBase = Number(font?.license_prices?.corporate_full_suite || fullFamilyBase * 100);
+  const corporateBase = Math.max(
+    Number(font?.license_prices?.corporate_full_suite || 0),
+    fullFamilyBase * 90
+  );
 
   // Step 1: Full Family vs Individual Style
   const [selectedPackage, setSelectedPackage] = useState<string>('full_family');
@@ -271,6 +274,9 @@ export const InlineLicenseConfigurator: React.FC<InlineLicenseConfiguratorProps>
         mpv: usageSummaryParts.join(' · '),
         ...(licensedTo.trim() ? { licensed_to: licensedTo.trim() } : {}),
         package_label: packageLabel,
+        is_single_style: isSingleStyle,
+        is_corporate: isCorporate,
+        selected_scales: isCorporate ? null : selectedScales,
       } as any,
     });
 

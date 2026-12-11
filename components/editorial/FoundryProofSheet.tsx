@@ -113,7 +113,13 @@ const ProofCard: React.FC<ProofCardProps> = ({ font, index, loaded, onTryFree })
             loading="lazy"
             className="w-full h-full object-cover scale-105 blur-[3px]"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#0d0d0c]/78 via-[#0d0d0c]/58 to-[#0d0d0c]/82" />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(to bottom, rgba(13,13,12,0.74) 0%, rgba(13,13,12,0.58) 50%, rgba(13,13,12,0.86) 100%)',
+            }}
+          />
         </div>
       )}
 
