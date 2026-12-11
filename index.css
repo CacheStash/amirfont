@@ -20,6 +20,8 @@
   --ease-unslop: cubic-bezier(0.22, 1, 0.36, 1);
   --canvas: #f3f1eb;
   --surface: #faf9f5;
+  --surface-opaque: rgba(250, 249, 245, 0.96);
+  --navbar-bg: rgba(243, 241, 235, 0.96);
   --surface-subtle: #eae7de;
   --ink: #111110;
   --ink-secondary: #57554f;
@@ -35,6 +37,8 @@
 .dark {
   --canvas: #0b0b0a;
   --surface: #131312;
+  --surface-opaque: rgba(18, 18, 17, 0.95);
+  --navbar-bg: rgba(10, 10, 9, 0.97);
   --surface-subtle: #1c1c1a;
   --ink: #f2f0ea;
   --ink-secondary: #b0ada3;
