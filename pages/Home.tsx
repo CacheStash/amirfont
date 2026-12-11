@@ -103,7 +103,7 @@ const Home: React.FC = () => {
     const loadCatalog = async () => {
       try {
         const [fontsRes, promosRes] = await Promise.all([
-          supabase.from('fonts').select('*').order('created_at', { ascending: false }),
+          supabase.from('fonts').select('*').order('display_order', { ascending: true }).order('created_at', { ascending: false }),
           supabase.from('promotions').select('*').eq('is_active', true),
         ]);
         if (fontsRes.data) {
@@ -146,6 +146,11 @@ const Home: React.FC = () => {
 
   const royalGrandeFont = useMemo(
     () => fonts.find((f) => String(f.name || '').toLowerCase().includes('royal grande')) || null,
+    [fonts]
+  );
+
+  const kovanovFont = useMemo(
+    () => fonts.find((f) => String(f.name || '').toLowerCase().includes('kovanov')) || null,
     [fonts]
   );
 
@@ -376,16 +381,37 @@ const Home: React.FC = () => {
       {/* 9. CONTOUR PRECISION & OPTICAL CRAFT (VectorTraceSlider + KerningLab) */}
       <section id="craft" className="border-b border-[var(--rule)]">
         <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 py-16 sm:py-24">
-          <div className="max-w-2xl mb-12">
-            <span className="font-mono-tech text-xs uppercase tracking-wider text-[var(--accent)] block mb-3">
-              06 / FONT CRAFTSMANSHIP
-            </span>
-            <h2 className="text-3xl sm:text-5xl font-medium tracking-[-0.03em] leading-[1.06]">
-              Clean vector curves &amp;{' '}
-              <span className="font-serif-display italic font-normal text-[var(--accent)]">
-                balanced spacing.
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12">
+            <div className="max-w-2xl">
+              <span className="font-mono-tech text-xs uppercase tracking-wider text-[var(--accent)] block mb-3">
+                06 / FONT CRAFTSMANSHIP
               </span>
-            </h2>
+              <h2 className="text-3xl sm:text-5xl font-medium tracking-[-0.03em] leading-[1.06]">
+                Clean vector curves &amp;{' '}
+                <span className="font-serif-display italic font-normal text-[var(--accent)]">
+                  balanced spacing.
+                </span>
+              </h2>
+            </div>
+
+            <div className="flex items-center gap-3 shrink-0">
+              <Link
+                to={kovanovFont ? `/font/${getFontSlug(kovanovFont)}` : '/fonts'}
+                className="inline-flex items-center gap-2 h-11 px-5 bg-[var(--accent)] text-[var(--on-accent)] hover:opacity-90 font-mono-tech text-xs font-medium uppercase tracking-wider transition-opacity"
+              >
+                <SlotRollText text="Explore Kovanov" />
+                <ArrowUpRight className="w-4 h-4" />
+              </Link>
+              {kovanovFont && (
+                <button
+                  type="button"
+                  onClick={() => setTryFreeFont(kovanovFont)}
+                  className="inline-flex items-center justify-center h-11 px-5 border border-[var(--rule)] bg-[var(--surface-opaque)] text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)] font-mono-tech text-xs font-medium uppercase tracking-wider transition-colors cursor-pointer"
+                >
+                  <SlotRollText text="Try Free" />
+                </button>
+              )}
+            </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

@@ -23,6 +23,7 @@ const Fonts: React.FC = () => {
         const { data } = await supabase
           .from('fonts')
           .select('*')
+          .order('display_order', { ascending: true })
           .order('created_at', { ascending: false });
         if (data) {
           setFonts(data);
