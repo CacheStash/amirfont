@@ -50,7 +50,7 @@ const resolvePreviewUrl = (filename?: string): string | null => {
 
 /**
  * Keeps hover sample phrase concise (~26-34 chars at word boundary) so every typeface—from tall scripts
- * to wide displays—renders comfortably at uniform scale inside the card without clipping or overflowing.
+ * to wide displays—renders cleanly without clipping or colliding with bottom buttons.
  */
 const getConciseSample = (font: any, index: number): string => {
   const raw =
@@ -72,9 +72,6 @@ interface ProofCardProps {
 
 const ProofCard: React.FC<ProofCardProps> = ({ font, index, loaded, onTryFree }) => {
   const navigate = useNavigate();
-  const [hovered, setHovered] = useState(false);
-  const [showCoverSlide, setShowCoverSlide] = useState(false);
-
   const id = String(font.id);
   const slug = getFontSlug(font);
   const file = getPrimaryFontFile(font);
@@ -87,19 +84,6 @@ const ProofCard: React.FC<ProofCardProps> = ({ font, index, loaded, onTryFree })
   const displayAa = loaded && file ? projectDisplayText('Aa', file) : 'Aa';
   const displaySample = loaded && file ? projectDisplayText(sampleRaw, file) : sampleRaw;
 
-  // Auto-animate sliding between live typeface sample text and main thumbnail cover while hovered
-  useEffect(() => {
-    if (!hovered || !coverUrl) {
-      setShowCoverSlide(false);
-      return;
-    }
-    setShowCoverSlide(false);
-    const interval = window.setInterval(() => {
-      setShowCoverSlide((prev) => !prev);
-    }, 2200);
-    return () => window.clearInterval(interval);
-  }, [hovered, coverUrl]);
-
   const fontStyle = loaded
     ? `'${family}', 'Plus Jakarta Sans', sans-serif`
     : `'Plus Jakarta Sans', sans-serif`;
@@ -107,8 +91,6 @@ const ProofCard: React.FC<ProofCardProps> = ({ font, index, loaded, onTryFree })
   return (
     <div
       onClick={() => navigate(`/font/${slug}`)}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
       role="button"
       tabIndex={0}
       onKeyDown={(e) => {
@@ -117,28 +99,21 @@ const ProofCard: React.FC<ProofCardProps> = ({ font, index, loaded, onTryFree })
           navigate(`/font/${slug}`);
         }
       }}
-      className="group relative min-h-[345px] sm:min-h-[365px] p-5 flex flex-col justify-between bg-[#f2f0ea] text-[#111110] border border-black/12 hover:bg-[#0d0d0c] hover:text-[#f2f0ea] hover:border-[var(--accent)] transition-colors duration-300 cursor-pointer overflow-hidden select-none"
+      className="group relative min-h-[330px] sm:min-h-[350px] p-5 flex flex-col justify-between bg-[#f2f0ea] text-[#111110] border border-black/12 hover:bg-[#0d0d0c] hover:text-[#f2f0ea] hover:border-[var(--accent)] transition-colors duration-300 cursor-pointer overflow-hidden select-none"
     >
-      {/* Animated Cover Image Slide (Slides left into frame on hover loop, with protective dark scrim) */}
+      {/* Subtle Cover Image Background on Hover (matching List View with protective dark transparent scrim) */}
       {coverUrl && (
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-            hovered && showCoverSlide
-              ? 'opacity-100 translate-x-0'
-              : hovered
-                ? 'opacity-0 translate-x-full'
-                : 'opacity-0 translate-x-full'
-          }`}
+          className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
         >
           <img
             src={coverUrl}
             alt=""
             loading="lazy"
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover scale-105 blur-[1.5px]"
           />
-          {/* Protective dark transparent scrim so top title/meta and bottom Explore/Try buttons always stay legible */}
-          <div className="absolute inset-0 bg-black/55 bg-gradient-to-b from-black/82 via-black/35 to-black/88" />
+          <div className="absolute inset-0 bg-[#0d0d0c]/[0.76] bg-gradient-to-b from-[#0d0d0c]/85 via-[#0d0d0c]/68 to-[#0d0d0c]/90" />
         </div>
       )}
 
@@ -165,78 +140,47 @@ const ProofCard: React.FC<ProofCardProps> = ({ font, index, loaded, onTryFree })
         )}
       </div>
 
-      {/* Middle Stage: Resting Giant "Aa" <-> Hover Slide Loop (Live Text <-> Thumbnail Cover) */}
-      <div className="relative z-10 flex-1 flex flex-col justify-between mt-3 min-h-0">
-        {/* Resting State: Giant Aa with safe vertical padding so ascenders/descenders never clip */}
+      {/* Middle / Bottom Stage: Resting Giant "Aa" (bottom-left) <-> Hover Sample Text (top-aligned) */}
+      <div className="relative z-10 flex-1 flex items-end mt-4 min-h-0">
+        {/* Resting State: Giant Aa pinned bottom-left */}
         <div
           style={{
             fontFamily: fontStyle,
-            opacity: hovered ? 0 : loaded ? 1 : 0.45,
+            opacity: loaded ? undefined : 0.45,
           }}
-          className={`my-auto py-2 text-[4.5rem] xl:text-[5.1rem] leading-[1.15] tracking-[-0.02em] transition-all duration-300 ${
-            hovered ? 'opacity-0 translate-y-3 pointer-events-none' : 'translate-y-0'
-          }`}
+          className="text-[4.8rem] xl:text-[5.4rem] leading-[1.05] tracking-[-0.02em] transition-all duration-300 group-hover:opacity-0 group-hover:translate-y-3"
         >
           {displayAa}
         </div>
 
-        {/* Hover Overlay Stage */}
-        <div
-          className={`absolute inset-0 flex flex-col justify-between transition-opacity duration-300 ${
-            hovered ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
-          }`}
-        >
-          {/* Uniform Live Sample Text (slides left when switching to Cover Thumbnail) */}
-          <div className="flex-1 flex items-center py-2 overflow-visible min-h-0">
-            <p
-              style={{ fontFamily: fontStyle }}
-              className={`w-full text-[1.25rem] xl:text-[1.35rem] leading-[1.42] tracking-[-0.01em] text-[#f2f0ea] break-words transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                showCoverSlide && coverUrl
-                  ? 'opacity-0 -translate-x-10'
-                  : 'opacity-100 translate-x-0'
-              }`}
+        {/* Hover State: Top-aligned Sample Text + Pinned Bottom Actions */}
+        <div className="absolute inset-0 flex flex-col justify-between opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+          <p
+            style={{ fontFamily: fontStyle }}
+            className="w-full text-[1.28rem] xl:text-[1.38rem] leading-[1.42] tracking-[-0.01em] text-[#f2f0ea] pt-2 break-words"
+          >
+            {displaySample}
+          </p>
+
+          <div className="flex items-center gap-2 pt-3 shrink-0 relative z-20">
+            <Link
+              to={`/font/${slug}`}
+              onClick={(e) => e.stopPropagation()}
+              className="flex-1 inline-flex items-center justify-center gap-1 h-8 px-2.5 bg-white text-[#0d0d0c] hover:bg-[var(--accent)] hover:text-white font-mono-tech text-[11px] font-medium transition-colors"
             >
-              {displaySample}
-            </p>
-          </div>
-
-          {/* Slide Indicator Dots (Text vs Cover) + Pinned Bottom Actions */}
-          <div className="shrink-0 pt-2 space-y-2 relative z-20">
-            {coverUrl && (
-              <div className="flex items-center gap-1.5">
-                <span
-                  className={`h-1 transition-all duration-300 ${
-                    !showCoverSlide ? 'w-5 bg-[var(--accent)]' : 'w-2 bg-white/35'
-                  }`}
-                />
-                <span
-                  className={`h-1 transition-all duration-300 ${
-                    showCoverSlide ? 'w-5 bg-[var(--accent)]' : 'w-2 bg-white/35'
-                  }`}
-                />
-              </div>
-            )}
-
-            <div className="flex items-center gap-2">
-              <Link
-                to={`/font/${slug}`}
-                onClick={(e) => e.stopPropagation()}
-                className="flex-1 inline-flex items-center justify-center gap-1 h-8 px-2.5 bg-white text-[#0d0d0c] hover:bg-[var(--accent)] hover:text-white font-mono-tech text-[11px] font-medium transition-colors"
-              >
-                <SlotRollText text="Explore" />
-                <ArrowUpRight className="w-3 h-3" />
-              </Link>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onTryFree(font);
-                }}
-                className="inline-flex items-center justify-center h-8 px-2.5 border border-white/35 bg-black/60 backdrop-blur-sm text-white hover:border-[var(--accent)] hover:bg-[var(--accent)] font-mono-tech text-[10px] uppercase tracking-wider transition-colors cursor-pointer"
-              >
-                Try
-              </button>
-            </div>
+              <SlotRollText text="Explore" />
+              <ArrowUpRight className="w-3 h-3" />
+            </Link>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onTryFree(font);
+              }}
+              className="inline-flex items-center justify-center h-8 px-2.5 border border-white/35 bg-black/55 backdrop-blur-sm text-white hover:border-[var(--accent)] hover:bg-[var(--accent)] font-mono-tech text-[10px] uppercase tracking-wider transition-colors cursor-pointer"
+            >
+              Try
+            </button>
           </div>
         </div>
       </div>
@@ -246,8 +190,8 @@ const ProofCard: React.FC<ProofCardProps> = ({ font, index, loaded, onTryFree })
 
 /**
  * Editorial Foundry Proof Sheet matching the Swiss-Editorial Card View
- * (resting giant "Aa" -> hover loops smoothly between live sample text & cover thumbnail)
- * and List View (full-width AaBbCc... alphabet strip with generous ascender/descender headroom).
+ * (resting bottom-left "Aa" -> hover shows sample text over subtle dark-scrimmed cover)
+ * and List View (full-width AaBbCc... alphabet strip with subtle cover accent on hover).
  */
 export const FoundryProofSheet: React.FC<FoundryProofSheetProps> = ({
   fonts,
@@ -356,7 +300,7 @@ export const FoundryProofSheet: React.FC<FoundryProofSheetProps> = ({
 
         <span className="font-mono-tech text-[11px] text-[var(--ink-muted)]">
           {mode === 'cards'
-            ? 'Hover any card to preview sample text & cover artwork'
+            ? 'Hover any card to preview sample text'
             : 'Full alphabet preview · Click any font to test & license'}
         </span>
       </div>
@@ -367,7 +311,7 @@ export const FoundryProofSheet: React.FC<FoundryProofSheetProps> = ({
           {Array.from({ length: Math.min(perPage, 10) }).map((_, i) => (
             <div
               key={i}
-              className="min-h-[345px] sm:min-h-[365px] bg-[var(--surface-subtle)] border border-[var(--rule)] animate-pulse"
+              className="min-h-[330px] sm:min-h-[350px] bg-[var(--surface-subtle)] border border-[var(--rule)] animate-pulse"
             />
           ))}
         </div>
