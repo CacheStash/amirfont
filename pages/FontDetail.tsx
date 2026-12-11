@@ -268,6 +268,32 @@ const FontDetail: React.FC = () => {
         {/* 3. SCROLL-AWARE PREVIEW IMAGES DECK (Horizontal Stacking Desktop / Vertical Mobile) */}
         <PreviewCardDeck images={fontPreviews} fontName={font.name} />
 
+        {/* 3.5 TYPEFACE OVERVIEW / DESCRIPTION */}
+        {font.description && (
+          <section className="relative z-20 w-full border-b border-[var(--rule)] bg-transparent py-12 sm:py-16">
+            <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12">
+              <PerspectiveShowcase>
+                <div className="border border-[var(--rule)] bg-[var(--surface-opaque)] backdrop-blur-sm p-6 sm:p-10 lg:p-12 text-[var(--ink)] grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start">
+                  <div className="lg:col-span-4">
+                    <span className="font-mono-tech text-xs uppercase tracking-[0.22em] text-[var(--accent)] block mb-2">
+                      About This Typeface
+                    </span>
+                    <h2 className="text-2xl sm:text-3xl font-medium tracking-[-0.03em] text-[var(--ink)]">
+                      {font.name}{' '}
+                      <span className="font-serif-display italic font-normal text-[var(--accent)]">Notes</span>
+                    </h2>
+                  </div>
+                  <div className="lg:col-span-8">
+                    <p className="text-sm sm:text-base leading-relaxed text-[var(--ink-secondary)] whitespace-pre-line">
+                      {font.description}
+                    </p>
+                  </div>
+                </div>
+              </PerspectiveShowcase>
+            </div>
+          </section>
+        )}
+
         {/* 4. DELIVERABLES, OPENTYPE FEATURES & DESIGN INFO (3D Perspective Showcase) */}
         <section className="relative z-20 w-full border-b border-[var(--rule)] bg-transparent py-14 sm:py-20 font-mono-tech">
           <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12">

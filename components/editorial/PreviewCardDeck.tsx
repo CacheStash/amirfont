@@ -32,7 +32,9 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
   );
 
   const trackRef = useRef<HTMLDivElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const cardRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const applyLayoutRef = useRef<() => void>(() => {});
   const [activeIdx, setActiveIdx] = useState(0);
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const [isDesktop, setIsDesktop] = useState(() =>
@@ -81,11 +83,27 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
       const desktopNow = window.innerWidth >= 1024;
       setIsDesktop((prev) => (prev === desktopNow ? prev : desktopNow));
 
-      if (!desktopNow || count <= 1) {
+      const stageW = stageRef.current?.clientWidth || 0;
+
+      if (!desktopNow) {
         for (const el of cardRefs.current) {
           if (!el) continue;
+          el.style.left = '';
           el.style.transform = '';
           el.style.opacity = '';
+          el.style.pointerEvents = '';
+        }
+        return;
+      }
+
+      if (count <= 1) {
+        const el = cardRefs.current[0];
+        if (el) {
+          const cardW = el.offsetWidth || 0;
+          el.style.left = stageW > 0 && cardW > 0 ? `${Math.max(0, (stageW - cardW) / 2).toFixed(1)}px` : '0px';
+          el.style.transform = 'translate3d(0, 0, 0)';
+          el.style.opacity = '1';
+          el.style.pointerEvents = 'auto';
         }
         return;
       }
@@ -101,9 +119,17 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
         const slot = slots[i];
         if (!el || !slot) continue;
 
+        if (stageW > 0) {
+          const cardW = el.offsetWidth || 0;
+          const maxLeft = Math.max(0, stageW - cardW);
+          const leftPx = count > 1 ? (i / (count - 1)) * maxLeft : 0;
+          el.style.left = `${leftPx.toFixed(1)}px`;
+        }
+
         if (i === 0 || prefersReduced) {
           el.style.transform = 'translate3d(0, 0, 0)';
           el.style.opacity = '1';
+          el.style.pointerEvents = 'auto';
           continue;
         }
 
@@ -135,11 +161,15 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
       rafId = requestAnimationFrame(applyLayout);
     };
 
+    applyLayoutRef.current = applyLayout;
     applyLayout();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
+    const ro = stageRef.current ? new ResizeObserver(onScroll) : null;
+    if (ro && stageRef.current) ro.observe(stageRef.current);
     return () => {
       cancelAnimationFrame(rafId);
+      ro?.disconnect();
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
@@ -204,16 +234,14 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
             </div>
 
             {/* Stage: Large Uncropped Natural-Ratio Previews Overlapping Cleanly on Desktop, Sticky Stack on Mobile */}
-            <div className="relative flex flex-col gap-5 lg:block lg:flex-1 lg:min-h-[540px] lg:my-auto">
+            <div ref={stageRef} className="relative flex flex-col gap-5 lg:block lg:flex-1 lg:min-h-[540px] lg:my-auto">
               {validUrls.map((url, idx) => {
-                const slot = slots[idx];
                 const isHovered = hoveredIdx === idx;
                 const focusedIdx = hoveredIdx !== null ? hoveredIdx : activeIdx;
                 const isFocused = idx === focusedIdx;
                 const cardStyle: React.CSSProperties =
-                  isDesktop && count > 1
+                  isDesktop
                     ? {
-                        left: `${slot.leftPct}%`,
                         top: '2%',
                         maxWidth: `${cardWidthPct}%`,
                         width: 'fit-content',
@@ -233,7 +261,7 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
                     onMouseEnter={() => setHoveredIdx(idx)}
                     onMouseLeave={() => setHoveredIdx(null)}
                     style={cardStyle}
-                    className={`group sticky lg:absolute w-fit max-w-full ${count === 1 ? 'mx-auto' : ''} border ${
+                    className={`group sticky lg:absolute w-fit max-w-full border ${
                       isFocused ? 'border-[var(--accent)]' : 'border-[var(--rule)]'
                     } bg-[#0f0f0e] overflow-hidden will-change-transform transition-[border-color,box-shadow,filter] duration-300 shadow-[0_32px_80px_-24px_rgba(0,0,0,0.75)]`}
                   >
@@ -243,6 +271,7 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
                         alt={`${fontName} Preview ${idx + 1}`}
                         loading={idx < 2 ? 'eager' : 'lazy'}
                         decoding="async"
+                        onLoad={() => applyLayoutRef.current()}
                         className={`block w-auto h-auto max-w-full max-h-[72vh] transition-[filter,transform] duration-300 ease-out ${
                           isDesktop && count > 1 && !isFocused
                             ? 'blur-[3.5px] brightness-[0.68]'
