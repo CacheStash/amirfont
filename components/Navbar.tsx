@@ -155,7 +155,10 @@ const Navbar: React.FC<NavbarProps> = ({ onStateChange }) => {
   }, [location]);
 
   return (
-    <nav className="w-full sticky top-0 z-[100] bg-[var(--canvas)]/90 backdrop-blur-xl text-[var(--ink)] transition-colors duration-200">
+    <nav
+      style={{ backgroundColor: 'var(--navbar-bg)' }}
+      className="w-full sticky top-0 z-[100] backdrop-blur-xl text-[var(--ink)] transition-colors duration-200"
+    >
       <div className="border-b border-[var(--rule)]">
         <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-4">
           {/* LEFT: Mobile Menu Trigger + Subqi Studio Logo */}

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowUpRight, ChevronLeft, ChevronRight, LayoutGrid, Rows3 } from 'lucide-react';
 import { getFontSlug } from '../../utils/fontCache';
@@ -63,9 +63,20 @@ export const FoundryProofSheet: React.FC<FoundryProofSheetProps> = ({
   title = 'Subqi Studio Catalog',
 }) => {
   const navigate = useNavigate();
+  const sheetRef = useRef<HTMLDivElement | null>(null);
   const [mode, setMode] = useState<'cards' | 'list'>('cards');
   const [page, setPage] = useState(1);
   const [readyMap, setReadyMap] = useState<Record<string, boolean>>({});
+
+  const goToPage = (nextPage: number) => {
+    setPage(nextPage);
+    requestAnimationFrame(() => {
+      const el = sheetRef.current;
+      if (!el) return;
+      const targetTop = el.getBoundingClientRect().top + window.scrollY - 124;
+      window.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+    });
+  };
 
   const totalPages = Math.max(1, Math.ceil(fonts.length / perPage));
   const safePage = Math.min(page, totalPages);
@@ -113,7 +124,7 @@ export const FoundryProofSheet: React.FC<FoundryProofSheetProps> = ({
   }, [paginated]);
 
   return (
-    <div className="border border-[var(--rule)] bg-[var(--surface)] shadow-[0_30px_90px_-30px_rgba(0,0,0,0.35)]">
+    <div ref={sheetRef} className="border border-[var(--rule)] bg-[var(--surface)] shadow-[0_30px_90px_-30px_rgba(0,0,0,0.35)]">
       {/* Top Workbench Header & View Mode Switcher (Card View | List View) */}
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b border-[var(--rule)] bg-[var(--surface-subtle)]">
         <div className="flex items-center gap-3 flex-wrap">
@@ -367,7 +378,7 @@ export const FoundryProofSheet: React.FC<FoundryProofSheetProps> = ({
           <div className="flex items-center gap-1.5">
             <button
               type="button"
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              onClick={() => goToPage(Math.max(1, safePage - 1))}
               disabled={safePage === 1}
               className="h-8 px-2.5 border border-[var(--rule)] bg-[var(--canvas)] text-[var(--ink)] font-mono-tech text-[11px] inline-flex items-center gap-1 disabled:opacity-40 hover:border-[var(--accent)] cursor-pointer disabled:cursor-not-allowed"
             >
@@ -379,7 +390,7 @@ export const FoundryProofSheet: React.FC<FoundryProofSheetProps> = ({
                 <button
                   key={p}
                   type="button"
-                  onClick={() => setPage(p)}
+                  onClick={() => goToPage(p)}
                   className={`w-8 h-8 border font-mono-tech text-[11px] transition-colors cursor-pointer ${
                     p === safePage
                       ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)] font-medium'
@@ -392,7 +403,7 @@ export const FoundryProofSheet: React.FC<FoundryProofSheetProps> = ({
             })}
             <button
               type="button"
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              onClick={() => goToPage(Math.min(totalPages, safePage + 1))}
               disabled={safePage === totalPages}
               className="h-8 px-2.5 border border-[var(--rule)] bg-[var(--canvas)] text-[var(--ink)] font-mono-tech text-[11px] inline-flex items-center gap-1 disabled:opacity-40 hover:border-[var(--accent)] cursor-pointer disabled:cursor-not-allowed"
             >
