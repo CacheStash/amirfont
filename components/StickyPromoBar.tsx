@@ -60,13 +60,13 @@ const StickyPromoBar: React.FC = () => {
   const isHiddenRoute =
     pathname.startsWith('/backstage') ||
     pathname.startsWith('/admin') ||
-    pathname.startsWith('/checkout') ||
     pathname.startsWith('/user/dashboard') ||
     pathname.startsWith('/user/receipt');
 
   if (dismissed || isHiddenRoute) return null;
 
-  const isApplied = pendingPromoCode === promo.code;
+  const isApplied = Boolean(pendingPromoCode);
+  const shouldCollapse = hiddenByHomeSection || isApplied;
 
   const handleApplyAndCopy = () => {
     setPendingPromoCode(promo.code);
@@ -80,7 +80,7 @@ const StickyPromoBar: React.FC = () => {
   return (
     <div
       className={`absolute left-0 right-0 top-full w-full overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] print:hidden border-b border-white/20 bg-[#0044ff] text-white shadow-md ${
-        hiddenByHomeSection
+        shouldCollapse
           ? '-translate-y-full opacity-0 pointer-events-none'
           : 'translate-y-0 opacity-100'
       }`}

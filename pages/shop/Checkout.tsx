@@ -264,6 +264,7 @@ const Checkout: React.FC = () => {
       }
 
       const successText = `PROMO APPLIED: ${coupon.discount_type === 'percentage' ? coupon.discount_value + '% OFF' : '$' + coupon.discount_value + ' OFF'}`;
+      setPendingPromoCode(coupon.code);
       dispatchMachine({ type: 'COUPON_SUCCESS', coupon, message: successText });
     } catch (err: any) {
       let msg = "INVALID PROMO CODE";
@@ -629,7 +630,7 @@ const Checkout: React.FC = () => {
                         value={couponCodeInput}
                         onChange={(e) => setCouponCodeInput(e.target.value.toUpperCase().replace(/\s/g, ''))}
                         disabled={!!appliedCoupon || isApplyingCoupon}
-                        className="flex-1 min-w-0 border-2 border-[var(--rule)] p-3.5 sm:p-4 font-mono font-bold uppercase text-sm outline-none bg-[var(--surface)] placeholder:text-[var(--ink)]/40 disabled:bg-gray-200"
+                        className="flex-1 min-w-0 border border-[var(--rule)] p-3.5 sm:p-4 font-mono-tech font-bold uppercase text-sm outline-none bg-[var(--surface)] text-[var(--ink)] placeholder:text-[var(--ink)]/40 disabled:bg-[var(--surface-subtle)] disabled:text-[var(--ink)] disabled:opacity-90"
                         placeholder="ENTER PROMO CODE"
                       />
                       {!appliedCoupon ? (
@@ -651,8 +652,8 @@ const Checkout: React.FC = () => {
                     </div>
                     
                     {couponMessage && (
-                      <div className={`mt-4 p-3 border-2 border-[var(--rule)] font-black text-[10px] tracking-widest uppercase flex items-center gap-2 ${couponMessage.type === 'success' ? 'bg-green-400 text-[var(--ink)]' : 'bg-red-500 text-white'}`}>
-                        <span>{couponMessage.type === 'success' ? '🎉' : '⚠️'}</span>
+                      <div className={`mt-4 p-3 border border-[var(--rule)] font-mono-tech font-semibold text-[11px] tracking-widest uppercase flex items-center gap-2 ${couponMessage.type === 'success' ? 'bg-[#4d88ff] text-[#0a0a0a]' : 'bg-red-500 text-white'}`}>
+                        <span>{couponMessage.type === 'success' ? '✓' : '⚠️'}</span>
                         <span>{couponMessage.text}</span>
                       </div>
                     )}
