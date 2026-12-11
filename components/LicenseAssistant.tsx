@@ -110,6 +110,15 @@ const LicenseAssistant: React.FC = () => {
   const [selectedCaseId, setSelectedCaseId] = useState<string | null>(null);
   const [recommendation, setRecommendation] = useState<Recommendation | null>(null);
 
+  React.useEffect(() => {
+    const onOpen = () => {
+      setTab('guide');
+      setOpen(true);
+    };
+    window.addEventListener('open-license-assistant', onOpen);
+    return () => window.removeEventListener('open-license-assistant', onOpen);
+  }, []);
+
   if (HIDDEN_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
     return null;
   }

@@ -569,18 +569,23 @@ export const InlineLicenseConfigurator: React.FC<InlineLicenseConfiguratorProps>
             {/* TRUST & SUPPORT PILLS */}
             <div className="pt-4 border-t border-[#282724] space-y-3 text-xs text-[#8a877e]">
               <div className="flex flex-wrap gap-2">
-                <Link
-                  to="/contact"
-                  className="px-3 py-1.5 border border-[#282724] hover:border-[#f2f0ea] text-[10px] font-mono-tech uppercase text-[#a5a298] hover:text-[#f2f0ea] transition-colors"
+                <button
+                  type="button"
+                  onClick={() => {
+                    const el = document.getElementById('lets-talk') || document.getElementById('contact');
+                    el?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="px-3 py-1.5 border border-[#282724] hover:border-[#f2f0ea] text-[10px] font-mono-tech uppercase text-[#a5a298] hover:text-[#f2f0ea] transition-colors cursor-pointer"
                 >
                   Custom / Exclusive →
-                </Link>
-                <Link
-                  to="/license"
-                  className="px-3 py-1.5 border border-[#282724] hover:border-[#f2f0ea] text-[10px] font-mono-tech uppercase text-[#a5a298] hover:text-[#f2f0ea] transition-colors inline-flex items-center gap-1"
+                </button>
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new CustomEvent('open-license-assistant'))}
+                  className="px-3 py-1.5 border border-[#282724] hover:border-[#f2f0ea] text-[10px] font-mono-tech uppercase text-[#a5a298] hover:text-[#f2f0ea] transition-colors inline-flex items-center gap-1 cursor-pointer"
                 >
                   <Info size={11} /> License Guide
-                </Link>
+                </button>
               </div>
             </div>
           </div>

@@ -159,9 +159,9 @@ const CartPage: React.FC = () => {
             </p>
             <Link
               to="/fonts"
-              className="group inline-flex items-center gap-2 h-11 px-6 bg-[var(--accent)] text-[var(--on-accent)] font-mono-tech text-xs font-semibold uppercase tracking-widest"
+              className="group inline-flex items-center gap-2 h-11 px-6 bg-[#4d88ff] !text-[#0a0a0a] hover:bg-[#6c9eff] font-mono-tech text-xs font-semibold uppercase tracking-widest transition-colors"
             >
-              <SlotRollText text="Browse Typefaces" />
+              <SlotRollText text="Explore Now" />
               <ArrowRight size={14} />
             </Link>
           </div>

@@ -148,16 +148,26 @@ const ProofCard: React.FC<ProofCardProps> = ({ font, index, loaded, onTryFree })
 
       {/* Middle / Bottom Stage: Resting Giant "Aa" (bottom-left) <-> Hover Sample Text (top-aligned) */}
       <div className="relative z-10 flex-1 flex items-end mt-4 min-h-0">
-        {/* Resting State: Giant Aa pinned bottom-left */}
-        <div
-          style={{
-            fontFamily: fontStyle,
-            opacity: loaded ? undefined : 0.45,
-          }}
-          className="text-[4.8rem] xl:text-[5.4rem] leading-[1.05] tracking-[-0.02em] transition-all duration-300 group-hover:opacity-0 group-hover:translate-y-3"
-        >
-          {displayAa}
-        </div>
+        {/* Resting State: Giant Aa pinned bottom-left (with sleek editorial pulse loader before font binary decodes) */}
+        {loaded ? (
+          <div
+            style={{ fontFamily: fontStyle }}
+            className="text-[4.8rem] xl:text-[5.4rem] leading-[1.05] tracking-[-0.02em] transition-all duration-300 group-hover:opacity-0 group-hover:translate-y-3"
+          >
+            {displayAa}
+          </div>
+        ) : (
+          <div
+            aria-hidden="true"
+            className="w-full space-y-2.5 pb-1 transition-opacity duration-300 group-hover:opacity-0"
+          >
+            <div className="h-10 w-24 bg-black/[0.08] animate-pulse" />
+            <div className="flex items-center gap-2 font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[#76736b]">
+              <span className="inline-block w-1.5 h-1.5 rounded-full bg-[var(--accent)] animate-ping" />
+              <span>Loading specimen</span>
+            </div>
+          </div>
+        )}
 
         {/* Hover State: Top-aligned Sample Text + Pinned Bottom Actions */}
         <div className="absolute inset-0 flex flex-col justify-between opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
@@ -397,17 +407,24 @@ export const FoundryProofSheet: React.FC<FoundryProofSheetProps> = ({
                   </div>
                 </div>
 
-                <div
-                  style={{
-                    fontFamily: loaded
-                      ? `'${family}', 'Plus Jakarta Sans', sans-serif`
-                      : `'Plus Jakarta Sans', sans-serif`,
-                    opacity: loaded ? 1 : 0.45,
-                  }}
-                  className="relative z-10 flex-1 min-w-0 text-[1.65rem] sm:text-[2.05rem] leading-[1.52] py-2.5 whitespace-nowrap overflow-x-clip overflow-y-visible"
-                >
-                  {displayStrip}
-                </div>
+                {loaded ? (
+                  <div
+                    style={{
+                      fontFamily: `'${family}', 'Plus Jakarta Sans', sans-serif`,
+                    }}
+                    className="relative z-10 flex-1 min-w-0 text-[1.65rem] sm:text-[2.05rem] leading-[1.52] py-2.5 whitespace-nowrap overflow-x-clip overflow-y-visible"
+                  >
+                    {displayStrip}
+                  </div>
+                ) : (
+                  <div className="relative z-10 flex-1 min-w-0 py-3 flex items-center gap-3">
+                    <div className="h-5 w-48 sm:w-80 bg-black/[0.08] group-hover:bg-white/15 animate-pulse" />
+                    <span className="inline-flex items-center gap-1.5 font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[#76736b] group-hover:text-white/60">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] animate-ping" />
+                      Loading
+                    </span>
+                  </div>
+                )}
 
                 <div className="relative z-10 flex items-center gap-2 shrink-0">
                   <button

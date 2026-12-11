@@ -185,7 +185,7 @@ const Navbar: React.FC<NavbarProps> = ({ onStateChange }) => {
               <img
                 src="/Logo.png"
                 alt="Subqi Studio"
-                className={`h-4 sm:h-6 w-auto object-contain transition-all ${dark ? 'invert brightness-200' : ''}`}
+                className={`h-4 sm:h-6 w-auto object-contain transition-all duration-300 group-hover:blur-[1.5px] group-hover:opacity-75 ${dark ? 'invert brightness-200' : ''}`}
               />
             </Link>
           </div>

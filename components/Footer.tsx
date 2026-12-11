@@ -14,8 +14,17 @@ const Footer: React.FC = () => {
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [copied, setCopied] = useState(false);
+  const [emailHovered, setEmailHovered] = useState(false);
+  const [emailLoopFlip, setEmailLoopFlip] = useState(false);
   const footerRef = useRef<HTMLElement | null>(null);
   const footerInView = useInViewOnce(footerRef, 0.15);
+
+  React.useEffect(() => {
+    const id = window.setInterval(() => {
+      setEmailLoopFlip((prev) => !prev);
+    }, 2800);
+    return () => window.clearInterval(id);
+  }, []);
 
   const CONTACT_EMAIL = 'subqistudio@gmail.com';
 
@@ -63,16 +72,17 @@ const Footer: React.FC = () => {
       <div className={`w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 pb-12 ${isDashboardRoute ? 'pt-6' : 'pt-20 sm:pt-28'}`}>
         {/* MONUMENTAL "LET'S TALK" SLOT-ROLL CTA (Hidden on Admin & Buyer Dashboards) */}
         {!isDashboardRoute && (
-        <div className="flex flex-col items-center text-center pb-16 sm:pb-24 border-b border-[#282724]">
-          <p className="inline-flex items-center gap-2.5 font-mono-tech text-xs sm:text-sm text-[#8a877e] mb-6">
-            <span className="inline-block w-2 h-2 rounded-full bg-[#4d88ff]" />
-            <span>Custom typefaces, brand marks, or enterprise licensing?</span>
+        <div id="lets-talk" className="flex flex-col items-center text-center pb-16 sm:pb-24 border-b border-[#282724] scroll-mt-24">
+          <p className="inline-flex items-center gap-2.5 font-mono-tech text-xs sm:text-sm text-[#8a877e] mb-6 max-w-xl">
+            <span className="inline-block w-2 h-2 rounded-full bg-[#4d88ff] shrink-0" />
+            <span>Not sure about licensing, over budget, or want to chat directly?</span>
           </p>
 
-          <Link
-            to="/contact"
-            aria-label="Let's Talk — Contact Subqi Studio"
-            className={`group relative inline-block overflow-hidden h-[1.02em] text-[clamp(3.4rem,13vw,12.5rem)] font-semibold leading-[1.02] tracking-[-0.04em] uppercase select-none transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          <button
+            type="button"
+            onClick={handleCopyEmail}
+            aria-label="Let's Talk — Copy Subqi Studio Email"
+            className={`group relative inline-block overflow-hidden h-[1.02em] text-[clamp(3.4rem,13vw,12.5rem)] font-semibold leading-[1.02] tracking-[-0.04em] uppercase select-none cursor-pointer transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
               footerInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
             }`}
           >
@@ -85,24 +95,43 @@ const Footer: React.FC = () => {
                 LET&apos;S TALK
               </span>
             </span>
-          </Link>
+          </button>
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <Link
-              to="/contact"
-              className="group h-11 px-6 bg-[#4d88ff] text-[#0a0a0a] font-mono-tech text-xs font-semibold uppercase tracking-wider inline-flex items-center gap-2 hover:bg-[#6c9eff] transition-colors"
-            >
-              <SlotRollText text="Start Inquiry" />
-              <ArrowUpRight size={14} />
-            </Link>
+            {/* 1. EMAIL US <-> COPY EMAIL LOOP BUTTON (Locks on Copy Email while hovered) */}
             <button
               type="button"
               onClick={handleCopyEmail}
-              className="group h-11 px-5 border border-[#282724] bg-[#151513] text-[#f2f0ea] hover:border-[#4d88ff] font-mono-tech text-xs inline-flex items-center gap-2 transition-colors cursor-pointer"
+              onMouseEnter={() => setEmailHovered(true)}
+              onMouseLeave={() => setEmailHovered(false)}
+              className="group h-11 px-6 bg-[#4d88ff] text-[#0a0a0a] hover:bg-[#6c9eff] font-mono-tech text-xs font-semibold uppercase tracking-wider inline-flex items-center justify-center transition-colors cursor-pointer min-w-[238px]"
             >
-              {copied ? <Check size={14} className="text-[#4d88ff]" /> : <Copy size={14} className="text-[#8a877e]" />}
-              <SlotRollText text={copied ? 'Email Copied' : CONTACT_EMAIL} />
+              <span className="relative block overflow-hidden h-[1.35em] leading-[1.35em]">
+                <span
+                  className={`block transition-transform duration-500 ease-[cubic-bezier(0.83,0,0.17,1)] ${
+                    emailHovered || copied || emailLoopFlip ? '-translate-y-1/2' : 'translate-y-0'
+                  }`}
+                >
+                  <span className="flex items-center justify-center gap-2 h-[1.35em]">
+                    <ArrowUpRight size={14} />
+                    <span>Email Us</span>
+                  </span>
+                  <span className="flex items-center justify-center gap-2 h-[1.35em] normal-case tracking-normal">
+                    {copied ? <Check size={14} /> : <Copy size={13} />}
+                    <span>{copied ? 'Email Copied!' : CONTACT_EMAIL}</span>
+                  </span>
+                </span>
+              </span>
             </button>
+
+            {/* 2. EXPLORE FONTS BUTTON */}
+            <Link
+              to="/fonts"
+              className="group h-11 px-6 border border-[#282724] bg-[#151513] text-[#f2f0ea] hover:border-[#4d88ff] font-mono-tech text-xs font-semibold uppercase tracking-wider inline-flex items-center gap-2 transition-colors"
+            >
+              <SlotRollText text="Explore Fonts" hoverColorClass="text-[#4d88ff]" />
+              <ArrowUpRight size={14} />
+            </Link>
           </div>
         </div>
         )}
