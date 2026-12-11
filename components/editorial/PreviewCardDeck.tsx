@@ -64,8 +64,8 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
 
     const computedSlots = validUrls.map((_, idx) => ({
       leftPct: Number((idx * stepLeft).toFixed(2)),
-      startP: idx === 0 ? 0 : Number(((idx - 1) * stepP + 0.03).toFixed(3)),
-      endP: idx === 0 ? 0.01 : Number(Math.min(0.98, idx * stepP + 0.04).toFixed(3)),
+      startP: idx === 0 ? 0 : Number(((idx - 1) * stepP + 0.035).toFixed(3)),
+      endP: idx === 0 ? 0.01 : Number(Math.min(0.98, idx * stepP).toFixed(3)),
     }));
     return { cardWidthPct: widthPct, slots: computedSlots };
   }, [count, validUrls]);
@@ -108,6 +108,13 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
         }
 
         const localRaw = (p - slot.startP) / Math.max(0.01, slot.endP - slot.startP);
+        if (localRaw <= 0) {
+          el.style.transform = `translate3d(0, ${(vh * 0.92).toFixed(1)}px, 0) scale(0.94)`;
+          el.style.opacity = '0';
+          el.style.pointerEvents = 'none';
+          continue;
+        }
+
         const e = easeOutCubic(localRaw);
         if (localRaw > 0.25) latestLanded = i;
 
@@ -117,6 +124,7 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
 
         el.style.transform = `translate3d(0, ${translateY.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
         el.style.opacity = opacity.toFixed(3);
+        el.style.pointerEvents = localRaw > 0.08 ? 'auto' : 'none';
       }
 
       setActiveIdx((prev) => (prev === latestLanded ? prev : latestLanded));
@@ -143,7 +151,7 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
     const slot = slots[idx];
     if (!slot) return;
     const travel = Math.max(1, track.offsetHeight - window.innerHeight);
-    const targetP = idx === 0 ? 0 : Math.min(1, slot.endP + 0.01);
+    const targetP = idx === 0 ? 0 : Math.min(1, slot.endP);
     const trackTop = track.getBoundingClientRect().top + window.scrollY;
     window.scrollTo({ top: trackTop + targetP * travel, behavior: 'smooth' });
   };
