@@ -89,8 +89,8 @@ const CanvasLanding: React.FC = () => {
       </div>
 
       {/* 1. HERO HEADER */}
-      <header className="relative z-10 px-4 md:px-8 py-14 md:py-20 border-b border-[var(--rule)] bg-[var(--surface)]/30 backdrop-blur-xs">
-        <div className="w-full max-w-[1680px] mx-auto">
+      <header className="relative z-10 py-14 md:py-20 border-b border-[var(--rule)] bg-[var(--surface)]/30 backdrop-blur-xs">
+        <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12">
           <div className="flex flex-wrap items-center gap-3 mb-6">
             <span className="bg-black text-[var(--accent)] px-3 py-1 text-xs font-black uppercase tracking-widest">
               NEW RELEASE
@@ -130,8 +130,8 @@ const CanvasLanding: React.FC = () => {
       </header>
 
       {/* 2. INTERACTIVE DEMO / PREVIEW SHOWCASE */}
-      <section className="relative z-10 px-4 md:px-8 py-12 border-b border-[var(--rule)] bg-[var(--surface)]/40 backdrop-blur-xs">
-        <div className="w-full max-w-[1680px] mx-auto">
+      <section className="relative z-10 py-12 border-b border-[var(--rule)] bg-[var(--surface)]/40 backdrop-blur-xs">
+        <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12">
           <div className="border border-[var(--rule)] bg-[var(--canvas)] p-4 md:p-8 relative overflow-hidden backdrop-blur-xs">
             {/* Top Bar Simulator */}
             <div className="flex items-center justify-between border-b border-[var(--rule)] pb-4 mb-6">
@@ -223,8 +223,8 @@ const CanvasLanding: React.FC = () => {
       </section>
 
       {/* 3. CAPABILITIES GRID (BRUTALIST CARDS) */}
-      <section className="relative z-10 px-4 md:px-8 py-16 md:py-24 border-b border-[var(--rule)] bg-[var(--surface)]/20 backdrop-blur-xs">
-        <div className="w-full max-w-[1680px] mx-auto">
+      <section className="relative z-10 py-16 md:py-24 border-b border-[var(--rule)] bg-[var(--surface)]/20 backdrop-blur-xs">
+        <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12">
           <div className="mb-12">
             <span className="text-xs uppercase tracking-widest text-[var(--accent)] font-bold">
               LAB CAPABILITIES
@@ -383,8 +383,8 @@ const CanvasLanding: React.FC = () => {
       </section>
 
       {/* 4. LICENSING & COMMERCIAL POLICY */}
-      <section className="relative z-10 px-4 md:px-8 py-16 md:py-20 border-b border-[var(--rule)] bg-[var(--surface)]/40 backdrop-blur-xs">
-        <div className="w-full max-w-[1680px] mx-auto">
+      <section className="relative z-10 py-16 md:py-20 border-b border-[var(--rule)] bg-[var(--surface)]/40 backdrop-blur-xs">
+        <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12">
           {/* Card 7 (Policy) */}
           {(() => {
             const p7 = getItem('CV07', 'Free In-Browser Access & Crucial Pro Workflows', '<p class="mb-3">FontCanvas Studio is free for anyone to use and experiment without restriction. Designers and typographers can freely draft custom lettering layouts, explore stylistic alternates, test warping envelopes, and preview typography directly in their browser.</p><p>To unlock crucial production capabilities—including clean unwatermarked vector SVG & high-res PNG exports, chromatic layer stacking, and full access to all accompanying ornament fonts and SVG assets—simply purchase at least one paid font from our collection. Please note that FontCanvas specifically unlocks and loads your purchased fonts.</p>');
@@ -463,8 +463,8 @@ const CanvasLanding: React.FC = () => {
       </section>
 
       {/* 5. BOTTOM CTA BANNER */}
-      <section className="relative z-10 px-4 md:px-8 pt-16 md:pt-24">
-        <div className="w-full max-w-[1680px] mx-auto">
+      <section className="relative z-10 pt-16 md:pt-24">
+        <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12">
           <div className="border border-[var(--rule)] bg-black text-white p-10 md:p-20 text-center relative overflow-hidden">
             <div className="relative z-10 max-w-3xl mx-auto">
               <div className="bg-[#0044ff] text-white border border-[#0044ff] p-10 sm:p-16 text-center">

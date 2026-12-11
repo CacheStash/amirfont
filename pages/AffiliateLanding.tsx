@@ -407,8 +407,8 @@ const AffiliateLanding: React.FC = () => {
       </div>
 
       {/* 1. HERO HEADER */}
-      <header className="relative z-10 px-4 md:px-8 py-14 md:py-20 border-b border-[var(--rule)] bg-[var(--surface)]/30 backdrop-blur-xs">
-        <div className="w-full max-w-[1680px] mx-auto">
+      <header className="relative z-10 py-14 md:py-20 border-b border-[var(--rule)] bg-[var(--surface)]/30 backdrop-blur-xs">
+        <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12">
           <div className="flex flex-wrap items-center gap-3 mb-6">
             <span className="bg-black text-[var(--accent)] px-3 py-1 text-xs font-black uppercase tracking-widest">
               CREATOR PARTNER GUILD
@@ -456,8 +456,8 @@ const AffiliateLanding: React.FC = () => {
       </header>
 
       {/* 2. VANITY ROUTE PREVIEW SHOWCASE */}
-      <section className="relative z-10 px-4 md:px-8 py-12 border-b border-[var(--rule)] bg-[var(--surface)]/40 backdrop-blur-xs">
-        <div className="w-full max-w-[1680px] mx-auto">
+      <section className="relative z-10 py-12 border-b border-[var(--rule)] bg-[var(--surface)]/40 backdrop-blur-xs">
+        <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12">
           <div className="border border-[var(--rule)] bg-[var(--canvas)] p-4 md:p-8 relative overflow-hidden backdrop-blur-xs">
             {/* Top Bar Simulator */}
             <div className="flex items-center justify-between border-b border-[var(--rule)] pb-4 mb-6">
@@ -522,8 +522,8 @@ const AffiliateLanding: React.FC = () => {
       </section>
 
       {/* 3. MARKETING PILLARS */}
-      <section className="relative z-10 px-4 md:px-8 py-16 md:py-24 border-b border-[var(--rule)] bg-[var(--surface)]/20 backdrop-blur-xs">
-        <div className="w-full max-w-[1680px] mx-auto">
+      <section className="relative z-10 py-16 md:py-24 border-b border-[var(--rule)] bg-[var(--surface)]/20 backdrop-blur-xs">
+        <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12">
           <div className="mb-12">
             <span className="text-xs uppercase tracking-widest text-[var(--accent)] font-bold">
               WHY JOIN OUR GUILD?
@@ -610,8 +610,8 @@ const AffiliateLanding: React.FC = () => {
       </section>
 
       {/* 3.1. MILESTONE REWARDS & RECURRING DISCOUNT CYCLES */}
-      <section className="relative z-10 px-4 md:px-8 py-16 md:py-20 border-b border-[var(--rule)] bg-[var(--surface)]/40 backdrop-blur-xs">
-        <div className="w-full max-w-[1680px] mx-auto">
+      <section className="relative z-10 py-16 md:py-20 border-b border-[var(--rule)] bg-[var(--surface)]/40 backdrop-blur-xs">
+        <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12">
           {(() => {
             const a5 = getItem('AF05', 'Milestone Discount Cycles (10% to 50% OFF)', 'In addition to your 20% Net Commission, unlock steep personal discounts to expand your own type library. Every $1,000 in gross referral sales, the reward cycle resets so you can earn them repeatedly!');
             return (
@@ -747,8 +747,8 @@ const AffiliateLanding: React.FC = () => {
       </section>
 
       {/* 3.2. CREATOR PRESTIGE LEVEL BADGES */}
-      <section className="relative z-10 px-4 md:px-8 py-16 md:py-20 border-b border-[var(--rule)] bg-[var(--surface)]/20 backdrop-blur-xs">
-        <div className="w-full max-w-[1680px] mx-auto">
+      <section className="relative z-10 py-16 md:py-20 border-b border-[var(--rule)] bg-[var(--surface)]/20 backdrop-blur-xs">
+        <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12">
           {(() => {
             const a7 = getItem('AF07', 'Creator Level Badges', 'Every sales milestone unlocks an official creator tier badge displayed on your partner profile, spec sheets, and affiliate portal. Rise through the ranks from Level 1 to Level 10 based on verified gross sales volume.');
             return (
@@ -817,8 +817,8 @@ const AffiliateLanding: React.FC = () => {
       </section>
 
       {/* 3.3. DUAL CAMPAIGN CONVERSION STRATEGY */}
-      <section className="relative z-10 px-4 md:px-8 py-16 md:py-20 border-b border-[var(--rule)] bg-[var(--surface)]/40 backdrop-blur-xs">
-        <div className="w-full max-w-[1680px] mx-auto">
+      <section className="relative z-10 py-16 md:py-20 border-b border-[var(--rule)] bg-[var(--surface)]/40 backdrop-blur-xs">
+        <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
             <div>
               <div className="flex items-center gap-2 mb-2">
@@ -952,7 +952,7 @@ const AffiliateLanding: React.FC = () => {
       </section>
 
       {/* 4. ONBOARDING & ACTIVE STATUS SECTION */}
-      <section id="register-section" className="relative z-10 px-4 md:px-8 py-16 md:py-24 border-b border-[var(--rule)]">
+      <section id="register-section" className="relative z-10 py-16 md:py-24 border-b border-[var(--rule)]">
         <div className="max-w-full mx-auto space-y-8">
           <div className="border border-[var(--rule)] bg-[#f8f7f2]/[0.95] dark:bg-[#121211]/[0.95] backdrop-blur-sm p-6 sm:p-10">
             {existingAffiliate ? (
