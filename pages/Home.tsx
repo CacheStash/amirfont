@@ -10,7 +10,7 @@ import {
   Layers,
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import { setCachedFonts, setCachedPromos } from '../utils/fontCache';
+import { getFontSlug, setCachedFonts, setCachedPromos } from '../utils/fontCache';
 import { useElementScrollProgress, useInViewOnce } from '../hooks/useScrollProgress';
 import { HeroHeadline } from '../components/editorial/HeroHeadline';
 import { ReactiveMarquee } from '../components/editorial/ReactiveMarquee';
