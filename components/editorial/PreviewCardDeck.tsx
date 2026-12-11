@@ -215,7 +215,8 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
                     ? {
                         left: `${slot.leftPct}%`,
                         top: '2%',
-                        width: `${cardWidthPct}%`,
+                        maxWidth: `${cardWidthPct}%`,
+                        width: 'fit-content',
                         zIndex: isHovered ? 50 : 10 + idx,
                       }
                     : {
@@ -232,17 +233,17 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
                     onMouseEnter={() => setHoveredIdx(idx)}
                     onMouseLeave={() => setHoveredIdx(null)}
                     style={cardStyle}
-                    className={`group sticky lg:absolute w-full border ${
+                    className={`group sticky lg:absolute w-fit max-w-full ${count === 1 ? 'mx-auto' : ''} border ${
                       isFocused ? 'border-[var(--accent)]' : 'border-[var(--rule)]'
                     } bg-[#0f0f0e] overflow-hidden will-change-transform transition-[border-color,box-shadow,filter] duration-300 shadow-[0_32px_80px_-24px_rgba(0,0,0,0.75)]`}
                   >
-                    <div className="relative w-full bg-[#0f0f0e]">
+                    <div className="relative bg-[#0f0f0e]">
                       <img
                         src={url}
                         alt={`${fontName} Preview ${idx + 1}`}
-                        loading="lazy"
+                        loading={idx < 2 ? 'eager' : 'lazy'}
                         decoding="async"
-                        className={`w-full h-auto max-h-[75vh] object-contain block mx-auto transition-[filter,transform] duration-300 ease-out ${
+                        className={`block w-auto h-auto max-w-full max-h-[72vh] transition-[filter,transform] duration-300 ease-out ${
                           isDesktop && count > 1 && !isFocused
                             ? 'blur-[3.5px] brightness-[0.68]'
                             : 'blur-0 brightness-100'
