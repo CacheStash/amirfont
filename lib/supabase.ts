@@ -7,7 +7,7 @@ const supabaseUrl =
 
 const supabaseAnonKey = 
   import.meta.env.VITE_SUPABASE_ANON_KEY || 
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVreWdnb25pcHhkamJ6Z2tteHdyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMzOTExMjUsImV4cCI6MjA4ODk2NzEyNX0.gdt9tT_ndtfUF38IY3FbkMsca4hpP4x0yv5uh1Ud2HY';
+  'sb_publishable_c3PrcB5geAIbtnxSBYjTgg_IFULtxsL';
 
 if (!supabaseUrl || !supabaseAnonKey) {
   console.error("❌ ERROR: Supabase URL/Key tidak ditemukan!");
