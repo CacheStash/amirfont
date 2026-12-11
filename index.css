@@ -33,16 +33,16 @@
 }
 
 .dark {
-  --canvas: #0d0d0c;
-  --surface: #151513;
-  --surface-subtle: #1e1e1b;
+  --canvas: #0b0b0a;
+  --surface: #131312;
+  --surface-subtle: #1c1c1a;
   --ink: #f2f0ea;
-  --ink-secondary: #a5a298;
-  --ink-muted: #7d7a72;
-  --rule: #282724;
+  --ink-secondary: #b0ada3;
+  --ink-muted: #848178;
+  --rule: #2a2926;
   --accent: #4d88ff;
   --accent-hover: #6c9eff;
-  --accent-soft: rgba(77, 136, 255, 0.12);
+  --accent-soft: rgba(77, 136, 255, 0.14);
   --accent-grid: rgba(77, 136, 255, 0.11);
   --on-accent: #0a0a0a;
 }
@@ -84,6 +84,28 @@ body {
     linear-gradient(to right, var(--accent-grid) 1px, transparent 1px),
     linear-gradient(to bottom, var(--accent-grid) 1px, transparent 1px);
   background-size: 48px 48px;
+}
+
+@keyframes promoSheenParallelogram {
+  0%, 62% {
+    transform: translateX(-160%) skewX(-24deg);
+    opacity: 0;
+  }
+  70% {
+    opacity: 0.9;
+  }
+  96% {
+    transform: translateX(480%) skewX(-24deg);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(520%) skewX(-24deg);
+    opacity: 0;
+  }
+}
+
+.promo-sheen-parallelogram {
+  animation: promoSheenParallelogram 4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
 @keyframes promoSheenPeriodic {
@@ -330,8 +352,18 @@ body {
 }
 .dark .editorial-dashboard .hover\:bg-gray-50:hover,
 .dark .editorial-dashboard .hover\:bg-gray-100:hover,
-.dark .editorial-dashboard .hover\:bg-gray-200:hover {
-  background-color: rgba(255, 255, 255, 0.06) !important;
+.dark .editorial-dashboard .hover\:bg-gray-200:hover,
+.dark .editorial-dashboard .hover\:bg-yellow-50:hover,
+.dark .editorial-dashboard .hover\:bg-amber-50:hover,
+.dark .editorial-dashboard .hover\:bg-orange-50:hover,
+.dark .editorial-dashboard tr:hover {
+  background-color: rgba(77, 136, 255, 0.09) !important;
+}
+.dark .editorial-dashboard .bg-\[\#FFF8EB\],
+.dark .editorial-dashboard .bg-\[\#FFFDF5\],
+.dark .editorial-dashboard .bg-\[\#FFF7ED\] {
+  background-color: var(--surface-subtle) !important;
+  color: var(--ink) !important;
 }
 .dark .editorial-dashboard .text-black,
 .dark .editorial-dashboard .text-gray-900,

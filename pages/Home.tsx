@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowUpRight,
@@ -94,7 +94,7 @@ const Home: React.FC = () => {
   const [copiedEmail, setCopiedEmail] = useState(false);
 
   const pillarsRef = useRef<HTMLDivElement | null>(null);
-  const pillarsVisible = useInViewOnce(pillarsRef, 0.12);
+  const pillarsVisible = useInViewOnce(pillarsRef, 0.28);
 
   const flowRef = useRef<HTMLDivElement | null>(null);
   const flowProgress = useElementScrollProgress(flowRef, 0);
@@ -139,9 +139,9 @@ const Home: React.FC = () => {
 
   const handpickedFonts = useMemo(() => {
     const explicitlyPicked = fonts.filter((f) => Boolean(f?.metadata?.is_handpicked));
-    if (explicitlyPicked.length >= 4) return explicitlyPicked.slice(0, 4);
+    if (explicitlyPicked.length >= 5) return explicitlyPicked.slice(0, 5);
     const remaining = fonts.filter((f) => !explicitlyPicked.some((e) => e.id === f.id));
-    return [...explicitlyPicked, ...remaining].slice(0, 4);
+    return [...explicitlyPicked, ...remaining].slice(0, 5);
   }, [fonts]);
 
   const royalGrandeFont = useMemo(
@@ -153,6 +153,14 @@ const Home: React.FC = () => {
     () => fonts.find((f) => String(f.name || '').toLowerCase().includes('rotten banquet')) || null,
     [fonts]
   );
+
+  const rottenCapsuleSrc = useMemo(() => {
+    const img = rottenBanquetFont?.preview_images?.[0];
+    if (img) return img.startsWith('http') ? img : `/api/images/${img}`;
+    const fallback = fonts[0]?.preview_images?.[0];
+    if (fallback) return fallback.startsWith('http') ? fallback : `/api/images/${fallback}`;
+    return '/previews/kovanov-capsule.webp';
+  }, [rottenBanquetFont, fonts]);
 
   const copyContactEmail = async () => {
     try {
@@ -168,7 +176,7 @@ const Home: React.FC = () => {
     <div id="top" className="bg-transparent text-[var(--ink)] relative">
       {/* 1. HERO SECTION — Exact 1:1 "asli" 12-col Grid (Left Headline + Right Interactive Bezier Glyph) */}
       <section className="relative border-b border-[var(--rule)]">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 pt-14 sm:pt-20 pb-16 sm:pb-24">
+        <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 pt-14 sm:pt-20 pb-16 sm:pb-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-start">
             {/* Left Column (7 cols): HeroHeadline + Tagline + Primary Actions */}
             <div className="lg:col-span-7">
@@ -177,7 +185,10 @@ const Home: React.FC = () => {
                 <span>SUBQI STUDIO · INDEPENDENT TYPE FOUNDRY</span>
               </div>
 
-              <HeroHeadline />
+              <HeroHeadline
+                secondCapsuleSrc={rottenCapsuleSrc}
+                secondCapsuleAlt="Rotten Banquet typeface preview by Subqi Studio"
+              />
 
               <p className="mt-8 max-w-2xl text-base sm:text-lg text-[var(--ink-secondary)] leading-relaxed">
                 Original display, editorial, chromatic layered, and variable typefaces engineered for brand identities, packaging, and digital products — direct from the designer with full OpenType features.
@@ -225,7 +236,7 @@ const Home: React.FC = () => {
 
       {/* 3. HANDPICKED FONTS — Exact Pinned Scroll-Aware Sequential Card Deck */}
       <section id="handpicked" className="border-b border-[var(--rule)]">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-16 sm:py-24">
+        <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 py-16 sm:py-24">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div>
               <span className="font-mono-tech text-xs uppercase tracking-wider text-[var(--accent)] block mb-3">
@@ -265,7 +276,7 @@ const Home: React.FC = () => {
 
       {/* 4. COMPLETE ARCHIVE / FOUNDRY PROOF SHEET — Wrapped in 3D PerspectiveShowcase */}
       <section id="catalog" className="border-b border-[var(--rule)]">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-16 sm:py-24">
+        <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 py-16 sm:py-24">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
             <div>
               <span className="font-mono-tech text-xs uppercase tracking-wider text-[var(--accent)] block mb-3">
@@ -302,7 +313,7 @@ const Home: React.FC = () => {
 
       {/* 5. DIRECT COMMERCIAL LICENSING — Fast 1-by-1 Scroll-Aware Stagger Reveal (4 Cards) */}
       <section className="border-b border-[var(--rule)]">
-        <div ref={pillarsRef} className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-16 sm:py-24">
+        <div ref={pillarsRef} className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 py-16 sm:py-24">
           <div className="max-w-2xl mb-12">
             <span className="font-mono-tech text-xs uppercase tracking-wider text-[var(--accent)] block mb-3">
               03 / DIRECT COMMERCIAL LICENSING
@@ -322,12 +333,12 @@ const Home: React.FC = () => {
                 <div
                   key={pillar.code}
                   style={{
-                    transitionDelay: pillarsVisible ? `${idx * 95}ms` : '0ms',
+                    transitionDelay: pillarsVisible ? `${idx * 130}ms` : '0ms',
                   }}
-                  className={`border border-[var(--rule)] bg-[var(--surface)]/90 backdrop-blur-sm p-6 sm:p-7 flex flex-col justify-between gap-6 hover:border-[var(--accent)] transition-all duration-500 ease-out will-change-transform ${
+                  className={`border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm p-6 sm:p-7 flex flex-col justify-between gap-6 hover:border-[var(--accent)] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
                     pillarsVisible
                       ? 'opacity-100 translate-y-0'
-                      : 'opacity-0 translate-y-8'
+                      : 'opacity-0 translate-y-10'
                   }`}
                 >
                   <div className="flex items-center justify-between">
@@ -364,7 +375,7 @@ const Home: React.FC = () => {
 
       {/* 9. CONTOUR PRECISION & OPTICAL CRAFT (VectorTraceSlider + KerningLab) */}
       <section id="craft" className="border-b border-[var(--rule)]">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-16 sm:py-24">
+        <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 py-16 sm:py-24">
           <div className="max-w-2xl mb-12">
             <span className="font-mono-tech text-xs uppercase tracking-wider text-[var(--accent)] block mb-3">
               06 / FONT CRAFTSMANSHIP
@@ -386,7 +397,7 @@ const Home: React.FC = () => {
 
       {/* 10. LICENSING WORKFLOW (Scroll-linked 4-Step Flow) */}
       <section id="process" className="border-b border-[var(--rule)]">
-        <div ref={flowRef} className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-16 sm:py-24">
+        <div ref={flowRef} className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 py-16 sm:py-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
             <div className="lg:col-span-4 lg:sticky lg:top-28 self-start">
               <span className="font-mono-tech text-xs uppercase tracking-wider text-[var(--accent)] block mb-3">
@@ -416,7 +427,7 @@ const Home: React.FC = () => {
               </div>
             </div>
 
-            <div className="lg:col-span-8 divide-y divide-[var(--rule)] border-y border-[var(--rule)] bg-[var(--surface)]/80 backdrop-blur-sm">
+            <div className="lg:col-span-8 divide-y divide-[var(--rule)] border-y border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm">
               {PURCHASE_FLOW.map((item) => (
                 <div
                   key={item.step}

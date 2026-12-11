@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+﻿import React, { useEffect, useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { setCachedFonts } from '../utils/fontCache';
@@ -77,7 +77,7 @@ const Fonts: React.FC = () => {
     <div className="bg-transparent text-[var(--ink)] min-h-screen relative">
       {/* HEADER */}
       <section className="border-b border-[var(--rule)]">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-14 sm:py-20">
+        <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 py-14 sm:py-20">
           <span className="font-mono-tech text-xs uppercase tracking-wider text-[var(--accent)] block mb-3">
             SUBQI STUDIO CATALOG
           </span>
@@ -148,7 +148,7 @@ const Fonts: React.FC = () => {
       </section>
 
       {/* PROOF SHEET (4 rows x 5 cols = 20 cards per page + auto-pagination) */}
-      <section className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-12 sm:py-16">
+      <section className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 py-12 sm:py-16">
         <FoundryProofSheet
           fonts={filtered}
           perPage={20}

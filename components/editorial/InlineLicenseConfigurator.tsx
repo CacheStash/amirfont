@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+﻿import React, { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Check, ShoppingCart, Tag, ShieldCheck, Info } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
@@ -244,7 +244,7 @@ export const InlineLicenseConfigurator: React.FC<InlineLicenseConfiguratorProps>
       id="buy"
       className="scroll-mt-24 border-y border-[var(--rule)] bg-[#0d0d0c] text-[#f2f0ea] relative z-10"
     >
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-16 sm:py-20">
+      <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 py-16 sm:py-20">
         <div className="text-center max-w-2xl mx-auto mb-12">
           <span className="font-mono-tech text-xs uppercase tracking-[0.22em] text-[#4d88ff] block mb-2">
             Commercial Licenses

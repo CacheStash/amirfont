@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { 
   Plus, Edit2, Trash2, Copy, Download, DollarSign, 
   CheckSquare, Square, X, Check, RefreshCw, Star 
@@ -276,7 +276,7 @@ const ProductManager = () => {
             placeholder="Search fonts..."
             value={searchTerm}
             onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
-            className="bg-white border-2 border-black px-4 py-2.5 text-xs font-bold uppercase outline-none focus:bg-yellow-50 w-40 sm:w-56"
+            className="bg-white border-2 border-black px-4 py-2.5 text-xs font-bold uppercase outline-none focus:bg-[var(--surface-subtle)] w-40 sm:w-56"
           />
 
           {/* BATCH PRICE ADJUST TRIGGER BUTTON */}
@@ -290,7 +290,7 @@ const ProductManager = () => {
               }
               setShowBatchPriceModal(true);
             }}
-            className="bg-yellow-300 text-black border-2 border-black px-4 py-2.5 font-bold uppercase text-xs flex items-center gap-2 hover:bg-yellow-400 transition-all cursor-pointer"
+            className="bg-[var(--surface-subtle)] text-[var(--ink)] border border-[var(--rule)] hover:border-[var(--accent)] hover:text-[var(--accent)] px-4 py-2.5 font-bold uppercase text-xs flex items-center gap-2 hover:bg-yellow-400 transition-all cursor-pointer"
             title="Batch adjust base prices across all or selected fonts"
           >
             <DollarSign size={14} />
@@ -383,7 +383,7 @@ const ProductManager = () => {
                     onDragStart={() => handleDragStart(globalIdx)}
                     onDragOver={handleDragOver}
                     onDrop={() => handleDrop(globalIdx)}
-                    className={`border-b border-black hover:bg-yellow-50 transition-colors cursor-move ${ draggedIdx === globalIdx ? 'opacity-20' : '' } ${isSelected ? 'bg-yellow-100/60' : ''}`}
+                    className={`border-b border-black hover:bg-[var(--accent)]/10 transition-colors cursor-move ${ draggedIdx === globalIdx ? 'opacity-20' : '' } ${isSelected ? 'bg-yellow-100/60' : ''}`}
                   >
                     <td className="p-3 text-center" onClick={(e) => e.stopPropagation()}>
                       <input 
@@ -497,7 +497,7 @@ const ProductManager = () => {
                 <button
                   type="button"
                   onClick={() => setBatchScope('all')}
-                  className={`p-3 text-left border-2 border-black transition-all cursor-pointer ${ batchScope === 'all' ? 'bg-black text-white font-bold' : 'bg-gray-50 hover:bg-yellow-50 text-black' }`}
+                  className={`p-3 text-left border-2 border-black transition-all cursor-pointer ${ batchScope === 'all' ? 'bg-black text-white font-bold' : 'bg-gray-50 hover:bg-[var(--accent)]/10 text-black' }`}
                 >
                   <span className="block text-xs uppercase tracking-wider font-bold">All Products</span>
                   <span className="text-[10px] font-mono opacity-80">Affects all {fonts.length} fonts in catalog</span>
@@ -512,7 +512,7 @@ const ProductManager = () => {
                     }
                     setBatchScope('selected');
                   }}
-                  className={`p-3 text-left border-2 border-black transition-all cursor-pointer ${ batchScope === 'selected' ? 'bg-black text-white font-bold' : 'bg-gray-50 hover:bg-yellow-50 text-black' } ${selectedFontIds.length === 0 ? 'opacity-50' : ''}`}
+                  className={`p-3 text-left border-2 border-black transition-all cursor-pointer ${ batchScope === 'selected' ? 'bg-black text-white font-bold' : 'bg-gray-50 hover:bg-[var(--accent)]/10 text-black' } ${selectedFontIds.length === 0 ? 'opacity-50' : ''}`}
                 >
                   <span className="block text-xs uppercase tracking-wider font-bold">Selected Only</span>
                   <span className="text-[10px] font-mono opacity-80">
@@ -523,7 +523,7 @@ const ProductManager = () => {
             </div>
 
             {/* Adjustment Form */}
-            <div className="space-y-3 p-4 border-2 border-black bg-yellow-50">
+            <div className="space-y-3 p-4 border-2 border-black bg-[var(--surface-subtle)]">
               <label className="text-xs font-bold uppercase tracking-wider block">
                 2. Price Change Amount ($ USD)
               </label>
@@ -604,7 +604,7 @@ const ProductManager = () => {
                       const oldP = Number(font.price || 0);
                       const newP = Math.max(1, Number((oldP + signedDelta).toFixed(2)));
                       return (
-                        <tr key={font.id} className="hover:bg-yellow-50">
+                        <tr key={font.id} className="hover:bg-[var(--accent)]/10">
                           <td className="p-2 border-r border-black font-sans font-bold uppercase">{font.name}</td>
                           <td className="p-2 border-r border-black text-right">${oldP.toFixed(2)}</td>
                           <td className={`p-2 border-r border-black text-right font-bold ${ adjustmentSign === '+' ? 'text-green-700' : 'text-red-700' }`}>

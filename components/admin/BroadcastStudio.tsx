@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @license
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -1179,7 +1179,7 @@ export default function BroadcastStudio() {
   );
 
   return (
-    <div className="p-6 md:p-10 max-w-7xl mx-auto space-y-8 font-mono">
+    <div className="p-6 md:p-10 w-full max-w-[1680px] mx-auto space-y-8 font-mono">
       {/* HEADER SECTION */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b-2 border-black pb-6">
         <div>
@@ -1207,7 +1207,7 @@ export default function BroadcastStudio() {
             onClick={() => fetchData(true)} 
             disabled={loading}
             title="Refresh Real-Time Quota"
-            className="p-2 border-2 border-black hover:bg-[#ff5c00] hover:text-white transition-all disabled:opacity-50 cursor-pointer"
+            className="p-2 border-2 border-black hover:bg-[#0044ff] hover:text-white transition-all disabled:opacity-50 cursor-pointer"
           >
             <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
           </button>
@@ -1220,7 +1220,7 @@ export default function BroadcastStudio() {
           <div key={idx} className="border-2 border-black p-4 bg-white flex flex-col justify-between">
             <div className="flex items-center justify-between text-[11px] mb-2">
               <span className="font-black flex items-center gap-1.5 uppercase">
-                <span className="w-2 h-2 rounded-full bg-[#ff5c00] inline-block" />
+                <span className="w-2 h-2 rounded-full bg-[#0044ff] inline-block" />
                 Account #{idx + 1}
               </span>
               <span className="font-bold opacity-70">{acc.remaining} / {acc.limit} Left</span>
@@ -1228,7 +1228,7 @@ export default function BroadcastStudio() {
             <div className="text-[11px] font-bold text-black/80 truncate mb-3">{acc.email}</div>
             <div className="w-full bg-black/10 h-2 border border-black overflow-hidden">
               <div 
-                className="bg-[#ff5c00] h-full transition-all" 
+                className="bg-[#0044ff] h-full transition-all" 
                 style={{ width: `${Math.min(100, (acc.remaining / acc.limit) * 100)}%` }} 
               />
             </div>
@@ -1281,14 +1281,14 @@ export default function BroadcastStudio() {
               <div className="border-2 border-black bg-[#ffeedd]/60 p-4 space-y-2">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-start sm:items-center gap-3">
-                    <UserCheck size={22} className="text-[#ff5c00] shrink-0 mt-0.5 sm:mt-0" />
+                    <UserCheck size={22} className="text-[#0044ff] shrink-0 mt-0.5 sm:mt-0" />
                     <div>
                       <div className="text-xs font-black uppercase tracking-wider text-black flex items-center gap-2">
                         <span>🎯 Single Client Direct Delivery Mode Active</span>
                         <span className="text-[10px] bg-black text-white px-2 py-0.5 font-mono">1 Recipient Only</span>
                       </div>
                       <div className="text-xs font-mono text-black mt-1">
-                        Delivering exclusively to: <strong className="text-[#ff5c00] underline">{selectedBuyerName || 'Patron'}</strong> &lt;{selectedBuyerEmail || 'No recipient selected yet'}&gt;
+                        Delivering exclusively to: <strong className="text-[#0044ff] underline">{selectedBuyerName || 'Patron'}</strong> &lt;{selectedBuyerEmail || 'No recipient selected yet'}&gt;
                       </div>
                       <div className="text-[10px] text-black/70 mt-0.5">
                         Mass audience broadcasting is locked. Only this individual recipient will receive this dispatch.
@@ -1428,7 +1428,7 @@ export default function BroadcastStudio() {
             <div className="border-2 border-black p-5 bg-orange-50/50 space-y-4">
               <div className="flex items-center justify-between border-b-2 border-black pb-2">
                 <div className="flex items-center gap-2">
-                  <Calculator size={16} className="text-[#ff5c00]" />
+                  <Calculator size={16} className="text-[#0044ff]" />
                   <span className="text-xs uppercase tracking-widest font-black">
                     Direct Buyer &amp; Deal Negotiator
                   </span>
@@ -1517,7 +1517,7 @@ export default function BroadcastStudio() {
                               <span className="font-black text-black">{b.email}</span>
                               <span className="text-[10px] text-gray-500 ml-2 font-mono">({b.name})</span>
                             </div>
-                            <span className="text-[9px] font-mono text-[#ff5c00] font-black uppercase bg-orange-100 px-2 py-0.5 border border-[#ff5c00]/30">
+                            <span className="text-[9px] font-mono text-[#0044ff] font-black uppercase bg-orange-100 px-2 py-0.5 border border-[#0044ff]/30">
                               {b.transaction_id}
                             </span>
                           </div>
@@ -1531,8 +1531,8 @@ export default function BroadcastStudio() {
               {/* BARGAIN / PRICE REQUEST CALCULATOR */}
               <div className="border-2 border-black/40 bg-white p-4 space-y-3 mt-2">
                 <div className="flex items-center justify-between text-[11px] font-black uppercase tracking-wider text-black border-b-2 border-black/10 pb-1">
-                  <span className="flex items-center gap-1.5"><Calculator size={14} className="text-[#ff5c00]" /> Price Request / Deal Calculator</span>
-                  <span className="text-[9px] text-[#ff5c00] font-mono font-bold">Negotiate &amp; Generate Token</span>
+                  <span className="flex items-center gap-1.5"><Calculator size={14} className="text-[#0044ff]" /> Price Request / Deal Calculator</span>
+                  <span className="text-[9px] text-[#0044ff] font-mono font-bold">Negotiate &amp; Generate Token</span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
@@ -1567,7 +1567,7 @@ export default function BroadcastStudio() {
                   <button
                     type="button"
                     onClick={handleComputeDeal}
-                    className="px-4 py-2 bg-black text-white text-[10px] uppercase font-black tracking-wider hover:bg-[#ff5c00] hover:text-black border-2 border-black transition-all cursor-pointer"
+                    className="px-4 py-2 bg-black text-white text-[10px] uppercase font-black tracking-wider hover:bg-[#0044ff] hover:text-black border-2 border-black transition-all cursor-pointer"
                   >
                     Compute &amp; Apply Coupon
                   </button>
@@ -1581,7 +1581,7 @@ export default function BroadcastStudio() {
             <div className="border-2 border-black p-5 bg-orange-50/50 space-y-4">
               <div className="flex items-center justify-between border-b-2 border-black pb-2">
                 <div className="flex items-center gap-2">
-                  <Sparkles size={16} className="text-[#ff5c00]" />
+                  <Sparkles size={16} className="text-[#0044ff]" />
                   <span className="text-xs uppercase tracking-widest font-black">
                     Seasonal Event &amp; Promotion Selector (Direct Discount)
                   </span>
@@ -1598,7 +1598,7 @@ export default function BroadcastStudio() {
                   <button
                     type="button"
                     onClick={() => setIsCreatingNewPromo(!isCreatingNewPromo)}
-                    className="text-[10px] font-black uppercase tracking-wider text-[#ff5c00] hover:underline flex items-center gap-1 cursor-pointer"
+                    className="text-[10px] font-black uppercase tracking-wider text-[#0044ff] hover:underline flex items-center gap-1 cursor-pointer"
                   >
                     <Plus size={12} /> {isCreatingNewPromo ? 'Cancel Promotion Form' : '+ Create New Promotion'}
                   </button>
@@ -1643,7 +1643,7 @@ export default function BroadcastStudio() {
                 <div className="border-2 border-black p-4 bg-white space-y-3">
                   <div className="text-[11px] font-black uppercase tracking-wider text-black border-b-2 border-black pb-1 flex items-center justify-between">
                     <span>Commission New Promotion in Supabase</span>
-                    <span className="text-[9px] text-[#ff5c00] font-bold">Auto-syncs with Promotions menu</span>
+                    <span className="text-[9px] text-[#0044ff] font-bold">Auto-syncs with Promotions menu</span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1750,7 +1750,7 @@ export default function BroadcastStudio() {
                       type="button"
                       onClick={() => handleCreateNewPromotion()}
                       disabled={isSavingNewPromo}
-                      className="px-4 py-2 bg-black text-white text-[10px] uppercase font-black tracking-wider hover:bg-[#ff5c00] hover:text-black border-2 border-black transition-all cursor-pointer disabled:opacity-40"
+                      className="px-4 py-2 bg-black text-white text-[10px] uppercase font-black tracking-wider hover:bg-[#0044ff] hover:text-black border-2 border-black transition-all cursor-pointer disabled:opacity-40"
                     >
                       {isSavingNewPromo ? 'Commissioning...' : 'Save & Link to Broadcast'}
                     </button>
@@ -1769,7 +1769,7 @@ export default function BroadcastStudio() {
                       key={evt}
                       type="button"
                       onClick={() => handleSelectEvent(evt)}
-                      className={`px-3 py-1.5 text-xs font-black uppercase border-2 transition-all cursor-pointer ${ selectedEventName === evt && !selectedPromoId ? 'bg-[#ff5c00] text-black border-black' : 'bg-white text-black border-black/40 hover:border-black' }`}
+                      className={`px-3 py-1.5 text-xs font-black uppercase border-2 transition-all cursor-pointer ${ selectedEventName === evt && !selectedPromoId ? 'bg-[#0044ff] text-black border-black' : 'bg-white text-black border-black/40 hover:border-black' }`}
                     >
                       {evt}
                     </button>
@@ -1826,7 +1826,7 @@ export default function BroadcastStudio() {
             <div className="max-w-2xl mx-auto border-2 border-black bg-white p-6 sm:p-8 text-black">
               {/* Header Branding */}
               <div className="text-center pb-5 mb-5 border-b-2 border-black">
-                <div className="text-[10px] font-black uppercase tracking-[0.25em] text-[#ff5c00]">
+                <div className="text-[10px] font-black uppercase tracking-[0.25em] text-[#0044ff]">
                   OFFICIAL FOUNDRY DISPATCH
                 </div>
                 <div className="font-sans font-black text-2xl tracking-tight uppercase mt-1">
@@ -1851,7 +1851,7 @@ export default function BroadcastStudio() {
                           {block.title || "SECTION HEADING"}
                         </h2>
                         {block.subtitle && (
-                          <p className="text-xs font-bold text-[#ff5c00] uppercase tracking-wider mt-1.5">
+                          <p className="text-xs font-bold text-[#0044ff] uppercase tracking-wider mt-1.5">
                             {block.subtitle}
                           </p>
                         )}
@@ -1908,7 +1908,7 @@ export default function BroadcastStudio() {
                             {pName}
                           </div>
                           <div>
-                            <div className="inline-block bg-[#ff5c00] text-black border-2 border-black px-6 py-2.5 font-sans font-black text-3xl sm:text-4xl tracking-tight leading-none">
+                            <div className="inline-block bg-[#0044ff] text-black border-2 border-black px-6 py-2.5 font-sans font-black text-3xl sm:text-4xl tracking-tight leading-none">
                               {pDiscount}
                             </div>
                           </div>
@@ -1931,7 +1931,7 @@ export default function BroadcastStudio() {
                     const cUrgency = block.couponUrgencyText || '';
                     return (
                       <div key={block.id || idx} className="border-2 border-black bg-orange-50 p-5 text-center my-6">
-                        <div className="text-[10px] uppercase tracking-[0.2em] font-black text-[#ff5c00] mb-1">
+                        <div className="text-[10px] uppercase tracking-[0.2em] font-black text-[#0044ff] mb-1">
                           EXCLUSIVE CLIENT PRIVILEGE VOUCHER
                         </div>
                         {cDiscount && (
@@ -1946,7 +1946,7 @@ export default function BroadcastStudio() {
                           Apply this voucher at checkout to claim your privileged rate.
                         </div>
                         {cUrgency && (
-                          <div className="mt-2 text-[9px] font-black text-black bg-[#ff5c00] inline-block px-2.5 py-1 border border-black uppercase tracking-wider">
+                          <div className="mt-2 text-[9px] font-black text-black bg-[#0044ff] inline-block px-2.5 py-1 border border-black uppercase tracking-wider">
                             {cUrgency}
                           </div>
                         )}
@@ -1971,7 +1971,7 @@ export default function BroadcastStudio() {
           <div className="border-2 border-black p-5 bg-white space-y-4 text-xs">
             <div className="flex items-center justify-between border-b-2 border-black pb-2">
               <span className="uppercase tracking-widest font-black text-xs flex items-center gap-2">
-                <Megaphone size={14} className="text-[#ff5c00]" /> Campaign Subject & Reference
+                <Megaphone size={14} className="text-[#0044ff]" /> Campaign Subject & Reference
               </span>
               <span className="text-[10px] font-bold text-gray-500">Email Metadata</span>
             </div>
@@ -2004,7 +2004,7 @@ export default function BroadcastStudio() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b-2 border-black gap-2">
               <div>
                 <label className="uppercase tracking-widest font-black text-xs flex items-center gap-2">
-                  <Layers size={14} className="text-[#ff5c00]" /> Email Content Sections (100% Customizable Builder)
+                  <Layers size={14} className="text-[#0044ff]" /> Email Content Sections (100% Customizable Builder)
                 </label>
                 <p className="text-[10px] text-gray-500 font-bold mt-0.5">
                   Preset sections are loaded below. Reorder (▲ / ▼), edit inline, delete (🗑️), or append any section to customize email layout.
@@ -2020,35 +2020,35 @@ export default function BroadcastStudio() {
                 <button
                   type="button"
                   onClick={() => addBlock('heading')}
-                  className="p-2 border-2 border-black bg-zinc-100 hover:bg-[#ff5c00] hover:text-white font-black text-[11px] uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="p-2 border-2 border-black bg-zinc-100 hover:bg-[#0044ff] hover:text-white font-black text-[11px] uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Type size={13} /> + Heading
                 </button>
                 <button
                   type="button"
                   onClick={() => addBlock('text')}
-                  className="p-2 border-2 border-black bg-zinc-100 hover:bg-[#ff5c00] hover:text-white font-black text-[11px] uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="p-2 border-2 border-black bg-zinc-100 hover:bg-[#0044ff] hover:text-white font-black text-[11px] uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <AlignLeft size={13} /> + Message
                 </button>
                 <button
                   type="button"
                   onClick={() => addBlock('coupon')}
-                  className="p-2 border-2 border-black bg-zinc-100 hover:bg-[#ff5c00] hover:text-white font-black text-[11px] uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="p-2 border-2 border-black bg-zinc-100 hover:bg-[#0044ff] hover:text-white font-black text-[11px] uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Tag size={13} /> + Coupon
                 </button>
                 <button
                   type="button"
                   onClick={() => addBlock('button')}
-                  className="p-2 border-2 border-black bg-zinc-100 hover:bg-[#ff5c00] hover:text-white font-black text-[11px] uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="p-2 border-2 border-black bg-zinc-100 hover:bg-[#0044ff] hover:text-white font-black text-[11px] uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <ExternalLink size={13} /> + CTA Button
                 </button>
                 <button
                   type="button"
                   onClick={() => addBlock('image')}
-                  className="p-2 border-2 border-black bg-zinc-100 hover:bg-[#ff5c00] hover:text-white font-black text-[11px] uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="p-2 border-2 border-black bg-zinc-100 hover:bg-[#0044ff] hover:text-white font-black text-[11px] uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <ImageIcon size={13} /> + Image
                 </button>
@@ -2295,12 +2295,12 @@ export default function BroadcastStudio() {
                             <div className="space-y-3">
                               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                 <label className="text-[11px] uppercase font-black tracking-wider flex items-center gap-1.5 text-black">
-                                  <Sparkles size={13} className="text-[#ff5c00]" /> Select Active Promotion from Database
+                                  <Sparkles size={13} className="text-[#0044ff]" /> Select Active Promotion from Database
                                 </label>
                                 <button
                                   type="button"
                                   onClick={() => setIsCreatingNewPromo(!isCreatingNewPromo)}
-                                  className="text-[10px] font-black uppercase tracking-wider text-[#ff5c00] hover:underline flex items-center gap-1 cursor-pointer"
+                                  className="text-[10px] font-black uppercase tracking-wider text-[#0044ff] hover:underline flex items-center gap-1 cursor-pointer"
                                 >
                                   <Plus size={12} /> {isCreatingNewPromo ? 'Cancel New Promotion' : '+ Commission New Promotion'}
                                 </button>
@@ -2385,12 +2385,12 @@ export default function BroadcastStudio() {
                             <>
                               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                 <label className="text-[11px] uppercase font-black tracking-wider flex items-center gap-1.5 text-black">
-                                  <Tag size={13} className="text-[#ff5c00]" /> Select Active Coupon from Database
+                                  <Tag size={13} className="text-[#0044ff]" /> Select Active Coupon from Database
                                 </label>
                                 <button
                                   type="button"
                                   onClick={() => setIsAddingNewCoupon(isAddingNewCoupon === block.id ? null : block.id)}
-                                  className="text-[10px] font-black uppercase tracking-wider text-[#ff5c00] hover:underline flex items-center gap-1 cursor-pointer"
+                                  className="text-[10px] font-black uppercase tracking-wider text-[#0044ff] hover:underline flex items-center gap-1 cursor-pointer"
                                 >
                                   <Plus size={12} /> {isAddingNewCoupon === block.id ? 'Cancel New Coupon' : '+ Create New Coupon'}
                                 </button>
@@ -2434,7 +2434,7 @@ export default function BroadcastStudio() {
                                 <div className="border-2 border-black p-4 bg-orange-50/50 space-y-3 mt-3">
                                   <div className="text-[11px] font-black uppercase tracking-wider text-black border-b border-black/20 pb-1 flex items-center justify-between">
                                     <span>Register New Coupon to Supabase</span>
-                                    <span className="text-[9px] text-[#ff5c00] font-bold">Auto-syncs with Promotions menu</span>
+                                    <span className="text-[9px] text-[#0044ff] font-bold">Auto-syncs with Promotions menu</span>
                                   </div>
                                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     <div>
@@ -2482,7 +2482,7 @@ export default function BroadcastStudio() {
                                       type="button"
                                       onClick={() => handleCreateDbCoupon(block.id)}
                                       disabled={isSavingNewCoupon}
-                                      className="px-4 py-2 bg-black text-white text-[10px] uppercase font-black tracking-wider hover:bg-[#ff5c00] hover:text-black border-2 border-black transition-all cursor-pointer disabled:opacity-40"
+                                      className="px-4 py-2 bg-black text-white text-[10px] uppercase font-black tracking-wider hover:bg-[#0044ff] hover:text-black border-2 border-black transition-all cursor-pointer disabled:opacity-40"
                                     >
                                       {isSavingNewCoupon ? 'Registering...' : 'Save & Link Coupon'}
                                     </button>
@@ -2519,7 +2519,7 @@ export default function BroadcastStudio() {
                 {selectedPreset === 'new_coupon' && targetMode === 'single' ? (
                   <div>
                     <span className="font-black text-black">Delivery Mode: </span>
-                    <span className="text-[#ff5c00] font-black text-sm">
+                    <span className="text-[#0044ff] font-black text-sm">
                       Direct Single Patron Delivery (1 email)
                     </span>
                     <div className="text-[10px] text-black/70 mt-0.5">
@@ -2529,7 +2529,7 @@ export default function BroadcastStudio() {
                 ) : (
                   <div>
                     <span className="font-black text-black">Batch Size Today: </span>
-                    <span className="text-[#ff5c00] font-black text-sm">
+                    <span className="text-[#0044ff] font-black text-sm">
                       {Math.min(getTargetAudienceCount(), data.gas.allowedToday)} emails
                     </span>
                     {getTargetAudienceCount() > data.gas.allowedToday && (
@@ -2551,7 +2551,7 @@ export default function BroadcastStudio() {
                     ? (!selectedBuyerEmail || !selectedBuyerEmail.includes('@')) 
                     : getTargetAudienceCount() === 0)
                 }
-                className="w-full md:w-auto px-8 py-3 bg-black text-white text-xs uppercase font-black tracking-widest hover:bg-[#ff5c00] hover:text-black border-2 border-black transition-all disabled:opacity-40 flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full md:w-auto px-8 py-3 bg-black text-white text-xs uppercase font-black tracking-widest hover:bg-[#0044ff] hover:text-black border-2 border-black transition-all disabled:opacity-40 flex items-center justify-center gap-2 cursor-pointer"
               >
                 {sending ? (
                   <>
@@ -2581,7 +2581,7 @@ export default function BroadcastStudio() {
                 Large subscriber lists are split into daily batches. Completed emails are never duplicated on subsequent days.
               </span>
             </div>
-            <div className="text-[#ff5c00] font-black whitespace-nowrap uppercase">
+            <div className="text-[#0044ff] font-black whitespace-nowrap uppercase">
               Allowed Today: {data.gas.allowedToday} emails
             </div>
           </div>
@@ -2618,7 +2618,7 @@ export default function BroadcastStudio() {
                         <button
                           onClick={() => handleSendBroadcast(camp.id)}
                           disabled={sending || !canContinue}
-                          className="px-5 py-2.5 bg-black text-white text-xs uppercase font-black tracking-wider hover:bg-[#ff5c00] hover:text-black border-2 border-black transition-all disabled:opacity-40 flex items-center gap-2 cursor-pointer self-start md:self-auto"
+                          className="px-5 py-2.5 bg-black text-white text-xs uppercase font-black tracking-wider hover:bg-[#0044ff] hover:text-black border-2 border-black transition-all disabled:opacity-40 flex items-center gap-2 cursor-pointer self-start md:self-auto"
                         >
                           <Send size={12} />
                           Continue Next Batch ({Math.min(remaining, data.gas.allowedToday)} emails)
@@ -2638,7 +2638,7 @@ export default function BroadcastStudio() {
                       </div>
                       <div className="w-full bg-black/10 h-3 border border-black overflow-hidden">
                         <div 
-                          className="bg-[#ff5c00] h-full transition-all" 
+                          className="bg-[#0044ff] h-full transition-all" 
                           style={{ width: `${percent}%` }}
                         />
                       </div>
@@ -2755,7 +2755,7 @@ export default function BroadcastStudio() {
               <div className="p-4 sm:p-5 border-b-3 border-black bg-black text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-mono uppercase px-2 py-0.5 bg-[#ff5c00] text-black font-black">
+                    <span className="text-[10px] font-mono uppercase px-2 py-0.5 bg-[#0044ff] text-black font-black">
                       DELIVERED BROADCAST
                     </span>
                     <span className="font-mono text-xs font-black tracking-wider text-white">
@@ -2807,7 +2807,7 @@ export default function BroadcastStudio() {
                 >
                   {/* Header Branding */}
                   <div className="text-center pb-5 mb-5 border-b-2 border-black">
-                    <div className="text-[10px] font-black uppercase tracking-[0.25em] text-[#ff5c00] mb-1">
+                    <div className="text-[10px] font-black uppercase tracking-[0.25em] text-[#0044ff] mb-1">
                       OFFICIAL FOUNDRY DISPATCH
                     </div>
                     <div className="font-black text-2xl tracking-tight uppercase">
@@ -2827,7 +2827,7 @@ export default function BroadcastStudio() {
                             {block.title || tData.title || "MAIN HEADLINE"}
                           </h2>
                           {(block.subtitle || tData.subtitle) && (
-                            <p className="text-xs font-bold text-[#ff5c00] mt-1 tracking-wide uppercase">
+                            <p className="text-xs font-bold text-[#0044ff] mt-1 tracking-wide uppercase">
                               {block.subtitle || tData.subtitle}
                             </p>
                           )}
@@ -2877,7 +2877,7 @@ export default function BroadcastStudio() {
                         const pUrgency = block.promoEndDate ? `Valid until ${new Date(block.promoEndDate).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}` : '';
                         return (
                           <div key={block.id || idx} className="border-2 border-black bg-zinc-50 p-6 text-center my-6">
-                            <div className="text-[10px] uppercase tracking-[0.25em] text-[#ff5c00] font-black mb-3">
+                            <div className="text-[10px] uppercase tracking-[0.25em] text-[#0044ff] font-black mb-3">
                               {pName}
                             </div>
                             <div>
@@ -2892,7 +2892,7 @@ export default function BroadcastStudio() {
                               No coupon code required.
                             </div>
                             {pUrgency && (
-                              <div className="mt-3 text-[10px] font-black text-black bg-yellow-300 inline-block px-3 py-1 border border-black">
+                              <div className="mt-3 text-[10px] font-black text-black bg-[var(--accent)]/20 text-[var(--accent)] inline-block px-3 py-1 border border-black">
                                 ⏳ {pUrgency}
                               </div>
                             )}
@@ -2904,7 +2904,7 @@ export default function BroadcastStudio() {
                       const cUrgency = block.couponUrgencyText || '';
                       return (
                         <div key={block.id || idx} className="border-2 border-dashed border-black bg-white p-5 text-center my-6">
-                          <div className="text-[9px] uppercase tracking-[0.2em] text-[#ff5c00] font-black mb-1">
+                          <div className="text-[9px] uppercase tracking-[0.2em] text-[#0044ff] font-black mb-1">
                             EXCLUSIVE PRIVILEGE VOUCHER
                           </div>
                           {cDiscount && (
@@ -2912,7 +2912,7 @@ export default function BroadcastStudio() {
                               {cDiscount}
                             </div>
                           )}
-                          <div className="font-mono text-xl font-black text-black bg-yellow-300 inline-block px-4 py-1.5 border border-black tracking-widest my-1">
+                          <div className="font-mono text-xl font-black text-black bg-[var(--accent)]/20 text-[var(--accent)] inline-block px-4 py-1.5 border border-black tracking-widest my-1">
                             {cCode}
                           </div>
                           <div className="text-[10px] font-bold text-zinc-600 mt-1.5">

@@ -31,6 +31,10 @@ export const TryFreeModal: React.FC<TryFreeModalProps> = ({ font, onClose }) => 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    if (!subscribe) {
+      setError('Please check the subscription box to unlock your free personal trial.');
+      return;
+    }
     const cleanedEmail = email.trim().toLowerCase();
     const cleanedName = name.trim() || cleanedEmail.split('@')[0] || 'Designer';
 
@@ -127,7 +131,7 @@ export const TryFreeModal: React.FC<TryFreeModalProps> = ({ font, onClose }) => 
         </button>
 
         <span className="font-mono-tech text-[10px] uppercase tracking-[0.22em] text-[var(--accent)] flex items-center gap-1.5 mb-2">
-          <Download size={12} /> Free Personal Trial · Instant Download
+          <Download size={12} /> Free Personal Trial
         </span>
 
         <h3 className="text-2xl sm:text-3xl font-medium tracking-tight text-[var(--ink)]">
@@ -135,7 +139,7 @@ export const TryFreeModal: React.FC<TryFreeModalProps> = ({ font, onClose }) => 
         </h3>
 
         <p className="text-sm text-[var(--ink-secondary)] leading-relaxed mt-2">
-          Enter your email to unlock the instant trial ZIP download for personal projects, portfolios, and client pitches. Your trial will also be saved in your User Dashboard for 24/7 re-download.
+          Enter your email to download the trial ZIP for personal projects, portfolios, and client pitches. Your trial will also be saved in your User Dashboard for 24/7 re-download.
         </p>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
@@ -161,11 +165,15 @@ export const TryFreeModal: React.FC<TryFreeModalProps> = ({ font, onClose }) => 
           <label className="flex items-start gap-3 cursor-pointer select-none text-xs text-[var(--ink-secondary)]">
             <input
               type="checkbox"
+              required
               checked={subscribe}
               onChange={(e) => setSubscribe(e.target.checked)}
               className="mt-0.5 accent-[var(--accent)]"
             />
-            <span>Receive new typeface releases, updates, and private foundry discount codes.</span>
+            <span>
+              Subscribe to receive new typeface releases, updates, and private foundry discount codes{' '}
+              <strong className="text-[var(--ink)]">(required for free trial)</strong>.
+            </span>
           </label>
 
           {error && (
@@ -176,16 +184,16 @@ export const TryFreeModal: React.FC<TryFreeModalProps> = ({ font, onClose }) => 
 
           <button
             type="submit"
-            disabled={loading || !email.trim()}
-            className="group w-full h-12 bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent-hover)] font-mono-tech text-xs font-semibold uppercase tracking-widest flex items-center justify-center gap-2 transition-colors disabled:opacity-40 cursor-pointer"
+            disabled={loading || !email.trim() || !subscribe}
+            className="group w-full h-12 bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent-hover)] font-mono-tech text-xs font-semibold uppercase tracking-widest flex items-center justify-center gap-2 transition-colors disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
           >
             {loading ? (
               <>
-                <Loader2 size={15} className="animate-spin" /> Unlocking Download...
+                <Loader2 size={15} className="animate-spin" /> Preparing Trial...
               </>
             ) : (
               <>
-                <SlotRollText text="Unlock Instant Trial Download" />
+                <SlotRollText text="Download Free Trial" />
                 <ArrowRight size={14} />
               </>
             )}

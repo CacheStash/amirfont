@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+﻿import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Layers, Eye, EyeOff } from 'lucide-react';
 import { FOUNDRY_FONT_SPECS, preloadFoundryMetrics } from '../../utils/displayMetricsLoader';
@@ -152,7 +152,7 @@ export const LayeredRottenBanquetSection: React.FC<{ font?: any }> = ({ font }) 
       id="layered"
       className="border-b border-[var(--rule)] bg-[var(--canvas)] text-[var(--ink)] scroll-mt-16 relative overflow-hidden"
     >
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-20 sm:py-28">
+      <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 py-20 sm:py-28">
         {/* HEADER */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-10 border-b border-[var(--rule)]">
           <div>

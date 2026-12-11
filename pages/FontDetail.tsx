@@ -180,7 +180,7 @@ const FontDetail: React.FC = () => {
     <div className="relative z-10 text-[var(--ink)] font-sans min-h-screen bg-[var(--canvas)] overflow-x-hidden">
       {/* 1. EDITORIAL SPECIMEN HEADER (NO OLD ORBS) */}
       <header className="relative w-full border-b border-[var(--rule)] bg-[var(--canvas)] overflow-hidden grid-bg">
-        <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-[1fr_380px] relative z-10">
+        <div className="w-full max-w-[1680px] mx-auto grid grid-cols-1 lg:grid-cols-[1fr_380px] relative z-10">
           <div className="px-5 sm:px-8 lg:px-12 py-12 md:py-16 flex flex-col justify-center border-b lg:border-b-0 lg:border-r border-[var(--rule)] text-left">
             <span className="font-mono-tech text-xs text-[var(--accent)] uppercase tracking-[0.22em] block mb-4">
               Specimen Details · Subqi Studio
@@ -317,7 +317,7 @@ const FontDetail: React.FC = () => {
 
         {/* 5. SPECIFICATIONS (Editorial Dark/Light Tokens) */}
         <section className="relative z-20 w-full border-b border-[var(--rule)] bg-[var(--surface)] px-6 md:px-12 py-12 font-mono-tech">
-          <div className="max-w-[1440px] mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 text-[var(--ink)]">
+          <div className="w-full max-w-[1680px] mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 text-[var(--ink)]">
             <div>
               <div className="text-xs font-semibold tracking-widest uppercase mb-3 text-[var(--accent)]">Deliverables</div>
               <ul className="text-xs space-y-2 text-[var(--ink-secondary)]">

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+﻿import React, { useEffect, useRef, useState } from 'react';
 
 const MANIFESTO_WORDS = [
   'Crafted',
@@ -72,7 +72,7 @@ export const ScrollManifesto: React.FC = () => {
       ref={sectionRef}
       className="bg-[#0d0d0c] text-[#f2f0ea] border-b border-[#262522] relative overflow-hidden"
     >
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-24 sm:py-32 lg:py-36 relative">
+      <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 py-24 sm:py-32 lg:py-36 relative">
         <div className="flex flex-wrap items-center justify-between gap-4 pb-10 mb-10 border-b border-[#262522] font-mono-tech text-xs text-[#8a877e]">
           <span>SUBQI STUDIO · FOUNDRY STANDARD</span>
           <span className="text-[#4d88ff]">

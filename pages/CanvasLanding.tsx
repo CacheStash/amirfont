@@ -147,14 +147,14 @@ const CanvasLanding: React.FC = () => {
                 <span className="bg-[var(--surface-subtle)] text-[var(--ink)] px-2 py-0.5 text-[10px] font-black uppercase">
                   LINKED FAMILY SYNC
                 </span>
-                <span className="border border-[var(--rule)] px-2 py-0.5 text-[10px] font-bold uppercase bg-[var(--surface)]">
+                <span className="border border-[var(--rule)] px-2 py-0.5 text-[10px] font-bold uppercase bg-[var(--surface)]/[0.94] backdrop-blur-sm">
                   ZOOM: 100%
                 </span>
               </div>
             </div>
 
             {/* Canvas Artwork Mockup */}
-            <div className="min-h-[320px] md:min-h-[460px] bg-[var(--surface)] border border-[var(--rule)] flex flex-col items-center justify-center p-6 md:p-12 relative text-center group cursor-pointer">
+            <div className="min-h-[320px] md:min-h-[460px] bg-[var(--surface)]/[0.94] backdrop-blur-sm border border-[var(--rule)] flex flex-col items-center justify-center p-6 md:p-12 relative text-center group cursor-pointer">
               {/* Grid dots background */}
               <div 
                 className="absolute inset-0 opacity-15 pointer-events-none"
@@ -205,16 +205,16 @@ const CanvasLanding: React.FC = () => {
 
             {/* Bottom feature badges */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2 pt-4 text-[10px] uppercase font-bold tracking-wider">
-              <div className="flex items-center gap-1.5 border border-[var(--rule)] bg-[var(--surface)] p-2">
+              <div className="flex items-center gap-1.5 border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm p-2">
                 <span className="text-[var(--accent)]">■</span> 4-Point Envelope Warping
               </div>
-              <div className="flex items-center gap-1.5 border border-[var(--rule)] bg-[var(--surface)] p-2">
+              <div className="flex items-center gap-1.5 border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm p-2">
                 <span className="text-[var(--accent)]">■</span> Linked Layered Families
               </div>
-              <div className="flex items-center gap-1.5 border border-[var(--rule)] bg-[var(--surface)] p-2">
+              <div className="flex items-center gap-1.5 border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm p-2">
                 <span className="text-[var(--accent)]">■</span> Text on Curved Path
               </div>
-              <div className="flex items-center gap-1.5 border border-[var(--rule)] bg-[var(--surface)] p-2">
+              <div className="flex items-center gap-1.5 border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm p-2">
                 <span className="text-[var(--accent)]">■</span> Clean SVG Outline Export
               </div>
             </div>
@@ -240,7 +240,7 @@ const CanvasLanding: React.FC = () => {
               const p1 = getItem('CV01', 'Bezier Envelope Warping', 'Warp and deform live fonts into custom shapes, arches, waves, banners, and asymmetric envelopes with real-time 4-point Bézier cages and interactive tangent handles.');
               return (
                 <InContextCardWrapper item={p1} category="canvas" pagePath="/canvas" onRefresh={fetchCanvasContent}>
-                  <div className="border border-[var(--rule)] bg-[var(--surface)] p-8 flex flex-col justify-between hover:border-[var(--accent)] transition-colors h-full">
+                  <div className="border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm p-8 flex flex-col justify-between hover:border-[var(--accent)] transition-colors h-full">
                     <div>
                       <div className="flex items-center justify-between mb-6">
                         <span className="text-2xl font-black">01</span>
@@ -264,7 +264,7 @@ const CanvasLanding: React.FC = () => {
               const p2 = getItem('CV02', 'Linked Layered System', 'Work with chromatic and layered font families seamlessly. Linked layers synchronize font metrics, alternate glyph replacements, and transformations without vertical shifts or misalignment.');
               return (
                 <InContextCardWrapper item={p2} category="canvas" pagePath="/canvas" onRefresh={fetchCanvasContent}>
-                  <div className="border border-[var(--rule)] bg-[var(--surface)] p-8 flex flex-col justify-between hover:border-[var(--accent)] transition-colors h-full">
+                  <div className="border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm p-8 flex flex-col justify-between hover:border-[var(--accent)] transition-colors h-full">
                     <div>
                       <div className="flex items-center justify-between mb-6">
                         <span className="text-2xl font-black">02</span>
@@ -288,7 +288,7 @@ const CanvasLanding: React.FC = () => {
               const p3 = getItem('CV03', 'Text On Path & Vector Pen', 'Attach typography to arbitrary Bézier paths or shapes. Drag text interactively along curved perimeters with smooth baseline alignment, or draw custom vector paths directly on the artboard.');
               return (
                 <InContextCardWrapper item={p3} category="canvas" pagePath="/canvas" onRefresh={fetchCanvasContent}>
-                  <div className="border border-[var(--rule)] bg-[var(--surface)] p-8 flex flex-col justify-between hover:border-[var(--accent)] transition-colors h-full">
+                  <div className="border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm p-8 flex flex-col justify-between hover:border-[var(--accent)] transition-colors h-full">
                     <div>
                       <div className="flex items-center justify-between mb-6">
                         <span className="text-2xl font-black">03</span>
@@ -312,7 +312,7 @@ const CanvasLanding: React.FC = () => {
               const p4 = getItem('CV04', 'Alternate Glyph Access', 'Click any character on canvas to reveal and apply contextual alternates, swashes, stylistic sets, and discretionary ligatures without digging through complex OpenType menus.');
               return (
                 <InContextCardWrapper item={p4} category="canvas" pagePath="/canvas" onRefresh={fetchCanvasContent}>
-                  <div className="border border-[var(--rule)] bg-[var(--surface)] p-8 flex flex-col justify-between hover:border-[var(--accent)] transition-colors h-full">
+                  <div className="border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm p-8 flex flex-col justify-between hover:border-[var(--accent)] transition-colors h-full">
                     <div>
                       <div className="flex items-center justify-between mb-6">
                         <span className="text-2xl font-black">04</span>
@@ -336,7 +336,7 @@ const CanvasLanding: React.FC = () => {
               const p5 = getItem('CV05', 'Touch & iPad Gestures', '<p class="mb-2">Full multi-touch interaction support for iPad and tablet browsers. Smooth 2-finger pinch zoom, fluid single-finger canvas panning, and tap-and-hold marquee multi-selection.</p><p class="text-[11px] leading-relaxed text-[var(--ink)]/90 font-medium normal-case bg-black/5 p-2 border-l border-[var(--rule)]">Desktop Recommended: While touch devices are supported, using a desktop computer with a larger screen and mouse/trackpad precision is strongly recommended for the most optimal design workflow.</p>');
               return (
                 <InContextCardWrapper item={p5} category="canvas" pagePath="/canvas" onRefresh={fetchCanvasContent}>
-                  <div className="border border-[var(--rule)] bg-[var(--surface)] p-8 flex flex-col justify-between hover:border-[var(--accent)] transition-colors h-full">
+                  <div className="border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm p-8 flex flex-col justify-between hover:border-[var(--accent)] transition-colors h-full">
                     <div>
                       <div className="flex items-center justify-between mb-6">
                         <span className="text-2xl font-black">05</span>
@@ -360,7 +360,7 @@ const CanvasLanding: React.FC = () => {
               const p6 = getItem('CV06', 'Vector SVG & PNG Export', 'Export your typographic layouts, outlines, and warped wordmarks as production-ready clean SVGs or high-resolution PNGs ready for Illustrator, Figma, or print production.');
               return (
                 <InContextCardWrapper item={p6} category="canvas" pagePath="/canvas" onRefresh={fetchCanvasContent}>
-                  <div className="border border-[var(--rule)] bg-[var(--surface)] p-8 flex flex-col justify-between hover:border-[var(--accent)] transition-colors h-full">
+                  <div className="border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm p-8 flex flex-col justify-between hover:border-[var(--accent)] transition-colors h-full">
                     <div>
                       <div className="flex items-center justify-between mb-6">
                         <span className="text-2xl font-black">06</span>
@@ -467,21 +467,24 @@ const CanvasLanding: React.FC = () => {
         <div className="max-w-full mx-auto">
           <div className="border border-[var(--rule)] bg-black text-white p-10 md:p-20 text-center relative overflow-hidden">
             <div className="relative z-10 max-w-3xl mx-auto">
-              <span className="text-xs uppercase tracking-widest text-[var(--accent)] font-bold block mb-4">
+              <div className="bg-[#0044ff] text-white border border-[#0044ff] p-10 sm:p-16 text-center">
+              <span className="font-mono-tech text-xs uppercase tracking-widest text-white/80 font-medium block mb-4">
                 READY TO SCULPT TYPE?
               </span>
-              <h2 className="text-4xl sm:text-6xl md:text-7xl font-normal uppercase tracking-tighter leading-none mb-8 font-sans">
-                START CREATING IN FONTCANVAS NOW.
+              <h2 className="text-4xl sm:text-6xl md:text-7xl font-medium tracking-[-0.035em] leading-[1.02] mb-8 font-sans text-white">
+                Start creating in{' '}
+                <span className="font-serif-display italic font-normal text-white/95">FontCanvas</span> now.
               </h2>
               <a
                 href={CANVAS_APP_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-3 bg-[var(--surface-subtle)] text-[var(--ink)] hover:bg-[var(--surface)] hover:text-[var(--ink)] transition-colors px-10 py-5 font-black text-sm uppercase tracking-widest"
+                className="inline-flex items-center gap-3 bg-white text-[#0044ff] hover:bg-white/90 transition-colors px-10 py-4 font-mono-tech font-semibold text-xs uppercase tracking-widest"
               >
                 <span>Launch FontCanvas Studio</span>
-                <ArrowUpRight size={20} />
+                <ArrowUpRight size={18} />
               </a>
+              </div>
             </div>
           </div>
         </div>

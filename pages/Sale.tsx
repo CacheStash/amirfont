@@ -133,7 +133,7 @@ const Sale: React.FC = () => {
 
             {/* LIVE COUNTDOWN */}
             {countdown && (
-              <div className="inline-flex flex-wrap items-center justify-center gap-4 md:gap-6 border-2 border-[var(--rule)] bg-[var(--surface)] px-6 py-4 font-mono">
+              <div className="inline-flex flex-wrap items-center justify-center gap-4 md:gap-6 border-2 border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm px-6 py-4 font-mono">
                 <span className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-[var(--accent)]">
                   <Clock size={14} /> Ends In
                 </span>
@@ -163,7 +163,7 @@ const Sale: React.FC = () => {
               const salePrice = (basePrice * (1 - (promo.discount_percent || 0) / 100)).toFixed(0);
 
               return (
-                <div key={font.id} className="border border-[var(--rule)] bg-[var(--surface)] flex flex-col justify-between group">
+                <div key={font.id} className="border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm flex flex-col justify-between group">
                   <div>
                     <Link to={`/font/${slug}`} className="block relative aspect-[3/2] overflow-hidden bg-neutral-100 border-b border-[var(--rule)]">
                       {imgUrl ? (
@@ -240,7 +240,7 @@ const Sale: React.FC = () => {
           </p>
 
           {subscribed ? (
-            <div className="inline-flex items-center gap-2 border-2 border-[var(--rule)] bg-[var(--surface)] px-6 py-4 text-xs font-black uppercase tracking-widest mb-10">
+            <div className="inline-flex items-center gap-2 border-2 border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm px-6 py-4 text-xs font-black uppercase tracking-widest mb-10">
               <Check size={16} className="text-[var(--accent)]" /> You are on the priority sale list.
             </div>
           ) : (
@@ -251,7 +251,7 @@ const Sale: React.FC = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Enter your email address"
-                className="flex-1 border-2 border-[var(--rule)] bg-[var(--surface)] px-4 py-3 text-xs font-mono outline-none"
+                className="flex-1 border-2 border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm px-4 py-3 text-xs font-mono outline-none"
               />
               <button
                 type="submit"

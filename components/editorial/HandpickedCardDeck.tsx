@@ -9,11 +9,13 @@ interface HandpickedCardDeckProps {
   onTryFree: (font: any) => void;
 }
 
+// 5 evenly overlapped horizontal slots on desktop (left 0% -> 68% with w-[32%])
 const DECK_SLOTS = [
   { leftPct: 0, topPct: 6, startP: 0, endP: 0.01 },
-  { leftPct: 22, topPct: 6, startP: 0.04, endP: 0.36 },
-  { leftPct: 44, topPct: 6, startP: 0.35, endP: 0.67 },
-  { leftPct: 66, topPct: 6, startP: 0.66, endP: 0.96 },
+  { leftPct: 17, topPct: 6, startP: 0.04, endP: 0.28 },
+  { leftPct: 34, topPct: 6, startP: 0.27, endP: 0.52 },
+  { leftPct: 51, topPct: 6, startP: 0.51, endP: 0.76 },
+  { leftPct: 68, topPct: 6, startP: 0.75, endP: 0.97 },
 ] as const;
 
 function easeOutCubic(t: number): number {
@@ -36,17 +38,21 @@ const getFontBadge = (font: any): string | null => {
 };
 
 /**
- * Pinned Scroll-Driven Sequential Card Deck for Handpicked Fonts.
- * Matches the exact pinned scroll-stacking choreography while displaying
- * full-bleed specimen artwork, dark contrast scrim, hover zoom + blur,
- * rolling typeface title, and direct Explore + Try Free actions.
+ * 5-Card Pinned Scroll-Driven Sequential Deck:
+ * - Desktop (>= 1024px): Horizontal overlapping deck gliding up sequentially on scroll.
+ * - Mobile/Tablet (< 1024px): Clean vertical stacking cards (sticky stack on scroll, zero horizontal overflow).
+ * - Permanent semi-transparent dark overlay scrim so text is always crisp even at rest;
+ *   hover adds subtle image zoom + blur.
  */
 export const HandpickedCardDeck: React.FC<HandpickedCardDeckProps> = ({ fonts, onTryFree }) => {
-  const items = fonts.slice(0, 4);
+  const items = fonts.slice(0, 5);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const cardRefs = useRef<Array<HTMLDivElement | null>>([]);
   const [activeIdx, setActiveIdx] = useState(0);
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
+  );
 
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -56,8 +62,10 @@ export const HandpickedCardDeck: React.FC<HandpickedCardDeckProps> = ({ fonts, o
       const track = trackRef.current;
       if (!track) return;
 
-      const isDesktop = window.innerWidth >= 1024;
-      if (!isDesktop) {
+      const desktopNow = window.innerWidth >= 1024;
+      setIsDesktop((prev) => (prev === desktopNow ? prev : desktopNow));
+
+      if (!desktopNow) {
         for (const el of cardRefs.current) {
           if (!el) continue;
           el.style.transform = '';
@@ -127,9 +135,9 @@ export const HandpickedCardDeck: React.FC<HandpickedCardDeckProps> = ({ fonts, o
   if (items.length === 0) return null;
 
   return (
-    <div ref={trackRef} className="relative mt-10 lg:h-[235vh]">
+    <div ref={trackRef} className="relative mt-10 lg:h-[265vh]">
       <div className="lg:sticky lg:top-24 lg:h-[calc(100vh-6.5rem)] lg:flex lg:flex-col lg:justify-between">
-        {/* Top Deck Step Pills (Desktop — clean telemetry, no instructional text) */}
+        {/* Top Deck Step Pills (Desktop) */}
         <div className="hidden lg:flex items-center justify-between gap-4 pb-4">
           <div className="flex items-center gap-2 flex-wrap">
             {items.map((font, idx) => {
@@ -162,9 +170,9 @@ export const HandpickedCardDeck: React.FC<HandpickedCardDeckProps> = ({ fonts, o
           </div>
         </div>
 
-        {/* Stage: Overlapping Sequential Deck on Desktop, Clean 2-col Grid on Mobile/Tablet */}
-        <div className="relative grid grid-cols-1 md:grid-cols-2 gap-5 lg:block lg:flex-1 lg:min-h-[430px] lg:max-h-[540px] lg:my-auto">
-          {/* Subtle Architectural Watermark Index behind cards */}
+        {/* Stage: Overlapping Horizontal Deck on Desktop, Sticky Vertical Stacking Deck on Mobile/Tablet */}
+        <div className="relative flex flex-col gap-6 lg:block lg:flex-1 lg:min-h-[430px] lg:max-h-[540px] lg:my-auto">
+          {/* Subtle Architectural Watermark Index behind cards (Desktop) */}
           <div
             aria-hidden="true"
             className="hidden lg:flex pointer-events-none select-none absolute inset-0 items-center justify-center overflow-hidden"
@@ -182,6 +190,19 @@ export const HandpickedCardDeck: React.FC<HandpickedCardDeckProps> = ({ fonts, o
             const badge = getFontBadge(font);
             const stylesCount = Array.isArray(font.font_files) ? font.font_files.length : 1;
 
+            // Only apply desktop absolute slot coordinates when >= 1024px;
+            // on mobile/tablet use sticky vertical stacking with clean offset
+            const cardStyle: React.CSSProperties = isDesktop
+              ? {
+                  left: `${slot.leftPct}%`,
+                  top: `${slot.topPct}%`,
+                  zIndex: isHovered ? 40 : 10 + idx,
+                }
+              : {
+                  top: `${76 + idx * 14}px`,
+                  zIndex: 10 + idx,
+                };
+
             return (
               <div
                 key={font.id}
@@ -190,12 +211,8 @@ export const HandpickedCardDeck: React.FC<HandpickedCardDeckProps> = ({ fonts, o
                 }}
                 onMouseEnter={() => setHoveredIdx(idx)}
                 onMouseLeave={() => setHoveredIdx(null)}
-                style={{
-                  left: `${slot.leftPct}%`,
-                  top: `${slot.topPct}%`,
-                  zIndex: isHovered ? 40 : 10 + idx,
-                }}
-                className="group relative lg:absolute lg:w-[34%] min-h-[360px] lg:min-h-[410px] border border-white/15 hover:border-[var(--accent)] bg-[#10100f] text-[#f2f0ea] overflow-hidden flex flex-col justify-between will-change-transform transition-[border-color,box-shadow] duration-300 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.55)]"
+                style={cardStyle}
+                className="group sticky lg:absolute w-full lg:w-[32%] min-h-[360px] lg:min-h-[420px] border border-white/15 hover:border-[var(--accent)] bg-[#0f0f0e] text-[#f2f0ea] overflow-hidden flex flex-col justify-between will-change-transform transition-[border-color,box-shadow] duration-300 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.65)]"
               >
                 {/* Top Accent Bar on Hover */}
                 <span
@@ -213,13 +230,13 @@ export const HandpickedCardDeck: React.FC<HandpickedCardDeckProps> = ({ fonts, o
                   />
                 )}
 
-                {/* Protective Dark Scrim for Guaranteed Contrast */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/92 via-black/52 to-black/38 group-hover:from-black/95 group-hover:via-black/62 transition-colors duration-300" />
+                {/* Permanent Protective Dark Transparent Scrim (always legible at rest; hover only adds blur/zoom) */}
+                <div className="absolute inset-0 bg-black/52 bg-gradient-to-t from-black/95 via-black/62 to-black/45 group-hover:bg-black/58 transition-colors duration-300" />
 
                 {/* Top Meta Row */}
-                <div className="relative z-10 p-6 flex items-center justify-between gap-2">
+                <div className="relative z-10 p-5 sm:p-6 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-mono-tech text-[10px] uppercase tracking-wider px-2 py-0.5 bg-black/65 backdrop-blur-sm border border-white/20 text-white">
+                    <span className="font-mono-tech text-[10px] uppercase tracking-wider px-2 py-0.5 bg-black/75 backdrop-blur-sm border border-white/20 text-white">
                       0{idx + 1} · {stylesCount} {stylesCount === 1 ? 'Style' : 'Styles'}
                     </span>
                     {badge && (
@@ -228,19 +245,19 @@ export const HandpickedCardDeck: React.FC<HandpickedCardDeckProps> = ({ fonts, o
                       </span>
                     )}
                   </div>
-                  <span className="font-mono-tech text-[11px] px-2.5 py-0.5 bg-black/65 backdrop-blur-sm border border-white/20 text-white shrink-0">
+                  <span className="font-mono-tech text-[11px] px-2.5 py-0.5 bg-black/75 backdrop-blur-sm border border-white/20 text-white shrink-0">
                     From ${font.price || 29}
                   </span>
                 </div>
 
                 {/* Bottom Title (SlotRollText) + Actions */}
-                <div className="relative z-10 p-6 mt-auto flex flex-col gap-4">
+                <div className="relative z-10 p-5 sm:p-6 mt-auto flex flex-col gap-4">
                   <Link to={`/font/${slug}`} className="block min-w-0">
-                    <h3 className="text-2xl sm:text-3xl font-medium tracking-[-0.03em] leading-[1.1] text-white truncate">
+                    <h3 className="text-2xl sm:text-3xl font-medium tracking-[-0.03em] leading-[1.1] text-white truncate drop-shadow-sm">
                       <SlotRollText text={font.name} accentHover />
                     </h3>
                     {font.tags?.length > 0 && (
-                      <p className="mt-1.5 font-mono-tech text-[10px] uppercase tracking-wider text-white/70 truncate">
+                      <p className="mt-1.5 font-mono-tech text-[10px] uppercase tracking-wider text-white/80 truncate">
                         {font.tags.slice(0, 3).join(' · ')}
                       </p>
                     )}
@@ -257,7 +274,7 @@ export const HandpickedCardDeck: React.FC<HandpickedCardDeckProps> = ({ fonts, o
                     <button
                       type="button"
                       onClick={() => onTryFree(font)}
-                      className="h-9 px-3.5 border border-white/40 bg-black/55 backdrop-blur-sm text-white hover:bg-white hover:text-[#111110] font-mono-tech text-[11px] font-medium uppercase tracking-wider inline-flex items-center justify-center transition-colors cursor-pointer"
+                      className="h-9 px-3.5 border border-white/45 bg-black/65 backdrop-blur-sm text-white hover:bg-white hover:text-[#111110] font-mono-tech text-[11px] font-medium uppercase tracking-wider inline-flex items-center justify-center transition-colors cursor-pointer"
                     >
                       <SlotRollText text="Try Free" />
                     </button>

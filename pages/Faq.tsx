@@ -21,7 +21,7 @@ const PlusBullet = () => (
 
 // Shared Box Style - Border 1px konsisten
 const BrutalBox: React.FC<{ children: React.ReactNode, className?: string }> = ({ children, className = "" }) => (
-  <div className={`border border-[var(--rule)] p-8 md:p-10 bg-[var(--surface)] ${className}`}>
+  <div className={`border border-[var(--rule)] p-8 md:p-10 bg-[var(--surface)]/[0.94] backdrop-blur-sm ${className}`}>
     {children}
   </div>
 );
@@ -95,8 +95,8 @@ const [lastUpdated, setLastUpdated] = useState<string>('');
 
   const TermCard: React.FC<{ number: string, title: string, children: React.ReactNode }> = ({ number, title, children }) => (
     
-    <div id={number} className="mb-12 w-full border border-[var(--rule)] bg-[var(--surface)] relative z-10 scroll-mt-24">
-      <div className="border-b border-[var(--rule)] p-6 md:p-10 bg-[var(--surface)]">
+    <div id={number} className="mb-12 w-full border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm relative z-10 scroll-mt-24">
+      <div className="border-b border-[var(--rule)] p-6 md:p-10 bg-[var(--surface)]/[0.94] backdrop-blur-sm">
         <h3 className="text-2xl md:text-5xl font-normal tracking-tighter uppercase leading-tight">
           <span className="opacity-20 mr-4 md:mr-8">{number}</span>
           <span dangerouslySetInnerHTML={{ __html: title }} />

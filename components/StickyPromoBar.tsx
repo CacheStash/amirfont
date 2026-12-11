@@ -7,9 +7,9 @@ import { SlotRollText } from './editorial/SlotRollText';
 
 /**
  * Sticky Promo Bar pinned underneath Navbar (and underneath inline Search Panel when open).
- * - Taller at top of page with a calm periodic sheen sweeping left -> right
- * - Smoothly compacts on scroll
- * - Auto-collapses via IntersectionObserver when #home-promo-section is in view
+ * Rendered as an absolute overlay at the bottom edge of <header> so collapsing it when
+ * #home-promo-section enters viewport NEVER changes document flow height (zero scroll jitter!).
+ * Features a subtle skewed parallelogram glossy sheen sweep every 4 seconds.
  */
 const StickyPromoBar: React.FC = () => {
   const { pathname } = useLocation();
@@ -40,7 +40,7 @@ const StickyPromoBar: React.FC = () => {
         (entries) => {
           setHiddenByHomeSection(Boolean(entries[0]?.isIntersecting));
         },
-        { threshold: 0.08 }
+        { threshold: 0.12 }
       );
       observer.observe(target);
     };
@@ -61,6 +61,7 @@ const StickyPromoBar: React.FC = () => {
     pathname.startsWith('/backstage') ||
     pathname.startsWith('/admin') ||
     pathname.startsWith('/checkout') ||
+    pathname.startsWith('/user/dashboard') ||
     pathname.startsWith('/user/receipt');
 
   if (dismissed || isHiddenRoute) return null;
@@ -78,22 +79,22 @@ const StickyPromoBar: React.FC = () => {
 
   return (
     <div
-      className={`w-full relative overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] print:hidden ${
+      className={`absolute left-0 right-0 top-full w-full overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] print:hidden border-b border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-md text-[var(--ink)] ${
         hiddenByHomeSection
-          ? 'max-h-0 opacity-0 pointer-events-none border-b-0'
-          : 'max-h-28 opacity-100 border-b border-[var(--rule)]'
-      } bg-[var(--surface)]/90 backdrop-blur-md text-[var(--ink)]`}
+          ? '-translate-y-full opacity-0 pointer-events-none'
+          : 'translate-y-0 opacity-100'
+      }`}
       role="region"
       aria-label="Active Store Offer"
     >
-      {/* Calm periodic glossy sheen left -> right */}
+      {/* Subtle parallelogram glossy sheen sweeping left -> right every 4s */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-[var(--accent)]/20 to-transparent promo-sheen-periodic"
+        className="pointer-events-none absolute inset-y-0 left-0 w-[26%] bg-gradient-to-r from-transparent via-white/22 to-transparent promo-sheen-parallelogram"
       />
 
       <div
-        className={`max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1.5 pr-10 font-sans relative z-10 transition-all duration-300 ${
+        className={`w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1.5 pr-10 font-sans relative z-10 transition-all duration-300 ${
           isCompact ? 'py-1.5 text-[11px]' : 'py-3.5 text-xs'
         }`}
       >

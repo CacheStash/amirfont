@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+﻿import React, { useState, useEffect, useMemo } from 'react';
 import { 
   Mail, 
   Save, 
@@ -343,9 +343,9 @@ export default function EmailStudio() {
       <div style="background-color: #ffffff; border: 2px solid #000000; box-shadow: 4px 4px 0px #000000; padding: 18px 20px; margin-bottom: 14px;">
         <div style="font-size: 18px; font-weight: 900; color: #000000; text-transform: uppercase; letter-spacing: -0.01em; margin-bottom: 6px;">${item.name}</div>
         <div style="font-size: 12px; color: #262626; margin-bottom: 14px;">
-          LICENSE TIER: <strong style="background-color: #ff5c00; color: #ffffff; border: 1.5px solid #000000; padding: 2px 8px; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; display: inline-block;">${item.tier}</strong>
+          LICENSE TIER: <strong style="background-color: #0044ff; color: #ffffff; border: 1.5px solid #000000; padding: 2px 8px; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; display: inline-block;">${item.tier}</strong>
         </div>
-        <a href="#" style="display: inline-block; background-color: #000000; color: #ffffff; font-weight: 900; font-size: 12px; text-decoration: none; padding: 12px 22px; border: 2px solid #000000; box-shadow: 3px 3px 0px #ff5c00; text-transform: uppercase; letter-spacing: 0.05em;">Download Font & License (.ZIP)</a>
+        <a href="#" style="display: inline-block; background-color: #000000; color: #ffffff; font-weight: 900; font-size: 12px; text-decoration: none; padding: 12px 22px; border: 2px solid #000000; box-shadow: 3px 3px 0px #0044ff; text-transform: uppercase; letter-spacing: 0.05em;">Download Font & License (.ZIP)</a>
       </div>
     `).join('');
 
@@ -394,7 +394,7 @@ export default function EmailStudio() {
           <tr>
             <td style="padding: 32px 32px 24px 32px; border-bottom: 3px solid #000000; background-color: #ffffff; text-align: center;">
               <div style="font-size: 26px; font-weight: 900; letter-spacing: -0.02em; text-transform: uppercase; color: #000000; margin-bottom: 4px;">SUBQI STUDIO</div>
-              <div style="font-size: 11px; font-weight: 900; letter-spacing: 0.15em; color: #ff5c00; text-transform: uppercase; margin-bottom: 16px;">CONTEMPORARY TYPE DESIGN</div>
+              <div style="font-size: 11px; font-weight: 900; letter-spacing: 0.15em; color: #0044ff; text-transform: uppercase; margin-bottom: 16px;">CONTEMPORARY TYPE DESIGN</div>
               <div style="font-family: monospace; color: #000000; font-size: 12px; font-weight: 900; letter-spacing: 0.05em; margin-bottom: 8px;">ORDER #${dummyOrderId}</div>
               <h1 style="margin: 0; color: #000000; font-size: 24px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.2;">${heading}</h1>
               <p style="margin: 12px auto 0 auto; color: #525252; font-size: 14px; line-height: 1.6; max-width: 480px; font-weight: 500;">${introText}</p>
@@ -501,7 +501,7 @@ export default function EmailStudio() {
           <tr>
             <td style="padding: 32px 32px 24px 32px; border-bottom: 3px solid #000000; background-color: #ffffff; text-align: center;">
               <div style="font-size: 26px; font-weight: 900; letter-spacing: -0.02em; text-transform: uppercase; color: #000000; margin-bottom: 4px;">SUBQI STUDIO</div>
-              <div style="font-size: 11px; font-weight: 900; letter-spacing: 0.15em; color: #ff5c00; text-transform: uppercase; margin-bottom: 16px;">CONTEMPORARY TYPE DESIGN</div>
+              <div style="font-size: 11px; font-weight: 900; letter-spacing: 0.15em; color: #0044ff; text-transform: uppercase; margin-bottom: 16px;">CONTEMPORARY TYPE DESIGN</div>
               <div style="font-family: monospace; color: #000000; font-size: 12px; font-weight: 900; letter-spacing: 0.05em; margin-bottom: 8px;">ORDER #${orderId}</div>
               <h1 style="margin: 0; color: #000000; font-size: 24px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.2;">${heading}</h1>
               <p style="margin: 12px auto 0 auto; color: #525252; font-size: 14px; line-height: 1.6; max-width: 480px; font-weight: 500;">${introText}</p>
@@ -513,9 +513,9 @@ export default function EmailStudio() {
               <div style="background-color: #ffffff; border: 2px solid #000000; box-shadow: 4px 4px 0px #000000; padding: 18px 20px; margin-bottom: 14px;">
                 <div style="font-size: 18px; font-weight: 900; color: #000000; text-transform: uppercase; letter-spacing: -0.01em; margin-bottom: 6px;">${fontName}</div>
                 <div style="font-size: 12px; color: #262626; margin-bottom: 14px;">
-                  LICENSE TIER: <strong style="background-color: #ff5c00; color: #ffffff; border: 1.5px solid #000000; padding: 2px 8px; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; display: inline-block;">${tier}</strong>
+                  LICENSE TIER: <strong style="background-color: #0044ff; color: #ffffff; border: 1.5px solid #000000; padding: 2px 8px; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; display: inline-block;">${tier}</strong>
                 </div>
-                <a href="${downloadUrl}" style="display: inline-block; background-color: #000000; color: #ffffff; font-weight: 900; font-size: 12px; text-decoration: none; padding: 12px 22px; border: 2px solid #000000; box-shadow: 3px 3px 0px #ff5c00; text-transform: uppercase; letter-spacing: 0.05em;">Download Font & License (.ZIP)</a>
+                <a href="${downloadUrl}" style="display: inline-block; background-color: #000000; color: #ffffff; font-weight: 900; font-size: 12px; text-decoration: none; padding: 12px 22px; border: 2px solid #000000; box-shadow: 3px 3px 0px #0044ff; text-transform: uppercase; letter-spacing: 0.05em;">Download Font & License (.ZIP)</a>
               </div>
             </td>
           </tr>
@@ -588,7 +588,7 @@ export default function EmailStudio() {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
         <div className="flex items-center gap-3 text-black font-mono text-xs font-bold">
-          <RefreshCw className="w-5 h-5 animate-spin text-[#ff5c00]" />
+          <RefreshCw className="w-5 h-5 animate-spin text-[#0044ff]" />
           LOADING SUBQI EMAIL STUDIO CONFIG...
         </div>
       </div>
@@ -608,7 +608,7 @@ export default function EmailStudio() {
             <div>
               <h1 className="text-2xl font-black uppercase tracking-tight flex items-center gap-2">
                 Email Studio
-                <span className="text-[10px] font-mono font-black px-2 py-0.5 border border-black bg-yellow-300 text-black">
+                <span className="text-[10px] font-mono font-black px-2 py-0.5 border border-black bg-[var(--accent)]/20 text-[var(--accent)] text-black">
                   GAS RELAY ACTIVE
                 </span>
               </h1>
@@ -652,7 +652,7 @@ export default function EmailStudio() {
         >
           <Inbox className="w-4 h-4" />
           <span>Sent Emails (Outbox)</span>
-          <span className="text-[10px] font-mono font-black px-1.5 py-0.2 bg-[#ff5c00] text-black border border-black">
+          <span className="text-[10px] font-mono font-black px-1.5 py-0.2 bg-[#0044ff] text-black border border-black">
             {filteredSentOrders.length}
           </span>
         </button>
@@ -672,7 +672,7 @@ export default function EmailStudio() {
           <div className="flex items-center gap-3">
             <div className="text-[11px] font-bold text-gray-700">
               Total Pool Capacity:{' '}
-              <strong className="text-black bg-yellow-300 px-1.5 py-0.5 border border-black font-black">
+              <strong className="text-black bg-[var(--accent)]/20 text-[var(--accent)] px-1.5 py-0.5 border border-black font-black">
                 {gasPool ? `${gasPool.totalRemaining} / ${gasPool.totalLimit}` : '300 / 300'} Left Today
               </strong>
             </div>
@@ -736,16 +736,16 @@ export default function EmailStudio() {
                 <span className="w-2.5 h-2.5 rounded-full bg-yellow-400 border border-black"></span>
                 <span className="w-2.5 h-2.5 rounded-full bg-green-500 border border-black"></span>
                 <span className="text-xs font-black uppercase ml-2 text-black flex items-center gap-1.5">
-                  <Eye size={14} className="text-[#ff5c00]" />
+                  <Eye size={14} className="text-[#0044ff]" />
                   LIVE BUYER PREVIEW (ORDER RECEIPT)
                 </span>
               </div>
 
-              <div className="flex items-center gap-1 bg-zinc-100 border-2 border-black p-0.5">
+              <div className="flex items-center gap-1 bg-[var(--canvas)] border border-[var(--rule)] p-0.5">
                 <button
                   type="button"
                   onClick={() => setPreviewDevice('desktop')}
-                  className={`px-3 py-1 text-[10px] font-black uppercase flex items-center gap-1 transition-all cursor-pointer ${ previewDevice === 'desktop' ? 'bg-black text-white shadow-sm' : 'text-gray-600 hover:text-black' }`}
+                  className={`px-3 py-1.5 font-mono-tech text-[10px] font-semibold uppercase flex items-center gap-1.5 transition-all cursor-pointer ${ previewDevice === 'desktop' ? 'bg-[var(--accent)] text-[var(--on-accent)] shadow-sm' : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]' }`}
                 >
                   <Monitor className="w-3.5 h-3.5" />
                   <span>DESKTOP</span>
@@ -753,7 +753,7 @@ export default function EmailStudio() {
                 <button
                   type="button"
                   onClick={() => setPreviewDevice('mobile')}
-                  className={`px-3 py-1 text-[10px] font-black uppercase flex items-center gap-1 transition-all cursor-pointer ${ previewDevice === 'mobile' ? 'bg-black text-white shadow-sm' : 'text-gray-600 hover:text-black' }`}
+                  className={`px-3 py-1.5 font-mono-tech text-[10px] font-semibold uppercase flex items-center gap-1.5 transition-all cursor-pointer ${ previewDevice === 'mobile' ? 'bg-[var(--accent)] text-[var(--on-accent)] shadow-sm' : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]' }`}
                 >
                   <Smartphone className="w-3.5 h-3.5" />
                   <span>MOBILE</span>
@@ -836,10 +836,10 @@ export default function EmailStudio() {
             {/* Card 2: Security Notice */}
             <div className="bg-white border-2 border-black p-5">
               <div className="flex items-center gap-2 mb-4">
-                <span className="text-xs font-black uppercase bg-[#FF5C00] text-black px-2 py-1 inline-block border border-black">
+                <span className="text-xs font-black uppercase bg-[#0044ff] text-black px-2 py-1 inline-block border border-black">
                   2. Security Notice (7D / 7x Limit)
                 </span>
-                <ShieldAlert className="w-4 h-4 text-[#FF5C00]" />
+                <ShieldAlert className="w-4 h-4 text-[#0044ff]" />
               </div>
 
               <div className="space-y-4 text-xs">
@@ -1089,7 +1089,7 @@ export default function EmailStudio() {
                       <tr 
                         key={order.id || order.transaction_id}
                         onClick={() => setSelectedSentOrder(order)}
-                        className="hover:bg-yellow-50/60 transition-colors cursor-pointer group"
+                        className="hover:bg-[var(--accent)]/10 transition-colors cursor-pointer group"
                       >
                         {/* Sent Date */}
                         <td className="p-4 whitespace-nowrap">
@@ -1102,7 +1102,7 @@ export default function EmailStudio() {
                         </td>
 
                         {/* Order ID */}
-                        <td className="p-4 font-mono font-black text-[#ff5c00] text-xs">
+                        <td className="p-4 font-mono font-black text-[#0044ff] text-xs">
                           #{order.transaction_id ? order.transaction_id.slice(0, 14) : 'N/A'}
                         </td>
 
@@ -1166,7 +1166,7 @@ export default function EmailStudio() {
                               onClick={(e) => handleResendSentEmail(order, e)}
                               disabled={resendingOrderId === order.transaction_id}
                               title="Resend this delivery email to buyer"
-                              className="px-2 py-1 border border-black bg-yellow-300 hover:bg-yellow-400 text-black text-[9px] font-black uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer disabled:opacity-40"
+                              className="px-2 py-1 border border-black bg-[var(--accent)]/20 text-[var(--accent)] hover:bg-yellow-400 text-black text-[9px] font-black uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer disabled:opacity-40"
                             >
                               <Mail size={11} className={resendingOrderId === order.transaction_id ? 'animate-spin' : ''} />
                               <span>{resendingOrderId === order.transaction_id ? '...' : 'RESEND'}</span>
@@ -1242,7 +1242,7 @@ export default function EmailStudio() {
             <div className="p-4 sm:p-5 border-b-3 border-black bg-black text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-mono uppercase px-2 py-0.5 bg-[#ff5c00] text-black font-black">
+                  <span className="text-[10px] font-mono uppercase px-2 py-0.5 bg-[#0044ff] text-black font-black">
                     DISPATCHED EMAIL
                   </span>
                   <span className="font-mono text-xs font-black tracking-wider text-white">
@@ -1281,7 +1281,7 @@ export default function EmailStudio() {
                 <button
                   onClick={() => handleResendSentEmail(selectedSentOrder)}
                   disabled={resendingOrderId === selectedSentOrder.transaction_id}
-                  className="px-3 py-1.5 bg-[#ff5c00] hover:bg-[#ff7728] text-black text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50 border border-black"
+                  className="px-3 py-1.5 bg-[#0044ff] hover:bg-[#4d88ff] text-black text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50 border border-black"
                   title="Resend this exact email to buyer"
                 >
                   <Send size={12} className={resendingOrderId === selectedSentOrder.transaction_id ? 'animate-spin' : ''} />

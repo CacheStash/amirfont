@@ -7,7 +7,6 @@ import Navbar from './components/Navbar';
 import BackToTop from './components/BackToTop';
 import Footer from './components/Footer';
 import CartCard from './components/CartCard';
-import ContextMenu from './components/ContextMenu';
 import { ScrollConstellation } from './components/editorial/ScrollConstellation';
 import { CartProvider, useCart } from './context/CartContext';
 import { AdminProvider } from './context/AdminContext';
@@ -359,7 +358,6 @@ const App: React.FC = () => {
             </main>
 
             <CartConfiguratorModal />
-            <ContextMenu />
 
             {!isNavActive && <BackToTop />}
             {!isNavActive && (

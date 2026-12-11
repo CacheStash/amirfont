@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { InContextCardWrapper, InContextAddSectionButton } from '../components/admin/InContextCardWrapper';
+import { ScrollReveal } from '../components/editorial/ScrollReveal';
 
 interface ContentItem {
   id: string;
@@ -57,24 +58,33 @@ const License: React.FC = () => {
   useEffect(() => {
     fetchLicenses();
   }, []);
-  const TermCard: React.FC<{ number: string, title: string, children: React.ReactNode }> = ({ number, title, children }) => (
-    <div id={number} className="mb-10 w-full border border-[var(--rule)] bg-[var(--surface)] relative z-10 scroll-mt-24">
-      <div className="border-b border-[var(--rule)] p-6 md:p-8">
-        <h3 className="text-2xl md:text-4xl font-medium tracking-[-0.03em] text-[var(--ink)] leading-tight">
-          <span className="font-mono-tech text-[var(--accent)] mr-4">{number}</span>
-          {title}
-        </h3>
-      </div>
+  const TermCard: React.FC<{ number: string, title: string, accent?: boolean, children: React.ReactNode }> = ({ number, title, accent = false, children }) => (
+    <ScrollReveal>
+      <div
+        id={number}
+        className={`mb-10 w-full border relative z-10 scroll-mt-24 transition-colors ${
+          accent
+            ? 'border-[#0044ff] bg-[#0044ff] text-white'
+            : 'border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm text-[var(--ink)]'
+        }`}
+      >
+        <div className={`border-b p-6 md:p-8 ${accent ? 'border-white/20' : 'border-[var(--rule)]'}`}>
+          <h3 className={`text-2xl md:text-4xl font-medium tracking-[-0.03em] leading-tight ${accent ? 'text-white' : 'text-[var(--ink)]'}`}>
+            <span className={`font-mono-tech mr-4 ${accent ? 'text-white/60' : 'text-[var(--accent)]'}`}>{number}</span>
+            {title}
+          </h3>
+        </div>
 
-      <div className="p-6 md:p-10 space-y-6 normal-case text-[var(--ink-secondary)] leading-relaxed text-sm md:text-base">
-        {children}
+        <div className={`p-6 md:p-10 space-y-6 normal-case leading-relaxed text-sm md:text-base ${accent ? 'text-white/90 [&_p]:!text-white/90 [&_li]:!text-white/90 [&_strong]:!text-white [&_div]:!border-white/25' : 'text-[var(--ink-secondary)]'}`}>
+          {children}
+        </div>
       </div>
-    </div>
+    </ScrollReveal>
   );
 
   return (
     <div className="relative z-10 text-[var(--ink)] font-sans min-h-screen bg-transparent overflow-x-hidden">
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-14 sm:py-20 relative z-10">
+      <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 py-14 sm:py-20 relative z-10">
         <header className="pb-10 border-b border-[var(--rule)] mb-12 text-left">
           <span className="font-mono-tech text-xs uppercase tracking-widest text-[var(--accent)] block mb-3">
             Subqi Studio · Commercial EULA
@@ -101,7 +111,7 @@ const License: React.FC = () => {
                 pagePath="/license"
                 onRefresh={fetchLicenses}
               >
-                <TermCard number={item.section_id || ''} title={item.title}>
+                <TermCard number={item.section_id || ''} title={item.title} accent={index === 2}>
                   <div 
                     className="editorial-cms prose max-w-none prose-p:leading-relaxed"
                     dangerouslySetInnerHTML={{ __html: item.content }} 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+﻿import React, { useState, useEffect, useMemo } from 'react';
 import { supabase } from '../../lib/supabase';
 import { 
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
@@ -68,7 +68,7 @@ interface StatsResult {
   warmLeads: WarmLead[];
 }
 
-const COLORS = ['#000000', '#FF5C00', '#FFD600', '#00E0FF', '#7000FF', '#00FF47'];
+const COLORS = ['#4d88ff', '#0044ff', '#93c5fd', '#38bdf8', '#818cf8', '#cbd5e1'];
 
 const Statistics: React.FC = () => {
   const [salesData, setSalesData] = useState<OrderData[]>([]);
@@ -449,10 +449,10 @@ const Statistics: React.FC = () => {
                 <Line 
                   type="monotone" 
                   dataKey="amount" 
-                  stroke="#000" 
+                  stroke="#4d88ff" 
                   strokeWidth={3} 
                   dot={{ r: 4, fill: '#fff', stroke: '#000', strokeWidth: 2 }} 
-                  activeDot={{ r: 6, fill: '#FF5C00', stroke: '#000', strokeWidth: 2 }}
+                  activeDot={{ r: 6, fill: '#4d88ff', stroke: '#ffffff', strokeWidth: 2 }}
                 />
               </LineChart>
             </ResponsiveContainer>
@@ -488,8 +488,8 @@ const Statistics: React.FC = () => {
                 <XAxis dataKey="name" fontSize={9} interval={0} angle={-15} textAnchor="end" height={50} />
                 <YAxis fontSize={10} fontStyle="bold" />
                 <Tooltip contentStyle={{ borderRadius: '0', border: '2px solid black' }} />
-                <Bar dataKey="revenue" name="Revenue ($)" fill="#000000" />
-                <Bar dataKey="count" name="Orders / Downloads" fill="#FF5C00" />
+                <Bar dataKey="revenue" name="Revenue ($)" fill="#4d88ff" />
+                <Bar dataKey="count" name="Orders / Downloads" fill="#93c5fd" />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -565,7 +565,7 @@ const Statistics: React.FC = () => {
             </thead>
             <tbody className="text-[11px] font-bold">
               {subscribers.map((s, i) => (
-                <tr key={i} className="border-b border-black hover:bg-yellow-50">
+                <tr key={i} className="border-b border-black hover:bg-[var(--accent)]/10">
                   <td className="p-4 lowercase">{s.email}</td>
                   <td className="p-4 uppercase">{s.source}</td>
                   <td className="p-4"><span className="px-2 py-0.5 border border-black bg-green-400 text-black">{s.status}</span></td>

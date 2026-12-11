@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, Search, ArrowRight, ShoppingCart, ChevronDown, Sun, Moon } from 'lucide-react';
 import { useCart } from '../context/CartContext';
@@ -157,7 +157,7 @@ const Navbar: React.FC<NavbarProps> = ({ onStateChange }) => {
   return (
     <nav className="w-full sticky top-0 z-[100] bg-[var(--canvas)]/90 backdrop-blur-md text-[var(--ink)] transition-colors duration-200">
       <div className="border-b border-[var(--rule)]">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-4">
+        <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-4">
           {/* LEFT: Mobile Menu Trigger + Subqi Studio Logo */}
           <div className="flex items-center gap-3 shrink-0">
             <button
@@ -339,7 +339,7 @@ const Navbar: React.FC<NavbarProps> = ({ onStateChange }) => {
       {/* INLINE SEARCH PANEL (ABOVE STICKY PROMO BAR SO PROMO SITS CLEANLY UNDERNEATH SEARCH) */}
       {isSearchOpen && (
         <div className="w-full bg-[var(--surface)]/95 backdrop-blur-xl border-b border-[var(--rule)] font-sans">
-          <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-6 space-y-4">
+          <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 py-6 space-y-4">
             <div className="relative border-b border-[var(--rule)] focus-within:border-[var(--accent)] pb-3 flex items-center gap-3 transition-colors">
               <Search size={18} className="text-[var(--accent)] shrink-0" />
               <input

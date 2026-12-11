@@ -22,7 +22,7 @@ const HomePromoSection: React.FC = () => {
 
   const isApplied = pendingPromoCode === promo.code;
 
-  // Scroll-aware one-shot reveal: fast random-character scramble decode + single glossy sheen
+  // Trigger scramble decode once the section is clearly visible in viewport (threshold 0.45)
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
@@ -40,7 +40,7 @@ const HomePromoSection: React.FC = () => {
           observer.disconnect();
         }
       },
-      { threshold: 0.25 }
+      { threshold: 0.45 }
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -53,13 +53,14 @@ const HomePromoSection: React.FC = () => {
 
     const fullText = headlineLead + headlineAccent;
     const totalLen = fullText.length;
-    const durationMs = 680;
+    const durationMs = 1450; // Crisp, clearly visible scramble decode
     const start = performance.now();
     let rafId = 0;
 
     const tick = (now: number) => {
       const progress = Math.min(1, (now - start) / durationMs);
-      const lockedCount = Math.floor(progress * totalLen);
+      const eased = progress * progress * (3 - 2 * progress);
+      const lockedCount = Math.floor(eased * totalLen);
 
       let out = '';
       for (let i = 0; i < totalLen; i++) {
@@ -99,17 +100,15 @@ const HomePromoSection: React.FC = () => {
     <section
       ref={sectionRef}
       id="home-promo-section"
-      className="w-full border-y border-[var(--rule)] bg-[var(--surface)]/92 backdrop-blur-sm text-[var(--ink)] relative z-10 overflow-hidden"
+      className="w-full border-y border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-md text-[var(--ink)] relative z-10 overflow-hidden"
     >
-      {/* Single left-to-right glossy sheen triggered once when scrolled into view */}
-      {revealed && (
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 w-[34%] bg-gradient-to-r from-transparent via-[var(--accent)]/18 to-transparent promo-sheen-once"
-        />
-      )}
+      {/* Subtle parallelogram glossy sheen sweeping left -> right every 4 seconds */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 left-0 w-[26%] bg-gradient-to-r from-transparent via-white/15 to-transparent promo-sheen-parallelogram"
+      />
 
-      <div className="relative z-10 max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-16 sm:py-20 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-10">
+      <div className="relative z-10 w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 py-16 sm:py-20 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-10">
         <div className="space-y-4 max-w-2xl">
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[var(--accent)] text-[var(--on-accent)] font-mono-tech text-[10px] font-medium uppercase tracking-widest">

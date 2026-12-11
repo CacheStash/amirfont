@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+﻿import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Pause, Play } from 'lucide-react';
 import { FOUNDRY_FONT_SPECS, fetchDisplayBuffer } from '../../utils/displayMetricsLoader';
@@ -101,7 +101,7 @@ export const VariableRoyalGrandeSection: React.FC<VariableRoyalGrandeSectionProp
       id="variable"
       className="bg-[#0044ff] text-white border-b border-white/20 scroll-mt-16 relative overflow-hidden"
     >
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-20 sm:py-28">
+      <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 py-20 sm:py-28">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-10 border-b border-white/20">
           <div>
             <span className="font-mono-tech text-xs text-white/75 block mb-3 uppercase tracking-wider">

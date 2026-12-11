@@ -3,6 +3,7 @@ import { Plus, Send, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { InContextCardWrapper, InContextAddSectionButton } from '../components/admin/InContextCardWrapper';
+import { ScrollReveal } from '../components/editorial/ScrollReveal';
 
 interface ContentItem {
   id?: string;
@@ -21,7 +22,7 @@ const PlusBullet = () => (
 
 // Shared Box Style
 const BrutalBox: React.FC<{ children: React.ReactNode, className?: string }> = ({ children, className = "" }) => (
-  <div className={`border border-[var(--rule)] p-8 md:p-10 bg-[var(--surface)] ${className}`}>
+  <div className={`border border-[var(--rule)] p-8 md:p-10 bg-[var(--surface)]/[0.94] backdrop-blur-sm ${className}`}>
     {children}
   </div>
 );
@@ -32,9 +33,9 @@ const ContactCard: React.FC<{
   category: string, 
   children: React.ReactNode 
 }> = ({ number, title, category, children }) => (
-  <div className="mb-12 w-full border border-[var(--rule)] bg-[var(--surface)] relative z-10">
+  <div className="mb-12 w-full border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm relative z-10">
     {/* Title Section */}
-    <div className="border-b border-[var(--rule)] p-6 md:p-10 bg-[var(--surface)]">
+    <div className="border-b border-[var(--rule)] p-6 md:p-10 bg-[var(--surface)]/[0.94] backdrop-blur-sm">
       <span className="text-[10px] font-black tracking-[0.3em] text-[var(--accent)] block mb-4 uppercase">
         {category}
       </span>
@@ -122,50 +123,50 @@ const Contact: React.FC = () => {
       
       {/* VIBRANT BACKGROUND ORBS - Fixed Back-Layering & Pointer-Events */}
 
-      <div className="max-w-full mx-auto relative z-10">
-        {/* HEADER SECTION - Konsisten dengan License/Policy/FAQ */}
-        <header className="px-6 py-16 md:px-8 border-b border-[var(--rule)] mb-12 bg-transparent text-left">
-          <h2 className="text-5xl md:text-8xl font-normal uppercase tracking-tighter leading-[0.85] mb-6">
-            Let’s Keep <br className="hidden md:block" /> It Human
+      <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 py-14 sm:py-20 relative z-10">
+        {/* HEADER SECTION */}
+        <header className="pb-10 border-b border-[var(--rule)] mb-12 bg-transparent text-left">
+          <span className="font-mono-tech text-xs uppercase tracking-widest text-[var(--accent)] block mb-3">
+            Subqi Studio · Direct Support
+          </span>
+          <h2 className="text-4xl sm:text-6xl font-medium tracking-[-0.035em] leading-[1.02] mb-5 text-[var(--ink)] normal-case">
+            Let&apos;s Keep <span className="font-serif-display italic font-normal text-[var(--accent)]">It Human.</span>
           </h2>
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <p className="text-xs md:text-sm font-semibold text-[var(--ink-secondary)] uppercase tracking-widest">
-              No bots. No corporate jargon. Just us.
-            </p>
-            <p className="text-[10px] md:text-xs font-semibold text-[var(--ink)]/40 uppercase tracking-widest">
-              — LAST UPDATED: FEBRUARY 21, 2026
-            </p>
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 font-mono-tech text-xs text-[var(--ink-muted)] uppercase tracking-wider">
+            <p>No bots. No corporate jargon. Just us.</p>
+            <p>Last Updated: February 21, 2026</p>
           </div>
         </header>
 
         {/* CONTENT MAIN */}
-        <main className="px-3 md:px-8 max-w-full mx-auto text-left">
+        <main className="w-full text-left">
           
           {/* SECTION 00: DIRECT DISPATCH */}
           {(() => {
             const c0 = getItem('CT01', 'Prefer Direct Mail?', '<div class="space-y-6"><p class="text-xl md:text-2xl italic font-normal text-[var(--ink)]">To bypass domain spam filters and keep communication simple, all studio correspondence is managed directly via official Gmail.</p><p class="text-lg md:text-xl text-[var(--ink-secondary)] normal-case">If you prefer not using the form below, feel free to shoot an email straight to my inbox:</p><div class="pt-2"><a href="mailto:subqistudio@gmail.com" class="inline-flex items-center gap-4 bg-black text-white px-8 py-5 text-sm md:text-base font-black tracking-widest uppercase hover:bg-[var(--accent)] border border-[var(--rule)] transition-all"><span class="flex items-center gap-3">SUBQISTUDIO@GMAIL.COM</span></a></div></div>');
             return (
               <InContextCardWrapper item={c0} category="contact" pagePath="/contact" onRefresh={fetchContactContent}>
-                <div className="mb-12 w-full border border-[var(--rule)] bg-[#FEF9C3]/70 relative z-10">
+                <ScrollReveal>
+                <div className="mb-12 w-full border border-[#0044ff] bg-[#0044ff] text-white relative z-10 shadow-xl">
                   {/* Title Section */}
-                  <div className="border-b border-[var(--rule)] p-6 md:p-10 bg-transparent">
-                    <span className="text-[10px] font-black tracking-[0.3em] text-[var(--accent)] block mb-4 uppercase">
+                  <div className="border-b border-white/20 p-6 md:p-10 bg-transparent">
+                    <span className="font-mono-tech text-[10px] font-medium tracking-[0.25em] text-white/80 block mb-3 uppercase">
                       Direct Dispatch Protocol
                     </span>
-                    <h3 className="text-3xl md:text-6xl font-normal tracking-tighter uppercase leading-none">
-                      <span className="opacity-20 mr-4 md:mr-8">00</span>
+                    <h3 className="text-3xl md:text-5xl font-medium tracking-[-0.03em] leading-none text-white">
+                      <span className="font-mono-tech text-white/50 mr-4 md:mr-6">00</span>
                       {c0.title}
                     </h3>
                   </div>
 
                   {/* Content Section */}
-                  <div className="p-6 md:p-14 space-y-8 normal-case text-[var(--ink-secondary)] leading-relaxed">
-                    <div className="flex gap-6 items-start">
-                      <PlusBullet />
-                      <div className="space-y-6 w-full" dangerouslySetInnerHTML={{ __html: c0.content }} />
+                  <div className="p-6 md:p-12 space-y-6 normal-case text-white/90 leading-relaxed">
+                    <div className="flex gap-5 items-start">
+                      <div className="space-y-5 w-full [&_p]:!text-white/90 [&_a]:!bg-white [&_a]:!text-[#0044ff] [&_a]:!border-white [&_a]:hover:!bg-white/90" dangerouslySetInnerHTML={{ __html: c0.content }} />
                     </div>
                   </div>
                 </div>
+                </ScrollReveal>
               </InContextCardWrapper>
             );
           })()}

@@ -26,11 +26,11 @@ export const InContextAdminBar: React.FC = () => {
     return (
       <button
         onClick={() => handleToggleCollapse(false)}
-        className="fixed bottom-20 left-4 md:bottom-24 md:left-8 z-[850] h-12 w-12 flex items-center justify-center bg-black text-white border border-white/20 hover:bg-[#FF5C00] hover:text-black transition-all cursor-pointer shadow-lg group animate-in fade-in zoom-in-90 duration-200"
+        className="fixed bottom-20 left-4 md:bottom-24 md:left-8 z-[850] h-12 w-12 flex items-center justify-center bg-[#0d0d0c] text-white border border-white/20 hover:bg-[var(--accent)] hover:text-[var(--on-accent)] transition-all cursor-pointer shadow-lg group animate-in fade-in zoom-in-90 duration-200"
         title="Expand Admin Controls"
         aria-label="Expand Admin Controls"
       >
-        <span className="w-1.5 h-1.5 rounded-full bg-[#FF5C00] group-hover:bg-black absolute top-2 right-2 animate-pulse" />
+        <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] group-hover:bg-[var(--on-accent)] absolute top-2 right-2 animate-pulse" />
         <ChevronRight size={20} className="group-hover:translate-x-0.5 transition-transform" />
       </button>
     );
@@ -38,19 +38,19 @@ export const InContextAdminBar: React.FC = () => {
 
   // Expanded In-Context Admin Bar
   return (
-    <div className="fixed bottom-20 left-4 md:bottom-24 md:left-8 z-[850] h-12 flex items-center gap-3 bg-black text-white border border-white/10 px-4 text-xs font-sans uppercase shadow-lg animate-in fade-in slide-in-from-left-3 duration-300">
+    <div className="fixed bottom-20 left-4 md:bottom-24 md:left-8 z-[850] h-12 flex items-center gap-3 bg-[#0d0d0c]/95 backdrop-blur-md text-white border border-white/15 px-4 text-xs font-mono-tech uppercase shadow-lg animate-in fade-in slide-in-from-left-3 duration-300">
       <div className="flex items-center gap-2 pr-3 border-r border-white/20 h-5">
-        <span className="w-2 h-2 rounded-full bg-[#FF5C00] animate-pulse" />
-        <span className="font-bold tracking-widest text-[10px] text-[#FF5C00]">
+        <span className="w-2 h-2 rounded-full bg-[var(--accent)] animate-pulse" />
+        <span className="font-semibold tracking-widest text-[10px] text-[var(--accent)]">
           ADMIN ACTIVE
         </span>
       </div>
 
       <button
         onClick={toggleLiveEditMode}
-        className={`flex items-center gap-1.5 px-3 py-1.5 font-bold tracking-wider text-[10px] transition-all cursor-pointer ${
+        className={`flex items-center gap-1.5 px-3 py-1.5 font-semibold tracking-wider text-[10px] transition-all cursor-pointer ${
           isLiveEditMode
-            ? 'bg-[#FF5C00] text-black shadow-sm'
+            ? 'bg-[var(--accent)] text-[var(--on-accent)] shadow-sm'
             : 'bg-white/10 text-white hover:bg-white/20'
         }`}
       >
@@ -69,7 +69,7 @@ export const InContextAdminBar: React.FC = () => {
       {/* Collapse < button */}
       <button
         onClick={() => handleToggleCollapse(true)}
-        className="ml-2 pl-2 border-l border-white/20 h-5 flex items-center text-white/50 hover:text-[#FF5C00] transition-colors cursor-pointer"
+        className="ml-2 pl-2 border-l border-white/20 h-5 flex items-center text-white/50 hover:text-[var(--accent)] transition-colors cursor-pointer"
         title="Minimize Admin Bar to Left"
         aria-label="Minimize Admin Bar to Left"
       >

@@ -1,11 +1,16 @@
 import React, { useState, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { ArrowUpRight, Check, Copy, ArrowRight } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useInViewOnce } from '../hooks/useScrollProgress';
 import { SlotRollText } from './editorial/SlotRollText';
 
 const Footer: React.FC = () => {
+  const { pathname } = useLocation();
+  const isDashboardRoute =
+    pathname.startsWith('/backstage') ||
+    pathname.startsWith('/admin') ||
+    pathname.startsWith('/user/dashboard');
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [copied, setCopied] = useState(false);
@@ -55,8 +60,9 @@ const Footer: React.FC = () => {
       id="contact"
       className="bg-[#0d0d0c] text-[#f2f0ea] border-t border-[#282724] relative z-10 overflow-hidden"
     >
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 pt-20 sm:pt-28 pb-12">
-        {/* MONUMENTAL "LET'S TALK" SLOT-ROLL CTA */}
+      <div className={`w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 pb-12 ${isDashboardRoute ? 'pt-6' : 'pt-20 sm:pt-28'}`}>
+        {/* MONUMENTAL "LET'S TALK" SLOT-ROLL CTA (Hidden on Admin & Buyer Dashboards) */}
+        {!isDashboardRoute && (
         <div className="flex flex-col items-center text-center pb-16 sm:pb-24 border-b border-[#282724]">
           <p className="inline-flex items-center gap-2.5 font-mono-tech text-xs sm:text-sm text-[#8a877e] mb-6">
             <span className="inline-block w-2 h-2 rounded-full bg-[#4d88ff]" />
@@ -99,6 +105,7 @@ const Footer: React.FC = () => {
             </button>
           </div>
         </div>
+        )}
 
         {/* FOOTER COLUMNS */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 py-14 border-b border-[#282724]">
