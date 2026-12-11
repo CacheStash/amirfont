@@ -379,7 +379,7 @@ const AffiliateLanding: React.FC = () => {
   const cityOptions = getCitiesForState(country, stateProvince);
 
   return (
-    <div className="min-h-screen bg-transparent text-[var(--ink)] font-sans selection:bg-black selection:text-white pb-24 relative overflow-x-hidden">
+    <div className="min-h-screen bg-transparent text-[var(--ink)] font-sans selection:bg-black selection:text-white pb-24 relative overflow-x-clip">
       {/* Background Orbs selaras dengan Canvas & Home */}
 
       {/* 1. HEADER ORB */}
@@ -453,7 +453,7 @@ const AffiliateLanding: React.FC = () => {
       </header>
 
       {/* 2. VANITY ROUTE PREVIEW SHOWCASE */}
-      <section className="relative z-10 py-12 border-b border-[var(--rule)] bg-[var(--surface)]/40 backdrop-blur-xs">
+      <section className="relative z-10 py-12 border-b border-[var(--rule)] bg-[var(--surface-opaque)] backdrop-blur-xs">
         <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12">
           <div className="border border-[var(--rule)] bg-[var(--canvas)] p-4 md:p-8 relative overflow-hidden backdrop-blur-xs">
             {/* Top Bar Simulator */}
@@ -519,7 +519,7 @@ const AffiliateLanding: React.FC = () => {
       </section>
 
       {/* 3. MARKETING PILLARS */}
-      <section className="relative z-10 py-16 md:py-24 border-b border-[var(--rule)] bg-[var(--surface)]/20 backdrop-blur-xs">
+      <section className="relative z-10 py-16 md:py-24 border-b border-[var(--rule)] bg-[var(--surface-opaque)] backdrop-blur-xs">
         <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12">
           <div className="mb-12">
             <span className="text-xs uppercase tracking-widest text-[var(--accent)] font-bold">
@@ -607,7 +607,7 @@ const AffiliateLanding: React.FC = () => {
       </section>
 
       {/* 3.1. MILESTONE REWARDS & RECURRING DISCOUNT CYCLES */}
-      <section className="relative z-10 py-16 md:py-20 border-b border-[var(--rule)] bg-[var(--surface)]/40 backdrop-blur-xs">
+      <section className="relative z-10 py-16 md:py-20 border-b border-[var(--rule)] bg-[var(--surface-opaque)] backdrop-blur-xs">
         <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12">
           {(() => {
             const a5 = getItem('AF05', 'Milestone Discount Cycles (10% to 50% OFF)', 'In addition to your 20% Net Commission, unlock steep personal discounts to expand your own type library. Every $1,000 in gross referral sales, the reward cycle resets so you can earn them repeatedly!');
@@ -744,7 +744,7 @@ const AffiliateLanding: React.FC = () => {
       </section>
 
       {/* 3.2. CREATOR PRESTIGE LEVEL BADGES */}
-      <section className="relative z-10 py-16 md:py-20 border-b border-[var(--rule)] bg-[var(--surface)]/20 backdrop-blur-xs">
+      <section className="relative z-10 py-16 md:py-20 border-b border-[var(--rule)] bg-[var(--surface-opaque)] backdrop-blur-xs">
         <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12">
           {(() => {
             const a7 = getItem('AF07', 'Creator Level Badges', 'Every sales milestone unlocks an official creator tier badge displayed on your partner profile, spec sheets, and affiliate portal. Rise through the ranks from Level 1 to Level 10 based on verified gross sales volume.');
@@ -814,7 +814,7 @@ const AffiliateLanding: React.FC = () => {
       </section>
 
       {/* 3.3. DUAL CAMPAIGN CONVERSION STRATEGY */}
-      <section className="relative z-10 py-16 md:py-20 border-b border-[var(--rule)] bg-[var(--surface)]/40 backdrop-blur-xs">
+      <section className="relative z-10 py-16 md:py-20 border-b border-[var(--rule)] bg-[var(--surface-opaque)] backdrop-blur-xs">
         <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
             <div>
@@ -839,7 +839,7 @@ const AffiliateLanding: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
             {/* Tool 1 */}
             {(() => {
-              const a8 = getItem('AF08', 'Personal Vanity Link (/c/slug)', 'Place in your YouTube descriptions, design case studies, Instagram bio, or newsletter links. Visitors are tagged for 30 full days across all font purchases. Calculated on 100% full catalog price for maximum dollar commission.');
+              const a8 = getItem('AF08', 'Personal Vanity Link (/c/slug)', 'Place in your video descriptions, design case studies, social profiles, or newsletter links. Visitors are tagged for 30 full days across all font purchases. Calculated on 100% full catalog price for maximum dollar commission.');
               return (
                 <InContextCardWrapper item={a8} category="affiliate" pagePath="/affiliate" onRefresh={fetchAffiliateContent}>
                   <div className="border border-[var(--rule)] bg-[var(--surface-opaque)] backdrop-blur-sm p-6 sm:p-8 flex flex-col justify-between hover:border-[var(--accent)] transition-colors h-full">

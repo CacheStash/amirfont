@@ -775,14 +775,14 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
       {/* HEADER SECTION (SUBQI NEO-BRUTALIST) */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-black pb-6">
         <div className="flex items-center gap-3.5">
-          {/* EARNING BADGE (Envato Style Star/Medal with Tier Number - Neo-Brutalist) */}
+          {/* EARNING BADGE (external marketplaces Style Star/Medal with Tier Number - Neo-Brutalist) */}
           <div 
             className="group relative flex items-center justify-center shrink-0 cursor-help"
             title={earningBadge.hasEarned 
               ? `${earningBadge.label} (Total Gross Sales: $${totalGrossSales.toFixed(2)})`
               : `Creator Earning Badge: Reach $100 gross sales to unlock Level 1 (Current: $${totalGrossSales.toFixed(2)})`}
           >
-            <div className={`relative w-12 h-12 flex flex-col items-center justify-center border-2 border-black transition-all ${ earningBadge.hasEarned ? 'bg-[#FFE500] text-black' : 'bg-gray-100 border-dashed border-gray-400 text-gray-400' }`}>
+            <div className={`relative w-12 h-12 flex flex-col items-center justify-center border-2 border-black transition-all ${ earningBadge.hasEarned ? 'bg-[#4d88ff] text-black' : 'bg-gray-100 border-dashed border-gray-400 text-gray-400' }`}>
               <div className="flex items-center justify-center leading-none -mb-0.5">
                 <Star 
                   size={11} 
@@ -799,7 +799,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
 
             {/* Hover Tooltip Card */}
             <div className="absolute left-0 top-full mt-2 hidden group-hover:flex flex-col z-30 w-60 p-3 bg-black text-white text-xs border-2 border-black pointer-events-none font-sans">
-              <div className="flex items-center gap-1.5 font-black text-[#FFE500] text-[11px] uppercase tracking-wider mb-1">
+              <div className="flex items-center gap-1.5 font-black text-[#4d88ff] text-[11px] uppercase tracking-wider mb-1">
                 <Award size={13} />
                 {earningBadge.hasEarned ? `Level ${earningBadge.level} Creator Badge` : 'Creator Earning Badge'}
               </div>
@@ -810,7 +810,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
               </p>
               <div className="text-[10px] font-mono border-t border-gray-800 pt-1.5 flex justify-between">
                 <span className="text-gray-400">Total Gross:</span>
-                <span className="font-bold text-[#FFE500]">${totalGrossSales.toFixed(2)}</span>
+                <span className="font-bold text-[#4d88ff]">${totalGrossSales.toFixed(2)}</span>
               </div>
               {earningBadge.nextMinGross && (
                 <div className="text-[10px] font-mono flex justify-between mt-0.5">
@@ -826,7 +826,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
               Partner Identification
             </span>
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-black uppercase tracking-tight">
-              Partner Code: <span className="font-mono bg-yellow-200 px-2 py-0.5 border border-black">{affiliate.affiliate_code}</span>
+              Partner Code: <span className="font-mono bg-[#4d88ff] text-[#0a0a0a] px-2 py-0.5 border border-black">{affiliate.affiliate_code}</span>
             </h2>
           </div>
         </div>
@@ -884,7 +884,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
               )}
             </div>
 
-            <div className="p-6 border-2 border-black bg-yellow-200 space-y-2 flex flex-col justify-between">
+            <div className="p-6 border-2 border-black bg-[#4d88ff] text-[#0a0a0a] space-y-2 flex flex-col justify-between">
               <div className="space-y-1">
                 <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-black">
                   <span>Ready For Payout (Due)</span>
@@ -1009,7 +1009,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
                       const commFee = +(Math.min(20, commAmt * 0.02)).toFixed(2);
                       const commNet = +(Math.max(0, commAmt - commFee)).toFixed(2);
                       return (
-                        <tr key={comm.id} className="hover:bg-yellow-50 transition-colors">
+                        <tr key={comm.id} className="hover:bg-[var(--accent-tint)] transition-colors">
                           <td className="p-3 text-gray-600 text-xs whitespace-nowrap">
                             {new Date(comm.created_at).toLocaleDateString(undefined, {
                               year: 'numeric',
@@ -1136,7 +1136,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
               </div>
 
               {/* ADDRESS BAR AUTO-CLEAN NOTICE */}
-              <div className="p-3 bg-yellow-50 border border-black text-xs text-black space-y-1">
+              <div className="p-3 bg-[var(--surface-subtle)] border border-black text-xs text-black space-y-1">
                 <div className="flex items-center gap-1.5 font-black text-[#4d88ff] text-[10px] uppercase tracking-wider">
                   <Info size={13} />
                   <span>Address Bar Auto-Clean Notice</span>
@@ -1196,7 +1196,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
           </div>
 
           {/* STRATEGY COMPARISON: REFERRAL LINK VS PROMO COUPON */}
-          <div className="border-2 border-black bg-orange-50/70 p-5 space-y-4">
+          <div className="border-2 border-black bg-[var(--surface-subtle-opaque)] p-5 space-y-4">
             <div className="flex items-center gap-2">
               <Sparkles size={16} className="text-[#4d88ff]" />
               <h4 className="text-xs font-black uppercase tracking-wider text-black">
@@ -1262,7 +1262,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
 
             {/* PSYCHOLOGICAL URGENCY BANNER IF REWARD UNLOCKED */}
             {milestoneInfo.activeDiscountPercent > 0 && (
-              <div className="p-4 bg-yellow-100 border-2 border-black space-y-2">
+              <div className="p-4 bg-[var(--accent-tint)] border-2 border-black space-y-2">
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <span className="font-black text-xs uppercase tracking-wider flex items-center gap-1.5 text-black">
                     <Sparkles size={14} className="text-[#4d88ff]" />
@@ -1375,7 +1375,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
                   <button
                     type="button"
                     onClick={toggleAutoPayout}
-                    className={`px-3 py-1.5 text-xs font-black uppercase border-2 border-black transition-transform cursor-pointer whitespace-nowrap ${ autoPayoutEnabled ? 'bg-green-300 hover:bg-green-400 text-black' : 'bg-yellow-200 hover:bg-[#0044ff] text-white text-black' }`}
+                    className={`px-3 py-1.5 text-xs font-black uppercase border-2 border-black transition-transform cursor-pointer whitespace-nowrap ${ autoPayoutEnabled ? 'bg-green-300 hover:bg-green-400 text-black' : 'bg-[#4d88ff] text-[#0a0a0a] hover:bg-[#0044ff] text-white text-black' }`}
                     title="Click to toggle automated monthly payouts"
                   >
                     {autoPayoutEnabled ? '✓ Auto-Payout: ON' : '✕ Auto-Payout: OFF'}
@@ -1444,7 +1444,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
 
           {/* 3 BALANCE BREAKDOWN CARDS */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-            <div className="p-6 border-2 border-black bg-yellow-200 space-y-1">
+            <div className="p-6 border-2 border-black bg-[#4d88ff] text-[#0a0a0a] space-y-1">
               <span className="text-[10px] font-black uppercase tracking-wider text-black block">
                 Ready for Next Monthly Run
               </span>
@@ -1525,7 +1525,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
                       const fee = p.fee ?? Math.min(20, +(p.amount * 0.02).toFixed(2));
                       const netReceived = p.net_amount ?? Math.max(0, +(p.amount - fee).toFixed(2));
                       return (
-                        <tr key={p.id} className="hover:bg-yellow-50 transition-colors">
+                        <tr key={p.id} className="hover:bg-[var(--accent-tint)] transition-colors">
                           <td className="p-3 text-gray-600 text-xs whitespace-nowrap">
                             {new Date(p.paid_at).toLocaleDateString(undefined, {
                               year: 'numeric',
@@ -1644,7 +1644,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
             <form onSubmit={handleUpdateSettings} className="space-y-6">
               
               {/* Account Username & Authentication Info Card */}
-              <div className="p-4 border-2 border-black bg-yellow-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="p-4 border-2 border-black bg-[var(--surface-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <span className="text-[10px] font-black uppercase tracking-wider text-[#4d88ff] block">
                     Registered Login Account (Username)
@@ -1673,7 +1673,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
                   value={editFullName}
                   onChange={(e) => setEditFullName(e.target.value)}
                   placeholder="e.g. Johnathan Doe"
-                  className="w-full border-2 border-black px-4 py-3 font-sans text-sm font-bold bg-white focus:bg-yellow-50 outline-none text-black"
+                  className="w-full border-2 border-black px-4 py-3 font-sans text-sm font-bold bg-white focus:border-[var(--accent)] outline-none text-black"
                 />
                 <span className="text-[11px] text-gray-500 block">
                   Your legal personal or business entity name for financial payouts, tax reporting, and purchaser profile sync.
@@ -1691,7 +1691,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
                   value={editPaypalEmail}
                   onChange={(e) => setEditPaypalEmail(e.target.value)}
                   placeholder="payouts@yourdomain.com"
-                  className="w-full border-2 border-black px-4 py-3 font-mono text-sm font-bold bg-white focus:bg-yellow-50 outline-none"
+                  className="w-full border-2 border-black px-4 py-3 font-mono text-sm font-bold bg-white focus:border-[var(--accent)] outline-none"
                 />
                 <span className="text-[11px] text-gray-500 block">
                   All cleared commission earnings will be disbursed directly to this PayPal address.
@@ -1733,7 +1733,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
                     value={editVanityCode}
                     onChange={(e) => setEditVanityCode(e.target.value.toUpperCase())}
                     placeholder="STUDIO_NAME"
-                    className="grow px-4 py-3 font-mono text-sm font-black uppercase bg-transparent outline-none focus:bg-yellow-50"
+                    className="grow px-4 py-3 font-mono text-sm font-black uppercase bg-transparent outline-none focus:border-[var(--accent)]"
                   />
                   {vanityCodeAvailability === 'checking' && (
                     <span className="px-3 text-xs text-black/60 font-mono flex items-center gap-1">
@@ -1762,7 +1762,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
               </div>
 
               {/* Promo Coupon Customization & Availability Check */}
-              <div className="p-5 border-2 border-black bg-yellow-50 space-y-4">
+              <div className="p-5 border-2 border-black bg-[var(--surface-subtle)] space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Tag size={16} className="text-[#4d88ff]" />
@@ -1789,7 +1789,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
                         setAvailabilityResult(null);
                       }}
                       placeholder="MYSTUDIO10"
-                      className="grow px-4 py-2.5 font-mono text-sm font-black uppercase bg-white border-2 border-black outline-none focus:bg-yellow-100"
+                      className="grow px-4 py-2.5 font-mono text-sm font-black uppercase bg-white border-2 border-black outline-none focus:bg-[var(--accent-tint)]"
                     />
                     <button
                       type="button"
@@ -2103,7 +2103,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
             ) : (
               <>
                 {/* Editable Amount Input Card */}
-                <div className="p-4 border-2 border-black bg-yellow-50 space-y-3">
+                <div className="p-4 border-2 border-black bg-[var(--surface-subtle)] space-y-3">
                   <div className="flex justify-between items-center">
                     <label className="text-[10px] font-black uppercase tracking-wider text-gray-700 block">
                       Withdrawal Amount (USD)
@@ -2125,7 +2125,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
                       value={withdrawInputAmount}
                       onChange={(e) => setWithdrawInputAmount(e.target.value)}
                       disabled={isWithdrawing}
-                      className="w-full pl-8 pr-4 py-2 border-2 border-black font-mono font-black text-xl text-black bg-white focus:outline-hidden focus:bg-yellow-100"
+                      className="w-full pl-8 pr-4 py-2 border-2 border-black font-mono font-black text-xl text-black bg-white focus:outline-hidden focus:bg-[var(--accent-tint)]"
                     />
                   </div>
 

@@ -18,7 +18,7 @@ const PlusBullet = () => (
 );
 
 const BrutalBox: React.FC<{ children: React.ReactNode, className?: string }> = ({ children, className = "" }) => (
-  <div className={`border border-[var(--rule)] p-8 md:p-10 bg-[var(--surface)]/[0.94] backdrop-blur-sm ${className}`}>
+  <div className={`border border-[var(--rule)] p-8 md:p-10 bg-[var(--surface-opaque)] backdrop-blur-sm ${className}`}>
     {children}
   </div>
 );
@@ -56,8 +56,8 @@ const [lastUpdated, setLastUpdated] = useState<string>('');
     fetchPolicies();
   }, []);
   const TermCard: React.FC<{ number: string, title: string, children: React.ReactNode }> = ({ number, title, children }) => (
-    <div id={number} className="mb-12 w-full border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm relative z-10 scroll-mt-24">
-      <div className="border-b border-[var(--rule)] p-6 md:p-10 bg-[var(--surface)]/[0.94] backdrop-blur-sm">
+    <div id={number} className="mb-12 w-full border border-[var(--rule)] bg-[var(--surface-opaque)] backdrop-blur-sm relative z-10 scroll-mt-24">
+      <div className="border-b border-[var(--rule)] p-6 md:p-10 bg-[var(--surface-opaque)] backdrop-blur-sm">
         <h3 className="text-3xl md:text-6xl font-normal tracking-tighter uppercase leading-none">
           <span className="opacity-20 mr-4 md:mr-8">{number}</span>
           {title}
@@ -70,7 +70,7 @@ const [lastUpdated, setLastUpdated] = useState<string>('');
   );
 
   return (
-    <div className="relative z-10 text-[var(--ink)] font-sans selection:bg-black selection:text-white min-h-screen bg-transparent overflow-x-hidden uppercase">
+    <div className="relative z-10 text-[var(--ink)] font-sans selection:bg-black selection:text-white min-h-screen bg-transparent overflow-x-clip uppercase">
       {/* VIBRANT BACKGROUND ORBS - Fixed Back-Layering & Pointer-Events */}
       
 

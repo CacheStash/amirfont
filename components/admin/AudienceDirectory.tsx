@@ -529,7 +529,7 @@ export const AudienceDirectory: React.FC = () => {
 
         <button
           onClick={() => { setActiveTab('multi_role'); setCurrentPage(1); }}
-          className={`px-3 py-1.5 text-xs font-black uppercase border-2 border-black transition-all cursor-pointer flex items-center gap-1.5 ${ activeTab === 'multi_role' ? 'bg-[#0044ff] text-white text-black' : 'bg-white hover:bg-yellow-50' }`}
+          className={`px-3 py-1.5 text-xs font-black uppercase border-2 border-black transition-all cursor-pointer flex items-center gap-1.5 ${ activeTab === 'multi_role' ? 'bg-[#0044ff] text-white text-black' : 'bg-white hover:bg-[var(--accent-tint)]' }`}
         >
           <Layers size={12} />
           Multi-Role ({metrics.multiRoleCount})
@@ -545,7 +545,7 @@ export const AudienceDirectory: React.FC = () => {
             placeholder="Search email, name, or partner code..."
             value={searchQuery}
             onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
-            className="w-full pl-9 pr-3 py-1.5 text-xs border-2 border-black font-bold focus:outline-hidden focus:bg-yellow-50"
+            className="w-full pl-9 pr-3 py-1.5 text-xs border-2 border-black font-bold focus:outline-hidden focus:border-[var(--accent)]"
           />
           {searchQuery && (
             <button
@@ -629,7 +629,7 @@ export const AudienceDirectory: React.FC = () => {
               paginatedMembers.map((member, idx) => {
                 const globalIndex = (currentPage - 1) * pageSize + idx + 1;
                 return (
-                  <tr key={member.email} className="hover:bg-yellow-50/50 transition-colors">
+                  <tr key={member.email} className="hover:bg-[var(--accent-tint)] transition-colors">
                     <td className="p-3 text-center font-mono text-[11px] text-gray-400">
                       {globalIndex}
                     </td>

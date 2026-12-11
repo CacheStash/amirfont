@@ -62,7 +62,7 @@ const Support: React.FC = () => {
         </div>
 
         {/* HONEST, CASUAL INDEPENDENT FOUNDRY DISCLAIMER */}
-        <div className="max-w-xl mx-auto p-4 border-2 border-black bg-yellow-100 text-left text-xs text-black leading-relaxed space-y-1.5">
+        <div className="max-w-xl mx-auto p-4 border-2 border-black bg-[var(--accent-tint)] text-left text-xs text-black leading-relaxed space-y-1.5">
           <div className="flex items-center gap-1.5 font-black uppercase text-[10px] tracking-wider text-black">
             <Sparkles size={13} className="text-[#4d88ff]" /> Studio Note
           </div>

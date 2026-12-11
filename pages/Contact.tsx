@@ -22,7 +22,7 @@ const PlusBullet = () => (
 
 // Shared Box Style
 const BrutalBox: React.FC<{ children: React.ReactNode, className?: string }> = ({ children, className = "" }) => (
-  <div className={`border border-[var(--rule)] p-8 md:p-10 bg-[var(--surface)]/[0.94] backdrop-blur-sm ${className}`}>
+  <div className={`border border-[var(--rule)] p-8 md:p-10 bg-[var(--surface-opaque)] backdrop-blur-sm ${className}`}>
     {children}
   </div>
 );
@@ -33,9 +33,9 @@ const ContactCard: React.FC<{
   category: string, 
   children: React.ReactNode 
 }> = ({ number, title, category, children }) => (
-  <div className="mb-12 w-full border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm relative z-10">
+  <div className="mb-12 w-full border border-[var(--rule)] bg-[var(--surface-opaque)] backdrop-blur-sm relative z-10">
     {/* Title Section */}
-    <div className="border-b border-[var(--rule)] p-6 md:p-10 bg-[var(--surface)]/[0.94] backdrop-blur-sm">
+    <div className="border-b border-[var(--rule)] p-6 md:p-10 bg-[var(--surface-opaque)] backdrop-blur-sm">
       <span className="text-[10px] font-black tracking-[0.3em] text-[var(--accent)] block mb-4 uppercase">
         {category}
       </span>
@@ -119,7 +119,7 @@ const Contact: React.FC = () => {
  
 
   return (
-    <div className="relative z-10 text-[var(--ink)] font-sans selection:bg-black selection:text-white min-h-screen bg-transparent overflow-x-hidden uppercase">
+    <div className="relative z-10 text-[var(--ink)] font-sans selection:bg-black selection:text-white min-h-screen bg-transparent overflow-x-clip uppercase">
       
       {/* VIBRANT BACKGROUND ORBS - Fixed Back-Layering & Pointer-Events */}
 

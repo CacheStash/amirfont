@@ -184,7 +184,7 @@ const MyFontsHistory = () => {
                       setPendingPromoCode(TRIAL_UPGRADE_CODE);
                       navigate(`/font/${getFontSlug({ name: item.fonts.name })}`);
                     }}
-                    className="bg-[#FFE500] text-black py-2 px-4 border border-black hover:bg-[#4d88ff] transition-all flex items-center gap-2 cursor-pointer"
+                    className="bg-[#4d88ff] text-black py-2 px-4 border border-black hover:bg-[#4d88ff] transition-all flex items-center gap-2 cursor-pointer"
                   >
                     <Sparkles size={16} />
                     <span className="text-[10px] font-black uppercase">Upgrade ({TRIAL_UPGRADE_DISCOUNT}% OFF)</span>

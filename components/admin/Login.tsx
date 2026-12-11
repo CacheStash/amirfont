@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useNavigate } from 'react-router-dom'; // TAMBAHKAN INI
 
@@ -49,7 +49,7 @@ const Login = () => {
             type="email" 
             value={email} 
             onChange={e => setEmail(e.target.value)} 
-            className="w-full border border-black p-3 outline-none font-bold focus:bg-yellow-50 transition-colors uppercase text-xs" 
+            className="w-full border border-black p-3 outline-none font-bold focus:border-[var(--accent)] transition-colors uppercase text-xs" 
             placeholder="ADMIN@SUBQI.STUDIO"
             required 
           />
@@ -60,7 +60,7 @@ const Login = () => {
             type="password" 
             value={password} 
             onChange={e => setPassword(e.target.value)} 
-            className="w-full border border-black p-3 outline-none font-bold focus:bg-yellow-50 transition-colors text-xs" 
+            className="w-full border border-black p-3 outline-none font-bold focus:border-[var(--accent)] transition-colors text-xs" 
             required 
           />
         </div>

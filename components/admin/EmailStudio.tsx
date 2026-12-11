@@ -608,7 +608,7 @@ export default function EmailStudio() {
             <div>
               <h1 className="text-2xl font-black uppercase tracking-tight flex items-center gap-2">
                 Email Studio
-                <span className="text-[10px] font-mono font-black px-2 py-0.5 border border-black bg-[var(--accent)]/20 text-[var(--accent)] text-black">
+                <span className="text-[10px] font-mono font-black px-2 py-0.5 border border-black bg-[var(--accent-tint)] text-[var(--accent)] text-black">
                   GAS RELAY ACTIVE
                 </span>
               </h1>
@@ -672,7 +672,7 @@ export default function EmailStudio() {
           <div className="flex items-center gap-3">
             <div className="text-[11px] font-bold text-gray-700">
               Total Pool Capacity:{' '}
-              <strong className="text-black bg-[var(--accent)]/20 text-[var(--accent)] px-1.5 py-0.5 border border-black font-black">
+              <strong className="text-black bg-[var(--accent-tint)] text-[var(--accent)] px-1.5 py-0.5 border border-black font-black">
                 {gasPool ? `${gasPool.totalRemaining} / ${gasPool.totalLimit}` : '300 / 300'} Left Today
               </strong>
             </div>
@@ -799,7 +799,7 @@ export default function EmailStudio() {
                       type="text"
                       value={config.subject}
                       onChange={(e) => setConfig(prev => ({ ...prev, subject: e.target.value }))}
-                      className="w-full border-2 border-black p-2 text-xs font-mono font-bold focus:outline-none focus:bg-yellow-50"
+                      className="w-full border-2 border-black p-2 text-xs font-mono font-bold focus:outline-none focus:border-[var(--accent)]"
                       placeholder="e.g. Your Font Order #[ORDER_ID] is Ready!"
                     />
                     <span className="text-[10px] text-gray-400 font-bold">Use [ORDER_ID] and [BUYER_NAME] as placeholders</span>
@@ -813,7 +813,7 @@ export default function EmailStudio() {
                       type="text"
                       value={config.heading}
                       onChange={(e) => setConfig(prev => ({ ...prev, heading: e.target.value }))}
-                      className="w-full border-2 border-black p-2 text-xs font-mono font-bold focus:outline-none focus:bg-yellow-50"
+                      className="w-full border-2 border-black p-2 text-xs font-mono font-bold focus:outline-none focus:border-[var(--accent)]"
                       placeholder="e.g. Thank you for your purchase, [BUYER_NAME]!"
                     />
                   </div>
@@ -827,7 +827,7 @@ export default function EmailStudio() {
                     rows={2}
                     value={config.intro_text}
                     onChange={(e) => setConfig(prev => ({ ...prev, intro_text: e.target.value }))}
-                    className="w-full border-2 border-black p-2 text-xs font-mono focus:outline-none focus:bg-yellow-50"
+                    className="w-full border-2 border-black p-2 text-xs font-mono focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
               </div>
@@ -852,7 +852,7 @@ export default function EmailStudio() {
                       type="text"
                       value={config.warning_title}
                       onChange={(e) => setConfig(prev => ({ ...prev, warning_title: e.target.value }))}
-                      className="w-full border-2 border-black p-2 text-xs font-mono font-bold focus:outline-none focus:bg-yellow-50"
+                      className="w-full border-2 border-black p-2 text-xs font-mono font-bold focus:outline-none focus:border-[var(--accent)]"
                     />
                   </div>
 
@@ -864,7 +864,7 @@ export default function EmailStudio() {
                       type="text"
                       value={config.vault_url}
                       onChange={(e) => setConfig(prev => ({ ...prev, vault_url: e.target.value }))}
-                      className="w-full border-2 border-black p-2 text-xs font-mono font-bold focus:outline-none focus:bg-yellow-50"
+                      className="w-full border-2 border-black p-2 text-xs font-mono font-bold focus:outline-none focus:border-[var(--accent)]"
                     />
                   </div>
                 </div>
@@ -877,7 +877,7 @@ export default function EmailStudio() {
                     rows={2}
                     value={config.warning_text}
                     onChange={(e) => setConfig(prev => ({ ...prev, warning_text: e.target.value }))}
-                    className="w-full border-2 border-black p-2 text-xs font-mono focus:outline-none focus:bg-yellow-50"
+                    className="w-full border-2 border-black p-2 text-xs font-mono focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
               </div>
@@ -912,7 +912,7 @@ export default function EmailStudio() {
                         type="text"
                         value={config.canvas_heading}
                         onChange={(e) => setConfig(prev => ({ ...prev, canvas_heading: e.target.value }))}
-                        className="w-full border-2 border-black p-2 text-xs font-mono font-bold focus:outline-none focus:bg-yellow-50"
+                        className="w-full border-2 border-black p-2 text-xs font-mono font-bold focus:outline-none focus:border-[var(--accent)]"
                       />
                     </div>
 
@@ -924,7 +924,7 @@ export default function EmailStudio() {
                         type="text"
                         value={config.canvas_text}
                         onChange={(e) => setConfig(prev => ({ ...prev, canvas_text: e.target.value }))}
-                        className="w-full border-2 border-black p-2 text-xs font-mono focus:outline-none focus:bg-yellow-50"
+                        className="w-full border-2 border-black p-2 text-xs font-mono focus:outline-none focus:border-[var(--accent)]"
                       />
                     </div>
                   </div>
@@ -1004,7 +1004,7 @@ export default function EmailStudio() {
                   setSentSearchTerm(e.target.value);
                   setSentPage(1);
                 }}
-                className="w-full bg-transparent border-2 border-black pl-8 pr-4 py-2 text-xs font-mono font-bold text-black outline-none focus:bg-yellow-50 placeholder:text-gray-400"
+                className="w-full bg-transparent border-2 border-black pl-8 pr-4 py-2 text-xs font-mono font-bold text-black outline-none focus:border-[var(--accent)] placeholder:text-gray-400"
               />
               <Search className="w-4 h-4 text-gray-400 absolute left-2 top-1/2 -translate-y-1/2" />
               {sentSearchTerm && (
@@ -1089,7 +1089,7 @@ export default function EmailStudio() {
                       <tr 
                         key={order.id || order.transaction_id}
                         onClick={() => setSelectedSentOrder(order)}
-                        className="hover:bg-[var(--accent)]/10 transition-colors cursor-pointer group"
+                        className="hover:bg-[var(--accent-tint)] transition-colors cursor-pointer group"
                       >
                         {/* Sent Date */}
                         <td className="p-4 whitespace-nowrap">
@@ -1166,7 +1166,7 @@ export default function EmailStudio() {
                               onClick={(e) => handleResendSentEmail(order, e)}
                               disabled={resendingOrderId === order.transaction_id}
                               title="Resend this delivery email to buyer"
-                              className="px-2 py-1 border border-black bg-[var(--accent)]/20 text-[var(--accent)] hover:bg-[#0044ff] text-white text-black text-[9px] font-black uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer disabled:opacity-40"
+                              className="px-2 py-1 border border-black bg-[var(--accent-tint)] text-[var(--accent)] hover:bg-[#0044ff] text-white text-black text-[9px] font-black uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer disabled:opacity-40"
                             >
                               <Mail size={11} className={resendingOrderId === order.transaction_id ? 'animate-spin' : ''} />
                               <span>{resendingOrderId === order.transaction_id ? '...' : 'RESEND'}</span>
@@ -1209,7 +1209,7 @@ export default function EmailStudio() {
                       <button
                         key={pg}
                         onClick={() => setSentPage(pg)}
-                        className={`w-7 h-7 text-xs font-black border-2 border-black transition-all cursor-pointer ${ sentPage === pg ? 'bg-black text-white' : 'bg-white text-black hover:bg-yellow-200' }`}
+                        className={`w-7 h-7 text-xs font-black border-2 border-black transition-all cursor-pointer ${ sentPage === pg ? 'bg-black text-white' : 'bg-white text-black hover:bg-[#4d88ff] text-[#0a0a0a]' }`}
                       >
                         {pg}
                       </button>

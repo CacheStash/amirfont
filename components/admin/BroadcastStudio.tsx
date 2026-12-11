@@ -1425,7 +1425,7 @@ export default function BroadcastStudio() {
 
           {/* 3B. DIRECT BUYER & DEAL NEGOTIATOR (FOR NEW_COUPON PRESET) */}
           {selectedPreset === 'new_coupon' && (
-            <div className="border-2 border-black p-5 bg-orange-50/50 space-y-4">
+            <div className="border-2 border-black p-5 bg-[var(--surface-subtle-opaque)] space-y-4">
               <div className="flex items-center justify-between border-b-2 border-black pb-2">
                 <div className="flex items-center gap-2">
                   <Calculator size={16} className="text-[#0044ff]" />
@@ -1517,7 +1517,7 @@ export default function BroadcastStudio() {
                               <span className="font-black text-black">{b.email}</span>
                               <span className="text-[10px] text-gray-500 ml-2 font-mono">({b.name})</span>
                             </div>
-                            <span className="text-[9px] font-mono text-[#0044ff] font-black uppercase bg-orange-100 px-2 py-0.5 border border-[#0044ff]/30">
+                            <span className="text-[9px] font-mono text-[#0044ff] font-black uppercase bg-[var(--accent-tint)] px-2 py-0.5 border border-[#0044ff]/30">
                               {b.transaction_id}
                             </span>
                           </div>
@@ -1578,7 +1578,7 @@ export default function BroadcastStudio() {
 
           {/* 3C. SEASONAL EVENT & PROMOTION SELECTOR (FOR NEW_PROMOTION PRESET) */}
           {selectedPreset === 'new_promotion' && (
-            <div className="border-2 border-black p-5 bg-orange-50/50 space-y-4">
+            <div className="border-2 border-black p-5 bg-[var(--surface-subtle-opaque)] space-y-4">
               <div className="flex items-center justify-between border-b-2 border-black pb-2">
                 <div className="flex items-center gap-2">
                   <Sparkles size={16} className="text-[#0044ff]" />
@@ -1934,7 +1934,7 @@ export default function BroadcastStudio() {
                     const cDiscount = block.couponDiscount ? `${block.couponDiscount}% OFF` : '';
                     const cUrgency = block.couponUrgencyText || '';
                     return (
-                      <div key={block.id || idx} className="border-2 border-black bg-orange-50 p-5 text-center my-6">
+                      <div key={block.id || idx} className="border-2 border-black bg-[var(--surface-subtle)] p-5 text-center my-6">
                         <div className="text-[10px] uppercase tracking-[0.2em] font-black text-[#0044ff] mb-1">
                           EXCLUSIVE CLIENT PRIVILEGE VOUCHER
                         </div>
@@ -2260,7 +2260,7 @@ export default function BroadcastStudio() {
                       )}
 
                       {block.type === 'coupon' && (
-                        <div className="space-y-4 bg-orange-50/50 p-4 border-2 border-black">
+                        <div className="space-y-4 bg-[var(--surface-subtle-opaque)] p-4 border-2 border-black">
                           {/* DEAL KIND TOGGLE: COUPON CODE VS STORE DISCOUNT PROMOTION */}
                           <div className="flex flex-wrap items-center gap-4 text-xs font-black uppercase border-b-2 border-black/20 pb-2">
                             <span className="text-[10px] opacity-70">Deal Type:</span>
@@ -2436,7 +2436,7 @@ export default function BroadcastStudio() {
 
                               {/* INLINE NEW COUPON CREATOR */}
                               {isAddingNewCoupon === block.id && (
-                                <div className="border-2 border-black p-4 bg-orange-50/50 space-y-3 mt-3">
+                                <div className="border-2 border-black p-4 bg-[var(--surface-subtle-opaque)] space-y-3 mt-3">
                                   <div className="text-[11px] font-black uppercase tracking-wider text-black border-b border-black/20 pb-1 flex items-center justify-between">
                                     <span>Register New Coupon to Supabase</span>
                                     <span className="text-[9px] text-[#0044ff] font-bold">Auto-syncs with Promotions menu</span>
@@ -2897,7 +2897,7 @@ export default function BroadcastStudio() {
                               No coupon code required.
                             </div>
                             {pUrgency && (
-                              <div className="mt-3 text-[10px] font-black text-black bg-[var(--accent)]/20 text-[var(--accent)] inline-block px-3 py-1 border border-black">
+                              <div className="mt-3 text-[10px] font-black text-black bg-[var(--accent-tint)] text-[var(--accent)] inline-block px-3 py-1 border border-black">
                                 ⏳ {pUrgency}
                               </div>
                             )}
@@ -2917,7 +2917,7 @@ export default function BroadcastStudio() {
                               {cDiscount}
                             </div>
                           )}
-                          <div className="font-mono text-xl font-black text-black bg-[var(--accent)]/20 text-[var(--accent)] inline-block px-4 py-1.5 border border-black tracking-widest my-1">
+                          <div className="font-mono text-xl font-black text-black bg-[var(--accent-tint)] text-[var(--accent)] inline-block px-4 py-1.5 border border-black tracking-widest my-1">
                             {cCode}
                           </div>
                           <div className="text-[10px] font-bold text-zinc-600 mt-1.5">

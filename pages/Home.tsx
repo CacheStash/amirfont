@@ -206,7 +206,7 @@ const Home: React.FC = () => {
                 <button
                   type="button"
                   onClick={copyContactEmail}
-                  className="group h-12 px-5 border border-[var(--rule)] bg-[var(--surface)]/80 backdrop-blur-sm text-[var(--ink)] hover:border-[var(--accent)] font-mono-tech text-xs inline-flex items-center gap-2.5 transition-colors cursor-pointer"
+                  className="group h-12 px-5 border border-[var(--rule)] bg-[var(--surface-opaque)] backdrop-blur-sm text-[var(--ink)] hover:border-[var(--accent)] font-mono-tech text-xs inline-flex items-center gap-2.5 transition-colors cursor-pointer"
                 >
                   {copiedEmail ? (
                     <>
@@ -335,7 +335,7 @@ const Home: React.FC = () => {
                   style={{
                     transitionDelay: pillarsVisible ? `${idx * 220}ms` : '0ms',
                   }}
-                  className={`border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm p-6 sm:p-7 flex flex-col justify-between gap-6 hover:border-[var(--accent)] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
+                  className={`border border-[var(--rule)] bg-[var(--surface-opaque)] backdrop-blur-sm p-6 sm:p-7 flex flex-col justify-between gap-6 hover:border-[var(--accent)] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
                     pillarsVisible
                       ? 'opacity-100 translate-y-0 scale-100'
                       : 'opacity-0 translate-y-12 scale-[0.97]'
@@ -427,11 +427,11 @@ const Home: React.FC = () => {
               </div>
             </div>
 
-            <div className="lg:col-span-8 divide-y divide-[var(--rule)] border-y border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm">
+            <div className="lg:col-span-8 divide-y divide-[var(--rule)] border-y border-[var(--rule)] bg-[var(--surface-opaque)] backdrop-blur-sm">
               {PURCHASE_FLOW.map((item) => (
                 <div
                   key={item.step}
-                  className="p-6 sm:p-8 flex flex-col sm:flex-row gap-4 sm:gap-8 hover:bg-[var(--surface-subtle)]/70 transition-colors"
+                  className="p-6 sm:p-8 flex flex-col sm:flex-row gap-4 sm:gap-8 hover:bg-[var(--surface-subtle-opaque)] transition-colors"
                 >
                   <div className="sm:w-32 shrink-0 flex sm:flex-col items-baseline sm:items-start gap-3 sm:gap-1">
                     <span className="font-serif-display italic text-3xl text-[var(--accent)] leading-none">

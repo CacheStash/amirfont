@@ -442,7 +442,7 @@ const PromotionsManager: React.FC<PromotionsManagerProps> = ({ onNavigateTab }) 
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="p-4 border-2 border-black bg-[#FFE500]">
+                  <div className="p-4 border-2 border-black bg-[#4d88ff]">
                     <div className="flex items-center justify-between gap-2 mb-2">
                       <span className="text-[10px] font-black uppercase tracking-widest bg-black text-white px-2 py-0.5">
                         ACTIVE NOW ON STOREFRONT
@@ -502,7 +502,7 @@ const PromotionsManager: React.FC<PromotionsManagerProps> = ({ onNavigateTab }) 
                             <td className="p-2.5 font-bold">
                               {ev.title}
                               {ev.isMerged && (
-                                <span className="ml-2 text-[9px] font-mono uppercase px-1.5 py-0.5 bg-[#FFE500] border border-black">
+                                <span className="ml-2 text-[9px] font-mono uppercase px-1.5 py-0.5 bg-[#4d88ff] border border-black">
                                   Merged
                                 </span>
                               )}
@@ -540,7 +540,7 @@ const PromotionsManager: React.FC<PromotionsManagerProps> = ({ onNavigateTab }) 
             promos.map(p => (
               <div key={p.id} className="border-2 border-black p-6 bg-white">
                 <div className="flex justify-between items-start mb-4">
-                  <span className="bg-[var(--accent)]/20 text-[var(--accent)] px-2 py-1 text-[10px] font-bold uppercase border border-black">
+                  <span className="bg-[var(--accent-tint)] text-[var(--accent)] px-2 py-1 text-[10px] font-bold uppercase border border-black">
                     {p.discount_percent}% OFF
                   </span>
                   <span className="text-[10px] font-bold uppercase text-gray-400 tracking-wider">
@@ -679,7 +679,7 @@ const PromotionsManager: React.FC<PromotionsManagerProps> = ({ onNavigateTab }) 
                   </tr>
                 ) : (
                   affiliateCoupons.map((c) => (
-                    <tr key={c.id} className="hover:bg-[var(--accent)]/10 transition-colors">
+                    <tr key={c.id} className="hover:bg-[var(--accent-tint)] transition-colors">
                       <td className="p-3">
                         <span className="bg-[var(--accent)] text-[var(--on-accent)] px-2 py-0.5 border border-black font-black uppercase tracking-wider">
                           {c.code}
@@ -888,7 +888,7 @@ const PromotionsManager: React.FC<PromotionsManagerProps> = ({ onNavigateTab }) 
                       <div 
                         key={i} 
                         onClick={() => handleSelectBuyerSuggestion(b)}
-                        className="p-3 text-xs hover:bg-[var(--accent)]/15 cursor-pointer flex justify-between items-center transition-colors group"
+                        className="p-3 text-xs hover:bg-[var(--accent-tint)] cursor-pointer flex justify-between items-center transition-colors group"
                       >
                         <div className="flex flex-col">
                           <span className="font-black text-black">{b.email}</span>

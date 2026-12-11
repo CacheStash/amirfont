@@ -32,7 +32,7 @@ const CartPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-transparent editorial-cms text-[var(--ink)] px-5 sm:px-8 py-12 sm:py-16">
-      <div className="max-w-5xl mx-auto">
+      <div className="w-full max-w-[1680px] mx-auto">
         <div className="flex items-end justify-between gap-4 pb-8 border-b border-[var(--rule)] mb-10">
           <div>
             <span className="font-mono-tech text-xs uppercase tracking-widest text-[var(--accent)] block mb-2">

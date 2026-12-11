@@ -212,7 +212,7 @@ const FontDetail: React.FC = () => {
             </p>
             <button 
               onClick={() => setShowTryFree(true)}
-              className="group w-full bg-[var(--surface)]/[0.94] text-[var(--ink)] border border-[var(--rule)] px-6 py-3.5 text-[11px] font-mono-tech font-medium uppercase tracking-widest hover:border-[var(--ink)] transition-colors flex items-center justify-center cursor-pointer"
+              className="group w-full bg-[var(--surface-opaque)] text-[var(--ink)] border border-[var(--rule)] px-6 py-3.5 text-[11px] font-mono-tech font-medium uppercase tracking-widest hover:border-[var(--ink)] transition-colors flex items-center justify-center cursor-pointer"
             >
               <SlotRollText text="Try Free (Personal)" hoverColorClass="text-[var(--accent)]" />
             </button>
@@ -251,7 +251,7 @@ const FontDetail: React.FC = () => {
       <main className="w-full">
         <section className="relative border-b border-[var(--rule)] bg-transparent">
           <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 py-10 sm:py-12">
-            <div className="editorial-typetester relative z-10 border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm text-[var(--ink)] overflow-hidden">
+            <div className="editorial-typetester relative z-10 border border-[var(--rule)] bg-[var(--surface-opaque)] backdrop-blur-sm text-[var(--ink)] overflow-hidden">
               <TypeTester 
                 config={{
                   ...font,
@@ -272,7 +272,7 @@ const FontDetail: React.FC = () => {
         <section className="relative z-20 w-full border-b border-[var(--rule)] bg-transparent py-14 sm:py-20 font-mono-tech">
           <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12">
             <PerspectiveShowcase>
-              <div className="border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm p-6 sm:p-10 lg:p-12 text-[var(--ink)]">
+              <div className="border border-[var(--rule)] bg-[var(--surface-opaque)] backdrop-blur-sm p-6 sm:p-10 lg:p-12 text-[var(--ink)]">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                   <div>
                     <div className="text-xs font-semibold tracking-widest uppercase mb-3 text-[var(--accent)]">Deliverables</div>

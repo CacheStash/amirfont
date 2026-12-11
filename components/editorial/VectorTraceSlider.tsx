@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+﻿import { useEffect, useRef, useState } from 'react'
 import { MoveHorizontal } from 'lucide-react'
 import { KOVANOV_DATA } from '../../data/kovanovOutlines'
 import { useElementScrollProgress } from '../../hooks/useScrollProgress'
@@ -58,7 +58,7 @@ export function VectorTraceSlider() {
   return (
     <div ref={wrapperRef} className="border border-[var(--rule)] bg-[var(--surface)] overflow-hidden">
       {/* Header Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-b border-[var(--rule)] bg-[var(--surface-subtle)]/50">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-b border-[var(--rule)] bg-[var(--surface-subtle-opaque)]">
         <div className="flex items-center gap-2.5">
           <span className="inline-block w-2 h-2 bg-[var(--accent)]" aria-hidden="true" />
           <span className="font-mono-tech text-xs text-[var(--ink)]">

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -294,7 +294,7 @@ const AdminDashboard = () => {
             disabled={updatingSandbox}
             className={`w-full flex items-center justify-between px-3 py-2 text-[10px] font-mono-tech uppercase tracking-wider transition-colors border cursor-pointer ${
               isSandbox
-                ? 'border-[var(--accent)] bg-[var(--accent)]/15 text-[var(--accent)]'
+                ? 'border-[var(--accent)] bg-[var(--accent-tint)] text-[var(--accent)]'
                 : 'border-[var(--rule)] bg-[var(--canvas)] text-[var(--ink-secondary)] hover:border-[var(--ink)]/40'
             }`}
           >
@@ -328,7 +328,7 @@ const AdminDashboard = () => {
       </aside>
 
       {/* MAIN CONTENT */}
-      <main className="flex-grow p-5 sm:p-8 lg:p-10 overflow-x-hidden overflow-y-auto w-full">
+      <main className="flex-grow p-5 sm:p-8 lg:p-10 overflow-x-clip overflow-y-auto w-full">
         {visitedTabs['products'] && (
           <div className={activeTab === 'products' ? 'block' : 'hidden'}>
             <ProductManager />

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowUpRight, ChevronLeft, ChevronRight, LayoutGrid, Rows3 } from 'lucide-react';
 import { getFontSlug } from '../../utils/fontCache';
@@ -169,7 +169,7 @@ export const FoundryProofSheet: React.FC<FoundryProofSheetProps> = ({
 
       {/* Loading Skeleton */}
       {loading ? (
-        <div className="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 bg-[var(--canvas)]/60">
+        <div className="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 bg-[var(--canvas-soft)]">
           {Array.from({ length: Math.min(perPage, 10) }).map((_, i) => (
             <div
               key={i}
@@ -183,7 +183,7 @@ export const FoundryProofSheet: React.FC<FoundryProofSheetProps> = ({
         </div>
       ) : mode === 'cards' ? (
         /* MODE 1: Exact "asli" Aa -> Pangram Dark Hover Inversion Card Grid (5 cols) */
-        <div className="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 bg-[var(--canvas)]/60">
+        <div className="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 bg-[var(--canvas-soft)]">
           {paginated.map((font, idx) => {
             const id = String(font.id);
             const slug = getFontSlug(font);

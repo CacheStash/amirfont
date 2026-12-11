@@ -263,7 +263,7 @@ const handleAdd = (redirect: boolean = false) => {
         notAllowed: [
           'Commercial products, client deliverables, or published work (choose Desktop or Small Brand)',
           'Logos, wordmarks, or trademarked brand identities (choose Logo & Branding)',
-          'Websites, monetized YouTube/TikTok, or merchandise (choose Social Media & Web)',
+          'Websites, monetized Video Channels/TikTok, or merchandise (choose Social Media & Web)',
         ],
       };
     }
@@ -377,21 +377,21 @@ const handleAdd = (redirect: boolean = false) => {
                             isPresetActive
                               ? 'bg-black text-white border-black'
                               : preset.badge === 'MOST POPULAR'
-                                ? 'bg-[var(--accent)]/10 border-[var(--accent)] text-black hover:bg-black hover:text-white'
+                                ? 'bg-[var(--accent-tint)] border-[var(--accent)] text-black hover:bg-black hover:text-white'
                                 : 'bg-neutral-50 border-black text-black hover:bg-black/5'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2 mb-1">
                             <span className="text-[11px] font-black tracking-wider">{preset.label}</span>
                             {presetSum > 0 && (
-                              <span className={`text-xs font-mono font-black ${isPresetActive ? 'text-[#FFE500]' : 'text-[var(--accent)]'}`}>
+                              <span className={`text-xs font-mono font-black ${isPresetActive ? 'text-[#4d88ff]' : 'text-[var(--accent)]'}`}>
                                 ${presetSum}
                               </span>
                             )}
                           </div>
                           {preset.badge && (
                             <span className={`inline-block text-[8px] font-black tracking-widest px-1.5 py-0.5 mb-1.5 ${
-                              isPresetActive ? 'bg-[var(--accent)] text-black' : 'bg-black text-[#FFE500]'
+                              isPresetActive ? 'bg-[var(--accent)] text-black' : 'bg-black text-[#4d88ff]'
                             }`}>
                               {preset.badge}
                             </span>
@@ -440,7 +440,7 @@ const handleAdd = (redirect: boolean = false) => {
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="text-[11px] font-black tracking-widest">{u.label}</span>
                           {u.popular && (
-                            <span className={`text-[8px] font-black tracking-widest px-1.5 py-0.5 ${isActive ? 'bg-[var(--accent)] text-black' : 'bg-black text-[#FFE500]'}`}>
+                            <span className={`text-[8px] font-black tracking-widest px-1.5 py-0.5 ${isActive ? 'bg-[var(--accent)] text-black' : 'bg-black text-[#4d88ff]'}`}>
                               MOST POPULAR
                             </span>
                           )}
@@ -528,7 +528,7 @@ const handleAdd = (redirect: boolean = false) => {
                     })}
 
                     <button onClick={handleCorporateToggle} 
-                      className={`w-full flex items-center justify-between p-4 border-2 border-black transition-all cursor-pointer ${isCorporate ? 'bg-black text-white' : 'bg-[var(--accent)]/10 hover:bg-black hover:text-white'}`}>
+                      className={`w-full flex items-center justify-between p-4 border-2 border-black transition-all cursor-pointer ${isCorporate ? 'bg-black text-white' : 'bg-[var(--accent-tint)] hover:bg-black hover:text-white'}`}>
                       <div className="text-left">
                         <span className="block text-[11px] font-black tracking-widest text-[var(--accent)]">CORPORATE (ALL-IN-ONE PACKAGE)</span>
                         <span className={`block text-[10px] normal-case font-medium mt-0.5 ${isCorporate ? 'text-white/80' : 'text-black/70'}`}>
@@ -561,7 +561,7 @@ const handleAdd = (redirect: boolean = false) => {
                 </div>
 
                 {licenseCoverage.notAllowed.length > 0 && (
-                  <div className="p-4 border border-[var(--accent)] bg-[var(--accent)]/10 space-y-2">
+                  <div className="p-4 border border-[var(--accent)] bg-[var(--accent-tint)] space-y-2">
                     <span className="text-[10px] font-black uppercase tracking-wider text-[var(--accent)] flex items-center gap-1.5">
                       <AlertCircle size={13} /> Not Covered (Upgrade Needed)
                     </span>

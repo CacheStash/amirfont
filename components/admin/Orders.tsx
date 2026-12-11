@@ -580,7 +580,7 @@ const fetchOrders = async () => {
               placeholder="SEARCH ID/EMAIL/FONT/LICENSE..." 
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className="bg-white border-2 border-black px-10 py-3 text-xs font-bold outline-none focus:bg-yellow-50 w-full md:w-80 uppercase"
+              className="bg-white border-2 border-black px-10 py-3 text-xs font-bold outline-none focus:border-[var(--accent)] w-full md:w-80 uppercase"
             />
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
             {searchInput && (
@@ -619,7 +619,7 @@ const fetchOrders = async () => {
             ) : orders.length === 0 ? (
               <tr><td colSpan={10} className="p-20 text-center opacity-30 font-bold">NO_RESULTS_FOUND_FOR: "{searchTerm}"</td></tr>
             ) : orders.map((order) => (
-              <tr key={order.id} className="border-b border-black hover:bg-yellow-50 transition-colors">
+              <tr key={order.id} className="border-b border-black hover:bg-[var(--accent-tint)] transition-colors">
                 <td className="p-4 text-[11px] font-bold">{new Date(order.download_date).toLocaleDateString()}</td>
                 <td className="p-4">
                   <div className="flex flex-col gap-1">

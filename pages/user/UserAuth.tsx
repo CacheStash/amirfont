@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useReducer, useRef } from 'react';
+﻿import React, { useState, useEffect, useReducer, useRef } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
@@ -172,7 +172,7 @@ const UserAuth = () => {
 
   return (
     <div className="min-h-[75vh] flex items-center justify-center px-5 py-16 relative z-10">
-      <div className="w-full max-w-md border border-[var(--rule)] bg-[var(--surface)]/95 backdrop-blur-md p-8 sm:p-10 shadow-2xl">
+      <div className="w-full max-w-md border border-[var(--rule)] bg-[var(--surface-opaque)] backdrop-blur-md p-8 sm:p-10 shadow-2xl">
         <div className="flex justify-between items-baseline mb-7 border-b border-[var(--rule)] pb-4">
           <div>
             <span className="font-mono-tech text-[10px] uppercase tracking-widest text-[var(--accent)] block mb-1.5">

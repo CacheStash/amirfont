@@ -21,6 +21,9 @@
   --canvas: #f3f1eb;
   --surface: #faf9f5;
   --surface-opaque: rgba(250, 249, 245, 0.96);
+  --surface-subtle-opaque: rgba(234, 231, 222, 0.95);
+  --accent-tint: rgba(0, 68, 255, 0.10);
+  --canvas-soft: rgba(243, 241, 235, 0.72);
   --navbar-bg: rgba(243, 241, 235, 0.96);
   --surface-subtle: #eae7de;
   --ink: #111110;
@@ -38,6 +41,9 @@
   --canvas: #0b0b0a;
   --surface: #131312;
   --surface-opaque: rgba(18, 18, 17, 0.95);
+  --surface-subtle-opaque: rgba(28, 28, 26, 0.95);
+  --accent-tint: rgba(77, 136, 255, 0.14);
+  --canvas-soft: rgba(11, 11, 10, 0.72);
   --navbar-bg: rgba(10, 10, 9, 0.97);
   --surface-subtle: #1c1c1a;
   --ink: #f2f0ea;

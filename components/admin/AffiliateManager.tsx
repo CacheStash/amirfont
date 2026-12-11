@@ -839,7 +839,7 @@ const AffiliateManager: React.FC = () => {
               <div className="border-2 border-black bg-white overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="border-b-2 border-black bg-yellow-100 text-xs font-black uppercase tracking-wider">
+                    <tr className="border-b-2 border-black bg-[var(--accent-tint)] text-xs font-black uppercase tracking-wider">
                       <th className="p-3 border-r border-black">Partner Code</th>
                       <th className="p-3 border-r border-black">PayPal Account</th>
                       <th className="p-3 border-r border-black text-right">Cleared Balance (Due)</th>
@@ -851,7 +851,7 @@ const AffiliateManager: React.FC = () => {
                   </thead>
                   <tbody className="divide-y divide-black/20 font-mono text-xs">
                     {qualifiedPayouts.map(item => (
-                      <tr key={item.affiliate.id} className="hover:bg-yellow-50">
+                      <tr key={item.affiliate.id} className="hover:bg-[var(--accent-tint)]">
                         <td className="p-3 border-r border-black/20 font-bold font-sans uppercase">
                           {item.affiliate.affiliate_code}
                           <span className="block font-mono text-[10px] font-normal text-black/60 lowercase">
@@ -944,7 +944,7 @@ const AffiliateManager: React.FC = () => {
                       const remaining = Math.max(0, AFFILIATE_MIN_PAYOUT_USD - item.dueAmount);
 
                       return (
-                        <tr key={item.affiliate.id} className="hover:bg-yellow-50">
+                        <tr key={item.affiliate.id} className="hover:bg-[var(--accent-tint)]">
                           <td className="p-3 border-r border-black/20 font-bold font-sans uppercase">
                             {item.affiliate.affiliate_code}
                             <span className="block font-mono text-[10px] font-normal text-black/60 lowercase">
@@ -1021,7 +1021,7 @@ const AffiliateManager: React.FC = () => {
                   {affiliates.map((a) => {
                     const balance = affiliateDueBalances.find(b => b.affiliate.id === a.id);
                     return (
-                      <tr key={a.id} className="hover:bg-yellow-50">
+                      <tr key={a.id} className="hover:bg-[var(--accent-tint)]">
                         <td className="p-3 border-r border-black/20 font-bold font-sans uppercase">
                           {a.affiliate_code}
                           <span className="block font-mono text-[10px] font-normal text-black/60 lowercase">
@@ -1156,7 +1156,7 @@ const AffiliateManager: React.FC = () => {
                     const netReceived = p.net_amount ?? Math.max(0, +(p.amount - fee).toFixed(2));
 
                     return (
-                      <tr key={p.id} className="hover:bg-yellow-50">
+                      <tr key={p.id} className="hover:bg-[var(--accent-tint)]">
                         <td className="p-3 border-r border-black/20 whitespace-nowrap text-gray-600">
                           {new Date(p.paid_at).toLocaleDateString(undefined, {
                             year: 'numeric',
@@ -1254,7 +1254,7 @@ const AffiliateManager: React.FC = () => {
                 placeholder="Search order, font, partner..."
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                className="border-2 border-black px-3 py-1.5 text-xs font-bold uppercase w-48 sm:w-64 outline-none focus:bg-yellow-50"
+                className="border-2 border-black px-3 py-1.5 text-xs font-bold uppercase w-48 sm:w-64 outline-none focus:border-[var(--accent)]"
               />
             </div>
             
@@ -1298,7 +1298,7 @@ const AffiliateManager: React.FC = () => {
                     const aff = affiliates.find(a => a.id === c.affiliate_id);
 
                     return (
-                      <tr key={c.id} className="hover:bg-yellow-50">
+                      <tr key={c.id} className="hover:bg-[var(--accent-tint)]">
                         <td className="p-3 border-r border-black/20 font-bold truncate max-w-[120px]">
                           {c.order_id}
                         </td>
@@ -1476,7 +1476,7 @@ const AffiliateManager: React.FC = () => {
                           </thead>
                           <tbody className="divide-y divide-black/20 text-xs">
                             {partnerComms.map(c => (
-                              <tr key={c.id} className="hover:bg-yellow-50">
+                              <tr key={c.id} className="hover:bg-[var(--accent-tint)]">
                                 <td className="p-2 border-r border-black/20 truncate max-w-[120px]">{c.order_id}</td>
                                 <td className="p-2 border-r border-black/20 font-sans font-bold uppercase">{c.font_name || 'Specimen'}</td>
                                 <td className="p-2 border-r border-black/20 text-right">${Number(c.gross_amount || 0).toFixed(2)}</td>
@@ -1522,7 +1522,7 @@ const AffiliateManager: React.FC = () => {
               <h3 className="text-2xl font-black uppercase tracking-tight">Record PayPal Settlement</h3>
             </div>
 
-            <div className="p-4 border-2 border-black bg-yellow-100 space-y-2 text-xs">
+            <div className="p-4 border-2 border-black bg-[var(--accent-tint)] space-y-2 text-xs">
               <div className="flex justify-between">
                 <span className="font-bold text-gray-600 uppercase">Partner:</span>
                 <span className="font-black font-mono uppercase">{payoutModalAffiliate.affiliate.affiliate_code}</span>
@@ -1552,7 +1552,7 @@ const AffiliateManager: React.FC = () => {
                   type="text"
                   value={payoutBatchId}
                   onChange={e => setPayoutBatchId(e.target.value)}
-                  className="border-2 border-black p-2.5 font-mono text-xs font-bold w-full outline-none focus:bg-yellow-50"
+                  className="border-2 border-black p-2.5 font-mono text-xs font-bold w-full outline-none focus:border-[var(--accent)]"
                   placeholder="e.g. 5TY89123849120"
                 />
               </div>
@@ -1565,7 +1565,7 @@ const AffiliateManager: React.FC = () => {
                   type="text"
                   value={payoutNotes}
                   onChange={e => setPayoutNotes(e.target.value)}
-                  className="border-2 border-black p-2.5 text-xs w-full outline-none focus:bg-yellow-50"
+                  className="border-2 border-black p-2.5 text-xs w-full outline-none focus:border-[var(--accent)]"
                   placeholder="Sent via PayPal Mass Payment"
                 />
               </div>

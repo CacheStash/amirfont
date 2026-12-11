@@ -98,7 +98,7 @@ const [lastUpdated, setLastUpdated] = useState<string>('');
   );
 
   return (
-    <div className="relative z-10 text-black font-sans selection:bg-black selection:text-white min-h-screen bg-transparent overflow-x-hidden uppercase">
+    <div className="relative z-10 text-black font-sans selection:bg-black selection:text-white min-h-screen bg-transparent overflow-x-clip uppercase">
       
       {/* VIBRANT BACKGROUND ORBS - Fixed Back-Layering & Pointer-Events */}
 

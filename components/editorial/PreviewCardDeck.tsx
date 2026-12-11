@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+﻿import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 interface PreviewCardDeckProps {
   images: string[];
@@ -186,7 +186,7 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
                           ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)] font-semibold'
                           : reached
                             ? 'border-[var(--ink)]/35 bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--accent)]'
-                            : 'border-[var(--rule)] bg-[var(--surface)]/80 text-[var(--ink-muted)] hover:border-[var(--ink)]/40'
+                            : 'border-[var(--rule)] bg-[var(--surface-opaque)] text-[var(--ink-muted)] hover:border-[var(--ink)]/40'
                       }`}
                     >
                       {label}

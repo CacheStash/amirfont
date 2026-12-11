@@ -461,7 +461,7 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
             type="text" 
             value={fontName}
             onChange={(e) => setFontName(e.target.value.toUpperCase())}
-            className="w-full border border-black p-3 outline-none font-normal uppercase text-xl focus:bg-yellow-50 transition-colors" 
+            className="w-full border border-black p-3 outline-none font-normal uppercase text-xl focus:border-[var(--accent)] transition-colors" 
             placeholder="E.G. ROYAL GRANDE"
             required
           />
@@ -496,7 +496,7 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
                 corporate_full_suite: base > 0 ? Math.round((base * 114.3) / 50) * 50 : 0
               });
             }}
-            className="w-full border border-black p-3 outline-none focus:bg-yellow-50" 
+            className="w-full border border-black p-3 outline-none focus:border-[var(--accent)]" 
             placeholder="25" 
           />
         </div>
@@ -648,7 +648,7 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
             </div>
           )}
 
-          <div className="relative w-full border border-black focus-within:bg-yellow-50 transition-colors bg-white">
+          <div className="relative w-full border border-black focus-within:bg-[var(--surface-subtle)] transition-colors bg-white">
             {/* Ghost text background overlay */}
             <div 
               className="absolute inset-0 p-3 font-normal text-base pointer-events-none select-none overflow-hidden whitespace-pre flex items-center"
@@ -810,7 +810,7 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
         <label className="block font-bold text-xs uppercase tracking-wider text-gray-500">
           Trial / Demo Version (.zip / .ttf)
         </label>
-        <div className="border-2 border-black p-4 bg-yellow-50/50 relative">
+        <div className="border-2 border-black p-4 bg-[var(--surface-subtle)] relative">
           <input 
             type="file" 
             accept=".zip,.ttf,.otf"
@@ -934,7 +934,7 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
         <textarea 
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          className="w-full border border-black p-4 outline-none h-32 font-normal text-sm focus:bg-yellow-50" 
+          className="w-full border border-black p-4 outline-none h-32 font-normal text-sm focus:border-[var(--accent)]" 
           placeholder="Tell the story of this font..."
         />
       </div>

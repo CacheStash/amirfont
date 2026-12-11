@@ -65,7 +65,7 @@ const License: React.FC = () => {
         className={`mb-10 w-full border relative z-10 scroll-mt-24 transition-colors ${
           accent
             ? 'border-[#0044ff] bg-[#0044ff] text-white'
-            : 'border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm text-[var(--ink)]'
+            : 'border-[var(--rule)] bg-[var(--surface-opaque)] backdrop-blur-sm text-[var(--ink)]'
         }`}
       >
         <div className={`border-b p-6 md:p-8 ${accent ? 'border-white/20' : 'border-[var(--rule)]'}`}>
@@ -83,7 +83,7 @@ const License: React.FC = () => {
   );
 
   return (
-    <div className="relative z-10 text-[var(--ink)] font-sans min-h-screen bg-transparent overflow-x-hidden">
+    <div className="relative z-10 text-[var(--ink)] font-sans min-h-screen bg-transparent overflow-x-clip">
       <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 py-14 sm:py-20 relative z-10">
         <header className="pb-10 border-b border-[var(--rule)] mb-12 text-left">
           <span className="font-mono-tech text-xs uppercase tracking-widest text-[var(--accent)] block mb-3">

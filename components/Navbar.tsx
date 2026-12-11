@@ -341,7 +341,7 @@ const Navbar: React.FC<NavbarProps> = ({ onStateChange }) => {
 
       {/* INLINE SEARCH PANEL (ABOVE STICKY PROMO BAR SO PROMO SITS CLEANLY UNDERNEATH SEARCH) */}
       {isSearchOpen && (
-        <div className="w-full bg-[var(--surface)]/95 backdrop-blur-xl border-b border-[var(--rule)] font-sans">
+        <div className="w-full bg-[var(--surface-opaque)] backdrop-blur-xl border-b border-[var(--rule)] font-sans">
           <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 py-6 space-y-4">
             <div className="relative border-b border-[var(--rule)] focus-within:border-[var(--accent)] pb-3 flex items-center gap-3 transition-colors">
               <Search size={18} className="text-[var(--accent)] shrink-0" />

@@ -1196,7 +1196,7 @@ const TypeTester: React.FC<TypeTesterProps> = ({
              <div 
                 ref={scrollContainerRef}
                 onScroll={handleMasterScroll}
-                className="relative w-full h-[450px] overflow-y-auto overflow-x-hidden custom-scrollbar"
+                className="relative w-full h-[450px] overflow-y-auto overflow-x-clip custom-scrollbar"
               >
                 {!isLayeredMode ? (
                   /* SINGLE STYLE DISPLAY */

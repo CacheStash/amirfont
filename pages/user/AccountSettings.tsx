@@ -375,7 +375,7 @@ const AccountSettings = () => {
                 onChange={e => setFullName(e.target.value.replace(/\b\w/g, l => l.toUpperCase()))} 
                 placeholder="JOHNATHAN DOE" 
                 required 
-                className="w-full border-2 border-black p-3 bg-white outline-none font-bold text-xs focus:bg-yellow-50 text-black"
+                className="w-full border-2 border-black p-3 bg-white outline-none font-bold text-xs focus:border-[var(--accent)] text-black"
               />
               <span className="text-[9px] text-gray-500 normal-case block">
                 Printed on commercial license certificates.
@@ -393,7 +393,7 @@ const AccountSettings = () => {
                 onChange={e => setEditEmail(e.target.value.toLowerCase())} 
                 placeholder="NAME@DOMAIN.COM" 
                 required 
-                className="w-full border-2 border-black p-3 bg-white outline-none font-bold text-xs focus:bg-yellow-50 text-black lowercase"
+                className="w-full border-2 border-black p-3 bg-white outline-none font-bold text-xs focus:border-[var(--accent)] text-black lowercase"
               />
               <span className="text-[9px] text-gray-500 normal-case block">
                 Used to log in. Anti-dummy email verification active.
@@ -502,7 +502,7 @@ const AccountSettings = () => {
       </div>
 
       {/* 2. TRANSACTION KEYS */}
-      <div className="p-6 border-2 border-black bg-yellow-50">
+      <div className="p-6 border-2 border-black bg-[var(--surface-subtle)]">
         <label className="block text-[10px] font-black tracking-widest mb-2 opacity-50 flex items-center gap-2">
           <Key size={12} /> YOUR_CHECKOUT_CODES & RESETTER_KEYS
         </label>
@@ -591,7 +591,7 @@ const AccountSettings = () => {
               type="password" 
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              className="w-full p-3 font-bold border-2 border-black text-sm outline-none focus:bg-yellow-50"
+              className="w-full p-3 font-bold border-2 border-black text-sm outline-none focus:border-[var(--accent)]"
               placeholder="••••••••••••"
               required
             />
@@ -603,7 +603,7 @@ const AccountSettings = () => {
               type="password" 
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              className="w-full p-3 font-bold border-2 border-black text-sm outline-none focus:bg-yellow-50"
+              className="w-full p-3 font-bold border-2 border-black text-sm outline-none focus:border-[var(--accent)]"
               placeholder="••••••••••••"
               required
             />

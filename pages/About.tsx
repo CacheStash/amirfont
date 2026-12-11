@@ -80,7 +80,7 @@ const [lastUpdated, setLastUpdated] = useState<string>('');
   );
 
   return (
-    <div className="relative z-10 text-black font-sans selection:bg-black selection:text-white min-h-screen bg-transparent overflow-x-hidden uppercase">
+    <div className="relative z-10 text-black font-sans selection:bg-black selection:text-white min-h-screen bg-transparent overflow-x-clip uppercase">
       
       {/* VIBRANT BACKGROUND ORBS - Fixed Back-Layering & Pointer-Events */}
 
@@ -113,7 +113,7 @@ const [lastUpdated, setLastUpdated] = useState<string>('');
                   const data = JSON.parse(item.content);
                   return (
                     <section key={item.id} className="mt-12 w-full border border-black bg-black text-white p-10 md:p-20 relative z-10 overflow-hidden">
-                       <div className="absolute top-0 right-0 w-64 h-64 bg-[var(--accent)]/20 blur-[80px] rounded-full -mr-20 -mt-20 pointer-events-none" />
+                       <div className="absolute top-0 right-0 w-64 h-64 bg-[var(--accent-tint)] blur-[80px] rounded-full -mr-20 -mt-20 pointer-events-none" />
                        <div className="relative z-10 space-y-10">
                           <h3 
                             className="text-4xl md:text-7xl font-normal tracking-tighter uppercase italic leading-[0.9]"

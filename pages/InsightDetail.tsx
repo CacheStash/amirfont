@@ -57,7 +57,7 @@ const InsightDetail: React.FC = () => {
   if (!article) return <Navigate to="/insights" />;
 
   return (
-    <div className="relative z-10 text-black font-sans selection:bg-black selection:text-white min-h-screen bg-transparent overflow-x-hidden uppercase">
+    <div className="relative z-10 text-black font-sans selection:bg-black selection:text-white min-h-screen bg-transparent overflow-x-clip uppercase">
       {/* VIBRANT BACKGROUND ORBS - Fixed Back-Layering & Pointer-Events */}
       <div className="w-full relative z-10">
         <header className="px-6 py-16 md:px-8 border-b border-black mb-12 bg-transparent">

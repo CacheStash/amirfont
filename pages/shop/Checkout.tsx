@@ -556,7 +556,7 @@ const Checkout: React.FC = () => {
                 <span>-${(total - finalTotal).toFixed(2)}</span>
               </div>
             ) : creatorMilestone ? (
-              <div className="flex justify-between items-center mb-6 text-[var(--ink)] font-black text-base md:text-lg border-b border-[var(--rule)] border-dashed pb-6 bg-yellow-200 px-3 py-2 border border-[var(--rule)]">
+              <div className="flex justify-between items-center mb-6 text-[var(--ink)] font-black text-base md:text-lg border-b border-[var(--rule)] border-dashed pb-6 bg-[#4d88ff] text-[#0a0a0a] px-3 py-2 border border-[var(--rule)]">
                 <span className="flex items-center gap-1.5"><Sparkles size={16} className="text-[var(--accent)]" /> CREATOR MILESTONE REWARD ({creatorMilestone.discountPercent}% OFF)</span>
                 <span>-${(total - finalTotal).toFixed(2)}</span>
               </div>
@@ -586,7 +586,7 @@ const Checkout: React.FC = () => {
                             <Sparkles size={14} className="text-[var(--accent)]" />
                             EXCLUSIVE CREATOR REWARD: {creatorMilestone.discountPercent}% OFF AUTO-APPLIED!
                           </span>
-                          <span className="font-mono font-black text-xs bg-yellow-300 px-2 py-0.5 border border-[var(--rule)]">
+                          <span className="font-mono font-black text-xs bg-[#4d88ff] text-[#0a0a0a] px-2 py-0.5 border border-[var(--rule)]">
                             -${(total - finalTotal).toFixed(2)} USD
                           </span>
                         </div>
@@ -672,7 +672,7 @@ const Checkout: React.FC = () => {
                 </div>
 
                 {Boolean(user) && (
-                  <div className="mb-4 p-3 bg-[var(--surface)]/90 border border-[var(--rule)] text-xs font-mono text-[var(--ink)] flex items-start gap-2.5 leading-relaxed">
+                  <div className="mb-4 p-3 bg-[var(--surface-opaque)] border border-[var(--rule)] text-xs font-mono text-[var(--ink)] flex items-start gap-2.5 leading-relaxed">
                     <Lock size={14} className="text-[var(--ink)] shrink-0 mt-0.5" />
                     <span>
                       Profile details are locked to your authenticated buyer account. To update name, email, or billing address, please visit <Link to="/dashboard" className="underline font-bold text-[var(--ink)] hover:text-[var(--accent)]">Account Settings</Link> in your dashboard.
@@ -713,7 +713,7 @@ const Checkout: React.FC = () => {
                   <div className="mb-4 p-4 bg-black text-white border-2 border-white animate-pulse">
                     <p className="text-[10px] font-black underline mb-1 italic">DUPLICATE_TRIAL_DETECTED:</p>
                     <p className="text-[10px] leading-tight font-bold">
-                      YOU HAVE ALREADY CLAIMED THE DEMO FOR: <span className="text-orange-500 font-black">{trialConflicts.join(', ')}</span>. 
+                      YOU HAVE ALREADY CLAIMED THE DEMO FOR: <span className="text-[var(--accent)] font-black">{trialConflicts.join(', ')}</span>. 
                       PLEASE REMOVE THEM FROM YOUR CART TO PROCEED.
                     </p>
                   </div>

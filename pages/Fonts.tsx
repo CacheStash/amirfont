@@ -103,7 +103,7 @@ const Fonts: React.FC = () => {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search typefaces, styles, or tags..."
-                className="w-full h-11 pl-10 pr-4 border border-[var(--rule)] bg-[var(--surface)]/90 backdrop-blur-sm text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors"
+                className="w-full h-11 pl-10 pr-4 border border-[var(--rule)] bg-[var(--surface-opaque)] backdrop-blur-sm text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors"
               />
             </div>
 
@@ -112,7 +112,7 @@ const Fonts: React.FC = () => {
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
                 aria-label="Sort typefaces"
-                className="h-11 px-3.5 border border-[var(--rule)] bg-[var(--surface)]/90 text-xs font-mono-tech text-[var(--ink)] focus:outline-none focus:border-[var(--accent)] cursor-pointer"
+                className="h-11 px-3.5 border border-[var(--rule)] bg-[var(--surface-opaque)] text-xs font-mono-tech text-[var(--ink)] focus:outline-none focus:border-[var(--accent)] cursor-pointer"
               >
                 <option value="newest">Sort: Newest</option>
                 <option value="name">Sort: A → Z</option>
@@ -135,7 +135,7 @@ const Fonts: React.FC = () => {
                     className={`px-3 py-1.5 border font-mono-tech text-[10px] uppercase tracking-wider transition-colors cursor-pointer ${
                       active
                         ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)] font-medium'
-                        : 'border-[var(--rule)] bg-[var(--surface)]/80 text-[var(--ink-secondary)] hover:border-[var(--ink)] hover:text-[var(--ink)]'
+                        : 'border-[var(--rule)] bg-[var(--surface-opaque)] text-[var(--ink-secondary)] hover:border-[var(--ink)] hover:text-[var(--ink)]'
                     }`}
                   >
                     {tag}

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ShieldCheck, Lock, Mail, X, Loader2, AlertCircle } from 'lucide-react';
@@ -144,7 +144,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({ isOpen, onClos
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="OPERATOR@SUBQI.STUDIO"
-                      className="w-full border border-black p-3 outline-none font-bold focus:bg-yellow-50 transition-colors uppercase text-xs"
+                      className="w-full border border-black p-3 outline-none font-bold focus:border-[var(--accent)] transition-colors uppercase text-xs"
                       required
                     />
                   </div>
@@ -159,7 +159,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({ isOpen, onClos
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••••••"
-                      className="w-full border border-black p-3 outline-none font-bold focus:bg-yellow-50 transition-colors text-xs"
+                      className="w-full border border-black p-3 outline-none font-bold focus:border-[var(--accent)] transition-colors text-xs"
                       required
                     />
                   </div>

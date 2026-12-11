@@ -61,7 +61,7 @@ const CanvasLanding: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-transparent text-[var(--ink)] font-sans selection:bg-black selection:text-white pb-24 relative overflow-x-hidden">
+    <div className="min-h-screen bg-transparent text-[var(--ink)] font-sans selection:bg-black selection:text-white pb-24 relative overflow-x-clip">
       {/* Background Orbs agar selaras dengan Home & Fonts */}
 
       {/* 1. HEADER ORB (Atas Kanan) */}
@@ -127,7 +127,7 @@ const CanvasLanding: React.FC = () => {
       </header>
 
       {/* 2. INTERACTIVE DEMO / PREVIEW SHOWCASE */}
-      <section className="relative z-10 py-12 border-b border-[var(--rule)] bg-[var(--surface)]/40 backdrop-blur-xs">
+      <section className="relative z-10 py-12 border-b border-[var(--rule)] bg-[var(--surface-opaque)] backdrop-blur-xs">
         <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12">
           <div className="border border-[var(--rule)] bg-[var(--canvas)] p-4 md:p-8 relative overflow-hidden backdrop-blur-xs">
             {/* Top Bar Simulator */}
@@ -220,7 +220,7 @@ const CanvasLanding: React.FC = () => {
       </section>
 
       {/* 3. CAPABILITIES GRID (BRUTALIST CARDS) */}
-      <section className="relative z-10 py-16 md:py-24 border-b border-[var(--rule)] bg-[var(--surface)]/20 backdrop-blur-xs">
+      <section className="relative z-10 py-16 md:py-24 border-b border-[var(--rule)] bg-[var(--surface-opaque)] backdrop-blur-xs">
         <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12">
           <div className="mb-12">
             <span className="text-xs uppercase tracking-widest text-[var(--accent)] font-bold">
@@ -297,7 +297,7 @@ const CanvasLanding: React.FC = () => {
                       <div className="text-xs leading-relaxed text-[var(--ink)]/70 normal-case" dangerouslySetInnerHTML={{ __html: p3.content }} />
                     </div>
                     <div className="pt-6 mt-6 border-t border-[var(--rule)] text-[10px] uppercase font-bold tracking-widest text-[var(--ink)]/50">
-                      COREL-STYLE PERIMETER SLIDING
+                      PRECISION PERIMETER SLIDING
                     </div>
                   </div>
                 </InContextCardWrapper>
@@ -354,7 +354,7 @@ const CanvasLanding: React.FC = () => {
 
             {/* Card 6 */}
             {(() => {
-              const p6 = getItem('CV06', 'Vector SVG & PNG Export', 'Export your typographic layouts, outlines, and warped wordmarks as production-ready clean SVGs or high-resolution PNGs ready for Illustrator, Figma, or print production.');
+              const p6 = getItem('CV06', 'Vector SVG & PNG Export', 'Export your typographic layouts, outlines, and warped wordmarks as production-ready clean SVGs or high-resolution PNGs ready for desktop vector editors, UI tools, or print production.');
               return (
                 <InContextCardWrapper item={p6} category="canvas" pagePath="/canvas" onRefresh={fetchCanvasContent}>
                   <div className="border border-[var(--rule)] bg-[var(--surface-opaque)] backdrop-blur-sm p-8 flex flex-col justify-between hover:border-[var(--accent)] transition-colors h-full">
@@ -380,14 +380,14 @@ const CanvasLanding: React.FC = () => {
       </section>
 
       {/* 4. LICENSING & COMMERCIAL POLICY */}
-      <section className="relative z-10 py-16 md:py-20 border-b border-[var(--rule)] bg-[var(--surface)]/40 backdrop-blur-xs">
+      <section className="relative z-10 py-16 md:py-20 border-b border-[var(--rule)] bg-[var(--surface-opaque)] backdrop-blur-xs">
         <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12">
           {/* Card 7 (Policy) */}
           {(() => {
             const p7 = getItem('CV07', 'Free In-Browser Access & Crucial Pro Workflows', '<p class="mb-3">FontCanvas Studio is free for anyone to use and experiment without restriction. Designers and typographers can freely draft custom lettering layouts, explore stylistic alternates, test warping envelopes, and preview typography directly in their browser.</p><p>To unlock crucial production capabilities—including clean unwatermarked vector SVG & high-res PNG exports, chromatic layer stacking, and full access to all accompanying ornament fonts and SVG assets—simply purchase at least one paid font from our collection. Please note that FontCanvas specifically unlocks and loads your purchased fonts.</p>');
             return (
               <InContextCardWrapper item={p7} category="canvas" pagePath="/canvas" onRefresh={fetchCanvasContent}>
-                <div className="border border-[var(--rule)] bg-[var(--surface)]/90 backdrop-blur-xs p-8 md:p-12 relative mb-6">
+                <div className="border border-[var(--rule)] bg-[var(--surface-opaque)] backdrop-blur-xs p-8 md:p-12 relative mb-6">
                   <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
                     <div className="max-w-2xl">
                       <div className="flex items-center gap-2 mb-4">
@@ -429,10 +429,10 @@ const CanvasLanding: React.FC = () => {
           <div className="space-y-4">
             {/* Card 8: Direct Store Exclusive Facility */}
             {(() => {
-              const p8 = getItem('CV08', 'Direct Store Exclusive Facility', '<p><strong>Please note:</strong> FontCanvas VIP access, full font family unlocking, and creator perks are exclusively reserved for orders placed directly on <strong>subqi.com</strong>. We sincerely apologize, but purchases made through third-party marketplaces (such as Creative Market, Envato, MyFonts, etc.) are not eligible for this facility, as it is an exclusive benefit created solely for our direct website patrons.</p>');
+              const p8 = getItem('CV08', 'Direct Store Exclusive Facility', '<p><strong>Please note:</strong> FontCanvas VIP access, full font family unlocking, and creator perks are exclusively reserved for orders placed directly on <strong>subqi.com</strong>. We sincerely apologize, but purchases made through third-party marketplaces (third-party font marketplaces) are not eligible for this facility, as it is an exclusive benefit created solely for our direct website patrons.</p>');
               return (
                 <InContextCardWrapper item={p8} category="canvas" pagePath="/canvas" onRefresh={fetchCanvasContent}>
-                  <div className="p-5 border border-[var(--rule)] bg-[var(--surface)]/70 text-xs leading-relaxed text-[var(--ink)]/80 normal-case">
+                  <div className="p-5 border border-[var(--rule)] bg-[var(--surface-opaque)] text-xs leading-relaxed text-[var(--ink)]/80 normal-case">
                     <div className="font-bold uppercase tracking-wider text-[var(--accent)] text-[11px] mb-1.5 flex items-center gap-1.5">
                       <span>{p8.title}</span>
                     </div>
@@ -447,7 +447,7 @@ const CanvasLanding: React.FC = () => {
               const p9 = getItem('CV09', 'Continuous Development & In-Browser Simplicity', '<p><strong>* Continuous Development & In-Browser Simplicity:</strong> We actively maintain and update FontCanvas regularly to resolve critical bugs and introduce refined tools. FontCanvas is intentionally engineered to stay clean, fast, and focused on essential typographic design workflows—allowing our buyers to compose, customize, and export production-ready vector artwork directly in-browser without requiring complex 3rd-party graphic software.</p>');
               return (
                 <InContextCardWrapper item={p9} category="canvas" pagePath="/canvas" onRefresh={fetchCanvasContent}>
-                  <div className="p-4 border-l-2 border-[var(--accent)] bg-[var(--surface)]/40 text-[11px] leading-relaxed text-[var(--ink)]/60 italic normal-case">
+                  <div className="p-4 border-l-2 border-[var(--accent)] bg-[var(--surface-opaque)] text-[11px] leading-relaxed text-[var(--ink)]/60 italic normal-case">
                     <div dangerouslySetInnerHTML={{ __html: p9.content }} />
                   </div>
                 </InContextCardWrapper>

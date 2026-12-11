@@ -565,7 +565,7 @@ const Statistics: React.FC = () => {
             </thead>
             <tbody className="text-[11px] font-bold">
               {subscribers.map((s, i) => (
-                <tr key={i} className="border-b border-black hover:bg-[var(--accent)]/10">
+                <tr key={i} className="border-b border-black hover:bg-[var(--accent-tint)]">
                   <td className="p-4 lowercase">{s.email}</td>
                   <td className="p-4 uppercase">{s.source}</td>
                   <td className="p-4"><span className="px-2 py-0.5 border border-black bg-green-400 text-black">{s.status}</span></td>

@@ -59,7 +59,7 @@ const SubqiBrutalTable: React.FC<{ headers: string[]; rows: string[][] }> = ({ h
         </thead>
         <tbody>
           {rows.map((row, i) => (
-            <tr key={i} className="border-b border-black last:border-0 hover:bg-orange-50 transition-colors">
+            <tr key={i} className="border-b border-black last:border-0 hover:bg-[var(--surface-subtle)] transition-colors">
               {headers.map((_, j) => (
                 <td
                   key={j}
@@ -541,7 +541,7 @@ const ContentManager = () => {
                 setCurrentCategory(cat);
                 setFormData(prev => ({ ...prev, category: cat, page_path: `/${cat}` }));
               }}
-              className={`px-5 py-2.5 border-2 border-black font-black text-[10px] uppercase tracking-widest transition-all ${ currentCategory === cat ? 'bg-black text-white' : 'bg-white hover:bg-orange-50' }`}
+              className={`px-5 py-2.5 border-2 border-black font-black text-[10px] uppercase tracking-widest transition-all ${ currentCategory === cat ? 'bg-black text-white' : 'bg-white hover:bg-[var(--surface-subtle)]' }`}
             >
               {cat}
             </button>
@@ -596,7 +596,7 @@ const ContentManager = () => {
             <input 
               type="text" 
               placeholder="TITLE (e.g. Standard Commercial License...)" 
-              className="w-full p-3 border-2 border-black font-bold uppercase text-xs outline-none focus:bg-orange-50 transition-colors"
+              className="w-full p-3 border-2 border-black font-bold uppercase text-xs outline-none focus:bg-[var(--surface-subtle)] transition-colors"
               value={formData.title} 
               onChange={e => setFormData({ ...formData, title: e.target.value })}
               required
@@ -655,7 +655,7 @@ const ContentManager = () => {
                 <textarea 
                   rows={3}
                   placeholder="Context narrative that appears directly before the table..." 
-                  className="w-full p-3 border-2 border-black font-mono text-xs outline-none focus:bg-orange-50"
+                  className="w-full p-3 border-2 border-black font-mono text-xs outline-none focus:bg-[var(--surface-subtle)]"
                   value={narrativeText} 
                   onChange={e => handleNarrativeChange(e.target.value)}
                 />
@@ -716,7 +716,7 @@ const ContentManager = () => {
                               value={header}
                               onChange={e => handleHeaderChange(colIdx, e.target.value)}
                               placeholder={`HEADER_${colIdx + 1}`}
-                              className="w-full bg-white text-black border border-black px-2 py-1 text-[10px] font-black uppercase outline-none focus:bg-orange-100"
+                              className="w-full bg-white text-black border border-black px-2 py-1 text-[10px] font-black uppercase outline-none focus:bg-[var(--accent-tint)]"
                             />
                             {tableHeaders.length > 1 && (
                               <button
@@ -736,7 +736,7 @@ const ContentManager = () => {
                   </thead>
                   <tbody>
                     {tableRows.map((row, rowIdx) => (
-                      <tr key={rowIdx} className="border-b border-black last:border-b-0 hover:bg-orange-50/50">
+                      <tr key={rowIdx} className="border-b border-black last:border-b-0 hover:bg-[var(--surface-subtle-opaque)]">
                         <td className="p-2 text-center text-[10px] font-mono font-black border-r border-black bg-gray-100">
                           {rowIdx + 1}
                         </td>
@@ -784,7 +784,7 @@ const ContentManager = () => {
                   value={footerData.italic_text}
                   onChange={e => handleFooterChange('italic_text', e.target.value)}
                   placeholder="Born in silence, crafted in stone..."
-                  className="w-full p-2.5 border-2 border-black font-bold uppercase text-xs outline-none focus:bg-orange-50"
+                  className="w-full p-2.5 border-2 border-black font-bold uppercase text-xs outline-none focus:bg-[var(--surface-subtle)]"
                 />
               </div>
               <div>
@@ -794,7 +794,7 @@ const ContentManager = () => {
                   value={footerData.body_text}
                   onChange={e => handleFooterChange('body_text', e.target.value)}
                   placeholder="Full closing statement or philosophy..."
-                  className="w-full p-3 border-2 border-black font-mono text-xs outline-none focus:bg-orange-50"
+                  className="w-full p-3 border-2 border-black font-mono text-xs outline-none focus:bg-[var(--surface-subtle)]"
                 />
               </div>
               <div>
@@ -804,7 +804,7 @@ const ContentManager = () => {
                   value={footerData.location}
                   onChange={e => handleFooterChange('location', e.target.value)}
                   placeholder="Sleman, Yogyakarta — 2026"
-                  className="w-full p-2.5 border-2 border-black font-mono font-bold uppercase text-xs outline-none focus:bg-orange-50"
+                  className="w-full p-2.5 border-2 border-black font-mono font-bold uppercase text-xs outline-none focus:bg-[var(--surface-subtle)]"
                 />
               </div>
             </div>
@@ -819,7 +819,7 @@ const ContentManager = () => {
             </label>
             <textarea 
               placeholder={editorMode === 'raw' ? '{"headers": [...], "rows": [...]}' : 'CONTENT (HTML ALLOWED: <b>, <br>, <ul>, etc)'} 
-              className={`w-full h-36 p-4 border-2 border-black font-mono text-xs outline-none focus:bg-orange-50 ${ editorMode === 'raw' ? 'bg-gray-50' : 'bg-white' }`}
+              className={`w-full h-36 p-4 border-2 border-black font-mono text-xs outline-none focus:bg-[var(--surface-subtle)] ${ editorMode === 'raw' ? 'bg-gray-50' : 'bg-white' }`}
               value={formData.content} 
               onChange={e => setFormData({ ...formData, content: e.target.value })}
               required
@@ -1024,7 +1024,7 @@ const ContentManager = () => {
               value={tsvInput}
               onChange={e => setTsvInput(e.target.value)}
               placeholder="Paste cells here...&#10;TIER	USERS	SCOPE&#10;Standard	1-5	Web & Print"
-              className="w-full border-2 border-black p-3 font-mono text-xs outline-none focus:bg-orange-50"
+              className="w-full border-2 border-black p-3 font-mono text-xs outline-none focus:bg-[var(--surface-subtle)]"
             />
 
             <div className="flex items-center gap-2">
