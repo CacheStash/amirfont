@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { Plus, Send, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
@@ -143,7 +143,7 @@ const Contact: React.FC = () => {
           
           {/* SECTION 00: DIRECT DISPATCH */}
           {(() => {
-            const c0 = getItem('CT01', 'Prefer Direct Mail?', '<div class="space-y-6"><p class="text-xl md:text-2xl italic font-normal text-[var(--ink)]">To bypass domain spam filters and keep communication simple, all studio correspondence is managed directly via official Gmail.</p><p class="text-lg md:text-xl text-[var(--ink-secondary)] normal-case">If you prefer not using the form below, feel free to shoot an email straight to my inbox:</p><div class="pt-2"><a href="mailto:subqistudio@gmail.com" class="inline-flex items-center gap-4 bg-black text-white px-8 py-5 text-sm md:text-base font-black tracking-widest uppercase hover:bg-orange-600 border border-[var(--rule)] transition-all"><span class="flex items-center gap-3">SUBQISTUDIO@GMAIL.COM</span></a></div></div>');
+            const c0 = getItem('CT01', 'Prefer Direct Mail?', '<div class="space-y-6"><p class="text-xl md:text-2xl italic font-normal text-[var(--ink)]">To bypass domain spam filters and keep communication simple, all studio correspondence is managed directly via official Gmail.</p><p class="text-lg md:text-xl text-[var(--ink-secondary)] normal-case">If you prefer not using the form below, feel free to shoot an email straight to my inbox:</p><div class="pt-2"><a href="mailto:subqistudio@gmail.com" class="inline-flex items-center gap-4 bg-black text-white px-8 py-5 text-sm md:text-base font-black tracking-widest uppercase hover:bg-[var(--accent)] border border-[var(--rule)] transition-all"><span class="flex items-center gap-3">SUBQISTUDIO@GMAIL.COM</span></a></div></div>');
             return (
               <InContextCardWrapper item={c0} category="contact" pagePath="/contact" onRefresh={fetchContactContent}>
                 <div className="mb-12 w-full border border-[var(--rule)] bg-[#FEF9C3]/70 relative z-10">
@@ -248,7 +248,7 @@ const Contact: React.FC = () => {
               {/* Submit Button */}
               <button 
                 type="submit"
-                className="group w-full md:w-fit px-12 py-8 bg-black text-white hover:bg-orange-600 transition-colors duration-500 flex items-center justify-center gap-8 border border-[var(--rule)]"
+                className="group w-full md:w-fit px-12 py-8 bg-black text-white hover:bg-[var(--accent)] transition-colors duration-500 flex items-center justify-center gap-8 border border-[var(--rule)]"
               >
                 <span className="text-2xl md:text-4xl font-normal tracking-tighter uppercase">Send Message</span>
                 <Send size={32} className="group-hover:translate-x-2 group-hover:-translate-y-2 transition-transform duration-500" strokeWidth={1.5} />

@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
@@ -63,7 +63,7 @@ const [lastUpdated, setLastUpdated] = useState<string>('');
     <div id={number} className="mb-12 w-full border border-black bg-white relative z-10 scroll-mt-24">
       {/* Title Section: Number on the left with identical font style */}
       <div className="border-b border-black p-6 md:p-10 bg-white">
-        <span className="text-[10px] font-black tracking-[0.3em] text-orange-600 block mb-4 uppercase">
+        <span className="text-[10px] font-black tracking-[0.3em] text-[var(--accent)] block mb-4 uppercase">
           {category}
         </span>
         <h3 className="text-3xl md:text-6xl font-normal tracking-tighter uppercase leading-none">
@@ -113,7 +113,7 @@ const [lastUpdated, setLastUpdated] = useState<string>('');
                   const data = JSON.parse(item.content);
                   return (
                     <section key={item.id} className="mt-12 w-full border border-black bg-black text-white p-10 md:p-20 relative z-10 overflow-hidden">
-                       <div className="absolute top-0 right-0 w-64 h-64 bg-orange-600/20 blur-[80px] rounded-full -mr-20 -mt-20 pointer-events-none" />
+                       <div className="absolute top-0 right-0 w-64 h-64 bg-[var(--accent)]/20 blur-[80px] rounded-full -mr-20 -mt-20 pointer-events-none" />
                        <div className="relative z-10 space-y-10">
                           <h3 
                             className="text-4xl md:text-7xl font-normal tracking-tighter uppercase italic leading-[0.9]"
@@ -123,7 +123,7 @@ const [lastUpdated, setLastUpdated] = useState<string>('');
                             {data.body_text}
                           </p>
                           <div className="pt-6">
-                             <p className="text-base md:text-lg font-bold uppercase tracking-[0.3em] text-orange-600">
+                             <p className="text-base md:text-lg font-bold uppercase tracking-[0.3em] text-[var(--accent)]">
                                {data.location}
                              </p>
                           </div>

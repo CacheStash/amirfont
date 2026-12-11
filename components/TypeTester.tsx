@@ -1,4 +1,4 @@
-/**
+﻿/**
  * PANDUAN PENGEMBANG (INTERNAL GUIDE):
  * - `RasterMetricTile`: Komponen render piksel kanvas (HTML5 Canvas 2D) untuk menggantikan
  *   eksposur kurva vektor SVG <path> pada tab Glyph Map & Alternate Popover.
@@ -1040,7 +1040,7 @@ const TypeTester: React.FC<TypeTesterProps> = ({
                 const targetUrl = await getCanvasUrlWithSession(rawUrl);
                 window.open(targetUrl, '_blank', 'noopener,noreferrer');
               }}
-              className="flex items-center gap-1.5 px-3 py-1 text-xs font-bold uppercase transition-colors border border-black bg-white hover:bg-[#FF5C00] hover:text-black text-black shrink-0 sm:ml-auto lg:ml-0"
+              className="flex items-center gap-1.5 px-3 py-1 text-xs font-bold uppercase transition-colors border border-black bg-white hover:bg-[var(--accent)] hover:text-black text-black shrink-0 sm:ml-auto lg:ml-0"
               title="Open active font in FontCanvas Studio"
             >
               <span>FontCanvas</span>

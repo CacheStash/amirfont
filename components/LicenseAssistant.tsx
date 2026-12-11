@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { MessageSquare, X, ArrowRight, RotateCcw, HelpCircle, CheckCircle2 } from 'lucide-react';
 
@@ -128,7 +128,7 @@ const LicenseAssistant: React.FC = () => {
           {/* HEADER */}
           <div className="bg-black text-white px-4 py-3.5 flex items-center justify-between">
             <div>
-              <span className="text-[9px] font-mono font-bold uppercase tracking-[0.25em] text-[#FF5C00] block">Foundry Concierge</span>
+              <span className="text-[9px] font-mono font-bold uppercase tracking-[0.25em] text-[var(--accent)] block">Foundry Concierge</span>
               <span className="text-sm font-black uppercase tracking-wider">License Assistant</span>
             </div>
             <button
@@ -165,7 +165,7 @@ const LicenseAssistant: React.FC = () => {
               recommendation ? (
                 <div className="space-y-4">
                   <div className="border border-black bg-neutral-50 p-4 space-y-2">
-                    <div className="flex items-center gap-2 text-[#FF5C00] text-[10px] font-black uppercase tracking-widest">
+                    <div className="flex items-center gap-2 text-[var(--accent)] text-[10px] font-black uppercase tracking-widest">
                       <CheckCircle2 size={14} /> Recommended License
                     </div>
                     <div className="text-base font-black uppercase tracking-tight">{recommendation.category}</div>
@@ -185,7 +185,7 @@ const LicenseAssistant: React.FC = () => {
                       <Link
                         to="/fonts"
                         onClick={() => setOpen(false)}
-                        className="bg-black text-white py-3 px-4 text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-[#FF5C00] hover:text-black transition-colors"
+                        className="bg-black text-white py-3 px-4 text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-[var(--accent)] hover:text-black transition-colors"
                       >
                         Browse Fonts <ArrowRight size={13} />
                       </Link>
@@ -213,7 +213,7 @@ const LicenseAssistant: React.FC = () => {
                   <button
                     type="button"
                     onClick={resetGuide}
-                    className="text-[10px] font-black uppercase tracking-widest text-[#FF5C00] hover:underline cursor-pointer"
+                    className="text-[10px] font-black uppercase tracking-widest text-[var(--accent)] hover:underline cursor-pointer"
                   >
                     ← Change Project Type
                   </button>
@@ -257,7 +257,7 @@ const LicenseAssistant: React.FC = () => {
                 {QUICK_FAQS.map((item) => (
                   <div key={item.q} className="border-b border-black/15 pb-3 last:border-0">
                     <div className="text-xs font-bold mb-1 flex items-start gap-1.5">
-                      <HelpCircle size={13} className="text-[#FF5C00] shrink-0 mt-0.5" />
+                      <HelpCircle size={13} className="text-[var(--accent)] shrink-0 mt-0.5" />
                       <span>{item.q}</span>
                     </div>
                     <p className="text-xs text-black/70 leading-relaxed pl-5">{item.a}</p>

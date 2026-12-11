@@ -1,16 +1,90 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Tag, Check, Copy, ArrowUpRight } from 'lucide-react';
 import { getActiveStorePromo } from '../utils/promoSchedule';
 import { useCart } from '../context/CartContext';
 import { SlotRollText } from './editorial/SlotRollText';
 
+const SCRAMBLE_GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789%&#$';
+
 const HomePromoSection: React.FC = () => {
   const promo = useMemo(() => getActiveStorePromo(), []);
   const { setPendingPromoCode, pendingPromoCode } = useCart();
   const [copied, setCopied] = useState(false);
+  const [revealed, setRevealed] = useState(false);
+
+  const sectionRef = useRef<HTMLElement | null>(null);
+
+  const headlineLead = `${promo.discountPercent}% off every typeface & `;
+  const headlineAccent = 'commercial license.';
+  const [decodedLead, setDecodedLead] = useState(headlineLead);
+  const [decodedAccent, setDecodedAccent] = useState(headlineAccent);
 
   const isApplied = pendingPromoCode === promo.code;
+
+  // Scroll-aware one-shot reveal: fast random-character scramble decode + single glossy sheen
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      setRevealed(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setRevealed(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.25 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!revealed) return;
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    const fullText = headlineLead + headlineAccent;
+    const totalLen = fullText.length;
+    const durationMs = 680;
+    const start = performance.now();
+    let rafId = 0;
+
+    const tick = (now: number) => {
+      const progress = Math.min(1, (now - start) / durationMs);
+      const lockedCount = Math.floor(progress * totalLen);
+
+      let out = '';
+      for (let i = 0; i < totalLen; i++) {
+        const ch = fullText[i];
+        if (ch === ' ' || ch === '&' || ch === '.' || i < lockedCount) {
+          out += ch;
+        } else {
+          out += SCRAMBLE_GLYPHS[Math.floor(Math.random() * SCRAMBLE_GLYPHS.length)];
+        }
+      }
+
+      setDecodedLead(out.slice(0, headlineLead.length));
+      setDecodedAccent(out.slice(headlineLead.length));
+
+      if (progress < 1) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        setDecodedLead(headlineLead);
+        setDecodedAccent(headlineAccent);
+      }
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [revealed, headlineLead, headlineAccent]);
 
   const handleApply = () => {
     setPendingPromoCode(promo.code);
@@ -23,10 +97,19 @@ const HomePromoSection: React.FC = () => {
 
   return (
     <section
+      ref={sectionRef}
       id="home-promo-section"
-      className="w-full border-y border-[var(--rule)] bg-[var(--surface)] text-[var(--ink)] relative z-10"
+      className="w-full border-y border-[var(--rule)] bg-[var(--surface)]/92 backdrop-blur-sm text-[var(--ink)] relative z-10 overflow-hidden"
     >
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-16 sm:py-20 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-10">
+      {/* Single left-to-right glossy sheen triggered once when scrolled into view */}
+      {revealed && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 w-[34%] bg-gradient-to-r from-transparent via-[var(--accent)]/18 to-transparent promo-sheen-once"
+        />
+      )}
+
+      <div className="relative z-10 max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-16 sm:py-20 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-10">
         <div className="space-y-4 max-w-2xl">
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[var(--accent)] text-[var(--on-accent)] font-mono-tech text-[10px] font-medium uppercase tracking-widest">
@@ -38,9 +121,9 @@ const HomePromoSection: React.FC = () => {
           </div>
 
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-medium tracking-[-0.03em] leading-[1.05] text-[var(--ink)]">
-            {promo.discountPercent}% off every typeface &amp;{' '}
+            {decodedLead}
             <span className="font-serif-display italic font-normal text-[var(--accent)]">
-              commercial license.
+              {decodedAccent}
             </span>
           </h2>
 

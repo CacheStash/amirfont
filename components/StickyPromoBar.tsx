@@ -6,18 +6,27 @@ import { useCart } from '../context/CartContext';
 import { SlotRollText } from './editorial/SlotRollText';
 
 /**
- * Sticky Promo Bar pinned underneath Navbar.
- * Auto-collapses smoothly via IntersectionObserver whenever #home-promo-section
- * is visible in the viewport so it never feels redundant on the Landing Page.
+ * Sticky Promo Bar pinned underneath Navbar (and underneath inline Search Panel when open).
+ * - Taller at top of page with a calm periodic sheen sweeping left -> right
+ * - Smoothly compacts on scroll
+ * - Auto-collapses via IntersectionObserver when #home-promo-section is in view
  */
 const StickyPromoBar: React.FC = () => {
   const { pathname } = useLocation();
   const { setPendingPromoCode, pendingPromoCode } = useCart();
   const [dismissed, setDismissed] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [isCompact, setIsCompact] = useState(false);
   const [hiddenByHomeSection, setHiddenByHomeSection] = useState(false);
 
   const promo = useMemo(() => getActiveStorePromo(), []);
+
+  useEffect(() => {
+    const onScroll = () => setIsCompact(window.scrollY > 40);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     setHiddenByHomeSection(false);
@@ -36,7 +45,6 @@ const StickyPromoBar: React.FC = () => {
       observer.observe(target);
     };
 
-    // Wait 1 frame for route render
     rafId = requestAnimationFrame(attach);
     const timer = window.setTimeout(() => {
       if (!observer) attach();
@@ -70,29 +78,39 @@ const StickyPromoBar: React.FC = () => {
 
   return (
     <div
-      className={`w-full overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] print:hidden ${
+      className={`w-full relative overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] print:hidden ${
         hiddenByHomeSection
           ? 'max-h-0 opacity-0 pointer-events-none border-b-0'
-          : 'max-h-24 opacity-100 border-b border-[var(--rule)]'
-      } bg-[var(--surface)]/85 backdrop-blur-md text-[var(--ink)]`}
+          : 'max-h-28 opacity-100 border-b border-[var(--rule)]'
+      } bg-[var(--surface)]/90 backdrop-blur-md text-[var(--ink)]`}
       role="region"
       aria-label="Active Store Offer"
     >
-      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 pr-10 text-[11px] font-sans relative">
-        <span className="inline-flex items-center gap-1.5 font-mono-tech font-medium uppercase tracking-wider text-[var(--accent)]">
-          <Tag size={12} /> {promo.discountPercent}% OFF · {promo.title}
+      {/* Calm periodic glossy sheen left -> right */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-[var(--accent)]/20 to-transparent promo-sheen-periodic"
+      />
+
+      <div
+        className={`max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1.5 pr-10 font-sans relative z-10 transition-all duration-300 ${
+          isCompact ? 'py-1.5 text-[11px]' : 'py-3.5 text-xs'
+        }`}
+      >
+        <span className="inline-flex items-center gap-1.5 font-mono-tech font-semibold uppercase tracking-wider text-[var(--accent)]">
+          <Tag size={isCompact ? 12 : 13} /> {promo.discountPercent}% OFF · {promo.title}
         </span>
         <span className="text-[var(--ink-secondary)] hidden sm:inline">
           All fonts &amp; commercial licenses · {promo.endsLabel}
         </span>
         <span className="inline-flex items-center gap-2">
-          <code className="px-2 py-0.5 bg-[var(--surface-subtle)] border border-[var(--rule)] font-mono-tech text-[10px] font-medium tracking-wider text-[var(--ink)]">
+          <code className="px-2 py-0.5 bg-[var(--surface-subtle)] border border-[var(--rule)] font-mono-tech text-[10px] font-semibold tracking-wider text-[var(--ink)]">
             {promo.code}
           </code>
           <button
             type="button"
             onClick={handleApplyAndCopy}
-            className="group px-2.5 py-1 bg-[var(--accent)] text-[var(--on-accent)] text-[10px] font-mono-tech font-medium uppercase tracking-wider hover:bg-[var(--accent-hover)] transition-colors inline-flex items-center gap-1 cursor-pointer"
+            className="group px-3 py-1 bg-[var(--accent)] text-[var(--on-accent)] text-[10px] font-mono-tech font-semibold uppercase tracking-wider hover:bg-[var(--accent-hover)] transition-colors inline-flex items-center gap-1 cursor-pointer"
           >
             {copied || isApplied ? (
               <>

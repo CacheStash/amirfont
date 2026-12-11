@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useReducer } from 'react';
+﻿import React, { useState, useMemo, useEffect, useReducer } from 'react';
 import { Plus, Info, ArrowRight, Check, X, ShoppingCart, ChevronDown, ShieldCheck, AlertCircle, Tag } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
@@ -333,7 +333,7 @@ const handleAdd = (redirect: boolean = false) => {
               {/* QUICK PRESETS FOR COMMERCIAL BUYERS */}
               {!isTrial && (
                 <div className="pb-1">
-                  <span className="text-[9px] font-black tracking-[0.2em] text-[#FF5C00] block mb-2">
+                  <span className="text-[9px] font-black tracking-[0.2em] text-[var(--accent)] block mb-2">
                     RECOMMENDED PACKAGES
                   </span>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -377,21 +377,21 @@ const handleAdd = (redirect: boolean = false) => {
                             isPresetActive
                               ? 'bg-black text-white border-black'
                               : preset.badge === 'MOST POPULAR'
-                                ? 'bg-[#FFF7ED] border-[#FF5C00] text-black hover:bg-black hover:text-white'
+                                ? 'bg-[var(--accent)]/10 border-[var(--accent)] text-black hover:bg-black hover:text-white'
                                 : 'bg-neutral-50 border-black text-black hover:bg-black/5'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2 mb-1">
                             <span className="text-[11px] font-black tracking-wider">{preset.label}</span>
                             {presetSum > 0 && (
-                              <span className={`text-xs font-mono font-black ${isPresetActive ? 'text-[#FFE500]' : 'text-[#FF5C00]'}`}>
+                              <span className={`text-xs font-mono font-black ${isPresetActive ? 'text-[#FFE500]' : 'text-[var(--accent)]'}`}>
                                 ${presetSum}
                               </span>
                             )}
                           </div>
                           {preset.badge && (
                             <span className={`inline-block text-[8px] font-black tracking-widest px-1.5 py-0.5 mb-1.5 ${
-                              isPresetActive ? 'bg-[#FF5C00] text-black' : 'bg-black text-[#FFE500]'
+                              isPresetActive ? 'bg-[var(--accent)] text-black' : 'bg-black text-[#FFE500]'
                             }`}>
                               {preset.badge}
                             </span>
@@ -440,7 +440,7 @@ const handleAdd = (redirect: boolean = false) => {
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="text-[11px] font-black tracking-widest">{u.label}</span>
                           {u.popular && (
-                            <span className={`text-[8px] font-black tracking-widest px-1.5 py-0.5 ${isActive ? 'bg-[#FF5C00] text-black' : 'bg-black text-[#FFE500]'}`}>
+                            <span className={`text-[8px] font-black tracking-widest px-1.5 py-0.5 ${isActive ? 'bg-[var(--accent)] text-black' : 'bg-black text-[#FFE500]'}`}>
                               MOST POPULAR
                             </span>
                           )}
@@ -459,7 +459,7 @@ const handleAdd = (redirect: boolean = false) => {
                           const tierVal = Number(categoryPrices[t.key]) || 0;
                           return (
                             <button key={t.key} onClick={() => handleTierSelect(u.id, t.key)}
-                              className={`flex-1 min-w-[120px] md:min-w-0 py-3 px-2 border border-black flex flex-col items-center justify-center gap-1 text-[9px] font-black text-center transition-all cursor-pointer ${ selectedTiers[u.id] === t.key ? 'bg-orange-600 text-white border-orange-600' : 'bg-white hover:bg-gray-50' }`}>
+                              className={`flex-1 min-w-[120px] md:min-w-0 py-3 px-2 border border-black flex flex-col items-center justify-center gap-1 text-[9px] font-black text-center transition-all cursor-pointer ${ selectedTiers[u.id] === t.key ? 'bg-[var(--accent)] text-white border-[var(--accent)]' : 'bg-white hover:bg-gray-50' }`}>
                               <span className="block leading-tight">{t.label}</span>
                               {tierVal > 0 && <span className="block text-[10px] font-mono opacity-85 leading-tight">${tierVal}</span>}
                             </button>
@@ -515,7 +515,7 @@ const handleAdd = (redirect: boolean = false) => {
                                 const tierVal = Number(categoryPrices[t.key]) || 0;
                                 return (
                                   <button key={t.key} onClick={() => handleTierSelect(u.id, t.key)}
-                                    className={`flex-1 min-w-[120px] md:min-w-0 py-3 px-2 border border-black flex flex-col items-center justify-center gap-1 text-[9px] font-black text-center transition-all cursor-pointer ${ selectedTiers[u.id] === t.key ? 'bg-orange-600 text-white border-orange-600' : 'bg-white hover:bg-gray-50' }`}>
+                                    className={`flex-1 min-w-[120px] md:min-w-0 py-3 px-2 border border-black flex flex-col items-center justify-center gap-1 text-[9px] font-black text-center transition-all cursor-pointer ${ selectedTiers[u.id] === t.key ? 'bg-[var(--accent)] text-white border-[var(--accent)]' : 'bg-white hover:bg-gray-50' }`}>
                                     <span className="block leading-tight">{t.label}</span>
                                     {tierVal > 0 && <span className="block text-[10px] font-mono opacity-85 leading-tight">${tierVal}</span>}
                                   </button>
@@ -528,9 +528,9 @@ const handleAdd = (redirect: boolean = false) => {
                     })}
 
                     <button onClick={handleCorporateToggle} 
-                      className={`w-full flex items-center justify-between p-4 border-2 border-black transition-all cursor-pointer ${isCorporate ? 'bg-black text-white' : 'bg-[#FFF7ED] hover:bg-black hover:text-white'}`}>
+                      className={`w-full flex items-center justify-between p-4 border-2 border-black transition-all cursor-pointer ${isCorporate ? 'bg-black text-white' : 'bg-[var(--accent)]/10 hover:bg-black hover:text-white'}`}>
                       <div className="text-left">
-                        <span className="block text-[11px] font-black tracking-widest text-[#FF5C00]">CORPORATE (ALL-IN-ONE PACKAGE)</span>
+                        <span className="block text-[11px] font-black tracking-widest text-[var(--accent)]">CORPORATE (ALL-IN-ONE PACKAGE)</span>
                         <span className={`block text-[10px] normal-case font-medium mt-0.5 ${isCorporate ? 'text-white/80' : 'text-black/70'}`}>
                           Unlimited seats, worldwide web, logos, apps, server &amp; broadcast
                         </span>
@@ -561,14 +561,14 @@ const handleAdd = (redirect: boolean = false) => {
                 </div>
 
                 {licenseCoverage.notAllowed.length > 0 && (
-                  <div className="p-4 border border-[#FF5C00] bg-[#FFF7ED] space-y-2">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-[#FF5C00] flex items-center gap-1.5">
+                  <div className="p-4 border border-[var(--accent)] bg-[var(--accent)]/10 space-y-2">
+                    <span className="text-[10px] font-black uppercase tracking-wider text-[var(--accent)] flex items-center gap-1.5">
                       <AlertCircle size={13} /> Not Covered (Upgrade Needed)
                     </span>
                     <ul className="space-y-1.5 text-xs font-medium text-black/80 leading-snug">
                       {licenseCoverage.notAllowed.map((line) => (
                         <li key={line} className="flex items-start gap-2">
-                          <X size={12} className="text-[#FF5C00] shrink-0 mt-0.5" />
+                          <X size={12} className="text-[var(--accent)] shrink-0 mt-0.5" />
                           <span>{line}</span>
                         </li>
                       ))}
@@ -580,7 +580,7 @@ const handleAdd = (redirect: boolean = false) => {
               <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] normal-case font-sans text-black/70 pt-1">
                 <span>
                   Need a custom or exclusive buyout license?{' '}
-                  <Link to="/contact" onClick={closeConfigurator} className="underline font-bold text-black hover:text-[#FF5C00]">
+                  <Link to="/contact" onClick={closeConfigurator} className="underline font-bold text-black hover:text-[var(--accent)]">
                     Contact us
                   </Link>
                 </span>
@@ -588,7 +588,7 @@ const handleAdd = (redirect: boolean = false) => {
                   <button
                     type="button"
                     onClick={() => setPendingPromoCode(activeStorePromo.code)}
-                    className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-[#FF5C00] hover:text-black transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-[var(--accent)] hover:text-black transition-colors cursor-pointer"
                   >
                     <Tag size={11} /> Save {activeStorePromo.discountPercent}% at checkout with code {activeStorePromo.code}
                   </button>
@@ -619,7 +619,7 @@ const handleAdd = (redirect: boolean = false) => {
 
 {/* FIXED: Notifikasi Bundle Saving dengan syarat minimal harga $250 */}
         {!isCorporate && !isTrial && selectedUsages.length > 0 && (
-          <div className="mt-6 p-4 bg-orange-600 text-white border border-black animate-in fade-in slide-in-from-top-2">
+          <div className="mt-6 p-4 bg-[var(--accent)] text-white border border-black animate-in fade-in slide-in-from-top-2">
              <p className="text-[10px] font-black uppercase tracking-widest leading-tight">
               PROMO: ADD 3+ LICENSES (MIN $250 EACH) TO UNLOCK UP TO 25% BUNDLE DISCOUNT!
             </p>
@@ -637,7 +637,7 @@ const handleAdd = (redirect: boolean = false) => {
             {/* FIXED: Menampilkan info penghematan di bawah Investment Total */}
             {savingsInfo && (
               <div className="mt-2 animate-in fade-in slide-in-from-left-2">
-                <span className="text-[10px] font-black text-orange-600 tracking-widest uppercase">
+                <span className="text-[10px] font-black text-[var(--accent)] tracking-widest uppercase">
                   You save ${savingsInfo.amount} ({savingsInfo.percent}% OFF)
                 </span>
               </div>
@@ -662,7 +662,7 @@ const handleAdd = (redirect: boolean = false) => {
                 <button 
                   onClick={() => handleAdd(true)} 
                   disabled={!isValidSelection}
-                  className="flex-1 md:w-[185px] bg-black text-white py-5 px-4 flex items-center justify-center gap-3 hover:bg-[#FF5C00] hover:text-black transition-all group font-bold text-[11px] tracking-widest uppercase disabled:opacity-20 disabled:cursor-not-allowed cursor-pointer shadow-xs"
+                  className="flex-1 md:w-[185px] bg-black text-white py-5 px-4 flex items-center justify-center gap-3 hover:bg-[var(--accent)] hover:text-black transition-all group font-bold text-[11px] tracking-widest uppercase disabled:opacity-20 disabled:cursor-not-allowed cursor-pointer shadow-xs"
                 >
                   CHECKOUT
                   <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />

@@ -11,7 +11,7 @@ import ContextMenu from './components/ContextMenu';
 import { ScrollConstellation } from './components/editorial/ScrollConstellation';
 import { CartProvider, useCart } from './context/CartContext';
 import { AdminProvider } from './context/AdminContext';
-import { ThemeProvider } from './context/ThemeContext';
+import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { InContextAdminBar } from './components/admin/InContextAdminBar';
 import { InContextEditorModal } from './components/admin/InContextEditorModal';
 
@@ -102,6 +102,11 @@ const ScrollToHash = () => {
     }
   }, [hash, pathname]);
   return null;
+};
+
+const LiveConstellation: React.FC = () => {
+  const { dark } = useTheme();
+  return <ScrollConstellation dark={dark} />;
 };
 
 const PageLoader: React.FC = () => (
@@ -280,8 +285,8 @@ const App: React.FC = () => {
             )}
           </>
         ) : (
-          <div className="min-h-screen bg-[var(--canvas)] text-[var(--ink)] font-sans selection:bg-[var(--accent)] selection:text-[var(--on-accent)] relative flex flex-col">
-            <ScrollConstellation />
+          <div className="min-h-screen bg-transparent text-[var(--ink)] font-sans selection:bg-[var(--accent)] selection:text-[var(--on-accent)] relative flex flex-col">
+            <LiveConstellation />
             <Navbar onStateChange={setIsNavActive} />
             
             <main className="flex-grow relative z-10">

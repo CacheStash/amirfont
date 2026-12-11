@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight, Pause, Play } from 'lucide-react';
 import { FOUNDRY_FONT_SPECS, fetchDisplayBuffer } from '../../utils/displayMetricsLoader';
 import { useElementScrollProgress } from '../../hooks/useScrollProgress';
+import { getFontSlug } from '../../utils/fontCache';
 import { SlotRollText } from './SlotRollText';
 
 function getResponsiveRoyalText() {
@@ -14,11 +15,16 @@ function getResponsiveRoyalText() {
 
 type DriveMode = 'scroll' | 'wave' | 'manual';
 
+interface VariableRoyalGrandeSectionProps {
+  font?: any;
+}
+
 /**
  * Full-Bleed International Cobalt Blue (#0044ff) Section showcasing
  * Royal Grande Variable Font across its 2 real axes: wght (100..950) & slnt (0..8).
+ * Exact 1:1 2D Axis Design Space pad with crosshairs, square handle, and 4 corner anchors.
  */
-export const VariableRoyalGrandeSection: React.FC = () => {
+export const VariableRoyalGrandeSection: React.FC<VariableRoyalGrandeSectionProps> = ({ font }) => {
   const sectionRef = useRef<HTMLElement | null>(null);
   const scrollProgress = useElementScrollProgress(sectionRef, 0.35);
 
@@ -30,6 +36,8 @@ export const VariableRoyalGrandeSection: React.FC = () => {
   const [ready, setReady] = useState(false);
   const padRef = useRef<HTMLDivElement | null>(null);
   const draggingRef = useRef(false);
+
+  const targetHref = font ? `/font/${getFontSlug(font)}` : '/font/royal-grande';
 
   useEffect(() => {
     let mounted = true;
@@ -48,6 +56,7 @@ export const VariableRoyalGrandeSection: React.FC = () => {
     return () => window.removeEventListener('resize', onResize);
   }, [userEdited]);
 
+  // Scroll-Driven Mode: smoothly interpolates both wght & slnt as user scrolls through section
   useEffect(() => {
     if (mode !== 'scroll') return;
     const nextWght = Math.round(120 + scrollProgress * 820);
@@ -56,6 +65,7 @@ export const VariableRoyalGrandeSection: React.FC = () => {
     setSlnt(nextSlnt);
   }, [mode, scrollProgress]);
 
+  // Optional continuous Lissajous wave mode
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (mode !== 'wave' || prefersReduced) return;
@@ -95,7 +105,7 @@ export const VariableRoyalGrandeSection: React.FC = () => {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-10 border-b border-white/20">
           <div>
             <span className="font-mono-tech text-xs text-white/75 block mb-3 uppercase tracking-wider">
-              Variable Type System · 2-Axis Continuous Interpolation
+              04 / VARIABLE TYPE SYSTEM
             </span>
             <h2 className="text-4xl sm:text-5xl lg:text-6xl font-medium tracking-[-0.035em] leading-[1.02] text-white">
               Royal Grande{' '}
@@ -106,16 +116,24 @@ export const VariableRoyalGrandeSection: React.FC = () => {
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => setMode((m) => (m === 'wave' ? 'scroll' : 'wave'))}
+              onClick={() => setMode((m) => (m === 'scroll' ? 'wave' : 'scroll'))}
               className="group inline-flex items-center gap-2 h-10 px-4 border border-white/35 bg-white/10 hover:bg-white hover:text-[#0044ff] text-xs font-mono-tech transition-colors cursor-pointer"
             >
               {mode === 'wave' ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-              <SlotRollText text={mode === 'wave' ? 'Pause Wave' : 'Auto-Wave'} />
+              <SlotRollText
+                text={
+                  mode === 'scroll'
+                    ? 'Mode: Scroll'
+                    : mode === 'wave'
+                      ? 'Mode: Auto-Wave'
+                      : 'Resume Scroll'
+                }
+              />
             </button>
 
             <Link
-              to="/font/royal-grande"
-              className="group inline-flex items-center gap-1.5 h-10 px-5 bg-white text-[#0044ff] text-xs font-mono-tech font-semibold uppercase tracking-wider hover:bg-white/90 transition-colors"
+              to={targetHref}
+              className="group inline-flex items-center gap-1.5 h-10 px-4 bg-white text-[#0044ff] text-xs font-mono-tech font-medium hover:bg-white/90 transition-colors"
             >
               <SlotRollText text="Explore Royal Grande" />
               <ArrowUpRight className="w-3.5 h-3.5" />
@@ -144,10 +162,10 @@ export const VariableRoyalGrandeSection: React.FC = () => {
                   setText(e.target.value);
                 }}
                 style={{
-                  fontFamily: `'${FOUNDRY_FONT_SPECS.royalGrandeVF.family}', 'Royal Grande Variable', 'Plus Jakarta Sans', sans-serif`,
+                  fontFamily: `'${FOUNDRY_FONT_SPECS.royalGrandeVF.family}', 'Plus Jakarta Sans', sans-serif`,
                   fontVariationSettings: `'wght' ${wght}, 'slnt' ${slnt}`,
-                  fontSize: 'clamp(3rem, 6.4vw, 6.2rem)',
-                  opacity: ready ? 1 : 0.5,
+                  fontSize: 'clamp(3.25rem, 6.8vw, 6.6rem)',
+                  opacity: ready ? 1 : 0.4,
                 }}
                 className="w-full bg-transparent text-white leading-[1.06] tracking-[-0.015em] focus:outline-none border-b border-transparent focus:border-white/50 pb-2 transition-opacity"
               />
@@ -155,10 +173,10 @@ export const VariableRoyalGrandeSection: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-5 border-t border-white/20">
               <label className="flex flex-col gap-2 text-xs font-mono-tech text-white/85">
-                <span className="flex justify-between">
-                  <span>Weight (wght)</span>
-                  <span>{wght}</span>
-                </span>
+                <div className="flex justify-between">
+                  <span>WEIGHT (wght)</span>
+                  <span>{wght} / 950</span>
+                </div>
                 <input
                   type="range"
                   min={100}
@@ -168,15 +186,15 @@ export const VariableRoyalGrandeSection: React.FC = () => {
                     setMode('manual');
                     setWght(Number(e.target.value));
                   }}
-                  className="accent-white cursor-pointer"
+                  className="w-full accent-white cursor-pointer"
                 />
               </label>
 
               <label className="flex flex-col gap-2 text-xs font-mono-tech text-white/85">
-                <span className="flex justify-between">
-                  <span>Slant (slnt)</span>
-                  <span>{slnt.toFixed(1)}°</span>
-                </span>
+                <div className="flex justify-between">
+                  <span>SLANT (slnt)</span>
+                  <span>{slnt.toFixed(1)}° / 8.0°</span>
+                </div>
                 <input
                   type="range"
                   min={0}
@@ -187,52 +205,75 @@ export const VariableRoyalGrandeSection: React.FC = () => {
                     setMode('manual');
                     setSlnt(Number(e.target.value));
                   }}
-                  className="accent-white cursor-pointer"
+                  className="w-full accent-white cursor-pointer"
                 />
               </label>
             </div>
           </div>
 
-          {/* 2D DESIGN SPACE PAD */}
-          <div className="lg:col-span-4 border border-white/25 bg-[#0036cc] p-6 flex flex-col justify-between">
-            <div className="flex items-center justify-between font-mono-tech text-xs text-white/75 mb-4">
-              <span>2D Axis Pad</span>
-              <span>Drag to tune</span>
+          <div className="lg:col-span-4 border border-white/25 bg-[#0031ba] p-5 flex flex-col justify-between">
+            <div className="flex items-center justify-between font-mono-tech text-xs text-white/75 mb-3">
+              <span>2D AXIS DESIGN SPACE</span>
+              <span>DRAG / TOUCH</span>
             </div>
 
             <div
               ref={padRef}
               onPointerDown={(e) => {
+                e.currentTarget.setPointerCapture(e.pointerId);
                 draggingRef.current = true;
                 setMode('manual');
                 updateFromPad(e.clientX, e.clientY);
               }}
               onPointerMove={(e) => {
-                if (draggingRef.current) updateFromPad(e.clientX, e.clientY);
+                if (!draggingRef.current) return;
+                updateFromPad(e.clientX, e.clientY);
               }}
               onPointerUp={() => {
                 draggingRef.current = false;
               }}
-              onPointerLeave={() => {
+              onPointerCancel={() => {
                 draggingRef.current = false;
               }}
-              className="relative flex-1 min-h-[210px] border border-white/30 bg-[#002eb3] cursor-crosshair select-none touch-none"
-              style={{
-                backgroundImage:
-                  'linear-gradient(to right, rgba(255,255,255,0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.12) 1px, transparent 1px)',
-                backgroundSize: '25% 25%',
-              }}
+              className="relative flex-1 min-h-[210px] border border-white/30 bg-[#002eb3]/70 cursor-crosshair touch-none select-none overflow-hidden"
             >
               <div
-                style={{ left: `${dotX}%`, top: `${dotY}%` }}
-                className="absolute -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-white border-2 border-[#0044ff] shadow-lg pointer-events-none"
+                className="absolute inset-0 opacity-25 pointer-events-none"
+                style={{
+                  backgroundImage:
+                    'linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px)',
+                  backgroundSize: '25% 25%',
+                }}
               />
-              <span className="absolute bottom-2 left-2 font-mono-tech text-[10px] text-white/60">100 · 0°</span>
-              <span className="absolute top-2 right-2 font-mono-tech text-[10px] text-white/60">950 · 8°</span>
+              <div
+                className="absolute top-0 bottom-0 w-px bg-white/45 pointer-events-none"
+                style={{ left: `${dotX}%` }}
+              />
+              <div
+                className="absolute left-0 right-0 h-px bg-white/45 pointer-events-none"
+                style={{ top: `${dotY}%` }}
+              />
+              <div
+                className="absolute w-5 h-5 -translate-x-1/2 -translate-y-1/2 bg-white border-2 border-[#0044ff] shadow-md pointer-events-none"
+                style={{ left: `${dotX}%`, top: `${dotY}%` }}
+              />
+
+              <span className="absolute top-2 left-2.5 font-mono-tech text-[10px] text-white/65 pointer-events-none">
+                THIN SLANTED
+              </span>
+              <span className="absolute top-2 right-2.5 font-mono-tech text-[10px] text-white/65 pointer-events-none">
+                BLACK SLANTED
+              </span>
+              <span className="absolute bottom-2 left-2.5 font-mono-tech text-[10px] text-white/65 pointer-events-none">
+                THIN UPRIGHT
+              </span>
+              <span className="absolute bottom-2 right-2.5 font-mono-tech text-[10px] text-white/65 pointer-events-none">
+                BLACK UPRIGHT
+              </span>
             </div>
 
-            <p className="mt-4 text-xs text-white/80 leading-relaxed">
-              One continuous variable file spanning thin editorial headlines to heavy display statements without discrete weight jumps.
+            <p className="mt-3 font-mono-tech text-[11px] text-white/75">
+              Scroll to adjust axes · or drag pad directly
             </p>
           </div>
         </div>

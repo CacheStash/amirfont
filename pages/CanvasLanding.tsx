@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Layers, Sparkles, Sliders, PenTool, ShieldCheck, Download, Move, Smartphone } from 'lucide-react';
 import { supabase } from '../lib/supabase';
@@ -450,7 +450,7 @@ const CanvasLanding: React.FC = () => {
               const p9 = getItem('CV09', 'Continuous Development & In-Browser Simplicity', '<p><strong>* Continuous Development & In-Browser Simplicity:</strong> We actively maintain and update FontCanvas regularly to resolve critical bugs and introduce refined tools. FontCanvas is intentionally engineered to stay clean, fast, and focused on essential typographic design workflows—allowing our buyers to compose, customize, and export production-ready vector artwork directly in-browser without requiring complex 3rd-party graphic software.</p>');
               return (
                 <InContextCardWrapper item={p9} category="canvas" pagePath="/canvas" onRefresh={fetchCanvasContent}>
-                  <div className="p-4 border-l-2 border-[#FF5C00] bg-[var(--surface)]/40 text-[11px] leading-relaxed text-[var(--ink)]/60 italic normal-case">
+                  <div className="p-4 border-l-2 border-[var(--accent)] bg-[var(--surface)]/40 text-[11px] leading-relaxed text-[var(--ink)]/60 italic normal-case">
                     <div dangerouslySetInnerHTML={{ __html: p9.content }} />
                   </div>
                 </InContextCardWrapper>

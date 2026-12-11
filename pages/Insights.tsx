@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { Plus, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
@@ -68,7 +68,7 @@ const [lastUpdated, setLastUpdated] = useState<string>('');
     <div id={number} className="mb-12 w-full border border-black bg-white relative z-10 scroll-mt-24">
       {/* Title Section: Nomor di sisi kiri title dengan text yang sama */}
       <div className="border-b border-black p-6 md:p-10 bg-white">
-        <span className="text-[10px] font-black tracking-[0.3em] text-orange-600 block mb-4 uppercase">
+        <span className="text-[10px] font-black tracking-[0.3em] text-[var(--accent)] block mb-4 uppercase">
           {category}
         </span>
         <h3 className="text-3xl md:text-6xl font-normal tracking-tighter uppercase leading-none">
@@ -86,7 +86,7 @@ const [lastUpdated, setLastUpdated] = useState<string>('');
             
             {/* Brutalist Action Link */}
             <Link to={`/insight/${number}`} className="inline-flex items-center gap-6 group/link pt-4">
-              <span className="text-2xl md:text-4xl font-normal tracking-tighter uppercase border-b-4 border-black group-hover/link:border-orange-600 transition-colors">
+              <span className="text-2xl md:text-4xl font-normal tracking-tighter uppercase border-b-4 border-black group-hover/link:border-[var(--accent)] transition-colors">
                 {linkText}
               </span>
               <ArrowRight size={32} strokeWidth={1.5} className="group-hover/link:translate-x-4 transition-transform duration-300" />

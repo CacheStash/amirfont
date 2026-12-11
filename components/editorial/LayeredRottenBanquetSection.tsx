@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight, Layers, Eye, EyeOff } from 'lucide-react';
 import { FOUNDRY_FONT_SPECS, preloadFoundryMetrics } from '../../utils/displayMetricsLoader';
 import { useElementScrollProgress } from '../../hooks/useScrollProgress';
+import { getFontSlug } from '../../utils/fontCache';
 import { SlotRollText } from './SlotRollText';
 
 /**
@@ -83,7 +84,8 @@ type ViewMode = 'scroll' | 'exploded' | 'flat';
  * - Transitions smoothly on scroll from flat (0deg tight stack) -> deep frontal 3D tilt (rotateX 44deg)
  *   with vertical separation across all 7 chromatic plates.
  */
-export const LayeredRottenBanquetSection: React.FC = () => {
+export const LayeredRottenBanquetSection: React.FC<{ font?: any }> = ({ font }) => {
+  const targetHref = font ? `/font/${getFontSlug(font)}` : '/font/rotten-banquet';
   const stageBoxRef = useRef<HTMLDivElement | null>(null);
   const scrollProgress = useElementScrollProgress(stageBoxRef, 0);
 
@@ -180,7 +182,7 @@ export const LayeredRottenBanquetSection: React.FC = () => {
             ))}
 
             <Link
-              to="/font/rotten-banquet"
+              to={targetHref}
               className="group h-10 px-5 bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent-hover)] font-mono-tech text-xs font-semibold uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors"
             >
               <SlotRollText text="Explore Rotten Banquet" />

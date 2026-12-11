@@ -1,0 +1,279 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowUpRight } from 'lucide-react';
+import { getFontSlug } from '../../utils/fontCache';
+import { SlotRollText } from './SlotRollText';
+
+interface HandpickedCardDeckProps {
+  fonts: any[];
+  onTryFree: (font: any) => void;
+}
+
+const DECK_SLOTS = [
+  { leftPct: 0, topPct: 6, startP: 0, endP: 0.01 },
+  { leftPct: 22, topPct: 6, startP: 0.04, endP: 0.36 },
+  { leftPct: 44, topPct: 6, startP: 0.35, endP: 0.67 },
+  { leftPct: 66, topPct: 6, startP: 0.66, endP: 0.96 },
+] as const;
+
+function easeOutCubic(t: number): number {
+  const c = Math.max(0, Math.min(1, t));
+  return 1 - (1 - c) * (1 - c) * (1 - c);
+}
+
+const resolvePreviewUrl = (filename?: string) => {
+  if (!filename) return null;
+  if (filename.startsWith('http')) return filename;
+  return `/api/images/${filename}`;
+};
+
+const getFontBadge = (font: any): string | null => {
+  const explicit = font?.metadata?.badge;
+  if (explicit && String(explicit).trim() && String(explicit).toUpperCase() !== 'NONE') {
+    return String(explicit).trim().toUpperCase();
+  }
+  return null;
+};
+
+/**
+ * Pinned Scroll-Driven Sequential Card Deck for Handpicked Fonts.
+ * Matches the exact pinned scroll-stacking choreography while displaying
+ * full-bleed specimen artwork, dark contrast scrim, hover zoom + blur,
+ * rolling typeface title, and direct Explore + Try Free actions.
+ */
+export const HandpickedCardDeck: React.FC<HandpickedCardDeckProps> = ({ fonts, onTryFree }) => {
+  const items = fonts.slice(0, 4);
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const cardRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+
+  useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let rafId = 0;
+
+    const applyLayout = () => {
+      const track = trackRef.current;
+      if (!track) return;
+
+      const isDesktop = window.innerWidth >= 1024;
+      if (!isDesktop) {
+        for (const el of cardRefs.current) {
+          if (!el) continue;
+          el.style.transform = '';
+          el.style.opacity = '';
+        }
+        return;
+      }
+
+      const rect = track.getBoundingClientRect();
+      const vh = window.innerHeight || 800;
+      const travel = Math.max(1, track.offsetHeight - vh);
+      const p = prefersReduced ? 1 : Math.max(0, Math.min(1, -rect.top / travel));
+
+      let latestLanded = 0;
+      for (let i = 0; i < items.length; i++) {
+        const el = cardRefs.current[i];
+        const slot = DECK_SLOTS[i];
+        if (!el || !slot) continue;
+
+        if (i === 0 || prefersReduced) {
+          el.style.transform = 'translate3d(0, 0, 0)';
+          el.style.opacity = '1';
+          continue;
+        }
+
+        const localRaw = (p - slot.startP) / Math.max(0.01, slot.endP - slot.startP);
+        const e = easeOutCubic(localRaw);
+        if (localRaw > 0.25) latestLanded = i;
+
+        const translateY = (1 - e) * vh * 0.88;
+        const scale = 0.94 + 0.06 * e;
+        const opacity = Math.min(1, Math.max(0, localRaw * 2.4));
+
+        el.style.transform = `translate3d(0, ${translateY.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
+        el.style.opacity = opacity.toFixed(3);
+      }
+
+      setActiveIdx((prev) => (prev === latestLanded ? prev : latestLanded));
+    };
+
+    const onScroll = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(applyLayout);
+    };
+
+    applyLayout();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [items.length]);
+
+  const scrollToCard = (idx: number) => {
+    const track = trackRef.current;
+    if (!track || window.innerWidth < 1024) return;
+    const slot = DECK_SLOTS[idx];
+    if (!slot) return;
+    const travel = Math.max(1, track.offsetHeight - window.innerHeight);
+    const targetP = idx === 0 ? 0 : Math.min(1, slot.endP + 0.01);
+    const trackTop = track.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({ top: trackTop + targetP * travel, behavior: 'smooth' });
+  };
+
+  if (items.length === 0) return null;
+
+  return (
+    <div ref={trackRef} className="relative mt-10 lg:h-[235vh]">
+      <div className="lg:sticky lg:top-24 lg:h-[calc(100vh-6.5rem)] lg:flex lg:flex-col lg:justify-between">
+        {/* Top Deck Step Pills (Desktop — clean telemetry, no instructional text) */}
+        <div className="hidden lg:flex items-center justify-between gap-4 pb-4">
+          <div className="flex items-center gap-2 flex-wrap">
+            {items.map((font, idx) => {
+              const reached = idx <= activeIdx;
+              const isCurrent = idx === activeIdx;
+              return (
+                <button
+                  key={font.id}
+                  type="button"
+                  onClick={() => scrollToCard(idx)}
+                  className={`inline-flex items-center gap-2 px-3 h-8 border font-mono-tech text-[11px] transition-colors cursor-pointer ${
+                    isCurrent
+                      ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)] font-medium'
+                      : reached
+                        ? 'border-[var(--ink)]/35 bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--accent)]'
+                        : 'border-[var(--rule)] bg-transparent text-[var(--ink-muted)] hover:border-[var(--ink)]/40'
+                  }`}
+                >
+                  <span>0{idx + 1}</span>
+                  <span className="hidden xl:inline">{font.name}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="font-mono-tech text-xs text-[var(--ink-muted)]">
+            <span className="text-[var(--ink)] font-medium">
+              0{activeIdx + 1} / 0{items.length}
+            </span>
+          </div>
+        </div>
+
+        {/* Stage: Overlapping Sequential Deck on Desktop, Clean 2-col Grid on Mobile/Tablet */}
+        <div className="relative grid grid-cols-1 md:grid-cols-2 gap-5 lg:block lg:flex-1 lg:min-h-[430px] lg:max-h-[540px] lg:my-auto">
+          {/* Subtle Architectural Watermark Index behind cards */}
+          <div
+            aria-hidden="true"
+            className="hidden lg:flex pointer-events-none select-none absolute inset-0 items-center justify-center overflow-hidden"
+          >
+            <span className="font-serif-display italic text-[18rem] leading-none text-[var(--ink)]/[0.035] tracking-tight">
+              0{activeIdx + 1}
+            </span>
+          </div>
+
+          {items.map((font, idx) => {
+            const slot = DECK_SLOTS[idx];
+            const isHovered = hoveredIdx === idx;
+            const slug = getFontSlug(font);
+            const previewUrl = resolvePreviewUrl(font.preview_images?.[0]);
+            const badge = getFontBadge(font);
+            const stylesCount = Array.isArray(font.font_files) ? font.font_files.length : 1;
+
+            return (
+              <div
+                key={font.id}
+                ref={(el) => {
+                  cardRefs.current[idx] = el;
+                }}
+                onMouseEnter={() => setHoveredIdx(idx)}
+                onMouseLeave={() => setHoveredIdx(null)}
+                style={{
+                  left: `${slot.leftPct}%`,
+                  top: `${slot.topPct}%`,
+                  zIndex: isHovered ? 40 : 10 + idx,
+                }}
+                className="group relative lg:absolute lg:w-[34%] min-h-[360px] lg:min-h-[410px] border border-white/15 hover:border-[var(--accent)] bg-[#10100f] text-[#f2f0ea] overflow-hidden flex flex-col justify-between will-change-transform transition-[border-color,box-shadow] duration-300 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.55)]"
+              >
+                {/* Top Accent Bar on Hover */}
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-0 top-0 h-[3px] z-20 bg-[var(--accent)] transition-transform duration-300 origin-left scale-x-0 group-hover:scale-x-100"
+                />
+
+                {/* Full-bleed Preview Artwork with Hover Zoom & Subtle Blur */}
+                {previewUrl && (
+                  <img
+                    src={previewUrl}
+                    alt={font.name}
+                    loading="lazy"
+                    className="absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-out group-hover:scale-105 group-hover:blur-[2.5px]"
+                  />
+                )}
+
+                {/* Protective Dark Scrim for Guaranteed Contrast */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/92 via-black/52 to-black/38 group-hover:from-black/95 group-hover:via-black/62 transition-colors duration-300" />
+
+                {/* Top Meta Row */}
+                <div className="relative z-10 p-6 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-mono-tech text-[10px] uppercase tracking-wider px-2 py-0.5 bg-black/65 backdrop-blur-sm border border-white/20 text-white">
+                      0{idx + 1} · {stylesCount} {stylesCount === 1 ? 'Style' : 'Styles'}
+                    </span>
+                    {badge && (
+                      <span className="font-mono-tech text-[10px] uppercase tracking-wider px-2 py-0.5 bg-[var(--accent)] text-[var(--on-accent)] font-medium">
+                        {badge}
+                      </span>
+                    )}
+                  </div>
+                  <span className="font-mono-tech text-[11px] px-2.5 py-0.5 bg-black/65 backdrop-blur-sm border border-white/20 text-white shrink-0">
+                    From ${font.price || 29}
+                  </span>
+                </div>
+
+                {/* Bottom Title (SlotRollText) + Actions */}
+                <div className="relative z-10 p-6 mt-auto flex flex-col gap-4">
+                  <Link to={`/font/${slug}`} className="block min-w-0">
+                    <h3 className="text-2xl sm:text-3xl font-medium tracking-[-0.03em] leading-[1.1] text-white truncate">
+                      <SlotRollText text={font.name} accentHover />
+                    </h3>
+                    {font.tags?.length > 0 && (
+                      <p className="mt-1.5 font-mono-tech text-[10px] uppercase tracking-wider text-white/70 truncate">
+                        {font.tags.slice(0, 3).join(' · ')}
+                      </p>
+                    )}
+                  </Link>
+
+                  <div className="flex items-center gap-2">
+                    <Link
+                      to={`/font/${slug}`}
+                      className="flex-1 h-9 px-3.5 bg-white text-[#111110] hover:bg-[var(--accent)] hover:text-white font-mono-tech text-[11px] font-medium uppercase tracking-wider inline-flex items-center justify-center gap-1.5 transition-colors"
+                    >
+                      <SlotRollText text="Explore" />
+                      <ArrowUpRight size={13} />
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => onTryFree(font)}
+                      className="h-9 px-3.5 border border-white/40 bg-black/55 backdrop-blur-sm text-white hover:bg-white hover:text-[#111110] font-mono-tech text-[11px] font-medium uppercase tracking-wider inline-flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                      <SlotRollText text="Try Free" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Bottom Subtle Telemetry (Desktop) */}
+        <div className="hidden lg:flex items-center justify-between pt-4 font-mono-tech text-[11px] text-[var(--ink-muted)]">
+          <span>Hover any release to bring forward</span>
+          <span>{items.length} Handpicked Releases</span>
+        </div>
+      </div>
+    </div>
+  );
+};

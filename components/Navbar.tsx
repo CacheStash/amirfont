@@ -336,32 +336,37 @@ const Navbar: React.FC<NavbarProps> = ({ onStateChange }) => {
         </div>
       </div>
 
-      {/* HANGING STICKY PROMO BAR (AUTO-COLLAPSES AT HOMEPAGE PROMO SECTION) */}
-      <StickyPromoBar />
-
-      {/* SEARCH OVERLAY */}
+      {/* INLINE SEARCH PANEL (ABOVE STICKY PROMO BAR SO PROMO SITS CLEANLY UNDERNEATH SEARCH) */}
       {isSearchOpen && (
-        <div className="fixed inset-0 top-16 z-[140] bg-[var(--canvas)]/95 backdrop-blur-xl border-t border-[var(--rule)] overflow-y-auto">
-          <div className="max-w-4xl mx-auto px-5 sm:px-8 py-12 space-y-6">
-            <div className="relative border-b border-[var(--ink)] pb-4 flex items-center gap-4">
-              <Search size={22} className="text-[var(--ink-muted)] shrink-0" />
+        <div className="w-full bg-[var(--surface)]/95 backdrop-blur-xl border-b border-[var(--rule)] font-sans">
+          <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-6 space-y-4">
+            <div className="relative border-b border-[var(--rule)] focus-within:border-[var(--accent)] pb-3 flex items-center gap-3 transition-colors">
+              <Search size={18} className="text-[var(--accent)] shrink-0" />
               <input
                 type="text"
                 autoFocus
                 value={searchQuery}
                 onChange={(e) => handleSearch(e.target.value)}
                 placeholder="Search typefaces, styles, or pages..."
-                className="w-full bg-transparent text-2xl sm:text-4xl font-medium tracking-tight text-[var(--ink)] placeholder:text-[var(--ink-muted)] outline-none"
+                className="w-full bg-transparent text-xl sm:text-2xl font-sans font-medium tracking-[-0.02em] text-[var(--ink)] placeholder:text-[var(--ink-muted)] outline-none"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => handleSearch('')}
-                  className="text-xs font-mono-tech uppercase text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer"
+                  className="text-xs font-mono-tech uppercase text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer shrink-0"
                 >
                   Clear
                 </button>
               )}
+              <button
+                type="button"
+                onClick={() => setIsSearchOpen(false)}
+                className="p-1.5 border border-[var(--rule)] hover:border-[var(--ink)] text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer shrink-0"
+                aria-label="Close search"
+              >
+                <X size={14} />
+              </button>
             </div>
 
             {isSearching && (
@@ -369,7 +374,7 @@ const Navbar: React.FC<NavbarProps> = ({ onStateChange }) => {
             )}
 
             {!isSearching && suggestions.length > 0 && (
-              <div className="divide-y divide-[var(--rule)] border border-[var(--rule)] bg-[var(--surface)]">
+              <div className="max-h-[55vh] overflow-y-auto divide-y divide-[var(--rule)] border border-[var(--rule)] bg-[var(--canvas)]">
                 {suggestions.map((item, idx) => {
                   const thumb = item.preview_images?.[0] ? resolvePreviewUrl(item.preview_images[0]) : null;
                   const targetPath = item.path || (item.type === 'font' ? `/font/${item.slug || item.id}` : '/fonts');
@@ -378,26 +383,26 @@ const Navbar: React.FC<NavbarProps> = ({ onStateChange }) => {
                       key={idx}
                       to={targetPath}
                       onClick={() => setIsSearchOpen(false)}
-                      className="group flex items-center justify-between gap-4 p-4 hover:bg-[var(--surface-subtle)] transition-colors"
+                      className="group flex items-center justify-between gap-4 p-3.5 hover:bg-[var(--surface-subtle)] transition-colors"
                     >
-                      <div className="flex items-center gap-4 min-w-0">
+                      <div className="flex items-center gap-3.5 min-w-0">
                         {thumb && (
                           <img
                             src={thumb}
                             alt={item.title}
-                            className="w-16 h-11 object-cover border border-[var(--rule)] shrink-0"
+                            className="w-14 h-10 object-cover border border-[var(--rule)] shrink-0"
                           />
                         )}
                         <div className="min-w-0">
                           <span className="font-mono-tech text-[10px] uppercase tracking-wider text-[var(--accent)] block">
                             {item.type === 'font' ? 'Typeface' : 'Page'}
                           </span>
-                          <span className="text-lg font-medium text-[var(--ink)] truncate block">
+                          <span className="text-base font-sans font-medium tracking-tight text-[var(--ink)] truncate block">
                             <SlotRollText text={item.title || item.name} hoverColorClass="text-[var(--accent)]" />
                           </span>
                         </div>
                       </div>
-                      <ArrowRight size={16} className="text-[var(--ink-muted)] group-hover:text-[var(--accent)] shrink-0" />
+                      <ArrowRight size={15} className="text-[var(--ink-muted)] group-hover:text-[var(--accent)] shrink-0" />
                     </Link>
                   );
                 })}
@@ -410,6 +415,9 @@ const Navbar: React.FC<NavbarProps> = ({ onStateChange }) => {
           </div>
         </div>
       )}
+
+      {/* HANGING STICKY PROMO BAR (SITS UNDERNEATH NAVBAR & SEARCH PANEL, AUTO-COLLAPSES AT HOMEPAGE PROMO) */}
+      <StickyPromoBar />
 
       {/* MOBILE DRAWER */}
       {isOpen && (

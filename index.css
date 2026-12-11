@@ -86,6 +86,46 @@ body {
   background-size: 48px 48px;
 }
 
+@keyframes promoSheenPeriodic {
+  0%, 78% {
+    transform: translateX(-140%) skewX(-22deg);
+    opacity: 0;
+  }
+  82% {
+    opacity: 0.9;
+  }
+  96% {
+    transform: translateX(260%) skewX(-22deg);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(260%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+@keyframes promoSheenOnce {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(260%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+.promo-sheen-periodic {
+  animation: promoSheenPeriodic 6.5s ease-in-out infinite;
+}
+
+.promo-sheen-once {
+  animation: promoSheenOnce 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 .grain-orb-base {
   position: fixed;
   border-radius: 50%;

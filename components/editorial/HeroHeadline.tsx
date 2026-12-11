@@ -15,10 +15,9 @@ interface TokenItem {
 }
 
 /**
- * Monumental Subqi Studio Hero Headline with:
- * - 2 inline rounded-full Subqi typeface capsules (Kovanov & Rotten Banquet)
- * - Opposing horizontal scroll drift
- * - Proximity optical-focus hover blur across individual characters
+ * Exact "asli" Hero Headline optical hover behavior:
+ * - Letters AND capsule images near the cursor (radius 125px) blur up to 5.2px and lift -3px
+ * - Opposing horizontal scroll drift across the 3 lines
  */
 export const HeroHeadline: React.FC<HeroHeadlineProps> = ({
   secondCapsuleSrc,
@@ -26,7 +25,7 @@ export const HeroHeadline: React.FC<HeroHeadlineProps> = ({
 }) => {
   const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null);
   const [scrollShift, setScrollShift] = useState(0);
-  const charRefs = useRef<Array<HTMLSpanElement | null>>([]);
+  const itemRefs = useRef<Array<HTMLSpanElement | null>>([]);
 
   const lines: Array<{ drift: number; tokens: TokenItem[] }> = [
     {
@@ -90,13 +89,30 @@ export const HeroHeadline: React.FC<HeroHeadlineProps> = ({
     };
   }, []);
 
-  let globalCharIdx = 0;
+  const computeProximityEffect = (idx: number, radius = 125) => {
+    let blurPx = 0;
+    let liftY = 0;
+    if (cursor && itemRefs.current[idx]) {
+      const rect = itemRefs.current[idx]!.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const dist = Math.hypot(cursor.x - cx, cursor.y - cy);
+      if (dist < radius) {
+        const intensity = 1 - dist / radius;
+        blurPx = Number((intensity * intensity * 5.2).toFixed(2));
+        liftY = Number((-intensity * 3).toFixed(2));
+      }
+    }
+    return { blurPx, liftY };
+  };
+
+  let globalIdx = 0;
 
   return (
     <h1
       onMouseMove={(e) => setCursor({ x: e.clientX, y: e.clientY })}
       onMouseLeave={() => setCursor(null)}
-      className="text-[2.65rem] sm:text-6xl lg:text-[4.85rem] xl:text-[5.3rem] font-medium tracking-[-0.04em] leading-[1.02] text-[var(--ink)] select-none"
+      className="text-[2.65rem] sm:text-6xl lg:text-[4.65rem] xl:text-[5.2rem] font-medium tracking-[-0.04em] leading-[1.02] text-[var(--ink)] select-none"
     >
       {lines.map((line, lineIdx) => {
         const txPct = (line.drift * scrollShift * 5.2).toFixed(2);
@@ -108,10 +124,19 @@ export const HeroHeadline: React.FC<HeroHeadlineProps> = ({
             >
               {line.tokens.map((tok, tokIdx) => {
                 if (tok.kind === 'capsule' && tok.src) {
+                  const capIdx = globalIdx++;
+                  const { blurPx, liftY } = computeProximityEffect(capIdx, 145);
                   return (
                     <span
                       key={`${lineIdx}-${tokIdx}`}
-                      className="inline-flex items-center align-middle h-[0.68em] w-[1.68em] rounded-full overflow-hidden border border-[var(--ink)]/20 bg-[var(--surface-subtle)] shrink-0 shadow-sm transition-transform duration-300 hover:scale-105"
+                      ref={(el) => {
+                        itemRefs.current[capIdx] = el;
+                      }}
+                      style={{
+                        filter: blurPx > 0.05 ? `blur(${blurPx}px)` : undefined,
+                        transform: liftY !== 0 ? `translateY(${liftY}px)` : undefined,
+                      }}
+                      className="inline-flex items-center align-middle h-[0.68em] w-[1.68em] rounded-full overflow-hidden border border-[var(--ink)]/20 bg-[var(--surface-subtle)] shrink-0 shadow-sm transition-[filter,transform] duration-150 ease-out will-change-transform"
                     >
                       <img
                         src={tok.src}
@@ -131,33 +156,22 @@ export const HeroHeadline: React.FC<HeroHeadlineProps> = ({
                       tok.serifItalic ? 'font-serif-display italic font-normal' : ''
                     } ${tok.accent ? 'text-[var(--accent)]' : ''}`}
                   >
-                    {text.split('').map((char, cIdx) => {
-                      const idx = globalCharIdx++;
-                      let blurPx = 0;
-                      let opacityVal = 1;
-                      if (cursor && charRefs.current[idx]) {
-                        const r = charRefs.current[idx]!.getBoundingClientRect();
-                        const dx = cursor.x - (r.left + r.width / 2);
-                        const dy = cursor.y - (r.top + r.height / 2);
-                        const dist = Math.hypot(dx, dy);
-                        if (dist > 140) {
-                          blurPx = Math.min(2.2, ((dist - 140) / 360) * 2.2);
-                          opacityVal = Math.max(0.68, 1 - ((dist - 140) / 500) * 0.32);
-                        }
-                      }
+                    {Array.from(text).map((ch) => {
+                      const idx = globalIdx++;
+                      const { blurPx, liftY } = computeProximityEffect(idx, 125);
                       return (
                         <span
-                          key={`${lineIdx}-${tokIdx}-${cIdx}`}
+                          key={idx}
                           ref={(el) => {
-                            charRefs.current[idx] = el;
+                            itemRefs.current[idx] = el;
                           }}
                           style={{
-                            filter: blurPx > 0.05 ? `blur(${blurPx.toFixed(2)}px)` : 'none',
-                            opacity: opacityVal,
+                            filter: blurPx > 0.05 ? `blur(${blurPx}px)` : undefined,
+                            transform: liftY !== 0 ? `translateY(${liftY}px)` : undefined,
                           }}
-                          className="inline-block transition-[filter,opacity] duration-150"
+                          className="inline-block transition-[filter,transform] duration-150 ease-out will-change-transform"
                         >
-                          {char}
+                          {ch}
                         </span>
                       );
                     })}

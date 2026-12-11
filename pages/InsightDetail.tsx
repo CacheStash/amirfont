@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
 import { ArrowLeft, Plus, Calendar, Clock } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -70,7 +70,7 @@ const InsightDetail: React.FC = () => {
         <main className="px-3 md:px-8 max-w-full mx-auto">
           <div className="w-full border border-black bg-white relative z-10 mb-20">
             <div className="border-b border-black p-6 md:p-10 bg-white flex flex-col md:flex-row justify-between gap-4">
-               <span className="text-[10px] font-black tracking-[0.3em] text-orange-600 uppercase">{article.category}</span>
+               <span className="text-[10px] font-black tracking-[0.3em] text-[var(--accent)] uppercase">{article.category}</span>
                <div className="flex gap-6 text-[10px] font-bold opacity-40">
                   <span className="flex items-center gap-2"><Calendar size={12}/> {article.date}</span>
                   <span className="flex items-center gap-2"><Clock size={12}/> {article.readTime}</span>

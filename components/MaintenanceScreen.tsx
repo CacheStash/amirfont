@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { Settings } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import SpaceImpactGame from './game/SpaceImpactGame';
@@ -41,7 +41,7 @@ const MaintenanceScreen: React.FC = () => {
       {/* Top Header Bar */}
       <header className="relative z-10 w-full border-b border-black bg-transparent px-6 sm:px-12 py-4 flex justify-between items-center">
         <div className="flex items-center gap-3">
-          <span className="inline-block w-2.5 h-2.5 rounded-full bg-orange-600 animate-pulse" />
+          <span className="inline-block w-2.5 h-2.5 rounded-full bg-[var(--accent)] animate-pulse" />
           <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-black">Status: Under Construction</span>
         </div>
         <button 
@@ -86,7 +86,7 @@ const MaintenanceScreen: React.FC = () => {
           <SpaceImpactGame
             brand="subqi"
             themeColor="#000000"
-            accentColor="#FF5C00"
+            accentColor="#4d88ff"
             bgColor="#EDEBE6"
           />
         </div>
@@ -99,7 +99,7 @@ const MaintenanceScreen: React.FC = () => {
           </div>
           <div className="flex justify-between border-b border-black/10 pb-1.5">
             <span className="text-black/60 uppercase tracking-wider text-[10px] font-bold">Direct Inquiries</span>
-            <a href="mailto:subqistudio@gmail.com" className="font-bold underline text-black hover:text-orange-600 transition-colors">
+            <a href="mailto:subqistudio@gmail.com" className="font-bold underline text-black hover:text-[var(--accent)] transition-colors">
               subqistudio@gmail.com
             </a>
           </div>

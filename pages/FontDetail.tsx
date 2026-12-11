@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+﻿import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { getCanvasUrlWithSession } from '../lib/canvasSession';
@@ -337,7 +337,7 @@ const FontDetail: React.FC = () => {
                       const targetUrl = await getCanvasUrlWithSession(rawUrl);
                       window.open(targetUrl, '_blank', 'noopener,noreferrer');
                     }}
-                    className="underline hover:text-orange-600 font-bold"
+                    className="underline hover:text-[var(--accent)] font-bold"
                     title={`Test ${font?.name || ''} in FontCanvas Studio`}
                   >
                     canvas.subqi.com
@@ -351,14 +351,14 @@ const FontDetail: React.FC = () => {
                   href="https://fontshift.subqi.com" 
                   target="_blank" 
                   rel="noopener noreferrer" 
-                  className="underline hover:text-orange-600 font-bold"
+                  className="underline hover:text-[var(--accent)] font-bold"
                 >
                   fontshift.subqi.com
                 </a>.
               </p>
             </div>
             <div>
-              <div className="text-xs font-black tracking-widest uppercase mb-3 text-orange-600">OPENTYPE FEATURES</div>
+              <div className="text-xs font-black tracking-widest uppercase mb-3 text-[var(--accent)]">OPENTYPE FEATURES</div>
               <div className="flex flex-wrap gap-1.5 mb-2">
                 {['liga', 'calt', 'ss01-ss20', 'swsh', 'dlig', 'PUA'].map((item) => (
                   <span key={item} className="border border-black px-2 py-0.5 text-[10px] font-bold">
@@ -371,7 +371,7 @@ const FontDetail: React.FC = () => {
               </p>
             </div>
             <div>
-              <div className="text-xs font-black tracking-widest uppercase mb-3 text-orange-600">DESIGN &amp; FOUNDRY</div>
+              <div className="text-xs font-black tracking-widest uppercase mb-3 text-[var(--accent)]">DESIGN &amp; FOUNDRY</div>
               <p className="text-xs leading-relaxed opacity-80 mb-2">
                 Designed &amp; developed by <strong>Amir Subqi Setiaji</strong> for <strong>Subqi Studio</strong>.
               </p>
@@ -384,7 +384,7 @@ const FontDetail: React.FC = () => {
           {/* Dedicated Full-Width Typographic Tags & Classification Row */}
           {tags.length > 0 && (
             <div className="mt-8 pt-6 border-t border-black/10">
-              <div className="text-xs font-black tracking-widest uppercase mb-3 text-orange-600">
+              <div className="text-xs font-black tracking-widest uppercase mb-3 text-[var(--accent)]">
                 TYPOGRAPHIC TAGS &amp; CLASSIFICATION
               </div>
               <div className="flex flex-wrap gap-2">
