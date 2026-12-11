@@ -430,3 +430,104 @@ body {
 .editorial-dashboard .border-2 {
   border-width: 1px !important;
 }
+
+/* Native select/input dark-mode legibility globally (fixes /fonts & inner forms white-on-white) */
+.dark select,
+.dark select option,
+.dark input[type="text"],
+.dark input[type="email"],
+.dark input[type="search"],
+.dark input[type="number"],
+.dark input[type="password"],
+.dark textarea {
+  color-scheme: dark;
+}
+.dark select:not(.keep-light),
+.dark select option {
+  background-color: var(--surface) !important;
+  color: var(--ink) !important;
+}
+
+/* Dark-Mode TypeTester Swiss-Editorial Adaptation */
+.editorial-typetester {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+.dark .editorial-typetester,
+.dark .editorial-typetester .bg-white,
+.dark .editorial-typetester .bg-\[\#F8F8F8\],
+.dark .editorial-typetester .bg-\[\#F5F5F5\],
+.dark .editorial-typetester .bg-gray-50,
+.dark .editorial-typetester .bg-gray-100 {
+  background-color: var(--surface) !important;
+  color: var(--ink) !important;
+}
+.dark .editorial-typetester .text-black,
+.dark .editorial-typetester .text-gray-900,
+.dark .editorial-typetester .text-gray-800 {
+  color: var(--ink) !important;
+}
+.dark .editorial-typetester .text-gray-600,
+.dark .editorial-typetester .text-gray-500,
+.dark .editorial-typetester .text-gray-400 {
+  color: var(--ink-secondary) !important;
+}
+.dark .editorial-typetester .border-black,
+.dark .editorial-typetester .border-gray-200,
+.dark .editorial-typetester .border-gray-300,
+.dark .editorial-typetester .border-black\/10,
+.dark .editorial-typetester .border-black\/20 {
+  border-color: var(--rule) !important;
+}
+.dark .editorial-typetester .bg-black {
+  background-color: var(--accent) !important;
+  color: var(--on-accent) !important;
+}
+.dark .editorial-typetester input[type="range"] {
+  accent-color: var(--accent);
+}
+.dark .editorial-typetester canvas {
+  filter: invert(1);
+}
+
+/* Dashboard Polish: Green ACTIVE badges dark text, eliminate leftover yellow/white cards in BOTH Admin & Buyer Dashboards */
+.editorial-dashboard .bg-green-500,
+.editorial-dashboard .bg-emerald-500,
+.editorial-dashboard .bg-green-400,
+.editorial-dashboard .bg-emerald-400 {
+  color: #0a0a0a !important;
+  font-weight: 700 !important;
+}
+.dark .editorial-dashboard .bg-yellow-300,
+.dark .editorial-dashboard .bg-yellow-400,
+.dark .editorial-dashboard .bg-amber-300,
+.dark .editorial-dashboard .bg-amber-400,
+.dark .editorial-dashboard .bg-\[\#FFE500\],
+.dark .editorial-dashboard .bg-\[\#FEF08A\] {
+  background-color: #0044ff !important;
+  color: #ffffff !important;
+  border-color: #4d88ff !important;
+}
+.dark .editorial-dashboard .bg-yellow-300 *,
+.dark .editorial-dashboard .bg-yellow-400 *,
+.dark .editorial-dashboard .bg-amber-300 *,
+.dark .editorial-dashboard .bg-amber-400 *,
+.dark .editorial-dashboard .bg-\[\#FFE500\] *,
+.dark .editorial-dashboard .bg-\[\#FEF08A\] * {
+  color: #ffffff !important;
+}
+.dark .editorial-dashboard .bg-purple-50,
+.dark .editorial-dashboard .bg-sky-50,
+.dark .editorial-dashboard .bg-indigo-50,
+.dark .editorial-dashboard .bg-cyan-50,
+.dark .editorial-dashboard .bg-orange-50,
+.dark .editorial-dashboard .bg-orange-500,
+.dark .editorial-dashboard .bg-\[\#FF5C00\] {
+  background-color: var(--surface-subtle) !important;
+  color: var(--ink) !important;
+}
+.dark .editorial-dashboard button.bg-orange-500,
+.dark .editorial-dashboard button.bg-\[\#FF5C00\] {
+  background-color: var(--accent) !important;
+  color: var(--on-accent) !important;
+}
+

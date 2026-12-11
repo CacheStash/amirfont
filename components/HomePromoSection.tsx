@@ -22,7 +22,7 @@ const HomePromoSection: React.FC = () => {
 
   const isApplied = pendingPromoCode === promo.code;
 
-  // Trigger scramble decode once the section is clearly visible in viewport (threshold 0.45)
+  // Trigger scramble decode once the section is clearly visible in viewport
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
@@ -53,7 +53,7 @@ const HomePromoSection: React.FC = () => {
 
     const fullText = headlineLead + headlineAccent;
     const totalLen = fullText.length;
-    const durationMs = 1450; // Crisp, clearly visible scramble decode
+    const durationMs = 1450;
     const start = performance.now();
     let rafId = 0;
 
@@ -100,46 +100,47 @@ const HomePromoSection: React.FC = () => {
     <section
       ref={sectionRef}
       id="home-promo-section"
-      className="w-full border-y border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-md text-[var(--ink)] relative z-10 overflow-hidden"
+      className="w-full border-y border-white/20 bg-[#0044ff] text-white relative z-10 overflow-hidden"
     >
       {/* Subtle parallelogram glossy sheen sweeping left -> right every 4 seconds */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 w-[26%] bg-gradient-to-r from-transparent via-white/15 to-transparent promo-sheen-parallelogram"
+        className="pointer-events-none absolute inset-y-0 left-0 w-[28%] bg-gradient-to-r from-transparent via-white/25 to-transparent promo-sheen-parallelogram z-0"
       />
 
       <div className="relative z-10 w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 py-16 sm:py-20 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-10">
         <div className="space-y-4 max-w-2xl">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[var(--accent)] text-[var(--on-accent)] font-mono-tech text-[10px] font-medium uppercase tracking-widest">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white text-[#0044ff] font-mono-tech text-[10px] font-semibold uppercase tracking-widest">
               <Tag size={12} /> {promo.title}
             </span>
-            <span className="font-mono-tech text-[10px] uppercase tracking-wider px-2.5 py-1 border border-[var(--rule)] text-[var(--ink-secondary)]">
+            <span className="font-mono-tech text-[10px] uppercase tracking-wider px-2.5 py-1 border border-white/30 bg-white/10 text-white">
               {promo.endsLabel}
             </span>
           </div>
 
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-medium tracking-[-0.03em] leading-[1.05] text-[var(--ink)]">
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-medium tracking-[-0.03em] leading-[1.05] text-white">
             {decodedLead}
-            <span className="font-serif-display italic font-normal text-[var(--accent)]">
+            <span className="font-serif-display italic font-normal text-white/95">
               {decodedAccent}
             </span>
           </h2>
 
-          <p className="text-sm sm:text-base text-[var(--ink-secondary)] leading-relaxed">
-            Use code <strong className="font-mono-tech text-[var(--ink)]">{promo.code}</strong> at checkout. Valid across Desktop, Web, Social, App, Broadcast, Logo, and Corporate licenses — stackable with multi-license bundle savings.
+          <p className="text-sm sm:text-base text-white/85 leading-relaxed">
+            Use code <strong className="font-mono-tech text-white">{promo.code}</strong> at checkout. Valid across Desktop, Web, Social, App, Broadcast, Logo, and Corporate licenses — stackable with multi-license bundle savings.
           </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-3 w-full lg:w-auto shrink-0">
-          <div className="flex items-center gap-3 border border-dashed border-[var(--ink)]/30 bg-[var(--canvas)] px-4 py-3 justify-between min-w-[260px]">
-            <span className="font-mono-tech text-sm font-semibold tracking-[0.2em] text-[var(--ink)]">
+        {/* Aligned identical width (310px) for both Promo Code box & Explore All Fonts button */}
+        <div className="flex flex-col items-stretch gap-3 w-full sm:w-[310px] shrink-0">
+          <div className="w-full flex items-center justify-between gap-3 border border-dashed border-white/45 bg-black/20 px-4 py-3">
+            <span className="font-mono-tech text-sm font-semibold tracking-[0.2em] text-white">
               {promo.code}
             </span>
             <button
               type="button"
               onClick={handleApply}
-              className="group px-3.5 py-2 bg-[var(--accent)] text-[var(--on-accent)] text-[11px] font-mono-tech font-medium uppercase tracking-wider hover:bg-[var(--accent-hover)] transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+              className="group px-3.5 py-2 bg-white text-[#0044ff] text-[11px] font-mono-tech font-semibold uppercase tracking-wider hover:bg-white/90 transition-colors inline-flex items-center gap-1.5 cursor-pointer shrink-0"
             >
               {copied || isApplied ? (
                 <>
@@ -157,7 +158,7 @@ const HomePromoSection: React.FC = () => {
 
           <Link
             to="/fonts"
-            className="group h-11 px-6 border border-[var(--rule)] bg-[var(--ink)] text-[var(--canvas)] hover:bg-[var(--accent)] hover:text-[var(--on-accent)] hover:border-[var(--accent)] text-xs font-mono-tech font-medium uppercase tracking-wider transition-colors inline-flex items-center justify-center gap-2"
+            className="group w-full h-12 px-6 border border-white bg-white text-[#0044ff] hover:bg-black hover:text-white hover:border-black text-xs font-mono-tech font-semibold uppercase tracking-wider transition-colors inline-flex items-center justify-center gap-2"
           >
             <SlotRollText text="Explore All Fonts" />
             <ArrowUpRight size={14} />

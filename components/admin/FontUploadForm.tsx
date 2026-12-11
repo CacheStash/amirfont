@@ -1,4 +1,4 @@
-import React, { useState, useReducer } from 'react';
+﻿import React, { useState, useReducer } from 'react';
 import { Plus, Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { uploadMachineReducer, initialUploadMachineState } from '../../lib/machines/uploadMachine';
@@ -585,7 +585,7 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
               </p>
             </div>
             {activeSuggestion && (
-              <span className="text-[9px] uppercase font-mono font-bold text-black bg-yellow-300 px-1.5 py-0.5 border border-black animate-pulse">
+              <span className="text-[9px] uppercase font-mono font-bold text-black bg-[#0044ff] text-white px-1.5 py-0.5 border border-black animate-pulse">
                 [TAB]/[ENTER]: "{activeSuggestion}"
               </span>
             )}
@@ -607,7 +607,7 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
                     className={`text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 border transition-all cursor-pointer flex items-center gap-1 ${
                       isFullyApplied
                         ? 'border-black bg-black text-white'
-                        : 'border-black bg-white hover:bg-yellow-300 text-black'
+                        : 'border-black bg-white hover:bg-[#0044ff] text-white text-black'
                     }`}
                     title={`Click to add tags: ${preset.tags.join(', ')}`}
                   >
@@ -678,7 +678,7 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
                   key={s}
                   type="button"
                   onClick={() => handleAddSingleTag(s)}
-                  className="text-[10px] font-mono px-2 py-0.5 border border-black bg-white hover:bg-yellow-300 text-black cursor-pointer transition-colors"
+                  className="text-[10px] font-mono px-2 py-0.5 border border-black bg-white hover:bg-[#0044ff] text-white text-black cursor-pointer transition-colors"
                 >
                   +{s}
                 </button>

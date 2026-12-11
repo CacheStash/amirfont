@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @license
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -98,15 +98,15 @@ export const InContextCardWrapper: React.FC<InContextCardWrapperProps> = ({
   };
 
   return (
-    <div className={`relative group border border-dashed border-[#FF5C00] p-2 sm:p-4 my-2 transition-all ${className}`}>
+    <div className={`relative group border border-dashed border-[#4d88ff] p-2 sm:p-4 my-2 transition-all ${className}`}>
       {/* Top Floating Controls Bar */}
-      <div className="absolute -top-3.5 right-4 z-40 flex items-center gap-1.5 bg-black text-white px-2 py-0.5 border border-[#FF5C00] text-[10px] font-sans uppercase font-bold tracking-wider">
-        <span className="text-[#FF5C00] font-mono">
+      <div className="absolute -top-3.5 right-4 z-40 flex items-center gap-1.5 bg-black text-white px-2 py-0.5 border border-[#4d88ff] text-[10px] font-sans uppercase font-bold tracking-wider">
+        <span className="text-[#4d88ff] font-mono">
           {item.section_id}
         </span>
         <button
           onClick={handleEdit}
-          className="flex items-center gap-1 hover:text-[#FF5C00] transition-colors px-1 cursor-pointer"
+          className="flex items-center gap-1 hover:text-[#4d88ff] transition-colors px-1 cursor-pointer"
           title="Edit this section"
         >
           <Edit3 size={11} /> EDIT
@@ -115,7 +115,7 @@ export const InContextCardWrapper: React.FC<InContextCardWrapperProps> = ({
         <button
           onClick={handleDuplicate}
           disabled={actionLoading}
-          className="flex items-center gap-1 hover:text-[#FF5C00] transition-colors px-1 cursor-pointer disabled:opacity-40"
+          className="flex items-center gap-1 hover:text-[#4d88ff] transition-colors px-1 cursor-pointer disabled:opacity-40"
           title="Duplicate this section"
         >
           <Copy size={11} /> CLONE
@@ -151,7 +151,7 @@ export const InContextAddSectionButton: React.FC<{
         onClick={() => openEditorModal(null, category, pagePath, onRefresh)}
         className="w-full max-w-xl border-2 border-dashed border-black bg-white hover:bg-black hover:text-white py-4 px-6 flex items-center justify-center gap-2 font-bold uppercase tracking-widest text-xs transition-all cursor-pointer shadow-xs"
       >
-        <Plus size={16} className="text-[#FF5C00]" />
+        <Plus size={16} className="text-[#4d88ff]" />
         ADD NEW SECTION / TABLE TO /{category.toUpperCase()}
       </button>
     </div>

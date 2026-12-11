@@ -1364,7 +1364,7 @@ export default function BroadcastStudio() {
             <div className="border-2 border-black p-5 bg-amber-50 space-y-3">
               <div className="flex items-center justify-between">
                 <label className="text-xs uppercase tracking-widest font-black flex items-center gap-2">
-                  <Sparkles size={14} className="text-amber-600" /> Select Target Typeface
+                  <Sparkles size={14} className="text-[var(--accent)]" /> Select Target Typeface
                 </label>
                 <span className="text-[10px] font-bold text-gray-500">
                   {fontsList.length} Fonts Loaded (Recent First)

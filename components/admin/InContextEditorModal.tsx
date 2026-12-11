@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @license
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -196,7 +196,7 @@ export const InContextEditorModal: React.FC = () => {
         {/* Modal Header */}
         <div className="flex items-center justify-between border-b-2 border-black px-6 py-4 bg-black text-white">
           <div className="flex items-center gap-3">
-            <span className="w-2.5 h-2.5 bg-[#FF5C00] animate-pulse" />
+            <span className="w-2.5 h-2.5 bg-[#4d88ff] animate-pulse" />
             <h3 className="text-base font-bold uppercase tracking-wider">
               {item ? `EDIT SECTION (${sectionId || item.section_id})` : `ADD NEW SECTION TO /${category.toUpperCase()}`}
             </h3>
@@ -220,7 +220,7 @@ export const InContextEditorModal: React.FC = () => {
           {/* Title & Section ID */}
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
             <div className="sm:col-span-1 space-y-1">
-              <label className="text-[10px] font-bold uppercase tracking-wider text-[#FF5C00] block">
+              <label className="text-[10px] font-bold uppercase tracking-wider text-[#4d88ff] block">
                 SECTION ID
               </label>
               <input
@@ -232,7 +232,7 @@ export const InContextEditorModal: React.FC = () => {
               />
             </div>
             <div className="sm:col-span-3 space-y-1">
-              <label className="text-[10px] font-bold uppercase tracking-wider text-[#FF5C00] block">
+              <label className="text-[10px] font-bold uppercase tracking-wider text-[#4d88ff] block">
                 SECTION TITLE
               </label>
               <input
@@ -248,7 +248,7 @@ export const InContextEditorModal: React.FC = () => {
 
           {/* Content Type Selector */}
           <div className="space-y-1.5">
-            <label className="text-[10px] font-bold uppercase tracking-wider text-[#FF5C00] block">
+            <label className="text-[10px] font-bold uppercase tracking-wider text-[#4d88ff] block">
               CONTENT LAYOUT TYPE
             </label>
             <div className="flex gap-2">
@@ -279,7 +279,7 @@ export const InContextEditorModal: React.FC = () => {
           {/* Narrative Editor (for 'page' or 'auto') */}
           {(contentType === 'page' || contentType === 'auto') && (
             <div className="space-y-1.5">
-              <label className="text-[10px] font-bold uppercase tracking-wider text-[#FF5C00] block">
+              <label className="text-[10px] font-bold uppercase tracking-wider text-[#4d88ff] block">
                 NARRATIVE CONTENT (HTML / PARAGRAPHS)
               </label>
               <textarea
@@ -296,7 +296,7 @@ export const InContextEditorModal: React.FC = () => {
           {(contentType === 'table' || contentType === 'auto') && (
             <div className="space-y-3 border border-black p-4 bg-[#EDEBE6]/40">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black pb-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#FF5C00]">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#4d88ff]">
                   INTERACTIVE TABLE BUILDER
                 </span>
                 <div className="flex items-center gap-2">
@@ -317,7 +317,7 @@ export const InContextEditorModal: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleAddRow}
-                    className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider bg-black text-white hover:bg-[#FF5C00] hover:text-black transition-colors flex items-center gap-1"
+                    className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider bg-black text-white hover:bg-[#4d88ff] hover:text-black transition-colors flex items-center gap-1"
                   >
                     <Plus size={12} /> ROW
                   </button>
@@ -398,7 +398,7 @@ export const InContextEditorModal: React.FC = () => {
             <button
               type="submit"
               disabled={loading}
-              className="px-8 py-2.5 text-xs font-bold uppercase tracking-widest bg-black text-white hover:bg-[#FF5C00] hover:text-black transition-colors flex items-center gap-2 cursor-pointer disabled:opacity-50"
+              className="px-8 py-2.5 text-xs font-bold uppercase tracking-widest bg-black text-white hover:bg-[#4d88ff] hover:text-black transition-colors flex items-center gap-2 cursor-pointer disabled:opacity-50"
             >
               <Save size={14} />
               {loading ? 'SAVING...' : 'SAVE TO WEBSITE'}
@@ -412,7 +412,7 @@ export const InContextEditorModal: React.FC = () => {
             <div className="bg-white border-2 border-black p-6 max-w-lg w-full space-y-4">
               <div className="flex items-center justify-between border-b border-black pb-2">
                 <h4 className="text-sm font-bold uppercase tracking-wider text-black flex items-center gap-2">
-                  <FileSpreadsheet size={16} className="text-[#FF5C00]" />
+                  <FileSpreadsheet size={16} className="text-[#4d88ff]" />
                   PASTE FROM GOOGLE SHEETS / EXCEL
                 </h4>
                 <button
@@ -450,7 +450,7 @@ export const InContextEditorModal: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleImportTSV}
-                  className="px-5 py-1.5 text-xs font-bold uppercase tracking-wider bg-black text-white hover:bg-[#FF5C00] hover:text-black transition-colors"
+                  className="px-5 py-1.5 text-xs font-bold uppercase tracking-wider bg-black text-white hover:bg-[#4d88ff] hover:text-black transition-colors"
                 >
                   APPLY TABLE DATA
                 </button>

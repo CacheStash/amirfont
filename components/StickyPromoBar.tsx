@@ -7,9 +7,9 @@ import { SlotRollText } from './editorial/SlotRollText';
 
 /**
  * Sticky Promo Bar pinned underneath Navbar (and underneath inline Search Panel when open).
- * Rendered as an absolute overlay at the bottom edge of <header> so collapsing it when
- * #home-promo-section enters viewport NEVER changes document flow height (zero scroll jitter!).
- * Features a subtle skewed parallelogram glossy sheen sweep every 4 seconds.
+ * - Solid cobalt blue (#0044ff) matching Royal Grande Variable section for high contrast
+ * - Rendered as absolute overlay at bottom edge of <header> so collapsing NEVER causes scroll jitter
+ * - Subtle skewed parallelogram glossy sheen sweep left -> right every 4 seconds
  */
 const StickyPromoBar: React.FC = () => {
   const { pathname } = useLocation();
@@ -79,7 +79,7 @@ const StickyPromoBar: React.FC = () => {
 
   return (
     <div
-      className={`absolute left-0 right-0 top-full w-full overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] print:hidden border-b border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-md text-[var(--ink)] ${
+      className={`absolute left-0 right-0 top-full w-full overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] print:hidden border-b border-white/20 bg-[#0044ff] text-white shadow-md ${
         hiddenByHomeSection
           ? '-translate-y-full opacity-0 pointer-events-none'
           : 'translate-y-0 opacity-100'
@@ -90,28 +90,28 @@ const StickyPromoBar: React.FC = () => {
       {/* Subtle parallelogram glossy sheen sweeping left -> right every 4s */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 w-[26%] bg-gradient-to-r from-transparent via-white/22 to-transparent promo-sheen-parallelogram"
+        className="pointer-events-none absolute inset-y-0 left-0 w-[28%] bg-gradient-to-r from-transparent via-white/30 to-transparent promo-sheen-parallelogram z-0"
       />
 
       <div
         className={`w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1.5 pr-10 font-sans relative z-10 transition-all duration-300 ${
-          isCompact ? 'py-1.5 text-[11px]' : 'py-3.5 text-xs'
+          isCompact ? 'py-1.5 text-[11px]' : 'py-3 text-xs'
         }`}
       >
-        <span className="inline-flex items-center gap-1.5 font-mono-tech font-semibold uppercase tracking-wider text-[var(--accent)]">
+        <span className="inline-flex items-center gap-1.5 font-mono-tech font-semibold uppercase tracking-wider text-white">
           <Tag size={isCompact ? 12 : 13} /> {promo.discountPercent}% OFF · {promo.title}
         </span>
-        <span className="text-[var(--ink-secondary)] hidden sm:inline">
+        <span className="text-white/85 hidden sm:inline">
           All fonts &amp; commercial licenses · {promo.endsLabel}
         </span>
         <span className="inline-flex items-center gap-2">
-          <code className="px-2 py-0.5 bg-[var(--surface-subtle)] border border-[var(--rule)] font-mono-tech text-[10px] font-semibold tracking-wider text-[var(--ink)]">
+          <code className="px-2 py-0.5 bg-black/25 border border-white/30 font-mono-tech text-[10px] font-semibold tracking-wider text-white">
             {promo.code}
           </code>
           <button
             type="button"
             onClick={handleApplyAndCopy}
-            className="group px-3 py-1 bg-[var(--accent)] text-[var(--on-accent)] text-[10px] font-mono-tech font-semibold uppercase tracking-wider hover:bg-[var(--accent-hover)] transition-colors inline-flex items-center gap-1 cursor-pointer"
+            className="group px-3 py-1 bg-white text-[#0044ff] text-[10px] font-mono-tech font-semibold uppercase tracking-wider hover:bg-white/90 transition-colors inline-flex items-center gap-1 cursor-pointer"
           >
             {copied || isApplied ? (
               <>
@@ -130,7 +130,7 @@ const StickyPromoBar: React.FC = () => {
         <button
           type="button"
           onClick={() => setDismissed(true)}
-          className="absolute right-4 top-1/2 -translate-y-1/2 p-1 text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors cursor-pointer"
+          className="absolute right-4 top-1/2 -translate-y-1/2 p-1 text-white/70 hover:text-white transition-colors cursor-pointer"
           aria-label="Dismiss announcement"
         >
           <X size={13} />

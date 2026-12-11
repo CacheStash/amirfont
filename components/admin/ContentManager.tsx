@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+﻿import React, { useState, useEffect, useMemo } from 'react';
 import { supabase } from '../../lib/supabase';
 import { 
   Plus, 
@@ -695,7 +695,7 @@ const ContentManager = () => {
                   <button
                     type="button"
                     onClick={handleAddRow}
-                    className="px-3 py-1.5 border border-black bg-black text-white hover:bg-orange-600 text-[9px] font-black uppercase tracking-wider transition-all flex items-center gap-1"
+                    className="px-3 py-1.5 border border-black bg-black text-white hover:bg-[var(--accent)] text-[9px] font-black uppercase tracking-wider transition-all flex items-center gap-1"
                   >
                     <Plus size={12} /> ADD_ROW
                   </button>
@@ -829,7 +829,7 @@ const ContentManager = () => {
 
         {/* Buttons */}
         <div className="flex gap-3 pt-2">
-          <button type="submit" className="flex items-center gap-2 bg-black text-white px-8 py-3.5 font-black text-xs uppercase hover:bg-orange-600 transition-all">
+          <button type="submit" className="flex items-center gap-2 bg-black text-white px-8 py-3.5 font-black text-xs uppercase hover:bg-[var(--accent)] transition-all">
             <Save size={16} /> {isEditing ? 'COMMIT_RECORD_UPDATE' : 'PUBLISH_CONTENT_RECORD'}
           </button>
           {isEditing && (
@@ -845,11 +845,11 @@ const ContentManager = () => {
         {/* Preview Control Toolbar */}
         <div className="bg-black text-white px-6 py-3 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <Eye size={16} className="text-orange-500" />
+            <Eye size={16} className="text-[var(--accent)]" />
             <div>
               <h4 className="text-xs font-black uppercase tracking-wider flex items-center gap-2">
                 LIVE_SITE_SIMULATION
-                <span className="text-[9px] bg-orange-600 px-2 py-0.5 font-mono">
+                <span className="text-[9px] bg-[var(--accent)] px-2 py-0.5 font-mono">
                   {currentCategory.toUpperCase()}
                 </span>
               </h4>
@@ -925,7 +925,7 @@ const ContentManager = () => {
                       </p>
                     )}
                     {livePreviewData.footer.location && (
-                      <p className="text-[10px] font-black uppercase tracking-widest text-orange-500 pt-2 border-t border-white/20">
+                      <p className="text-[10px] font-black uppercase tracking-widest text-[var(--accent)] pt-2 border-t border-white/20">
                         {livePreviewData.footer.location}
                       </p>
                     )}
@@ -963,7 +963,7 @@ const ContentManager = () => {
               onDragStart={() => handleDragStart(index)}
               onDragOver={handleDragOver}
               onDrop={() => handleDrop(index)}
-              className={`border-2 border-black p-4 bg-white flex justify-between items-center group cursor-move transition-all ${ draggedItemIndex === index ? 'opacity-30 border-dashed bg-gray-100' : 'hover:border-orange-500 hover:' }`}
+              className={`border-2 border-black p-4 bg-white flex justify-between items-center group cursor-move transition-all ${ draggedItemIndex === index ? 'opacity-30 border-dashed bg-gray-100' : 'hover:border-[var(--accent)] hover:' }`}
             >
               <div className="flex items-center gap-6">
                 <span className="font-black text-2xl opacity-20 italic">#{item.sort_order}</span>
@@ -1001,7 +1001,7 @@ const ContentManager = () => {
           <div className="border-4 border-black bg-white max-w-xl w-full p-6 space-y-4">
             <div className="flex items-center justify-between border-b-2 border-black pb-3">
               <div className="flex items-center gap-2">
-                <FileSpreadsheet size={20} className="text-orange-600" />
+                <FileSpreadsheet size={20} className="text-[var(--accent)]" />
                 <h4 className="text-sm font-black uppercase">
                   IMPORT_SPREADSHEET_CELLS (TSV)
                 </h4>
@@ -1051,7 +1051,7 @@ const ContentManager = () => {
               <button
                 type="button"
                 onClick={handleImportTSV}
-                className="px-6 py-2.5 bg-black text-white font-black text-xs uppercase hover:bg-orange-600"
+                className="px-6 py-2.5 bg-black text-white font-black text-xs uppercase hover:bg-[var(--accent)]"
               >
                 PARSE_&amp;_POPULATE
               </button>

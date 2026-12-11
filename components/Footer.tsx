@@ -17,7 +17,7 @@ const Footer: React.FC = () => {
   const footerRef = useRef<HTMLElement | null>(null);
   const footerInView = useInViewOnce(footerRef, 0.15);
 
-  const CONTACT_EMAIL = 'amirsubqisetiaji@gmail.com';
+  const CONTACT_EMAIL = 'subqistudio@gmail.com';
 
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();

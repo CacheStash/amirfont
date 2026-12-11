@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @license
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -658,7 +658,7 @@ const AffiliateManager: React.FC = () => {
       {/* HEADER SECTION (SUBQI NEO-BRUTALIST) */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-black pb-6">
         <div>
-          <span className="text-[10px] font-black uppercase tracking-[0.25em] text-[#FF5C00] block">
+          <span className="text-[10px] font-black uppercase tracking-[0.25em] text-[#4d88ff] block">
             Partner Treasury & Financial Hub
           </span>
           <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tight">
@@ -683,7 +683,7 @@ const AffiliateManager: React.FC = () => {
           <button 
             onClick={handleBatchLivePayPalPayout}
             disabled={loading || isSubmittingPayout || qualifiedPayouts.length === 0}
-            className={`border-2 border-black px-5 py-2.5 font-black uppercase text-xs flex items-center gap-2 transition-all cursor-pointer ${ qualifiedPayouts.length > 0 ? 'bg-[#FF5C00] text-black hover:bg-black hover:text-white' : 'bg-gray-200 text-gray-400 border-gray-400 cursor-not-allowed shadow-none' }`}
+            className={`border-2 border-black px-5 py-2.5 font-black uppercase text-xs flex items-center gap-2 transition-all cursor-pointer ${ qualifiedPayouts.length > 0 ? 'bg-[#4d88ff] text-black hover:bg-black hover:text-white' : 'bg-gray-200 text-gray-400 border-gray-400 cursor-not-allowed shadow-none' }`}
           >
             <Zap size={14} className={isSubmittingPayout ? 'animate-spin' : ''} /> Auto-Disburse via PayPal ({qualifiedPayouts.length})
           </button>
@@ -716,7 +716,7 @@ const AffiliateManager: React.FC = () => {
           <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wide">Due + in-warranty hold balance</p>
         </div>
 
-        <div className="p-5 border-2 border-black bg-yellow-300 space-y-1 relative">
+        <div className="p-5 border-2 border-black bg-[#0044ff] text-white space-y-1 relative">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <span className="text-[10px] font-black uppercase tracking-wider text-black block">
@@ -768,7 +768,7 @@ const AffiliateManager: React.FC = () => {
         >
           <Clock size={14} /> Due & Scheduled Payouts
           {qualifiedPayouts.length > 0 && (
-            <span className="px-1.5 py-0.2 text-[9px] bg-[#FF5C00] text-black font-black font-mono">
+            <span className="px-1.5 py-0.2 text-[9px] bg-[#4d88ff] text-black font-black font-mono">
               {qualifiedPayouts.length}
             </span>
           )}
@@ -802,7 +802,7 @@ const AffiliateManager: React.FC = () => {
           {/* Policy Banner */}
           <div className="p-5 border-2 border-black bg-white flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-start gap-3">
-              <Calendar size={22} className="text-[#FF5C00] shrink-0 mt-0.5" />
+              <Calendar size={22} className="text-[#4d88ff] shrink-0 mt-0.5" />
               <div>
                 <h4 className="text-xs font-black uppercase tracking-wider">
                   Monthly Payout Schedule: 1st of Every Month
@@ -880,7 +880,7 @@ const AffiliateManager: React.FC = () => {
                             <button
                               onClick={() => handleDirectPayPalPayout(item)}
                               disabled={isSubmittingPayout}
-                              className="bg-yellow-300 text-black border border-black py-1 px-2.5 text-[10px] font-black uppercase hover:bg-yellow-400 transition-all cursor-pointer flex items-center gap-1"
+                              className="bg-[#0044ff] text-white text-black border border-black py-1 px-2.5 text-[10px] font-black uppercase hover:bg-[#0044ff] text-white transition-all cursor-pointer flex items-center gap-1"
                               title="Send funds directly to partner PayPal account via REST API"
                             >
                               <Zap size={10} className={isSubmittingPayout ? 'animate-spin' : ''} /> Send PayPal
@@ -960,7 +960,7 @@ const AffiliateManager: React.FC = () => {
                           <td className="p-3 border-r border-black/20">
                             <div className="w-full bg-gray-100 border border-black h-3 overflow-hidden relative">
                               <div 
-                                className="bg-[#FF5C00] h-full transition-all duration-500"
+                                className="bg-[#4d88ff] h-full transition-all duration-500"
                                 style={{ width: `${percent}%` }}
                               />
                             </div>
@@ -1071,7 +1071,7 @@ const AffiliateManager: React.FC = () => {
                               <button
                                 onClick={() => handleDirectPayPalPayout(balance)}
                                 disabled={isSubmittingPayout}
-                                className="border border-black bg-yellow-300 hover:bg-yellow-400 text-black px-2 py-1 text-[10px] font-black uppercase transition-all cursor-pointer inline-flex items-center gap-1"
+                                className="border border-black bg-[#0044ff] text-white hover:bg-[#0044ff] text-white text-black px-2 py-1 text-[10px] font-black uppercase transition-all cursor-pointer inline-flex items-center gap-1"
                                 title="Send live PayPal transfer now"
                               >
                                 <Zap size={10} className={isSubmittingPayout ? 'animate-spin' : ''} /> Pay Now (${balance.dueAmount.toFixed(2)})
@@ -1311,7 +1311,7 @@ const AffiliateManager: React.FC = () => {
                         <td className="p-3 border-r border-black/20 whitespace-nowrap">
                           {c.coupon_code || c.attribution_type === 'coupon' ? (
                             <span className="inline-flex items-center gap-1 text-[9px] uppercase font-black px-2 py-0.5 border border-black bg-purple-100 text-purple-950 font-sans">
-                              <Tag size={10} className="text-[#FF5C00]" /> Coupon ({c.coupon_code || 'CODE'})
+                              <Tag size={10} className="text-[#4d88ff]" /> Coupon ({c.coupon_code || 'CODE'})
                             </span>
                           ) : (
                             <span className="inline-flex items-center gap-1 text-[9px] uppercase font-black px-2 py-0.5 border border-black bg-gray-100 text-gray-700 font-sans">
@@ -1346,7 +1346,7 @@ const AffiliateManager: React.FC = () => {
                                 const balance = affiliateDueBalances.find(b => b.affiliate.id === aff.id);
                                 if (balance) handleOpenPayoutModal(balance);
                               }}
-                              className="border border-black bg-black text-white py-1 px-2.5 text-[10px] font-black uppercase hover:bg-[#FF5C00] hover:text-black transition-all cursor-pointer"
+                              className="border border-black bg-black text-white py-1 px-2.5 text-[10px] font-black uppercase hover:bg-[#4d88ff] hover:text-black transition-all cursor-pointer"
                             >
                               Pay Partner
                             </button>
@@ -1373,7 +1373,7 @@ const AffiliateManager: React.FC = () => {
           <div className="bg-white border-2 border-black max-w-4xl w-full p-6 sm:p-8 space-y-6 my-8">
             <div className="flex items-start justify-between border-b-2 border-black pb-4">
               <div>
-                <span className="text-[10px] font-black uppercase tracking-widest text-[#FF5C00] block">
+                <span className="text-[10px] font-black uppercase tracking-widest text-[#4d88ff] block">
                   Partner Financial Audit Ledger
                 </span>
                 <h3 className="text-2xl font-black uppercase tracking-tight">
@@ -1516,7 +1516,7 @@ const AffiliateManager: React.FC = () => {
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white border-2 border-black max-w-lg w-full p-6 sm:p-8 space-y-6">
             <div className="border-b-2 border-black pb-4">
-              <span className="text-[10px] font-black text-[#FF5C00] uppercase tracking-widest block">
+              <span className="text-[10px] font-black text-[#4d88ff] uppercase tracking-widest block">
                 Official Payout Disbursement
               </span>
               <h3 className="text-2xl font-black uppercase tracking-tight">Record PayPal Settlement</h3>
@@ -1595,7 +1595,7 @@ const AffiliateManager: React.FC = () => {
                   type="button"
                   onClick={handleLivePayPalPayout}
                   disabled={isSubmittingPayout}
-                  className="bg-[#FF5C00] text-black border-2 border-black px-6 py-2 text-xs font-black uppercase tracking-wider flex items-center gap-2 hover:bg-black hover:text-white transition-all cursor-pointer"
+                  className="bg-[#4d88ff] text-black border-2 border-black px-6 py-2 text-xs font-black uppercase tracking-wider flex items-center gap-2 hover:bg-black hover:text-white transition-all cursor-pointer"
                 >
                   {isSubmittingPayout ? (
                     <>

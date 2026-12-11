@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { Printer, ArrowLeft } from 'lucide-react';
@@ -134,7 +134,7 @@ const LicenseReceipt = () => {
               <div key={item.id} className="space-y-8">
                 <div className="flex justify-between items-baseline">
                   <span className="text-3xl md:text-5xl font-black italic tracking-tighter leading-none">{item.fonts.name}</span>
-                  <span className={`text-[10px] font-bold border border-black px-2 py-1 ${isTrial ? 'bg-yellow-400 text-black' : 'bg-black text-white'}`}>
+                  <span className={`text-[10px] font-bold border border-black px-2 py-1 ${isTrial ? 'bg-[#0044ff] text-white text-black' : 'bg-black text-white'}`}>
                     {isTrial ? 'DEMO' : 'COMMERCIAL'}
                   </span>
                 </div>

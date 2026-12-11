@@ -428,7 +428,7 @@ const Statistics: React.FC = () => {
             <span className="text-lg font-black mt-1 block">{stats.repeatBuyerRate}% · {stats.warmLeads.length}</span>
           </div>
           {stats.warmLeads.length > 0 && (
-            <button onClick={exportWarmLeadsCSV} className="mt-2 text-[9px] font-black text-orange-600 hover:underline flex items-center gap-1 cursor-pointer">
+            <button onClick={exportWarmLeadsCSV} className="mt-2 text-[9px] font-black text-[var(--accent)] hover:underline flex items-center gap-1 cursor-pointer">
               <Download size={11}/> EXPORT_LEADS
             </button>
           )}

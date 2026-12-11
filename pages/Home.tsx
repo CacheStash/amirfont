@@ -27,7 +27,7 @@ import { SlotRollText } from '../components/editorial/SlotRollText';
 import { ScrollManifesto } from '../components/editorial/ScrollManifesto';
 import HomePromoSection from '../components/HomePromoSection';
 
-const CONTACT_EMAIL = 'amirsubqisetiaji@gmail.com';
+const CONTACT_EMAIL = 'subqistudio@gmail.com';
 
 const LICENSING_PILLARS = [
   {
@@ -94,7 +94,7 @@ const Home: React.FC = () => {
   const [copiedEmail, setCopiedEmail] = useState(false);
 
   const pillarsRef = useRef<HTMLDivElement | null>(null);
-  const pillarsVisible = useInViewOnce(pillarsRef, 0.28);
+  const pillarsVisible = useInViewOnce(pillarsRef, 0.35);
 
   const flowRef = useRef<HTMLDivElement | null>(null);
   const flowProgress = useElementScrollProgress(flowRef, 0);
@@ -333,12 +333,12 @@ const Home: React.FC = () => {
                 <div
                   key={pillar.code}
                   style={{
-                    transitionDelay: pillarsVisible ? `${idx * 130}ms` : '0ms',
+                    transitionDelay: pillarsVisible ? `${idx * 220}ms` : '0ms',
                   }}
                   className={`border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm p-6 sm:p-7 flex flex-col justify-between gap-6 hover:border-[var(--accent)] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
                     pillarsVisible
-                      ? 'opacity-100 translate-y-0'
-                      : 'opacity-0 translate-y-10'
+                      ? 'opacity-100 translate-y-0 scale-100'
+                      : 'opacity-0 translate-y-12 scale-[0.97]'
                   }`}
                 >
                   <div className="flex items-center justify-between">

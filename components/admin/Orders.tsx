@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useReducer } from 'react';
+﻿import React, { useState, useEffect, useReducer } from 'react';
 import { supabase } from '../../lib/supabase';
 import { Search, ChevronLeft, ChevronRight, Download, FileText, ShieldCheck, Mail } from 'lucide-react';
 import { downloadMachineReducer, initialDownloadMachineState } from '../../lib/machines/downloadMachine';
@@ -624,7 +624,7 @@ const fetchOrders = async () => {
                 <td className="p-4">
                   <div className="flex flex-col gap-1">
                     <span className="bg-black text-white px-2 py-0.5 text-[10px] font-bold w-fit">{order.transaction_id}</span>
-                    <span className="text-[9px] font-bold text-[#FF5C00] tracking-tight" title="Stealth Font License Key">
+                    <span className="text-[9px] font-bold text-[#4d88ff] tracking-tight" title="Stealth Font License Key">
                       {deriveLicenseKey(order.transaction_id)}
                     </span>
                   </div>
@@ -633,7 +633,7 @@ const fetchOrders = async () => {
                 <td className="p-4 font-black text-sm italic">{order.fonts?.name || 'UNKNOWN'}</td>
                 <td className="p-4 text-center font-black text-sm">${order.metadata?.price_at_purchase ?? (order.download_type === 'trial' ? '0' : 'N/A')}</td>
                 <td className="p-4 text-center">
-                  <span className={`px-2 py-1 text-[9px] font-black border border-black ${order.download_type === 'trial' ? 'bg-yellow-400 text-black' : 'bg-green-500 text-white'}`}>
+                  <span className={`px-2 py-1 text-[9px] font-black border border-black ${order.download_type === 'trial' ? 'bg-[#0044ff] text-white text-black' : 'bg-green-500 text-white'}`}>
                     {order.download_type?.toUpperCase() || 'N/A'}
                   </span>
                 </td>
@@ -643,7 +643,7 @@ const fetchOrders = async () => {
                       onClick={() => handleDownloadPackageZip(order)}
                       disabled={downloadingZipTx === order.transaction_id}
                       title="Download Buyer Package (.zip)"
-                      className="px-2.5 py-1 border border-black bg-black text-white hover:bg-[#FF5C00] hover:text-black text-[9px] font-black tracking-wider transition-all flex items-center gap-1 group disabled:opacity-40"
+                      className="px-2.5 py-1 border border-black bg-black text-white hover:bg-[#4d88ff] hover:text-black text-[9px] font-black tracking-wider transition-all flex items-center gap-1 group disabled:opacity-40"
                     >
                       <Download size={12} />
                       <span>{downloadingZipTx === order.transaction_id ? '...' : '.ZIP'}</span>
@@ -662,7 +662,7 @@ const fetchOrders = async () => {
                       target="_blank"
                       rel="noopener noreferrer"
                       title="View Web License Certificate"
-                      className="px-2.5 py-1 border border-black bg-white hover:bg-yellow-400 text-black text-[9px] font-black tracking-wider transition-all flex items-center gap-1 group"
+                      className="px-2.5 py-1 border border-black bg-white hover:bg-[#0044ff] text-white text-black text-[9px] font-black tracking-wider transition-all flex items-center gap-1 group"
                     >
                       <ShieldCheck size={12} />
                       <span>VIEW</span>

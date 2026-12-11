@@ -121,14 +121,14 @@ export const LayeredRottenBanquetSection: React.FC<{ font?: any }> = ({ font }) 
     };
   }, []);
 
-  // Smooth symmetrical scroll curve: flat -> deep frontal 3D perspective -> vertical expand -> back to flat
+  // Delayed symmetrical scroll curve: stay flat until clearly centered (0.42), then explode smoothly
   let scrollCurve = 0;
-  if (scrollProgress >= 0.25 && scrollProgress < 0.48) {
-    scrollCurve = (scrollProgress - 0.25) / 0.23;
-  } else if (scrollProgress >= 0.48 && scrollProgress <= 0.7) {
+  if (scrollProgress >= 0.42 && scrollProgress < 0.68) {
+    scrollCurve = (scrollProgress - 0.42) / 0.26;
+  } else if (scrollProgress >= 0.68 && scrollProgress <= 0.84) {
     scrollCurve = 1;
-  } else if (scrollProgress > 0.7 && scrollProgress <= 0.92) {
-    scrollCurve = 1 - (scrollProgress - 0.7) / 0.22;
+  } else if (scrollProgress > 0.84 && scrollProgress <= 0.98) {
+    scrollCurve = 1 - (scrollProgress - 0.84) / 0.14;
   }
 
   const explodeFactor =
@@ -209,11 +209,11 @@ export const LayeredRottenBanquetSection: React.FC<{ font?: any }> = ({ font }) 
           </div>
 
           <div
-            className="relative h-[340px] sm:h-[440px] flex items-center justify-center px-6 overflow-hidden select-none"
+            className="relative h-[380px] sm:h-[470px] flex items-center justify-center px-6 pb-8 overflow-hidden select-none"
             style={{ perspective: '900px' }}
           >
             <div
-              className="relative inline-grid place-items-center transition-transform duration-150 ease-out"
+              className="relative inline-grid place-items-center -translate-y-4 transition-transform duration-150 ease-out"
               style={{
                 transformStyle: 'preserve-3d',
                 transform: `rotateX(${rotX}deg)`,
@@ -233,7 +233,7 @@ export const LayeredRottenBanquetSection: React.FC<{ font?: any }> = ({ font }) 
                       gridArea: '1 / 1',
                       fontFamily: `'${layer.family}', Georgia, serif`,
                       color: layer.color,
-                      fontSize: 'clamp(2.8rem, 7.6vw, 6.8rem)',
+                      fontSize: 'clamp(3.6rem, 8.8vw, 8.6rem)',
                       lineHeight: 1,
                       letterSpacing: '0.01em',
                       opacity: !isShown ? 0 : isDimmed ? 0.16 : 1,

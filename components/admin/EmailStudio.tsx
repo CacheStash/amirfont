@@ -340,19 +340,19 @@ export default function EmailStudio() {
     ];
 
     const itemsHtml = dummyItems.map(item => `
-      <div style="background-color: #ffffff; border: 2px solid #000000; box-shadow: 4px 4px 0px #000000; padding: 18px 20px; margin-bottom: 14px;">
+      <div style="background-color: #ffffff; border: 1px solid #d5d1c7; box-shadow: none; padding: 18px 20px; margin-bottom: 14px;">
         <div style="font-size: 18px; font-weight: 900; color: #000000; text-transform: uppercase; letter-spacing: -0.01em; margin-bottom: 6px;">${item.name}</div>
         <div style="font-size: 12px; color: #262626; margin-bottom: 14px;">
           LICENSE TIER: <strong style="background-color: #0044ff; color: #ffffff; border: 1.5px solid #000000; padding: 2px 8px; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; display: inline-block;">${item.tier}</strong>
         </div>
-        <a href="#" style="display: inline-block; background-color: #000000; color: #ffffff; font-weight: 900; font-size: 12px; text-decoration: none; padding: 12px 22px; border: 2px solid #000000; box-shadow: 3px 3px 0px #0044ff; text-transform: uppercase; letter-spacing: 0.05em;">Download Font & License (.ZIP)</a>
+        <a href="#" style="display: inline-block; background-color: #000000; color: #ffffff; font-weight: 900; font-size: 12px; text-decoration: none; padding: 12px 22px; border: 1px solid #d5d1c7; box-shadow: none; text-transform: uppercase; letter-spacing: 0.05em;">Download Font & License (.ZIP)</a>
       </div>
     `).join('');
 
     const canvasHtml = config.canvas_vip_enabled ? `
       <tr>
         <td style="padding: 0 32px 24px 32px;">
-          <div style="background-color: #eff6ff; border: 2px solid #000000; box-shadow: 4px 4px 0px #2563eb; padding: 20px;">
+          <div style="background-color: #eff6ff; border: 1px solid #d5d1c7; box-shadow: none; padding: 20px;">
             <div style="margin-bottom: 10px;">
               <span style="background-color: #2563eb; color: #ffffff; font-size: 10px; font-weight: 900; padding: 3px 8px; border: 1.5px solid #000000; text-transform: uppercase; letter-spacing: 0.08em; display: inline-block;">VIP BONUS</span>
               <span style="color: #000000; font-size: 16px; font-weight: 900; text-transform: uppercase; margin-left: 8px; display: inline-block; vertical-align: middle;">${config.canvas_heading}</span>
@@ -360,7 +360,7 @@ export default function EmailStudio() {
             <p style="font-size: 13px; color: #1e293b; margin: 8px 0 14px 0; line-height: 1.5; font-weight: 500;">
               ${config.canvas_text}
             </p>
-            <div style="background-color: #ffffff; border: 2px solid #000000; box-shadow: 2px 2px 0px #000000; padding: 14px 16px; margin-bottom: 14px; font-size: 13px; line-height: 2;">
+            <div style="background-color: #ffffff; border: 1px solid #d5d1c7; box-shadow: 2px 2px 0px #000000; padding: 14px 16px; margin-bottom: 14px; font-size: 13px; line-height: 2;">
               <div style="margin-bottom: 4px;">
                 <span style="display: inline-block; background-color: #2563eb; color: #ffffff; font-family: monospace; font-size: 9px; font-weight: 900; padding: 1px 6px; margin-right: 8px; vertical-align: middle; border: 1.5px solid #000000;">URL</span>
                 <strong>APP URL:</strong> <a href="${config.canvas_url}" style="color: #2563eb; font-weight: 800; text-decoration: underline;">${config.canvas_url}</a>
@@ -390,7 +390,7 @@ export default function EmailStudio() {
   <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0">
     <tr>
       <td align="center">
-        <table role="presentation" style="max-width: 600px; width: 100%; background-color: #ffffff; border: 3px solid #000000; box-shadow: 8px 8px 0px #000000; text-align: left;" border="0" cellspacing="0" cellpadding="0">
+        <table role="presentation" style="max-width: 600px; width: 100%; background-color: #ffffff; border: 1px solid #d5d1c7; box-shadow: 8px 8px 0px #000000; text-align: left;" border="0" cellspacing="0" cellpadding="0">
           <tr>
             <td style="padding: 32px 32px 24px 32px; border-bottom: 3px solid #000000; background-color: #ffffff; text-align: center;">
               <div style="font-size: 26px; font-weight: 900; letter-spacing: -0.02em; text-transform: uppercase; color: #000000; margin-bottom: 4px;">SUBQI STUDIO</div>
@@ -408,13 +408,13 @@ export default function EmailStudio() {
           </tr>
           <tr>
             <td style="padding: 0 32px 20px 32px;">
-              <div style="background-color: #fff7ed; border: 2px solid #000000; box-shadow: 4px 4px 0px #ea580c; padding: 18px 20px;">
+              <div style="background-color: #eef3ff; border: 1px solid #d5d1c7; box-shadow: none; padding: 18px 20px;">
                 <div style="margin-bottom: 6px;">
-                  <strong style="color: #c2410c; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 900;">⚠️ ${config.warning_title || DEFAULT_CONFIG.warning_title}</strong>
+                  <strong style="color: #0044ff; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 900;">⚠️ ${config.warning_title || DEFAULT_CONFIG.warning_title}</strong>
                 </div>
                 <p style="margin: 0; color: #431407; font-size: 13px; line-height: 1.6; font-weight: 500;">${warningText}</p>
                 <div style="margin-top: 14px;">
-                  <a href="${config.vault_url || DEFAULT_CONFIG.vault_url}" style="display: inline-block; background-color: #ffffff; color: #000000; border: 2px solid #000000; padding: 8px 16px; font-weight: 900; font-size: 11px; text-decoration: none; text-transform: uppercase; letter-spacing: 0.05em; box-shadow: 2px 2px 0px #000000;">Open User Vault (Permanent Access) →</a>
+                  <a href="${config.vault_url || DEFAULT_CONFIG.vault_url}" style="display: inline-block; background-color: #ffffff; color: #000000; border: 1px solid #d5d1c7; padding: 8px 16px; font-weight: 900; font-size: 11px; text-decoration: none; text-transform: uppercase; letter-spacing: 0.05em; box-shadow: 2px 2px 0px #000000;">Open User Vault (Permanent Access) →</a>
                 </div>
               </div>
             </td>
@@ -459,7 +459,7 @@ export default function EmailStudio() {
     const canvasHtml = config.canvas_vip_enabled ? `
       <tr>
         <td style="padding: 0 32px 24px 32px;">
-          <div style="background-color: #eff6ff; border: 2px solid #000000; box-shadow: 4px 4px 0px #2563eb; padding: 20px;">
+          <div style="background-color: #eff6ff; border: 1px solid #d5d1c7; box-shadow: none; padding: 20px;">
             <div style="margin-bottom: 10px;">
               <span style="background-color: #2563eb; color: #ffffff; font-size: 10px; font-weight: 900; padding: 3px 8px; border: 1.5px solid #000000; text-transform: uppercase; letter-spacing: 0.08em; display: inline-block;">VIP BONUS</span>
               <span style="color: #000000; font-size: 16px; font-weight: 900; text-transform: uppercase; margin-left: 8px; display: inline-block; vertical-align: middle;">${config.canvas_heading}</span>
@@ -467,7 +467,7 @@ export default function EmailStudio() {
             <p style="font-size: 13px; color: #1e293b; margin: 8px 0 14px 0; line-height: 1.5; font-weight: 500;">
               ${config.canvas_text}
             </p>
-            <div style="background-color: #ffffff; border: 2px solid #000000; box-shadow: 2px 2px 0px #000000; padding: 14px 16px; margin-bottom: 14px; font-size: 13px; line-height: 2;">
+            <div style="background-color: #ffffff; border: 1px solid #d5d1c7; box-shadow: 2px 2px 0px #000000; padding: 14px 16px; margin-bottom: 14px; font-size: 13px; line-height: 2;">
               <div style="margin-bottom: 4px;">
                 <span style="display: inline-block; background-color: #2563eb; color: #ffffff; font-family: monospace; font-size: 9px; font-weight: 900; padding: 1px 6px; margin-right: 8px; vertical-align: middle; border: 1.5px solid #000000;">URL</span>
                 <strong>APP URL:</strong> <a href="${config.canvas_url}" style="color: #2563eb; font-weight: 800; text-decoration: underline;">${config.canvas_url}</a>
@@ -497,7 +497,7 @@ export default function EmailStudio() {
   <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0">
     <tr>
       <td align="center">
-        <table role="presentation" style="max-width: 600px; width: 100%; background-color: #ffffff; border: 3px solid #000000; box-shadow: 8px 8px 0px #000000; text-align: left;" border="0" cellspacing="0" cellpadding="0">
+        <table role="presentation" style="max-width: 600px; width: 100%; background-color: #ffffff; border: 1px solid #d5d1c7; box-shadow: 8px 8px 0px #000000; text-align: left;" border="0" cellspacing="0" cellpadding="0">
           <tr>
             <td style="padding: 32px 32px 24px 32px; border-bottom: 3px solid #000000; background-color: #ffffff; text-align: center;">
               <div style="font-size: 26px; font-weight: 900; letter-spacing: -0.02em; text-transform: uppercase; color: #000000; margin-bottom: 4px;">SUBQI STUDIO</div>
@@ -510,24 +510,24 @@ export default function EmailStudio() {
           <tr>
             <td style="padding: 24px 32px 12px 32px;">
               <div style="font-size: 12px; font-weight: 900; color: #000000; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px;">PURCHASED FONT ASSETS</div>
-              <div style="background-color: #ffffff; border: 2px solid #000000; box-shadow: 4px 4px 0px #000000; padding: 18px 20px; margin-bottom: 14px;">
+              <div style="background-color: #ffffff; border: 1px solid #d5d1c7; box-shadow: none; padding: 18px 20px; margin-bottom: 14px;">
                 <div style="font-size: 18px; font-weight: 900; color: #000000; text-transform: uppercase; letter-spacing: -0.01em; margin-bottom: 6px;">${fontName}</div>
                 <div style="font-size: 12px; color: #262626; margin-bottom: 14px;">
                   LICENSE TIER: <strong style="background-color: #0044ff; color: #ffffff; border: 1.5px solid #000000; padding: 2px 8px; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; display: inline-block;">${tier}</strong>
                 </div>
-                <a href="${downloadUrl}" style="display: inline-block; background-color: #000000; color: #ffffff; font-weight: 900; font-size: 12px; text-decoration: none; padding: 12px 22px; border: 2px solid #000000; box-shadow: 3px 3px 0px #0044ff; text-transform: uppercase; letter-spacing: 0.05em;">Download Font & License (.ZIP)</a>
+                <a href="${downloadUrl}" style="display: inline-block; background-color: #000000; color: #ffffff; font-weight: 900; font-size: 12px; text-decoration: none; padding: 12px 22px; border: 1px solid #d5d1c7; box-shadow: none; text-transform: uppercase; letter-spacing: 0.05em;">Download Font & License (.ZIP)</a>
               </div>
             </td>
           </tr>
           <tr>
             <td style="padding: 0 32px 20px 32px;">
-              <div style="background-color: #fff7ed; border: 2px solid #000000; box-shadow: 4px 4px 0px #ea580c; padding: 18px 20px;">
+              <div style="background-color: #eef3ff; border: 1px solid #d5d1c7; box-shadow: none; padding: 18px 20px;">
                 <div style="margin-bottom: 6px;">
-                  <strong style="color: #c2410c; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 900;">⚠️ ${config.warning_title || DEFAULT_CONFIG.warning_title}</strong>
+                  <strong style="color: #0044ff; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 900;">⚠️ ${config.warning_title || DEFAULT_CONFIG.warning_title}</strong>
                 </div>
                 <p style="margin: 0; color: #431407; font-size: 13px; line-height: 1.6; font-weight: 500;">${warningText}</p>
                 <div style="margin-top: 14px;">
-                  <a href="${config.vault_url || DEFAULT_CONFIG.vault_url}" style="display: inline-block; background-color: #ffffff; color: #000000; border: 2px solid #000000; padding: 8px 16px; font-weight: 900; font-size: 11px; text-decoration: none; text-transform: uppercase; letter-spacing: 0.05em; box-shadow: 2px 2px 0px #000000;">Open User Vault (Permanent Access) →</a>
+                  <a href="${config.vault_url || DEFAULT_CONFIG.vault_url}" style="display: inline-block; background-color: #ffffff; color: #000000; border: 1px solid #d5d1c7; padding: 8px 16px; font-weight: 900; font-size: 11px; text-decoration: none; text-transform: uppercase; letter-spacing: 0.05em; box-shadow: 2px 2px 0px #000000;">Open User Vault (Permanent Access) →</a>
                 </div>
               </div>
             </td>
@@ -733,7 +733,7 @@ export default function EmailStudio() {
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b-2 border-black pb-3">
               <div className="flex items-center gap-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-red-500 border border-black"></span>
-                <span className="w-2.5 h-2.5 rounded-full bg-yellow-400 border border-black"></span>
+                <span className="w-2.5 h-2.5 rounded-full bg-[#0044ff] text-white border border-black"></span>
                 <span className="w-2.5 h-2.5 rounded-full bg-green-500 border border-black"></span>
                 <span className="text-xs font-black uppercase ml-2 text-black flex items-center gap-1.5">
                   <Eye size={14} className="text-[#0044ff]" />
@@ -1166,7 +1166,7 @@ export default function EmailStudio() {
                               onClick={(e) => handleResendSentEmail(order, e)}
                               disabled={resendingOrderId === order.transaction_id}
                               title="Resend this delivery email to buyer"
-                              className="px-2 py-1 border border-black bg-[var(--accent)]/20 text-[var(--accent)] hover:bg-yellow-400 text-black text-[9px] font-black uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer disabled:opacity-40"
+                              className="px-2 py-1 border border-black bg-[var(--accent)]/20 text-[var(--accent)] hover:bg-[#0044ff] text-white text-black text-[9px] font-black uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer disabled:opacity-40"
                             >
                               <Mail size={11} className={resendingOrderId === order.transaction_id ? 'animate-spin' : ''} />
                               <span>{resendingOrderId === order.transaction_id ? '...' : 'RESEND'}</span>

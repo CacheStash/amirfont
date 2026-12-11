@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @license
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -613,7 +613,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
   if (!affiliate) {
     return (
       <div className="border-2 border-black p-10 bg-white text-center space-y-5">
-        <Share2 size={36} className="mx-auto text-[#FF5C00]" />
+        <Share2 size={36} className="mx-auto text-[#4d88ff]" />
         <div className="space-y-2">
           <h3 className="text-2xl sm:text-3xl font-black uppercase tracking-tight">Join the Subqi Affiliate Program</h3>
           <p className="text-xs sm:text-sm font-medium text-gray-700 max-w-md mx-auto leading-relaxed">
@@ -623,7 +623,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
         <div>
           <Link 
             to="/affiliate" 
-            className="py-3 px-8 text-xs font-black uppercase tracking-widest inline-flex items-center justify-center gap-2 bg-[#FF5C00] text-black border-2 border-black hover:bg-black hover:text-white transition-all cursor-pointer"
+            className="py-3 px-8 text-xs font-black uppercase tracking-widest inline-flex items-center justify-center gap-2 bg-[#4d88ff] text-black border-2 border-black hover:bg-black hover:text-white transition-all cursor-pointer"
           >
             <Share2 size={15} /> Join Affiliate
           </Link>
@@ -822,7 +822,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
           </div>
 
           <div>
-            <span className="text-[10px] font-black uppercase tracking-[0.25em] text-[#FF5C00] block">
+            <span className="text-[10px] font-black uppercase tracking-[0.25em] text-[#4d88ff] block">
               Partner Identification
             </span>
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-black uppercase tracking-tight">
@@ -903,7 +903,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
               <button
                 onClick={handleOpenWithdrawModal}
                 disabled={!isQualifiedForPayout || isWithdrawing}
-                className={`w-full mt-2 py-2.5 px-3 border-2 border-black text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer ${ isQualifiedForPayout ? 'bg-[#FF5C00] text-black hover:bg-black hover:text-white' : 'bg-black/10 text-black/40 border-black/20 cursor-not-allowed shadow-none' }`}
+                className={`w-full mt-2 py-2.5 px-3 border-2 border-black text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer ${ isQualifiedForPayout ? 'bg-[#4d88ff] text-black hover:bg-black hover:text-white' : 'bg-black/10 text-black/40 border-black/20 cursor-not-allowed shadow-none' }`}
                 title={isQualifiedForPayout ? "Withdraw cleared funds instantly to PayPal" : "Requires $50.00 minimum cleared balance"}
               >
                 {isWithdrawing ? (
@@ -952,7 +952,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
 
           {/* TRANSPARENT PAYMENT GATEWAY FEE NOTICE (SUBQI NEO-BRUTALIST) */}
           <div className="border-2 border-black bg-white p-4 flex items-start gap-3">
-            <Info size={20} className="text-[#FF5C00] shrink-0 mt-0.5" />
+            <Info size={20} className="text-[#4d88ff] shrink-0 mt-0.5" />
             <div className="space-y-1 grow">
               <span className="text-xs font-black uppercase tracking-wider text-black block">
                 Transparent Payment Gateway Fee Notice
@@ -1028,7 +1028,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
                           <td className="p-3 whitespace-nowrap">
                             {comm.coupon_code || comm.attribution_type === 'coupon' ? (
                               <span className="inline-flex items-center gap-1 text-[9px] uppercase font-black px-2 py-0.5 border border-black bg-purple-100 text-purple-950 font-sans">
-                                <Tag size={10} className="text-[#FF5C00]" /> Coupon: {comm.coupon_code || 'PROMO'}
+                                <Tag size={10} className="text-[#4d88ff]" /> Coupon: {comm.coupon_code || 'PROMO'}
                               </span>
                             ) : (
                               <span className="inline-flex items-center gap-1 text-[9px] uppercase font-black px-2 py-0.5 border border-black bg-gray-100 text-gray-800 font-sans">
@@ -1113,7 +1113,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
             {/* TOOL 1: VANITY LINK */}
             <div className="border-2 border-black p-6 bg-white space-y-3">
               <div className="flex items-center justify-between">
-                <label className="text-[10px] font-black uppercase tracking-wider text-[#FF5C00] block">
+                <label className="text-[10px] font-black uppercase tracking-wider text-[#4d88ff] block">
                   1. Personal Vanity Share Link
                 </label>
                 <span className="text-[10px] font-mono text-gray-500 font-bold uppercase">30-day cookie window</span>
@@ -1128,7 +1128,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
                 />
                 <button 
                   onClick={handleCopyLink}
-                  className="bg-black text-white hover:bg-[#FF5C00] hover:text-black border border-black py-1.5 px-3 text-[10px] tracking-wider uppercase font-black flex items-center gap-1 shrink-0 transition-colors cursor-pointer"
+                  className="bg-black text-white hover:bg-[#4d88ff] hover:text-black border border-black py-1.5 px-3 text-[10px] tracking-wider uppercase font-black flex items-center gap-1 shrink-0 transition-colors cursor-pointer"
                 >
                   {copiedLink ? <Check size={12} className="text-green-400" /> : <Copy size={12} />}
                   {copiedLink ? 'COPIED' : 'COPY'}
@@ -1137,7 +1137,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
 
               {/* ADDRESS BAR AUTO-CLEAN NOTICE */}
               <div className="p-3 bg-yellow-50 border border-black text-xs text-black space-y-1">
-                <div className="flex items-center gap-1.5 font-black text-[#FF5C00] text-[10px] uppercase tracking-wider">
+                <div className="flex items-center gap-1.5 font-black text-[#4d88ff] text-[10px] uppercase tracking-wider">
                   <Info size={13} />
                   <span>Address Bar Auto-Clean Notice</span>
                 </div>
@@ -1148,7 +1148,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
 
               <div className="flex items-center justify-between text-xs text-gray-600 pt-1">
                 <span className="truncate pr-2">Visitors clicking this link are tagged for 30 days.</span>
-                <Link to="/fonts" className="underline hover:text-[#FF5C00] font-bold flex items-center gap-1 uppercase text-[10px] whitespace-nowrap shrink-0">
+                <Link to="/fonts" className="underline hover:text-[#4d88ff] font-bold flex items-center gap-1 uppercase text-[10px] whitespace-nowrap shrink-0">
                   View Catalog <ExternalLink size={10} />
                 </Link>
               </div>
@@ -1157,7 +1157,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
             {/* TOOL 2: AUDIENCE PROMO COUPON */}
             <div className="border-2 border-black p-6 bg-white space-y-3">
               <div className="flex items-center justify-between">
-                <label className="text-[10px] font-black uppercase tracking-wider text-[#FF5C00] block flex items-center gap-1">
+                <label className="text-[10px] font-black uppercase tracking-wider text-[#4d88ff] block flex items-center gap-1">
                   <Tag size={12} /> 2. Audience {couponDiscountPercent}% OFF Promo Code
                 </label>
                 <span className="text-[9px] font-black text-green-950 bg-green-200 px-2 py-0.5 border border-black uppercase">
@@ -1174,7 +1174,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
                 />
                 <button 
                   onClick={handleCopyCoupon}
-                  className="bg-black text-white hover:bg-[#FF5C00] hover:text-black border border-black py-1.5 px-3 text-[10px] tracking-wider uppercase font-black flex items-center gap-1 shrink-0 transition-colors cursor-pointer"
+                  className="bg-black text-white hover:bg-[#4d88ff] hover:text-black border border-black py-1.5 px-3 text-[10px] tracking-wider uppercase font-black flex items-center gap-1 shrink-0 transition-colors cursor-pointer"
                 >
                   {copiedCoupon ? <Check size={12} className="text-green-400" /> : <Copy size={12} />}
                   {copiedCoupon ? 'COPIED' : 'COPY'}
@@ -1186,7 +1186,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
                 <button
                   type="button"
                   onClick={() => setActiveTab('settings')}
-                  className="underline hover:text-[#FF5C00] font-bold uppercase text-[10px] shrink-0 ml-2 cursor-pointer"
+                  className="underline hover:text-[#4d88ff] font-bold uppercase text-[10px] shrink-0 ml-2 cursor-pointer"
                 >
                   Customize &rarr;
                 </button>
@@ -1198,7 +1198,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
           {/* STRATEGY COMPARISON: REFERRAL LINK VS PROMO COUPON */}
           <div className="border-2 border-black bg-orange-50/70 p-5 space-y-4">
             <div className="flex items-center gap-2">
-              <Sparkles size={16} className="text-[#FF5C00]" />
+              <Sparkles size={16} className="text-[#4d88ff]" />
               <h4 className="text-xs font-black uppercase tracking-wider text-black">
                 Campaign Strategy: Referral Link vs Promo Coupon
               </h4>
@@ -1235,7 +1235,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
             </div>
 
             <div className="text-[11px] text-gray-600 bg-white p-3 border border-black/20 flex items-start gap-2">
-              <Info size={14} className="text-[#FF5C00] shrink-0 mt-0.5" />
+              <Info size={14} className="text-[#4d88ff] shrink-0 mt-0.5" />
               <span>
                 <strong>Flexibility Note:</strong> You can adjust your promo discount between <strong>10% (Default)</strong> and <strong>30% (Max)</strong> under the <strong>Settings</strong> tab. Offering 20%–30% discount attracts substantially more buyers, multiplying overall earnings!
               </span>
@@ -1246,7 +1246,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
           <div className="border-2 border-black bg-white p-6 space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-black pb-4">
               <div>
-                <span className="text-[10px] font-black uppercase tracking-[0.25em] text-[#FF5C00] block">
+                <span className="text-[10px] font-black uppercase tracking-[0.25em] text-[#4d88ff] block">
                   Creator Milestone Rewards
                 </span>
                 <h3 className="text-xl font-black uppercase tracking-tight flex items-center gap-2">
@@ -1265,12 +1265,12 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
               <div className="p-4 bg-yellow-100 border-2 border-black space-y-2">
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <span className="font-black text-xs uppercase tracking-wider flex items-center gap-1.5 text-black">
-                    <Sparkles size={14} className="text-[#FF5C00]" />
+                    <Sparkles size={14} className="text-[#4d88ff]" />
                     EXCLUSIVE CREATOR REWARD: {milestoneInfo.activeDiscountPercent}% OFF ACTIVE
                   </span>
                   <Link
                     to="/fonts"
-                    className="bg-[#FF5C00] text-black font-black uppercase text-[10px] tracking-wider px-4 py-2 border-2 border-black hover:bg-black hover:text-white transition-all inline-flex items-center gap-1.5 cursor-pointer"
+                    className="bg-[#4d88ff] text-black font-black uppercase text-[10px] tracking-wider px-4 py-2 border-2 border-black hover:bg-black hover:text-white transition-all inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     Use Discount Now &rarr;
                   </Link>
@@ -1324,7 +1324,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
                   return (
                     <div 
                       key={tier.threshold}
-                      className={`p-3 border-2 border-black text-center transition-all ${ isCurrent ? 'bg-yellow-300 text-black' : achieved ? 'bg-gray-100 text-black' : 'bg-white text-gray-400 border-gray-300' }`}
+                      className={`p-3 border-2 border-black text-center transition-all ${ isCurrent ? 'bg-[#0044ff] text-white text-black' : achieved ? 'bg-gray-100 text-black' : 'bg-white text-gray-400 border-gray-300' }`}
                     >
                       <div className="text-[10px] font-mono font-black">${tier.threshold} Target</div>
                       <div className="text-base font-black mt-0.5">{tier.label}</div>
@@ -1348,10 +1348,10 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
           <div className="p-6 border-2 border-black bg-white space-y-5">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b-2 border-black pb-4">
               <div className="flex items-start gap-3">
-                <Calendar size={26} className="text-[#FF5C00] shrink-0 mt-0.5" />
+                <Calendar size={26} className="text-[#4d88ff] shrink-0 mt-0.5" />
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-black uppercase tracking-widest text-[#FF5C00] block">
+                    <span className="text-[10px] font-black uppercase tracking-widest text-[#4d88ff] block">
                       Disbursement Schedule
                     </span>
                     <span className={`text-[9px] font-black uppercase px-2 py-0.5 border border-black ${ autoPayoutEnabled ? 'bg-green-300 text-green-950' : 'bg-gray-200 text-gray-700' }`}>
@@ -1375,7 +1375,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
                   <button
                     type="button"
                     onClick={toggleAutoPayout}
-                    className={`px-3 py-1.5 text-xs font-black uppercase border-2 border-black transition-transform cursor-pointer whitespace-nowrap ${ autoPayoutEnabled ? 'bg-green-300 hover:bg-green-400 text-black' : 'bg-yellow-200 hover:bg-yellow-300 text-black' }`}
+                    className={`px-3 py-1.5 text-xs font-black uppercase border-2 border-black transition-transform cursor-pointer whitespace-nowrap ${ autoPayoutEnabled ? 'bg-green-300 hover:bg-green-400 text-black' : 'bg-yellow-200 hover:bg-[#0044ff] text-white text-black' }`}
                     title="Click to toggle automated monthly payouts"
                   >
                     {autoPayoutEnabled ? '✓ Auto-Payout: ON' : '✕ Auto-Payout: OFF'}
@@ -1405,7 +1405,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
 
               <div className="w-full bg-gray-100 border-2 border-black h-4 overflow-hidden p-0.5">
                 <div 
-                  className={`h-full transition-all duration-700 ${ isQualifiedForPayout ? 'bg-green-600' : 'bg-[#FF5C00]' }`}
+                  className={`h-full transition-all duration-700 ${ isQualifiedForPayout ? 'bg-green-600' : 'bg-[#4d88ff]' }`}
                   style={{ width: `${thresholdPercentage}%` }}
                 />
               </div>
@@ -1426,7 +1426,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
                 <button
                   onClick={handleOpenWithdrawModal}
                   disabled={!isQualifiedForPayout || isWithdrawing}
-                  className={`py-2 px-5 border-2 border-black text-xs font-black uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer shrink-0 ${ isQualifiedForPayout ? 'bg-[#FF5C00] text-black hover:bg-black hover:text-white' : 'bg-gray-200 text-gray-400 border-gray-400 cursor-not-allowed shadow-none' }`}
+                  className={`py-2 px-5 border-2 border-black text-xs font-black uppercase tracking-wider flex items-center gap-2 transition-all cursor-pointer shrink-0 ${ isQualifiedForPayout ? 'bg-[#4d88ff] text-black hover:bg-black hover:text-white' : 'bg-gray-200 text-gray-400 border-gray-400 cursor-not-allowed shadow-none' }`}
                 >
                   {isWithdrawing ? (
                     <>
@@ -1602,7 +1602,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
 
           {/* TRANSPARENT PAYMENT GATEWAY FEE NOTICE (PAYOUTS SECTION) */}
           <div className="border-2 border-black bg-white p-4 flex items-start gap-3">
-            <Info size={20} className="text-[#FF5C00] shrink-0 mt-0.5" />
+            <Info size={20} className="text-[#4d88ff] shrink-0 mt-0.5" />
             <div className="space-y-1 grow">
               <span className="text-xs font-black uppercase tracking-wider text-black block">
                 Transparent Payment Gateway Fee Notice
@@ -1646,11 +1646,11 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
               {/* Account Username & Authentication Info Card */}
               <div className="p-4 border-2 border-black bg-yellow-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <span className="text-[10px] font-black uppercase tracking-wider text-[#FF5C00] block">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-[#4d88ff] block">
                     Registered Login Account (Username)
                   </span>
                   <div className="text-sm font-black font-mono text-black flex items-center gap-1.5 mt-0.5">
-                    <Mail size={14} className="text-[#FF5C00]" />
+                    <Mail size={14} className="text-[#4d88ff]" />
                     {userEmail || affiliate.paypal_email}
                   </div>
                   <span className="text-[11px] text-gray-600 font-bold block mt-0.5">
@@ -1665,7 +1665,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
               {/* Legal Full Name Field */}
               <div className="space-y-2">
                 <label className="text-xs font-bold uppercase tracking-wider block flex items-center gap-1.5 text-gray-700">
-                  <User size={14} className="text-[#FF5C00]" /> Legal Full Name
+                  <User size={14} className="text-[#4d88ff]" /> Legal Full Name
                 </label>
                 <input 
                   type="text"
@@ -1683,7 +1683,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
               {/* PayPal Email Field */}
               <div className="space-y-2">
                 <label className="text-xs font-bold uppercase tracking-wider block flex items-center gap-1.5 text-gray-700">
-                  <Mail size={14} className="text-[#FF5C00]" /> PayPal Payout Email Address
+                  <Mail size={14} className="text-[#4d88ff]" /> PayPal Payout Email Address
                 </label>
                 <input 
                   type="email"
@@ -1702,7 +1702,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
               <div className="p-4 border-2 border-black bg-gray-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <Zap size={14} className="text-[#FF5C00]" />
+                    <Zap size={14} className="text-[#4d88ff]" />
                     <span className="text-xs font-black uppercase tracking-wider">Monthly Automated Disbursement</span>
                   </div>
                   <p className="text-[11px] text-gray-600 leading-relaxed max-w-lg">
@@ -1721,7 +1721,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
               {/* Vanity Code Field */}
               <div className="space-y-2">
                 <label className="text-xs font-bold uppercase tracking-wider block flex items-center gap-1.5 text-gray-700">
-                  <Hash size={14} className="text-[#FF5C00]" /> Custom Vanity Code
+                  <Hash size={14} className="text-[#4d88ff]" /> Custom Vanity Code
                 </label>
                 <div className="flex items-center border-2 border-black bg-white">
                   <span className="px-4 py-3 bg-gray-100 border-r-2 border-black text-xs font-mono font-black text-gray-600 select-none">
@@ -1765,7 +1765,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
               <div className="p-5 border-2 border-black bg-yellow-50 space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Tag size={16} className="text-[#FF5C00]" />
+                    <Tag size={16} className="text-[#4d88ff]" />
                     <span className="text-xs font-black uppercase tracking-wider">
                       Audience Promo Coupon & Discount Percentage
                     </span>
@@ -1795,7 +1795,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
                       type="button"
                       onClick={handleCheckCouponAvailability}
                       disabled={checkingAvailability || !couponCodeCustom}
-                      className="px-4 py-2.5 bg-black text-white hover:bg-[#FF5C00] hover:text-black border-2 border-black text-xs font-black uppercase tracking-wider transition-all disabled:opacity-50 cursor-pointer whitespace-nowrap flex items-center justify-center gap-1.5"
+                      className="px-4 py-2.5 bg-black text-white hover:bg-[#4d88ff] hover:text-black border-2 border-black text-xs font-black uppercase tracking-wider transition-all disabled:opacity-50 cursor-pointer whitespace-nowrap flex items-center justify-center gap-1.5"
                     >
                       {checkingAvailability ? (
                         <>
@@ -1838,7 +1838,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
                           }
                           setAvailabilityResult(null);
                         }}
-                        className={`py-2 text-xs font-black uppercase border-2 border-black transition-all cursor-pointer ${ couponDiscountPercent === pct ? 'bg-[#FF5C00] text-black' : 'bg-white text-black hover:bg-gray-100' }`}
+                        className={`py-2 text-xs font-black uppercase border-2 border-black transition-all cursor-pointer ${ couponDiscountPercent === pct ? 'bg-[#4d88ff] text-black' : 'bg-white text-black hover:bg-gray-100' }`}
                       >
                         {pct}%{pct === 10 ? ' (Default)' : pct === 30 ? ' (Max)' : ''}
                       </button>
@@ -1854,7 +1854,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
               {/* Phone Field */}
               <div className="space-y-2">
                 <label className="text-xs font-bold uppercase tracking-wider block flex items-center gap-1.5 text-gray-700">
-                  <Phone size={14} className="text-[#FF5C00]" /> Phone Number
+                  <Phone size={14} className="text-[#4d88ff]" /> Phone Number
                 </label>
                 <div className="flex border-2 border-black bg-white">
                   <PhoneDialCombobox
@@ -1875,7 +1875,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
 
               {/* Physical Address Section */}
               <div className="p-5 border-2 border-black bg-gray-50 space-y-4">
-                <span className="text-xs font-black uppercase tracking-wider text-[#FF5C00] block flex items-center gap-1.5">
+                <span className="text-xs font-black uppercase tracking-wider text-[#4d88ff] block flex items-center gap-1.5">
                   <MapPin size={14} /> Physical Address / Tax Verification
                 </span>
 
@@ -2001,7 +2001,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
                 <button
                   type="submit"
                   disabled={savingSettings}
-                  className="bg-black text-white hover:bg-[#FF5C00] hover:text-black border-2 border-black py-3.5 px-8 text-xs font-black tracking-widest uppercase flex items-center gap-2 transition-all cursor-pointer"
+                  className="bg-black text-white hover:bg-[#4d88ff] hover:text-black border-2 border-black py-3.5 px-8 text-xs font-black tracking-widest uppercase flex items-center gap-2 transition-all cursor-pointer"
                 >
                   <Save size={14} />
                   <span>{savingSettings ? 'SAVING CHANGES...' : 'SAVE SETTINGS'}</span>
@@ -2041,7 +2041,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
             {/* Header */}
             <div className="flex items-center justify-between border-b-2 border-black pb-3">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 bg-[#FF5C00] border-2 border-black flex items-center justify-center">
+                <div className="w-8 h-8 bg-[#4d88ff] border-2 border-black flex items-center justify-center">
                   <Wallet size={16} className="text-black" />
                 </div>
                 <div>
@@ -2095,7 +2095,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
                 </div>
                 <button
                   onClick={() => dispatch({ type: 'CLOSE_WITHDRAW_MODAL' })}
-                  className="w-full py-3 bg-black text-white font-black text-xs uppercase tracking-wider border-2 border-black hover:bg-[#FF5C00] hover:text-black transition-all cursor-pointer"
+                  className="w-full py-3 bg-black text-white font-black text-xs uppercase tracking-wider border-2 border-black hover:bg-[#4d88ff] hover:text-black transition-all cursor-pointer"
                 >
                   Close Window
                 </button>
@@ -2234,7 +2234,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
                     type="button"
                     onClick={executeWithdrawal}
                     disabled={isWithdrawing}
-                    className="flex-1 py-3 border-2 border-black bg-[#FF5C00] text-black hover:bg-black hover:text-white text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                    className="flex-1 py-3 border-2 border-black bg-[#4d88ff] text-black hover:bg-black hover:text-white text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
                   >
                     {isWithdrawing ? (
                       <>

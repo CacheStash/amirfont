@@ -290,7 +290,7 @@ const ProductManager = () => {
               }
               setShowBatchPriceModal(true);
             }}
-            className="bg-[var(--surface-subtle)] text-[var(--ink)] border border-[var(--rule)] hover:border-[var(--accent)] hover:text-[var(--accent)] px-4 py-2.5 font-bold uppercase text-xs flex items-center gap-2 hover:bg-yellow-400 transition-all cursor-pointer"
+            className="bg-[var(--surface-subtle)] text-[var(--ink)] border border-[var(--rule)] hover:border-[var(--accent)] hover:text-[var(--accent)] px-4 py-2.5 font-bold uppercase text-xs flex items-center gap-2 hover:bg-[#0044ff] text-white transition-all cursor-pointer"
             title="Batch adjust base prices across all or selected fonts"
           >
             <DollarSign size={14} />

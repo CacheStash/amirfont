@@ -1,4 +1,4 @@
-/**
+﻿/**
  * @license
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -320,13 +320,13 @@ const AccountSettings = () => {
       <div className="p-6 border-2 border-black bg-white space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-black pb-4">
           <div className="flex items-center gap-2">
-            <UserCheck size={18} className="text-[#FF5C00]" />
+            <UserCheck size={18} className="text-[#4d88ff]" />
             <h3 className="text-sm font-black tracking-wider text-black">
               PURCHASER & BILLING PROFILE
             </h3>
           </div>
           {isAffiliate && (
-            <span className="text-[9px] font-black tracking-widest px-2 py-0.5 bg-[#FF5C00] text-black border border-black self-start sm:self-auto">
+            <span className="text-[9px] font-black tracking-widest px-2 py-0.5 bg-[#4d88ff] text-black border border-black self-start sm:self-auto">
               AFFILIATE_SYNCED
             </span>
           )}
@@ -335,13 +335,13 @@ const AccountSettings = () => {
         {/* Informative Guidance Banner */}
         <div className="p-4 bg-gray-50 border-2 border-black text-xs font-mono normal-case space-y-2">
           <div className="flex items-start gap-2">
-            <FileText size={16} className="text-[#FF5C00] shrink-0 mt-0.5" />
+            <FileText size={16} className="text-[#4d88ff] shrink-0 mt-0.5" />
             <p className="leading-relaxed">
-              <strong className="text-black uppercase font-mono">License Updates:</strong> Any changes to your Full Name or Billing Address will automatically apply to future licenses. You can also re-download past font packages and updated license certificates anytime from <Link to="/dashboard" onClick={() => window.location.hash = 'library'} className="underline font-bold text-[#FF5C00]">Purchase History</Link>.
+              <strong className="text-black uppercase font-mono">License Updates:</strong> Any changes to your Full Name or Billing Address will automatically apply to future licenses. You can also re-download past font packages and updated license certificates anytime from <Link to="/dashboard" onClick={() => window.location.hash = 'library'} className="underline font-bold text-[#4d88ff]">Purchase History</Link>.
             </p>
           </div>
           <div className="flex items-start gap-2 pt-2 border-t border-black/10">
-            <Mail size={16} className="text-[#FF5C00] shrink-0 mt-0.5" />
+            <Mail size={16} className="text-[#4d88ff] shrink-0 mt-0.5" />
             <p className="leading-relaxed">
               <strong className="text-black uppercase font-mono">Login Username:</strong> Your email address serves as your account login username. If changed, your old email will immediately become invalid for signing in.
             </p>
@@ -403,7 +403,7 @@ const AccountSettings = () => {
 
           {/* Structured Address */}
           <div className="p-4 border-2 border-black bg-gray-50 space-y-3">
-            <span className="text-[10px] font-black text-[#FF5C00] block flex items-center gap-1.5 tracking-wider">
+            <span className="text-[10px] font-black text-[#4d88ff] block flex items-center gap-1.5 tracking-wider">
               <MapPin size={12} /> COMMERCIAL BILLING ADDRESS
             </span>
 
@@ -488,7 +488,7 @@ const AccountSettings = () => {
           <button 
             type="submit"
             disabled={profileLoading} 
-            className="w-full p-3.5 bg-black text-white border-2 border-black font-black text-xs hover:bg-[#FF5C00] hover:text-black transition-colors flex items-center justify-center gap-2"
+            className="w-full p-3.5 bg-black text-white border-2 border-black font-black text-xs hover:bg-[#4d88ff] hover:text-black transition-colors flex items-center justify-center gap-2"
           >
             {profileLoading ? (
               <RefreshCcw className="animate-spin" size={16} />
@@ -548,7 +548,7 @@ const AccountSettings = () => {
             <div>
               <Link 
                 to="/fonts" 
-                className="inline-flex items-center gap-2 px-4 py-2 bg-black text-white border-2 border-black font-black text-xs hover:bg-[#FF5C00] hover:text-black transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-black text-white border-2 border-black font-black text-xs hover:bg-[#4d88ff] hover:text-black transition-colors"
               >
                 <ShoppingBag size={14} /> BUY FONTS NOW
               </Link>
@@ -561,7 +561,7 @@ const AccountSettings = () => {
       <div className="p-6 border-2 border-black bg-white space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-black pb-3">
           <label className="text-xs font-black tracking-widest text-black flex items-center gap-2">
-            <ShieldCheck size={14} className="text-[#FF5C00]" /> UPDATE_PASSWORD
+            <ShieldCheck size={14} className="text-[#4d88ff]" /> UPDATE_PASSWORD
           </label>
           {userEmail && (
             <span className="text-[10px] font-mono text-black font-bold bg-gray-100 px-2 py-0.5 border border-black self-start sm:self-auto lowercase">
@@ -612,7 +612,7 @@ const AccountSettings = () => {
           <button 
             type="submit" 
             disabled={passwordLoading}
-            className="w-full p-3.5 bg-black text-white border-2 border-black font-black text-xs hover:bg-[#FF5C00] hover:text-black transition-colors flex items-center justify-center gap-2"
+            className="w-full p-3.5 bg-black text-white border-2 border-black font-black text-xs hover:bg-[#4d88ff] hover:text-black transition-colors flex items-center justify-center gap-2"
           >
             {passwordLoading ? (
               <RefreshCcw className="animate-spin" size={16} />

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+﻿import React, { useState, useEffect, useMemo } from 'react';
 import { supabase } from '../../lib/supabase';
 import { 
   Users, 
@@ -422,7 +422,7 @@ export const AudienceDirectory: React.FC = () => {
           <button
             onClick={handleCopyAllEmails}
             disabled={filteredMembers.length === 0}
-            className="flex items-center gap-1.5 px-3 py-2 text-xs font-black uppercase bg-yellow-300 hover:bg-black hover:text-white border-2 border-black transition-all cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-2 text-xs font-black uppercase bg-[#0044ff] text-white hover:bg-black hover:text-white border-2 border-black transition-all cursor-pointer"
             title="Copy all filtered email addresses to clipboard"
           >
             {copiedAll ? <Check size={13} className="text-emerald-700" /> : <Copy size={13} />}
@@ -431,7 +431,7 @@ export const AudienceDirectory: React.FC = () => {
           <button
             onClick={handleExportCSV}
             disabled={filteredMembers.length === 0}
-            className="flex items-center gap-1.5 px-3 py-2 text-xs font-black uppercase bg-[#FF5C00] text-white hover:bg-black border-2 border-black transition-all cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-2 text-xs font-black uppercase bg-[#4d88ff] text-white hover:bg-black border-2 border-black transition-all cursor-pointer"
           >
             <Download size={13} />
             <span>Export CSV</span>
@@ -529,7 +529,7 @@ export const AudienceDirectory: React.FC = () => {
 
         <button
           onClick={() => { setActiveTab('multi_role'); setCurrentPage(1); }}
-          className={`px-3 py-1.5 text-xs font-black uppercase border-2 border-black transition-all cursor-pointer flex items-center gap-1.5 ${ activeTab === 'multi_role' ? 'bg-yellow-300 text-black' : 'bg-white hover:bg-yellow-50' }`}
+          className={`px-3 py-1.5 text-xs font-black uppercase border-2 border-black transition-all cursor-pointer flex items-center gap-1.5 ${ activeTab === 'multi_role' ? 'bg-[#0044ff] text-white text-black' : 'bg-white hover:bg-yellow-50' }`}
         >
           <Layers size={12} />
           Multi-Role ({metrics.multiRoleCount})

@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useReducer } from 'react';
+﻿import React, { useEffect, useState, useReducer } from 'react';
 import { supabase } from '../../lib/supabase';
 import { Link, useNavigate } from 'react-router-dom';
 import { Download, Info, ShoppingBag, Loader2, Sparkles } from 'lucide-react';
@@ -104,7 +104,7 @@ const MyFontsHistory = () => {
 
       {history.length === 0 ? (
         <div className="border-2 border-black p-12 text-center bg-white space-y-4">
-          <span className="text-[10px] font-black tracking-[0.25em] text-[#FF5C00] block uppercase">
+          <span className="text-[10px] font-black tracking-[0.25em] text-[#4d88ff] block uppercase">
             Type Catalog
           </span>
           <h3 className="text-3xl font-black italic uppercase">
@@ -116,7 +116,7 @@ const MyFontsHistory = () => {
           <div className="pt-2">
             <Link 
               to="/fonts" 
-              className="inline-flex items-center gap-2 bg-[#FF5C00] text-black px-8 py-3.5 text-xs font-black uppercase tracking-widest border-2 border-black hover:bg-black hover:text-white transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 bg-[#4d88ff] text-black px-8 py-3.5 text-xs font-black uppercase tracking-widest border-2 border-black hover:bg-black hover:text-white transition-all cursor-pointer"
             >
               <ShoppingBag size={15} /> EXPLORE CATALOG & BUY FONTS
             </Link>
@@ -135,7 +135,7 @@ const MyFontsHistory = () => {
                   <span className="text-[10px] font-black bg-black text-white px-2 py-1 border border-black group-hover:bg-white group-hover:text-black transition-all">
                     {item.transaction_id}
                   </span>
-                  <div className={`px-3 py-1 text-[10px] font-black border border-black ${item.download_type === 'trial' ? 'bg-yellow-400 text-black' : 'bg-green-500 text-white'}`}>
+                  <div className={`px-3 py-1 text-[10px] font-black border border-black ${item.download_type === 'trial' ? 'bg-[#0044ff] text-white text-black' : 'bg-green-500 text-white'}`}>
                     {item.download_type === 'trial' ? 'DEMO' : 'FULL'}
                   </div>
                   <span className="text-[10px] font-black opacity-40 group-hover:text-white/50">
@@ -170,7 +170,7 @@ const MyFontsHistory = () => {
 
                 <Link 
                   to={`/user/receipt/${item.transaction_id}`}
-                  className="bg-white text-black py-2 px-4 border border-black hover:bg-yellow-400 transition-all flex items-center gap-2"
+                  className="bg-white text-black py-2 px-4 border border-black hover:bg-[#0044ff] text-white transition-all flex items-center gap-2"
                   title="View Official License"
                 >
                   <Info size={18} />
@@ -184,7 +184,7 @@ const MyFontsHistory = () => {
                       setPendingPromoCode(TRIAL_UPGRADE_CODE);
                       navigate(`/font/${getFontSlug({ name: item.fonts.name })}`);
                     }}
-                    className="bg-[#FFE500] text-black py-2 px-4 border border-black hover:bg-[#FF5C00] transition-all flex items-center gap-2 cursor-pointer"
+                    className="bg-[#FFE500] text-black py-2 px-4 border border-black hover:bg-[#4d88ff] transition-all flex items-center gap-2 cursor-pointer"
                   >
                     <Sparkles size={16} />
                     <span className="text-[10px] font-black uppercase">Upgrade ({TRIAL_UPGRADE_DISCOUNT}% OFF)</span>

@@ -9,6 +9,8 @@ import { ChevronLeft, ChevronDown } from 'lucide-react';
 import { InlineLicenseConfigurator } from '../components/editorial/InlineLicenseConfigurator';
 import { TryFreeModal } from '../components/editorial/TryFreeModal';
 import { SlotRollText } from '../components/editorial/SlotRollText';
+import { PreviewCardDeck } from '../components/editorial/PreviewCardDeck';
+import { PerspectiveShowcase } from '../components/editorial/PerspectiveShowcase';
 
 const resolvePreviewUrl = (filename: string) => {
   if (!filename) return null;
@@ -177,13 +179,13 @@ const FontDetail: React.FC = () => {
   if (!font) return <div className="p-20 text-center uppercase font-bold">Font not found.</div>;
 
   return (
-    <div className="relative z-10 text-[var(--ink)] font-sans min-h-screen bg-[var(--canvas)] overflow-x-hidden">
-      {/* 1. EDITORIAL SPECIMEN HEADER (NO OLD ORBS) */}
-      <header className="relative w-full border-b border-[var(--rule)] bg-[var(--canvas)] overflow-hidden grid-bg">
+    <div className="relative z-10 text-[var(--ink)] font-sans min-h-screen bg-transparent overflow-x-hidden">
+      {/* 1. CLEAN EDITORIAL HEADER (NO GRID-BG, POLYGONAL CONSTELLATION VISIBLE) */}
+      <header className="relative w-full border-b border-[var(--rule)] bg-transparent overflow-hidden">
         <div className="w-full max-w-[1680px] mx-auto grid grid-cols-1 lg:grid-cols-[1fr_380px] relative z-10">
           <div className="px-5 sm:px-8 lg:px-12 py-12 md:py-16 flex flex-col justify-center border-b lg:border-b-0 lg:border-r border-[var(--rule)] text-left">
             <span className="font-mono-tech text-xs text-[var(--accent)] uppercase tracking-[0.22em] block mb-4">
-              Specimen Details · Subqi Studio
+              Typeface Details · Subqi Studio
             </span>
             <h1 className="text-5xl sm:text-7xl lg:text-8xl font-medium tracking-[-0.04em] leading-[0.95] text-[var(--ink)] break-words">
               {font.name}
@@ -194,28 +196,30 @@ const FontDetail: React.FC = () => {
             </span>
           </div>
 
-          <div className="flex flex-col justify-center p-6 md:p-8 items-stretch lg:items-end bg-[var(--surface)]/70 backdrop-blur-sm gap-3">
+          <div className="flex flex-col justify-center p-6 md:p-8 items-stretch lg:items-end bg-[var(--surface)]/[0.92] backdrop-blur-sm gap-3">
             <button 
               onClick={() => {
                 document.getElementById('buy')?.scrollIntoView({ behavior: 'smooth' });
               }}
-              className="group w-full md:w-64 bg-[var(--accent)] text-[var(--on-accent)] px-8 py-4 text-xs font-mono-tech font-semibold uppercase tracking-widest border border-[var(--accent)] hover:bg-[var(--accent-hover)] transition-colors flex items-center justify-center cursor-pointer"
+              className="group w-full md:w-72 bg-[var(--accent)] text-[var(--on-accent)] px-6 py-4 text-xs font-mono-tech font-semibold uppercase tracking-widest border border-[var(--accent)] hover:bg-[var(--accent-hover)] transition-colors flex items-center justify-center gap-3 cursor-pointer"
             >
               <SlotRollText text="Buy License" />
+              <span className="w-px h-3.5 bg-current opacity-35" aria-hidden="true" />
+              <span className="opacity-95">From ${discountPrice || basePrice}</span>
             </button>
-            <p className="w-full md:w-64 text-[10px] font-mono-tech text-[var(--ink-muted)] text-center leading-snug normal-case">
-              Instant Download · Commercial License · VIP Canvas Studio Access
+            <p className="w-full md:w-72 text-[10px] font-mono-tech text-[var(--ink-muted)] text-center leading-snug normal-case">
+              Commercial License · VIP Canvas Studio Access
             </p>
             <button 
               onClick={() => setShowTryFree(true)}
-              className="group w-full md:w-64 bg-[var(--canvas)] text-[var(--ink)] border border-[var(--rule)] px-8 py-3.5 text-[11px] font-mono-tech font-medium uppercase tracking-widest hover:border-[var(--ink)] transition-colors flex items-center justify-center cursor-pointer"
+              className="group w-full md:w-72 bg-[var(--canvas)] text-[var(--ink)] border border-[var(--rule)] px-6 py-3.5 text-[11px] font-mono-tech font-medium uppercase tracking-widest hover:border-[var(--ink)] transition-colors flex items-center justify-center cursor-pointer"
             >
               <SlotRollText text="Try Free (Personal)" hoverColorClass="text-[var(--accent)]" />
             </button>
 
             <button 
               onClick={() => navigate(-1)} 
-              className="group w-full md:w-64 bg-transparent text-[var(--ink-secondary)] border border-[var(--rule)] px-8 py-3 text-[11px] font-mono-tech uppercase tracking-widest hover:border-[var(--ink)] hover:text-[var(--ink)] transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              className="group w-full md:w-72 bg-transparent text-[var(--ink-secondary)] border border-[var(--rule)] px-6 py-3 text-[11px] font-mono-tech uppercase tracking-widest hover:border-[var(--ink)] hover:text-[var(--ink)] transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
               <ChevronLeft size={14} /> <SlotRollText text="Back to Catalog" />
             </button>
@@ -243,159 +247,114 @@ const FontDetail: React.FC = () => {
         </div>
       )}
 
-      {/* 2. MAIN CONTENT GRID (NO OLD ORBS) */}
+      {/* 2. FULL-WIDTH TYPE TESTER (Dark/Light Adaptive, Polygonal Constellation Behind) */}
       <main className="w-full">
-        <section className="relative border-b border-[var(--rule)] grid grid-cols-1 lg:grid-cols-[400px_1fr] overflow-hidden bg-[var(--canvas)]">
-          {/* COLUMN A: INFO */}
-          <div className="relative z-10 p-6 lg:p-10 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-[var(--rule)] bg-[var(--surface)]">
-            <div>
-              <div className="mb-8">
-                <div className="flex items-center gap-2 mb-4">
-                  <span className="inline-block border border-[var(--rule)] px-3 py-1 font-mono-tech text-[11px] uppercase tracking-wider text-[var(--ink-secondary)]">Starting at</span>
-                  {activePromo && (
-                    <span className="inline-block bg-[var(--accent)] text-[var(--on-accent)] px-3 py-1 font-mono-tech font-semibold text-[11px] uppercase">
-                      {activePromo.discount_percent}% OFF
-                    </span>
-                  )}
+        <section className="relative border-b border-[var(--rule)] bg-transparent">
+          <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 py-10 sm:py-12">
+            <div className="editorial-typetester relative z-10 border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm text-[var(--ink)] overflow-hidden">
+              <TypeTester 
+                config={{
+                  ...font,
+                  family: `"${font.name}"`,
+                  styleCount: styleCount,
+                  randomText: font.random_text || "One morning, when Gregor Samsa woke from troubled dreams, he found himself transformed in his bed into a horrible vermin."
+                }} 
+                isEven={true}
+              />
+            </div>
+          </div>
+        </section>
+
+        {/* 3. SCROLL-AWARE PREVIEW IMAGES DECK (Horizontal Stacking Desktop / Vertical Mobile) */}
+        <PreviewCardDeck images={fontPreviews} fontName={font.name} />
+
+        {/* 4. DELIVERABLES, OPENTYPE FEATURES & DESIGN INFO (3D Perspective Showcase) */}
+        <section className="relative z-20 w-full border-b border-[var(--rule)] bg-transparent py-14 sm:py-20 font-mono-tech">
+          <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12">
+            <PerspectiveShowcase>
+              <div className="border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm p-6 sm:p-10 lg:p-12 text-[var(--ink)]">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                  <div>
+                    <div className="text-xs font-semibold tracking-widest uppercase mb-3 text-[var(--accent)]">Deliverables</div>
+                    <ul className="text-xs space-y-2 text-[var(--ink-secondary)]">
+                      <li>• OpenType (.OTF) Font Files</li>
+                      <li>• Official Commercial License Document (LICENSE.txt)</li>
+                      <li>
+                        • VIP Creator Account &amp; Access on{' '}
+                        <a 
+                          href={font?.name ? `https://canvas.subqi.com/?font=${encodeURIComponent(font.name)}&font_id=${encodeURIComponent(font.id || '')}&style=0` : 'https://canvas.subqi.com'} 
+                          target="_blank" 
+                          rel="noopener noreferrer" 
+                          onClick={async (e) => {
+                            e.preventDefault();
+                            const rawUrl = font?.name 
+                              ? `https://canvas.subqi.com/?font=${encodeURIComponent(font.name)}&font_id=${encodeURIComponent(font.id || '')}&style=0` 
+                              : 'https://canvas.subqi.com';
+                            const targetUrl = await getCanvasUrlWithSession(rawUrl);
+                            window.open(targetUrl, '_blank', 'noopener,noreferrer');
+                          }}
+                          className="underline hover:text-[var(--accent)] font-semibold text-[var(--ink)]"
+                          title={`Test ${font?.name || ''} in FontCanvas Studio`}
+                        >
+                          canvas.subqi.com
+                        </a>
+                      </li>
+                    </ul>
+                    <p className="mt-3 text-[11px] text-[var(--ink-muted)] leading-relaxed">
+                      *License is included in your ZIP and also viewable online in your Buyer Dashboard.<br />
+                      Need TTF or Webfonts (.WOFF / .WOFF2)? Convert instantly for free at{' '}
+                      <a 
+                        href="https://fontshift.subqi.com" 
+                        target="_blank" 
+                        rel="noopener noreferrer" 
+                        className="underline hover:text-[var(--accent)] font-semibold text-[var(--ink)]"
+                      >
+                        fontshift.subqi.com
+                      </a>.
+                    </p>
+                  </div>
+                  <div>
+                    <div className="text-xs font-semibold tracking-widest uppercase mb-3 text-[var(--accent)]">OPENTYPE FEATURES</div>
+                    <div className="flex flex-wrap gap-1.5 mb-2.5">
+                      {['liga', 'calt', 'ss01-ss20', 'swsh', 'dlig', 'PUA'].map((item) => (
+                        <span key={item} className="border border-[var(--rule)] bg-[var(--canvas)] px-2.5 py-0.5 text-[10px] font-medium text-[var(--ink)]">
+                          {item}
+                        </span>
+                      ))}
+                    </div>
+                    <p className="text-[11px] text-[var(--ink-muted)] leading-relaxed">
+                      Works seamlessly across modern desktop design applications, web browsers, and operating systems.
+                    </p>
+                  </div>
+                  <div>
+                    <div className="text-xs font-semibold tracking-widest uppercase mb-3 text-[var(--accent)]">DESIGN &amp; FOUNDRY</div>
+                    <p className="text-xs leading-relaxed text-[var(--ink-secondary)] mb-2">
+                      Designed &amp; developed by <strong className="text-[var(--ink)]">Amir Subqi Setiaji</strong> for <strong className="text-[var(--ink)]">Subqi Studio</strong>.
+                    </p>
+                    <p className="text-[11px] text-[var(--ink-muted)] leading-relaxed">
+                      Extensive Latin language coverage (Western, Central &amp; South-Eastern Europe).
+                    </p>
+                  </div>
                 </div>
-                
-                {activePromo ? (
-                  <div className="flex flex-col items-start gap-2">
-                    <span className="text-7xl md:text-8xl font-medium tracking-tighter leading-none text-[var(--ink)]">
-                      ${(basePrice * (1 - (activePromo.discount_percent / 100))).toFixed(0)}
-                    </span>
-                    <div className="flex items-center gap-3 mt-1">
-                      <span className="text-2xl font-mono-tech line-through text-[var(--ink-muted)]">${basePrice}</span>
-                      <span className="inline-block border border-[var(--accent)] px-2.5 py-0.5 font-mono-tech text-[10px] uppercase text-[var(--accent)]">
-                        {calculateDaysLeft(activePromo.end_date)}
-                      </span>
+
+                {/* Dedicated Full-Width Typographic Tags & Classification Row */}
+                {tags.length > 0 && (
+                  <div className="mt-8 pt-6 border-t border-[var(--rule)]">
+                    <div className="text-xs font-semibold tracking-widest uppercase mb-3 text-[var(--accent)]">
+                      TYPOGRAPHIC TAGS &amp; CLASSIFICATION
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {tags.map((tag: string) => (
+                        <span key={tag} className="border border-[var(--rule)] bg-[var(--canvas)] px-3 py-1 text-[10px] font-medium uppercase text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors">
+                          #{tag.trim()}
+                        </span>
+                      ))}
                     </div>
                   </div>
-                ) : (
-                  <div className="text-7xl md:text-8xl font-medium tracking-tighter leading-none text-[var(--ink)]">${basePrice}</div>
                 )}
               </div>
-            </div>
-
-            <div className="pb-4 lg:pb-0">
-              <p className="text-[var(--ink-secondary)] text-sm leading-relaxed normal-case">{font.description}</p>
-            </div>
+            </PerspectiveShowcase>
           </div>
-
-          {/* COLUMN C: FULL TYPE TESTER */}
-          <div className="relative z-10 flex items-stretch bg-[#f3f1eb] text-[#111110] overflow-hidden">
-            <TypeTester 
-              config={{
-                ...font,
-                family: `"${font.name}"`,
-                styleCount: styleCount,
-                randomText: font.random_text || "One morning, when Gregor Samsa woke from troubled dreams, he found himself transformed in his bed into a horrible vermin."
-              }} 
-              isEven={true}
-            />
-          </div>
-        </section>
-
-        {/* 3. PREVIEW IMAGES GALLERY */}
-        <section className="relative z-20 w-full grid grid-cols-1 lg:grid-cols-2 border-b border-[var(--rule)] bg-[var(--canvas)]">
-          {fontPreviews.map((img: string, idx: number) => {
-            const imageUrl = resolvePreviewUrl(img);
-            if (!imageUrl) return null;
-            return (
-              <div key={idx} className="w-full border-b lg:even:border-l border-[var(--rule)] overflow-hidden bg-[var(--surface)]">
-                <img 
-                  src={imageUrl} 
-                  alt={`${font.name} Preview ${idx + 1}`} 
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full h-auto block object-cover"
-                />
-              </div>
-            );
-          })}
-        </section>
-
-        {/* 5. SPECIFICATIONS (Editorial Dark/Light Tokens) */}
-        <section className="relative z-20 w-full border-b border-[var(--rule)] bg-[var(--surface)] px-6 md:px-12 py-12 font-mono-tech">
-          <div className="w-full max-w-[1680px] mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 text-[var(--ink)]">
-            <div>
-              <div className="text-xs font-semibold tracking-widest uppercase mb-3 text-[var(--accent)]">Deliverables</div>
-              <ul className="text-xs space-y-2 text-[var(--ink-secondary)]">
-                <li>• OpenType (.OTF) Font Files</li>
-                <li>• Official Commercial License Document (LICENSE.txt)</li>
-                <li>
-                  • VIP Creator Account &amp; Access on{' '}
-                  <a 
-                    href={font?.name ? `https://canvas.subqi.com/?font=${encodeURIComponent(font.name)}&font_id=${encodeURIComponent(font.id || '')}&style=0` : 'https://canvas.subqi.com'} 
-                    target="_blank" 
-                    rel="noopener noreferrer" 
-                    onClick={async (e) => {
-                      e.preventDefault();
-                      const rawUrl = font?.name 
-                        ? `https://canvas.subqi.com/?font=${encodeURIComponent(font.name)}&font_id=${encodeURIComponent(font.id || '')}&style=0` 
-                        : 'https://canvas.subqi.com';
-                      const targetUrl = await getCanvasUrlWithSession(rawUrl);
-                      window.open(targetUrl, '_blank', 'noopener,noreferrer');
-                    }}
-                    className="underline hover:text-[var(--accent)] font-bold"
-                    title={`Test ${font?.name || ''} in FontCanvas Studio`}
-                  >
-                    canvas.subqi.com
-                  </a>
-                </li>
-              </ul>
-              <p className="mt-3 text-[11px] opacity-70 leading-relaxed">
-                *License is included in your ZIP and also viewable online in your Buyer Dashboard.<br />
-                Need TTF or Webfonts (.WOFF / .WOFF2)? Convert instantly for free with our official converter at{' '}
-                <a 
-                  href="https://fontshift.subqi.com" 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
-                  className="underline hover:text-[var(--accent)] font-bold"
-                >
-                  fontshift.subqi.com
-                </a>.
-              </p>
-            </div>
-            <div>
-              <div className="text-xs font-black tracking-widest uppercase mb-3 text-[var(--accent)]">OPENTYPE FEATURES</div>
-              <div className="flex flex-wrap gap-1.5 mb-2">
-                {['liga', 'calt', 'ss01-ss20', 'swsh', 'dlig', 'PUA'].map((item) => (
-                  <span key={item} className="border border-black px-2 py-0.5 text-[10px] font-bold">
-                    {item}
-                  </span>
-                ))}
-              </div>
-              <p className="text-[11px] opacity-70">
-                Accessible via Adobe Creative Cloud, Affinity, Corel, Figma, and Font Book.
-              </p>
-            </div>
-            <div>
-              <div className="text-xs font-black tracking-widest uppercase mb-3 text-[var(--accent)]">DESIGN &amp; FOUNDRY</div>
-              <p className="text-xs leading-relaxed opacity-80 mb-2">
-                Designed &amp; developed by <strong>Amir Subqi Setiaji</strong> for <strong>Subqi Studio</strong>.
-              </p>
-              <p className="text-[11px] opacity-70">
-                Extensive Latin language coverage (Western, Central &amp; South-Eastern Europe).
-              </p>
-            </div>
-          </div>
-
-          {/* Dedicated Full-Width Typographic Tags & Classification Row */}
-          {tags.length > 0 && (
-            <div className="mt-8 pt-6 border-t border-black/10">
-              <div className="text-xs font-black tracking-widest uppercase mb-3 text-[var(--accent)]">
-                TYPOGRAPHIC TAGS &amp; CLASSIFICATION
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {tags.map((tag: string) => (
-                  <span key={tag} className="border border-black px-3 py-1 rounded-full text-[10px] font-bold uppercase bg-transparent hover:bg-black hover:text-white transition-colors">
-                    #{tag.trim()}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
         </section>
         {/* 6. INLINE 1-SCREEN COMMERCIAL LICENSES SECTION (PANGRAM UX) */}
         <InlineLicenseConfigurator font={font} activeDiscount={activePromo?.discount_percent || 0} />

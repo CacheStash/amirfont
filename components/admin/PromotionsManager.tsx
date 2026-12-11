@@ -622,7 +622,7 @@ const PromotionsManager: React.FC<PromotionsManagerProps> = ({ onNavigateTab }) 
                       <div className="flex justify-between items-center pt-4 border-t border-black/10">
                         <button 
                           onClick={() => handleOpenSendModal(c)}
-                          className="text-xs font-black uppercase text-black hover:text-orange-600 flex items-center gap-1.5 transition-colors"
+                          className="text-xs font-black uppercase text-black hover:text-[var(--accent)] flex items-center gap-1.5 transition-colors"
                         >
                           <Send size={13} /> Send to Buyer
                         </button>
