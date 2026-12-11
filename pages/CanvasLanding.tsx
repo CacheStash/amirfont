@@ -462,30 +462,26 @@ const CanvasLanding: React.FC = () => {
         </div>
       </section>
 
-      {/* 5. BOTTOM CTA BANNER */}
-      <section className="relative z-10 pt-16 md:pt-24">
-        <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12">
-          <div className="border border-[var(--rule)] bg-black text-white p-10 md:p-20 text-center relative overflow-hidden">
-            <div className="relative z-10 max-w-3xl mx-auto">
-              <div className="bg-[#0044ff] text-white border border-[#0044ff] p-10 sm:p-16 text-center">
-              <span className="font-mono-tech text-xs uppercase tracking-widest text-white/80 font-medium block mb-4">
-                READY TO SCULPT TYPE?
-              </span>
-              <h2 className="text-4xl sm:text-6xl md:text-7xl font-medium tracking-[-0.035em] leading-[1.02] mb-8 font-sans text-white">
-                Start creating in{' '}
-                <span className="font-serif-display italic font-normal text-white/95">FontCanvas</span> now.
-              </h2>
-              <a
-                href={CANVAS_APP_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-3 bg-white text-[#0044ff] hover:bg-white/90 transition-colors px-10 py-4 font-mono-tech font-semibold text-xs uppercase tracking-widest"
-              >
-                <span>Launch FontCanvas Studio</span>
-                <ArrowUpRight size={18} />
-              </a>
-              </div>
-            </div>
+      {/* 5. BOTTOM CTA BANNER — Full-Bleed Cobalt Blue Section */}
+      <section className="relative z-10 w-full bg-[#0044ff] text-white border-t border-white/20 py-20 sm:py-28 overflow-hidden">
+        <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 text-center relative z-10">
+          <div className="max-w-3xl mx-auto">
+            <span className="font-mono-tech text-xs uppercase tracking-widest text-white/80 font-medium block mb-4">
+              READY TO SCULPT TYPE?
+            </span>
+            <h2 className="text-4xl sm:text-6xl md:text-7xl font-medium tracking-[-0.035em] leading-[1.02] mb-9 font-sans text-white">
+              Start creating in{' '}
+              <span className="font-serif-display italic font-normal text-white/95">FontCanvas</span> now.
+            </h2>
+            <a
+              href={CANVAS_APP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-3 bg-white text-[#0044ff] hover:bg-black hover:text-white transition-colors px-10 py-4 font-mono-tech font-semibold text-xs uppercase tracking-widest"
+            >
+              <span>Launch FontCanvas Studio</span>
+              <ArrowUpRight size={18} />
+            </a>
           </div>
         </div>
       </section>
