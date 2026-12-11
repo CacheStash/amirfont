@@ -1188,7 +1188,7 @@ const TypeTester: React.FC<TypeTesterProps> = ({
 
         </div>
 
-        <div className="min-h-[300px] mb-8 relative">
+        <div className="min-h-[300px] pt-6 sm:pt-8 mb-8 relative">
           {viewMode === 'type' ? (
             <div className="relative w-full min-h-[300px]">
               
