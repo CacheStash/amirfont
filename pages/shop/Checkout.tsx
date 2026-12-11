@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useReducer } from 'react';
+﻿import React, { useState, useMemo, useEffect, useReducer } from 'react';
 import { useCart } from '../../context/CartContext';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Plus, Copy, Sparkles, Lock } from 'lucide-react';
@@ -481,7 +481,7 @@ const Checkout: React.FC = () => {
         locale: "en_US" 
       }}
     >
-      <div className="min-h-screen bg-[var(--canvas)] py-12 px-3 md:px-8 flex flex-col items-center uppercase font-mono print:p-0 print:bg-[var(--surface)] text-[var(--ink)] text-left">
+      <div className="min-h-screen bg-transparent editorial-cms py-12 px-3 md:px-8 flex flex-col items-center uppercase font-mono print:p-0 print:bg-[var(--surface)] text-[var(--ink)] text-left">
         
         {/* HEADER TOOLS */}
         <div className="w-full max-w-full mb-8 flex justify-between items-center text-[10px] font-bold print:hidden">

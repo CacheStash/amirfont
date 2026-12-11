@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Plus, Trash2, X, ShoppingBag } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
@@ -31,7 +31,7 @@ const CartPage: React.FC = () => {
   }, [cart]);
 
   return (
-    <div className="min-h-screen bg-[var(--canvas)] text-[var(--ink)] px-5 sm:px-8 py-12 sm:py-16">
+    <div className="min-h-screen bg-transparent editorial-cms text-[var(--ink)] px-5 sm:px-8 py-12 sm:py-16">
       <div className="max-w-5xl mx-auto">
         <div className="flex items-end justify-between gap-4 pb-8 border-b border-[var(--rule)] mb-10">
           <div>

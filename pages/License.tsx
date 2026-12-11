@@ -73,7 +73,7 @@ const License: React.FC = () => {
   );
 
   return (
-    <div className="relative z-10 text-[var(--ink)] font-sans min-h-screen bg-[var(--canvas)] overflow-x-hidden">
+    <div className="relative z-10 text-[var(--ink)] font-sans min-h-screen bg-transparent overflow-x-hidden">
       <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-14 sm:py-20 relative z-10">
         <header className="pb-10 border-b border-[var(--rule)] mb-12 text-left">
           <span className="font-mono-tech text-xs uppercase tracking-widest text-[var(--accent)] block mb-3">
@@ -103,7 +103,7 @@ const License: React.FC = () => {
               >
                 <TermCard number={item.section_id || ''} title={item.title}>
                   <div 
-                    className="prose max-w-none prose-p:leading-relaxed"
+                    className="editorial-cms prose max-w-none prose-p:leading-relaxed"
                     dangerouslySetInnerHTML={{ __html: item.content }} 
                   />
                 </TermCard>

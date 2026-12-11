@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { InContextCardWrapper, InContextAddSectionButton } from '../components/admin/InContextCardWrapper';
@@ -103,7 +103,7 @@ const [lastUpdated, setLastUpdated] = useState<string>('');
               >
                 <TermCard number={item.section_id || ''} title={item.title}>
                   <div 
-                    className="prose max-w-none prose-p:leading-relaxed"
+                    className="editorial-cms prose max-w-none prose-p:leading-relaxed"
                     dangerouslySetInnerHTML={{ __html: item.content }} 
                   />
                 </TermCard>

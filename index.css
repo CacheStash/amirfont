@@ -198,18 +198,18 @@ body {
   opacity: 0.9 !important;
 }
 
-/* Canvas Landing Custom Buttons */
+/* Canvas Landing Editorial Buttons */
 .canvas-explore-btn {
   background-color: transparent !important;
-  color: #000000 !important;
-  border: 2px solid #000000 !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--rule) !important;
   transition: background-color 160ms var(--ease-unslop), color 160ms var(--ease-unslop), border-color 160ms var(--ease-unslop), transform 120ms var(--ease-unslop) !important;
 }
 
 .canvas-explore-btn:hover {
-  border-color: #FF5C00 !important;
-  color: #FF5C00 !important;
-  background-color: rgba(255, 92, 0, 0.08) !important;
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
+  background-color: color-mix(in srgb, var(--accent) 8%, transparent) !important;
 }
 
 .canvas-explore-btn:active {
@@ -217,16 +217,16 @@ body {
 }
 
 .canvas-buynow-btn {
-  background-color: #FF5C00 !important;
-  color: #000000 !important;
-  border: 2px solid #000000 !important;
+  background-color: var(--accent) !important;
+  color: var(--on-accent) !important;
+  border: 1px solid var(--accent) !important;
   transition: background-color 160ms var(--ease-unslop), color 160ms var(--ease-unslop), border-color 160ms var(--ease-unslop), transform 120ms var(--ease-unslop) !important;
 }
 
 .canvas-buynow-btn:hover {
-  background-color: transparent !important;
-  border-color: #000000 !important;
-  color: #000000 !important;
+  background-color: var(--accent-hover) !important;
+  border-color: var(--accent-hover) !important;
+  color: var(--on-accent) !important;
 }
 
 .canvas-buynow-btn:active {
@@ -234,18 +234,144 @@ body {
 }
 
 .canvas-editor-btn {
-  background-color: #000000 !important;
-  color: #ffffff !important;
-  border: 2px solid #000000 !important;
+  background-color: var(--ink) !important;
+  color: var(--canvas) !important;
+  border: 1px solid var(--ink) !important;
   transition: background-color 160ms var(--ease-unslop), color 160ms var(--ease-unslop), border-color 160ms var(--ease-unslop), transform 120ms var(--ease-unslop) !important;
 }
 
 .canvas-editor-btn:hover {
-  background-color: transparent !important;
-  border-color: #000000 !important;
-  color: #000000 !important;
+  background-color: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: var(--on-accent) !important;
 }
 
 .canvas-editor-btn:active {
   transform: scale(0.98);
+}
+
+/* ==========================================================================
+   CMS HTML & Inner Pages Dark/Light Adaptive Contrast (.editorial-cms)
+   Ensures Supabase site_content HTML (which may contain legacy text-black,
+   text-gray-*, bg-white, border-black classes) renders crisply in Dark & Light mode.
+   ========================================================================== */
+.editorial-cms {
+  color: var(--ink-secondary);
+}
+.editorial-cms h1,
+.editorial-cms h2,
+.editorial-cms h3,
+.editorial-cms h4,
+.editorial-cms strong,
+.editorial-cms b,
+.editorial-cms .text-black,
+.editorial-cms .text-gray-900,
+.editorial-cms .text-gray-800 {
+  color: var(--ink) !important;
+}
+.editorial-cms p,
+.editorial-cms li,
+.editorial-cms .text-gray-700,
+.editorial-cms .text-gray-600 {
+  color: var(--ink-secondary) !important;
+}
+.editorial-cms .text-gray-500,
+.editorial-cms .text-gray-400 {
+  color: var(--ink-muted) !important;
+}
+.editorial-cms .bg-white {
+  background-color: var(--surface) !important;
+}
+.editorial-cms .bg-gray-50,
+.editorial-cms .bg-gray-100,
+.editorial-cms .bg-neutral-50,
+.editorial-cms .bg-neutral-100 {
+  background-color: var(--surface-subtle) !important;
+}
+.editorial-cms .border-black,
+.editorial-cms .border-gray-200,
+.editorial-cms .border-gray-300 {
+  border-color: var(--rule) !important;
+}
+.editorial-cms a {
+  color: var(--accent) !important;
+}
+.editorial-cms a:hover {
+  text-decoration: underline;
+}
+.editorial-cms svg {
+  color: var(--accent);
+}
+
+/* ==========================================================================
+   Swiss-Editorial Dashboard Adaptive Theme (.editorial-dashboard)
+   Unifies Buyer Dashboard & Admin Backstage sub-panels cleanly across Dark & Light mode
+   ========================================================================== */
+.dark .editorial-dashboard .bg-white {
+  background-color: var(--surface) !important;
+}
+.dark .editorial-dashboard .bg-gray-50,
+.dark .editorial-dashboard .bg-gray-100,
+.dark .editorial-dashboard .bg-neutral-50,
+.dark .editorial-dashboard .bg-neutral-100,
+.dark .editorial-dashboard .bg-zinc-50 {
+  background-color: var(--surface-subtle) !important;
+}
+.dark .editorial-dashboard .hover\:bg-gray-50:hover,
+.dark .editorial-dashboard .hover\:bg-gray-100:hover,
+.dark .editorial-dashboard .hover\:bg-gray-200:hover {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+}
+.dark .editorial-dashboard .text-black,
+.dark .editorial-dashboard .text-gray-900,
+.dark .editorial-dashboard .text-gray-800 {
+  color: var(--ink) !important;
+}
+.dark .editorial-dashboard .text-gray-700,
+.dark .editorial-dashboard .text-gray-600 {
+  color: var(--ink-secondary) !important;
+}
+.dark .editorial-dashboard .text-gray-500,
+.dark .editorial-dashboard .text-gray-400 {
+  color: var(--ink-muted) !important;
+}
+.dark .editorial-dashboard .border-black,
+.dark .editorial-dashboard .border-gray-200,
+.dark .editorial-dashboard .border-gray-300,
+.dark .editorial-dashboard .border-black\/10,
+.dark .editorial-dashboard .border-black\/20,
+.dark .editorial-dashboard .border-black\/30,
+.dark .editorial-dashboard .divide-black > :not([hidden]) ~ :not([hidden]),
+.dark .editorial-dashboard .divide-gray-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--rule) !important;
+}
+.dark .editorial-dashboard input,
+.dark .editorial-dashboard textarea,
+.dark .editorial-dashboard select {
+  background-color: var(--canvas) !important;
+  color: var(--ink) !important;
+  border-color: var(--rule) !important;
+}
+.dark .editorial-dashboard input::placeholder,
+.dark .editorial-dashboard textarea::placeholder {
+  color: var(--ink-muted) !important;
+}
+.dark .editorial-dashboard .bg-black {
+  background-color: var(--accent) !important;
+  color: var(--on-accent) !important;
+}
+.dark .editorial-dashboard .bg-black.text-white,
+.dark .editorial-dashboard .bg-black * {
+  color: var(--on-accent);
+}
+.dark .editorial-dashboard .bg-yellow-50,
+.dark .editorial-dashboard .bg-amber-50,
+.dark .editorial-dashboard .bg-blue-50,
+.dark .editorial-dashboard .bg-emerald-50,
+.dark .editorial-dashboard .bg-green-50,
+.dark .editorial-dashboard .bg-red-50 {
+  background-color: var(--surface-subtle) !important;
+}
+.editorial-dashboard .border-2 {
+  border-width: 1px !important;
 }

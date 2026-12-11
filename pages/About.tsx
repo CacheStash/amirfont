@@ -142,7 +142,7 @@ const [lastUpdated, setLastUpdated] = useState<string>('');
                   title={item.title}
                 >
                   <div 
-                    className="prose max-w-none prose-p:leading-relaxed"
+                    className="editorial-cms prose max-w-none prose-p:leading-relaxed"
                     dangerouslySetInnerHTML={{ __html: item.content }} 
                   />
                 </AboutCard>

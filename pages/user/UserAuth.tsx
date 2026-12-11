@@ -171,74 +171,91 @@ const UserAuth = () => {
   };
 
   return (
-    <div className="max-w-md mx-auto my-20 p-8 border-2 border-black bg-white font-mono">
-      <div className="flex justify-between items-baseline mb-6 border-b-2 border-black pb-2">
-        <h2 className="text-3xl font-black uppercase tracking-tight">
-          Buyer Login
-        </h2>
-        <span className="text-[10px] font-bold opacity-30">EXISTING_BUYER</span>
-      </div>
-
-      <form onSubmit={handleAuth} className="space-y-4 text-sm">
-        <div>
-          <label className="block mb-1 font-black text-[10px] uppercase tracking-wider text-gray-500">Email Address</label>
-          <input 
-            type="email" 
-            value={email} 
-            onChange={e => {
-              setEmail(e.target.value);
-              if (authState.status === 'error') dispatch({ type: 'CLEAR_ERROR' });
-            }} 
-            className="w-full border border-black p-3 outline-none font-bold focus:bg-yellow-50 transition-colors uppercase text-xs" 
-            placeholder="YOUR@EMAIL.COM"
-            required 
-          />
-        </div>
-        <div>
-          <label className="block mb-1 font-black text-[10px] uppercase tracking-wider text-gray-500">Password</label>
-          <input 
-            type="password" 
-            value={password} 
-            onChange={e => {
-              setPassword(e.target.value);
-              if (authState.status === 'error') dispatch({ type: 'CLEAR_ERROR' });
-            }} 
-            className="w-full border border-black p-3 outline-none font-bold focus:bg-yellow-50 transition-colors text-xs" 
-            required 
-          />
-        </div>
-
-        {authState.status === 'error' && (
-          <div role="alert" className="border-2 border-red-600 bg-red-50 p-3 text-xs font-bold text-red-700">
-            {authState.message}
+    <div className="min-h-[75vh] flex items-center justify-center px-5 py-16 relative z-10">
+      <div className="w-full max-w-md border border-[var(--rule)] bg-[var(--surface)]/95 backdrop-blur-md p-8 sm:p-10 shadow-2xl">
+        <div className="flex justify-between items-baseline mb-7 border-b border-[var(--rule)] pb-4">
+          <div>
+            <span className="font-mono-tech text-[10px] uppercase tracking-widest text-[var(--accent)] block mb-1.5">
+              Subqi Studio Account
+            </span>
+            <h2 className="text-3xl font-medium tracking-[-0.03em] text-[var(--ink)]">
+              Buyer <span className="font-serif-display italic font-normal text-[var(--accent)]">Sign In</span>
+            </h2>
           </div>
-        )}
+          <span className="font-mono-tech text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+            Vault Access
+          </span>
+        </div>
 
-        <button 
-          disabled={busy} 
-          className="w-full bg-black text-white p-4 font-black uppercase hover:bg-gray-800 transition-all disabled:opacity-60"
-        >
-          {busy
-            ? authState.status === 'recovering'
-              ? 'Verifying Order Key...'
-              : authState.status === 'redirecting'
-              ? 'Opening Vault...'
-              : 'Processing...'
-            : 'Access My Fonts'}
-        </button>
-      </form>
+        <form onSubmit={handleAuth} className="space-y-5 text-sm">
+          <div>
+            <label className="block mb-1.5 font-mono-tech text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+              Email Address
+            </label>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (authState.status === 'error') dispatch({ type: 'CLEAR_ERROR' });
+              }}
+              className="w-full h-11 px-3.5 border border-[var(--rule)] bg-[var(--canvas)] text-[var(--ink)] placeholder:text-[var(--ink-muted)] text-sm focus:outline-none focus:border-[var(--accent)] transition-colors"
+              placeholder="you@studio.com"
+              required
+            />
+          </div>
+          <div>
+            <label className="block mb-1.5 font-mono-tech text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+              Password or Order Key
+            </label>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                if (authState.status === 'error') dispatch({ type: 'CLEAR_ERROR' });
+              }}
+              className="w-full h-11 px-3.5 border border-[var(--rule)] bg-[var(--canvas)] text-[var(--ink)] placeholder:text-[var(--ink-muted)] text-sm focus:outline-none focus:border-[var(--accent)] transition-colors"
+              placeholder="••••••••"
+              required
+            />
+          </div>
 
-      {/* FOOTER NOTICE - MENGARAHKAN USER BARU KE SHOP */}
-      <div className="mt-6 pt-6 border-t border-black border-dashed flex flex-col items-center gap-2">
-        <p className="text-[10px] font-bold text-gray-400 uppercase text-center">
-          New buyer? Your account is created automatically during checkout.
-        </p>
-        <button 
-          onClick={() => navigate('/fonts')}
-          className="text-xs font-black uppercase underline hover:text-red-600 transition-colors"
-        >
-          Go to Font Collection
-        </button>
+          {authState.status === 'error' && (
+            <div
+              role="alert"
+              className="border border-red-500/40 bg-red-500/10 p-3 text-xs font-medium text-red-400"
+            >
+              {authState.message}
+            </div>
+          )}
+
+          <button
+            disabled={busy}
+            className="w-full h-12 bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent-hover)] font-mono-tech text-xs font-medium uppercase tracking-wider transition-colors disabled:opacity-60 cursor-pointer"
+          >
+            {busy
+              ? authState.status === 'recovering'
+                ? 'Verifying Order Key...'
+                : authState.status === 'redirecting'
+                  ? 'Opening Dashboard...'
+                  : 'Signing In...'
+              : 'Access My Fonts'}
+          </button>
+        </form>
+
+        <div className="mt-7 pt-6 border-t border-[var(--rule)] flex flex-col items-center gap-2.5">
+          <p className="font-mono-tech text-[10px] text-[var(--ink-muted)] uppercase tracking-wider text-center">
+            New buyer? Your account is created automatically at checkout.
+          </p>
+          <button
+            type="button"
+            onClick={() => navigate('/fonts')}
+            className="font-mono-tech text-xs text-[var(--accent)] hover:underline transition-colors cursor-pointer"
+          >
+            Browse Font Catalog →
+          </button>
+        </div>
       </div>
     </div>
   );
