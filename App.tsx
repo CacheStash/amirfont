@@ -10,6 +10,7 @@ import CartCard from './components/CartCard';
 import ContextMenu from './components/ContextMenu';
 import { CartProvider, useCart } from './context/CartContext';
 import { AdminProvider } from './context/AdminContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { InContextAdminBar } from './components/admin/InContextAdminBar';
 import { InContextEditorModal } from './components/admin/InContextEditorModal';
 
@@ -244,8 +245,9 @@ const App: React.FC = () => {
   );
 
   return (
-    <AdminProvider>
-      <CartProvider>
+    <ThemeProvider>
+      <AdminProvider>
+        <CartProvider>
         <Router>
           <ScrollToHash />
         {isMaintenance && !isAdmin ? (
@@ -277,11 +279,7 @@ const App: React.FC = () => {
             )}
           </>
         ) : (
-          <div className="min-h-screen bg-[#EDEBE6] text-black font-sans selection:bg-black selection:text-white relative flex flex-col">
-            {/* Global Subqi Brand Atmosphere: Consistent corner grain orbs across all pages */}
-            <div className="grain-orb-base orb-top-right pointer-events-none" aria-hidden="true" />
-            <div className="grain-orb-base orb-bottom-left pointer-events-none" aria-hidden="true" />
-
+          <div className="min-h-screen bg-[var(--canvas)] text-[var(--ink)] font-sans selection:bg-[var(--accent)] selection:text-[var(--on-accent)] relative flex flex-col">
             <Navbar onStateChange={setIsNavActive} />
             
             <main className="flex-grow relative z-10">
@@ -363,9 +361,7 @@ const App: React.FC = () => {
               </Suspense>
             )}
             
-            <footer className="relative z-10 bg-[#EDEBE6]">
-              <Footer />
-            </footer>
+            <Footer />
 
             {isAdminLoginModalOpen && (
               <Suspense fallback={null}>
@@ -381,9 +377,10 @@ const App: React.FC = () => {
             <InContextEditorModal />
           </div>
         )}
-      </Router>
-    </CartProvider>
-  </AdminProvider>
+        </Router>
+      </CartProvider>
+    </AdminProvider>
+    </ThemeProvider>
   );
 };
 

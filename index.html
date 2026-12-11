@@ -1,6 +1,18 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
+    <script>
+      (function() {
+        try {
+          var saved = localStorage.getItem('subqi_theme');
+          if (saved === 'light') {
+            document.documentElement.classList.remove('dark');
+          } else {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (_) {}
+      })();
+    </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="referrer" content="same-origin" />
@@ -132,7 +144,7 @@
     <!-- Import Roboto Flex (Variable), Space Mono (Static), Inter (OTF), and Recursive (Variable + OTF) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Recursive:CASL,CRSV,MONO,slnt,wght@0..1,0..1,0..1,-15..0,300..1000&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&family=Roboto+Flex:opsz,slnt,wdth,wght@8..144,-10..0,25..151,100..1000&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Recursive:CASL,CRSV,MONO,slnt,wght@0..1,0..1,0..1,-15..0,300..1000&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&family=Roboto+Flex:opsz,slnt,wdth,wght@8..144,-10..0,25..151,100..1000&display=swap" rel="stylesheet">
     <style>
       /* Custom scrollbar for brutalist feel */
       ::-webkit-scrollbar {
@@ -160,7 +172,7 @@
     </style>
     <link rel="stylesheet" href="/index.css">
   </head>
-  <body class="bg-white text-black antialiased selection:bg-black selection:text-white">
+  <body class="antialiased">
     <div id="root"></div>
   <script type="module" src="/index.tsx"></script>
 </body>

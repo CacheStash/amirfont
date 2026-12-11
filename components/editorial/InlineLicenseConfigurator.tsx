@@ -1,0 +1,498 @@
+import React, { useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowRight, Check, ShoppingCart, Tag, ShieldCheck, Info } from 'lucide-react';
+import { useCart } from '../../context/CartContext';
+import { getActiveStorePromo } from '../../utils/promoSchedule';
+import { SlotRollText } from './SlotRollText';
+
+interface InlineLicenseConfiguratorProps {
+  font: any;
+  activeDiscount?: number;
+}
+
+interface ScaleOption {
+  key: string;
+  label: string;
+  multiplier: number;
+}
+
+interface LicenseRowDef {
+  id: 'desktop' | 'web' | 'social' | 'logo_branding' | 'app' | 'broadcast';
+  label: string;
+  badge?: string;
+  scales: ScaleOption[];
+}
+
+const LICENSE_ROWS: LicenseRowDef[] = [
+  {
+    id: 'desktop',
+    label: 'Print / Desktop License',
+    scales: [
+      { key: 'solo', label: '1 workstation', multiplier: 1 },
+      { key: 'ws3', label: 'Up to 3 workstations', multiplier: 2 },
+      { key: 'ws10', label: 'Up to 10 workstations', multiplier: 3.5 },
+      { key: 'team', label: 'Up to 30 workstations', multiplier: 5 },
+      { key: 'studio', label: 'Up to 100 workstations', multiplier: 8 },
+      { key: 'enterprise', label: 'Unlimited workstations', multiplier: 12 },
+    ],
+  },
+  {
+    id: 'web',
+    label: 'Web License',
+    scales: [
+      { key: 'small_10k', label: 'Up to 10k Pageviews/Mo', multiplier: 1 },
+      { key: 'small_50k', label: 'Up to 50k Pageviews/Mo', multiplier: 1.6 },
+      { key: 'medium_250k', label: 'Up to 250k Pageviews/Mo', multiplier: 3 },
+      { key: 'medium_500k', label: 'Up to 500k Pageviews/Mo', multiplier: 4.5 },
+      { key: 'large_2m', label: 'Up to 2M Pageviews/Mo', multiplier: 8 },
+      { key: 'enterprise_unlimited', label: 'Unlimited Pageviews', multiplier: 12 },
+    ],
+  },
+  {
+    id: 'social',
+    label: 'Social Media License',
+    scales: [
+      { key: 'soc_10k', label: 'Up to 10k Followers', multiplier: 1 },
+      { key: 'soc_50k', label: 'Up to 50k Followers', multiplier: 1.8 },
+      { key: 'soc_250k', label: 'Up to 250k Followers', multiplier: 3.5 },
+      { key: 'soc_1m', label: 'Up to 1M Followers', multiplier: 6 },
+      { key: 'soc_unlimited', label: 'Unlimited Followers', multiplier: 10 },
+    ],
+  },
+  {
+    id: 'logo_branding',
+    label: 'Logo & Branding License',
+    badge: 'MOST POPULAR',
+    scales: [
+      { key: 'personal', label: 'Personal / Solo Brand', multiplier: 2.2 },
+      { key: 'solo', label: '1–10 Employees', multiplier: 3.5 },
+      { key: 'team', label: '11–50 Employees', multiplier: 6.5 },
+      { key: 'studio', label: '51–250 Employees', multiplier: 12 },
+      { key: 'enterprise', label: '251+ Employees', multiplier: 20 },
+    ],
+  },
+  {
+    id: 'app',
+    label: 'App / Game License',
+    scales: [
+      { key: 'app_10k', label: 'Up to 10k Active Users/Mo', multiplier: 4 },
+      { key: 'app_50k', label: 'Up to 50k Active Users/Mo', multiplier: 7 },
+      { key: 'app_250k', label: 'Up to 250k Active Users/Mo', multiplier: 12 },
+      { key: 'app_1m', label: 'Up to 1M Active Users/Mo', multiplier: 20 },
+      { key: 'enterprise', label: 'Unlimited Active Users', multiplier: 30 },
+    ],
+  },
+  {
+    id: 'broadcast',
+    label: 'Broadcast License',
+    scales: [
+      { key: 'bc_100k', label: 'Up to 100k Impressions', multiplier: 4 },
+      { key: 'bc_1m', label: 'Up to 1M Impressions', multiplier: 8 },
+      { key: 'bc_5m', label: 'Up to 5M Impressions', multiplier: 15 },
+      { key: 'enterprise', label: 'Worldwide Broadcast', multiplier: 25 },
+    ],
+  },
+];
+
+function cleanStyleLabel(fileName: string, fontName: string): string {
+  const noPrefix = String(fileName || '').replace(/^\d{10,}-/, '').replace(/\.[^/.]+$/, '');
+  const stripped = noPrefix.replace(new RegExp(`^${fontName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[-_\\s]*`, 'i'), '').trim();
+  return stripped || noPrefix || 'Regular';
+}
+
+export const InlineLicenseConfigurator: React.FC<InlineLicenseConfiguratorProps> = ({
+  font,
+  activeDiscount = 0,
+}) => {
+  const { addToCart, setPendingPromoCode } = useCart();
+  const navigate = useNavigate();
+  const activeStorePromo = useMemo(() => getActiveStorePromo(), []);
+
+  const fontFiles: string[] = Array.isArray(font?.font_files) ? font.font_files : [];
+  const styleCount = Math.max(1, fontFiles.length);
+  const fullFamilyBase = Number(font?.license_prices?.desktop?.solo || font?.price || 22);
+  const corporateBase = Number(font?.license_prices?.corporate_full_suite || fullFamilyBase * 100);
+
+  // Step 1: Full Family vs Individual Style
+  const [selectedPackage, setSelectedPackage] = useState<string>('full_family');
+  const [isCorporate, setIsCorporate] = useState(false);
+  const [licensedTo, setLicensedTo] = useState('');
+  const [addedFeedback, setAddedFeedback] = useState(false);
+
+  // Step 2: Active license rows + chosen scale key
+  const [selectedScales, setSelectedScales] = useState<Record<string, string | null>>({
+    desktop: 'solo',
+    web: null,
+    social: null,
+    logo_branding: null,
+    app: null,
+    broadcast: null,
+  });
+
+  const isSingleStyle = selectedPackage !== 'full_family';
+  // Single style = 55% of full family base (price anchoring makes Full Family irresistible)
+  const effectiveBase = isSingleStyle ? Math.max(10, Math.round(fullFamilyBase * 0.55)) : fullFamilyBase;
+
+  const getRowPrice = (row: LicenseRowDef, scaleKey: string): number => {
+    const opt = row.scales.find((s) => s.key === scaleKey);
+    if (!opt) return 0;
+    return Math.round(effectiveBase * opt.multiplier);
+  };
+
+  const toggleRow = (row: LicenseRowDef) => {
+    setIsCorporate(false);
+    setSelectedScales((prev) => ({
+      ...prev,
+      [row.id]: prev[row.id] ? null : row.scales[0].key,
+    }));
+  };
+
+  const setRowScale = (rowId: string, scaleKey: string) => {
+    setIsCorporate(false);
+    setSelectedScales((prev) => ({
+      ...prev,
+      [rowId]: scaleKey === '' ? null : scaleKey,
+    }));
+  };
+
+  const { subtotal, bundleSavings, activeCount } = useMemo(() => {
+    if (isCorporate) {
+      const corp = activeDiscount > 0 ? Math.round(corporateBase * (1 - activeDiscount / 100)) : corporateBase;
+      return { subtotal: corp, bundleSavings: 0, activeCount: 1 };
+    }
+    let sum = 0;
+    let qualifying = 0;
+    let count = 0;
+    LICENSE_ROWS.forEach((row) => {
+      const key = selectedScales[row.id];
+      if (key) {
+        const p = getRowPrice(row, key);
+        sum += p;
+        count++;
+        if (p >= 250) qualifying++;
+      }
+    });
+    const bundleRate = qualifying === 3 ? 0.15 : qualifying === 4 ? 0.2 : qualifying >= 5 ? 0.25 : 0;
+    const afterBundle = sum * (1 - bundleRate);
+    const finalVal = activeDiscount > 0 ? afterBundle * (1 - activeDiscount / 100) : afterBundle;
+    return {
+      subtotal: Math.round(finalVal),
+      bundleSavings: Math.round(sum - afterBundle),
+      activeCount: count,
+    };
+  }, [isCorporate, selectedScales, effectiveBase, corporateBase, activeDiscount]);
+
+  const handleCommit = (goToCheckout: boolean) => {
+    if (!isCorporate && activeCount === 0) return;
+
+    const chosenFiles = isSingleStyle
+      ? fontFiles.filter((f) => f === selectedPackage)
+      : fontFiles;
+
+    const packageLabel = isSingleStyle
+      ? `Single Style (${cleanStyleLabel(selectedPackage, font.name)})`
+      : `Full Family (${styleCount} ${styleCount === 1 ? 'Style' : 'Styles'})`;
+
+    const activeUsages: string[] = [];
+    const usageSummaryParts: string[] = [];
+    let primaryTier = 'SOLO';
+
+    if (isCorporate) {
+      activeUsages.push('ALL-IN-ONE');
+      primaryTier = 'CORPORATE';
+      usageSummaryParts.push('Corporate All-in-One');
+    } else {
+      LICENSE_ROWS.forEach((row) => {
+        const key = selectedScales[row.id];
+        if (key) {
+          const opt = row.scales.find((s) => s.key === key);
+          const mappedUsage = row.id === 'web' || row.id === 'social' ? 'social_web' : row.id;
+          if (!activeUsages.includes(mappedUsage)) activeUsages.push(mappedUsage);
+          primaryTier = key.toUpperCase();
+          if (opt) usageSummaryParts.push(`${row.label.replace(' License', '')}: ${opt.label}`);
+        }
+      });
+    }
+
+    addToCart({
+      cartId: crypto.randomUUID(),
+      id: font.id,
+      fontId: font.name,
+      name: isSingleStyle ? `${font.name} — ${cleanStyleLabel(selectedPackage, font.name)}` : font.name,
+      price: subtotal,
+      tier: primaryTier,
+      usages: activeUsages,
+      font_files: chosenFiles.length > 0 ? chosenFiles : fontFiles,
+      trialFileUrl: font.trial_file_url || '',
+      metadata: {
+        mpv: usageSummaryParts.join(' · '),
+        ...(licensedTo.trim() ? { licensed_to: licensedTo.trim() } : {}),
+        package_label: packageLabel,
+      } as any,
+    });
+
+    if (goToCheckout) {
+      navigate('/checkout');
+    } else {
+      setAddedFeedback(true);
+      setTimeout(() => setAddedFeedback(false), 2200);
+    }
+  };
+
+  return (
+    <section
+      id="buy"
+      className="scroll-mt-24 border-y border-[var(--rule)] bg-[#0d0d0c] text-[#f2f0ea] relative z-10"
+    >
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-16 sm:py-20">
+        <div className="text-center max-w-2xl mx-auto mb-12">
+          <span className="font-mono-tech text-xs uppercase tracking-[0.22em] text-[#4d88ff] block mb-2">
+            Commercial Licenses
+          </span>
+          <h2 className="text-3xl sm:text-5xl font-medium tracking-[-0.03em] text-[#f2f0ea]">
+            License{' '}
+            <span className="font-serif-display italic font-normal text-[#4d88ff]">{font.name}</span>
+          </h2>
+          <p className="mt-2.5 text-sm text-[#a5a298]">
+            Configure your package and exact usage scale on one screen — instant download &amp; VIP Canvas Studio access included.
+          </p>
+        </div>
+
+        {/* 1-SCREEN 2-COLUMN CONFIGURATOR */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          {/* LEFT COLUMN: STEP 1 PACKAGE + STEP 2 6-ROW DROPDOWNS */}
+          <div className="lg:col-span-8 space-y-7">
+            {/* STEP 1: PACKAGE / PER-STYLE SELECTOR */}
+            <div className="space-y-3">
+              <div className="flex items-center gap-2.5">
+                <span className="w-6 h-6 rounded-full bg-[#f2f0ea] text-[#0d0d0c] font-mono-tech text-xs font-bold flex items-center justify-center">
+                  1
+                </span>
+                <label htmlFor="pkg-select" className="text-sm font-medium text-[#f2f0ea]">
+                  Choose your font package
+                </label>
+              </div>
+
+              <select
+                id="pkg-select"
+                value={selectedPackage}
+                onChange={(e) => setSelectedPackage(e.target.value)}
+                className="w-full h-12 px-4 bg-[#4d88ff] text-[#0a0a0a] font-mono-tech text-xs sm:text-sm font-semibold outline-none cursor-pointer border border-[#4d88ff]"
+              >
+                <option value="full_family" className="bg-[#151513] text-[#f2f0ea]">
+                  Full Family ({styleCount} {styleCount === 1 ? 'Style' : 'Styles'}) — From ${fullFamilyBase} (Best Value)
+                </option>
+                {fontFiles.length > 1 &&
+                  fontFiles.map((file) => {
+                    const label = cleanStyleLabel(file, font.name);
+                    const singlePrice = Math.max(10, Math.round(fullFamilyBase * 0.55));
+                    return (
+                      <option key={file} value={file} className="bg-[#151513] text-[#f2f0ea]">
+                        Single Style: {label} — From ${singlePrice}
+                      </option>
+                    );
+                  })}
+              </select>
+            </div>
+
+            {/* STEP 2: 6 COMPACT LICENSE & SCALE ROWS */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-6 h-6 rounded-full bg-[#f2f0ea] text-[#0d0d0c] font-mono-tech text-xs font-bold flex items-center justify-center">
+                    2
+                  </span>
+                  <span className="text-sm font-medium text-[#f2f0ea]">Choose Licenses &amp; Usage Scale</span>
+                </div>
+                <span className="font-mono-tech text-[11px] text-[#8a877e] hidden sm:inline">
+                  Bundle 3+ tiers (&ge; $250 each) for up to 25% off
+                </span>
+              </div>
+
+              <div className="space-y-2.5">
+                {LICENSE_ROWS.map((row) => {
+                  const chosenKey = selectedScales[row.id];
+                  const isChecked = !isCorporate && Boolean(chosenKey);
+
+                  return (
+                    <div
+                      key={row.id}
+                      className="grid grid-cols-1 sm:grid-cols-12 items-center gap-2.5 sm:gap-4"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => toggleRow(row)}
+                        className="sm:col-span-5 flex items-center gap-3 text-left cursor-pointer group py-1"
+                      >
+                        <span
+                          className={`w-5 h-5 border flex items-center justify-center shrink-0 transition-colors ${
+                            isChecked
+                              ? 'border-[#4d88ff] bg-[#4d88ff] text-[#0a0a0a]'
+                              : 'border-[#44423c] bg-transparent text-transparent group-hover:border-[#8a877e]'
+                          }`}
+                        >
+                          <Check size={13} strokeWidth={3} />
+                        </span>
+                        <span className={`text-sm transition-colors ${isChecked ? 'text-[#4d88ff] font-medium' : 'text-[#a5a298] group-hover:text-[#f2f0ea]'}`}>
+                          {row.label}
+                        </span>
+                        {row.badge && (
+                          <span className="text-[9px] font-mono-tech uppercase px-1.5 py-0.5 bg-[#4d88ff]/15 text-[#4d88ff] shrink-0">
+                            {row.badge}
+                          </span>
+                        )}
+                      </button>
+
+                      <div className="sm:col-span-7">
+                        <select
+                          aria-label={`${row.label} scale`}
+                          value={isChecked && chosenKey ? chosenKey : ''}
+                          onChange={(e) => setRowScale(row.id, e.target.value)}
+                          className={`w-full h-11 px-4 font-mono-tech text-xs outline-none cursor-pointer transition-colors border ${
+                            isChecked
+                              ? 'bg-[#4d88ff] text-[#0a0a0a] font-semibold border-[#4d88ff]'
+                              : 'bg-[#1a1a17] text-[#7d7a72] border-[#282724] hover:border-[#44423c]'
+                          }`}
+                        >
+                          <option value="" className="bg-[#151513] text-[#a5a298]">
+                            Not Selected
+                          </option>
+                          {row.scales.map((s) => (
+                            <option key={s.key} value={s.key} className="bg-[#151513] text-[#f2f0ea]">
+                              {s.label} (+${getRowPrice(row, s.key)})
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+                  );
+                })}
+
+                {/* CORPORATE ALL-IN-ONE TOGGLE */}
+                <button
+                  type="button"
+                  onClick={() => setIsCorporate((prev) => !prev)}
+                  className={`w-full mt-2 p-3.5 border flex items-center justify-between gap-4 text-left transition-colors cursor-pointer ${
+                    isCorporate
+                      ? 'border-[#4d88ff] bg-[#4d88ff]/15 text-[#f2f0ea]'
+                      : 'border-[#282724] bg-[#151513] text-[#a5a298] hover:border-[#4d88ff]/50 hover:text-[#f2f0ea]'
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <span
+                      className={`w-5 h-5 border flex items-center justify-center shrink-0 ${
+                        isCorporate ? 'border-[#4d88ff] bg-[#4d88ff] text-[#0a0a0a]' : 'border-[#44423c]'
+                      }`}
+                    >
+                      {isCorporate && <Check size={13} strokeWidth={3} />}
+                    </span>
+                    <div>
+                      <span className="block text-xs font-mono-tech uppercase tracking-wider text-[#f2f0ea] font-semibold">
+                        Corporate All-in-One Package
+                      </span>
+                      <span className="block text-xs text-[#8a877e]">
+                        Unlimited workstations, worldwide web, social, logos, apps, servers &amp; broadcast
+                      </span>
+                    </div>
+                  </div>
+                  <span className="font-mono-tech text-sm font-semibold text-[#4d88ff] shrink-0">
+                    ${corporateBase}
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* RIGHT COLUMN: LIVE SUBTOTAL + AGENCY LICENSED TO + CTA */}
+          <div className="lg:col-span-4 border border-[#282724] bg-[#151513] p-6 sm:p-8 space-y-6">
+            <div className="border-b border-[#282724] pb-6">
+              <span className="font-mono-tech text-[10px] uppercase tracking-[0.22em] text-[#8a877e] block mb-2">
+                Subtotal in USD
+              </span>
+              <div className="text-6xl sm:text-7xl font-medium tracking-[-0.04em] text-[#4d88ff] leading-none">
+                ${subtotal}
+              </div>
+              {bundleSavings > 0 && (
+                <p className="mt-2 font-mono-tech text-xs text-emerald-400">
+                  Includes ${bundleSavings} multi-license bundle savings
+                </p>
+              )}
+              <button
+                type="button"
+                onClick={() => setPendingPromoCode(activeStorePromo.code)}
+                className="mt-3 inline-flex items-center gap-1.5 font-mono-tech text-[11px] text-[#a5a298] hover:text-[#4d88ff] transition-colors cursor-pointer"
+              >
+                <Tag size={12} className="text-[#4d88ff]" />
+                <span>
+                  Save {activeStorePromo.discountPercent}% at checkout with <strong className="text-[#f2f0ea]">{activeStorePromo.code}</strong>
+                </span>
+              </button>
+            </div>
+
+            {/* OPTIONAL AGENCY FIELD: LICENSED TO */}
+            <div className="space-y-1.5">
+              <label htmlFor="licensed-to" className="font-mono-tech text-[10px] uppercase tracking-wider text-[#8a877e] block">
+                Licensed To (Optional — Client / Company)
+              </label>
+              <input
+                id="licensed-to"
+                type="text"
+                value={licensedTo}
+                onChange={(e) => setLicensedTo(e.target.value)}
+                placeholder="e.g. Acme Studio LLC"
+                className="w-full h-10 px-3 bg-[#0d0d0c] border border-[#282724] focus:border-[#4d88ff] text-xs font-mono-tech text-[#f2f0ea] placeholder:text-[#5c5a54] outline-none"
+              />
+            </div>
+
+            {/* PRIMARY ACTIONS */}
+            <div className="space-y-2.5">
+              <button
+                type="button"
+                disabled={!isCorporate && activeCount === 0}
+                onClick={() => handleCommit(true)}
+                className="group w-full h-12 bg-[#4d88ff] text-[#0a0a0a] hover:bg-[#6c9eff] font-mono-tech text-xs font-semibold uppercase tracking-widest flex items-center justify-center gap-2 transition-colors disabled:opacity-30 cursor-pointer"
+              >
+                <SlotRollText text="Checkout Now" />
+                <ArrowRight size={15} />
+              </button>
+
+              <button
+                type="button"
+                disabled={!isCorporate && activeCount === 0}
+                onClick={() => handleCommit(false)}
+                className="group w-full h-11 border border-[#282724] bg-[#0d0d0c] text-[#f2f0ea] hover:border-[#4d88ff] font-mono-tech text-xs uppercase tracking-widest flex items-center justify-center gap-2 transition-colors disabled:opacity-30 cursor-pointer"
+              >
+                <ShoppingCart size={14} />
+                <SlotRollText text={addedFeedback ? 'Added to Cart ✓' : 'Add to Cart'} hoverColorClass="text-[#4d88ff]" />
+              </button>
+            </div>
+
+            {/* TRUST & SUPPORT PILLS */}
+            <div className="pt-4 border-t border-[#282724] space-y-3 text-xs text-[#8a877e]">
+              <p className="flex items-start gap-2 leading-relaxed">
+                <ShieldCheck size={14} className="text-[#4d88ff] shrink-0 mt-0.5" />
+                <span>Instant OTF download + official license certificate + VIP FontCanvas Studio access.</span>
+              </p>
+              <div className="flex flex-wrap gap-2 pt-1">
+                <Link
+                  to="/contact"
+                  className="px-3 py-1.5 border border-[#282724] hover:border-[#f2f0ea] text-[10px] font-mono-tech uppercase text-[#a5a298] hover:text-[#f2f0ea] transition-colors"
+                >
+                  Custom / Exclusive →
+                </Link>
+                <Link
+                  to="/license"
+                  className="px-3 py-1.5 border border-[#282724] hover:border-[#f2f0ea] text-[10px] font-mono-tech uppercase text-[#a5a298] hover:text-[#f2f0ea] transition-colors inline-flex items-center gap-1"
+                >
+                  <Info size={11} /> License Guide
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default InlineLicenseConfigurator;

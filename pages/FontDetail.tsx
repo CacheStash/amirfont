@@ -6,6 +6,9 @@ import TypeTester from '../components/TypeTester';
 import { useCart } from '../context/CartContext';
 import { getCachedFontByIdOrSlug, getCachedPromos, getFontSlug } from '../utils/fontCache';
 import { ChevronLeft, ChevronDown } from 'lucide-react';
+import { InlineLicenseConfigurator } from '../components/editorial/InlineLicenseConfigurator';
+import { TryFreeModal } from '../components/editorial/TryFreeModal';
+import { SlotRollText } from '../components/editorial/SlotRollText';
 
 const resolvePreviewUrl = (filename: string) => {
   if (!filename) return null;
@@ -25,6 +28,7 @@ const FontDetail: React.FC = () => {
   const [isAdmin, setIsAdmin] = useState(false);
   const [affiliateCode, setAffiliateCode] = useState('');
   const [affiliateCopied, setAffiliateCopied] = useState(false);
+  const [showTryFree, setShowTryFree] = useState(false);
 
   useEffect(() => {
     if (initialCachedFont) {
@@ -204,35 +208,20 @@ const FontDetail: React.FC = () => {
             {/* FIXED: Efek hover diubah menjadi outline mode (bg-white & text-black saat hover) */}
             <button 
               onClick={() => {
-                const discountPercent = activePromo ? activePromo.discount_percent : 0;
-                openConfigurator({ 
-                  ...font, 
-                  trialFileUrl: font.trial_file_url,
-                  activeDiscount: discountPercent,
-                  directCheckout: false 
-                });
+                document.getElementById('buy')?.scrollIntoView({ behavior: 'smooth' });
               }}
-              className="w-full md:w-64 bg-black text-white px-8 py-5 text-xs font-bold uppercase tracking-widest border border-black hover:bg-[#FF5C00] hover:text-black transition-colors flex items-center justify-center cursor-pointer shadow-xs"
+              className="group w-full md:w-64 bg-[var(--accent)] text-[var(--on-accent)] px-8 py-5 text-xs font-mono-tech font-semibold uppercase tracking-widest border border-[var(--accent)] hover:bg-[var(--accent-hover)] transition-colors flex items-center justify-center cursor-pointer shadow-xs"
             >
-              BUY LICENSE
+              <SlotRollText text="Buy License" />
             </button>
-            <p className="w-full md:w-64 text-[10px] font-mono text-black/70 text-center leading-snug normal-case">
+            <p className="w-full md:w-64 text-[10px] font-mono-tech opacity-75 text-center leading-snug normal-case">
               Instant Download · Commercial License · VIP Canvas Studio Access
             </p>
             <button 
-              onClick={() => {
-                const discountPercent = activePromo ? activePromo.discount_percent : 0;
-                openConfigurator({ 
-                  ...font, 
-                  trialFileUrl: font.trial_file_url,
-                  activeDiscount: discountPercent,
-                  initialOption: 'trial',
-                  directCheckout: false
-                });
-              }}
-              className="w-full md:w-64 bg-white text-black border border-black/40 px-8 py-3.5 text-[11px] font-bold uppercase tracking-widest hover:bg-black hover:text-white transition-colors flex items-center justify-center cursor-pointer"
+              onClick={() => setShowTryFree(true)}
+              className="group w-full md:w-64 bg-[var(--surface)] text-[var(--ink)] border border-[var(--rule)] px-8 py-3.5 text-[11px] font-mono-tech font-medium uppercase tracking-widest hover:border-[var(--ink)] transition-colors flex items-center justify-center cursor-pointer"
             >
-              Free Trial (Personal Only)
+              <SlotRollText text="Try Free (Personal)" hoverColorClass="text-[var(--accent)]" />
             </button>
 
             <button 
@@ -442,7 +431,12 @@ const FontDetail: React.FC = () => {
             </div>
           )}
         </section>
+        {/* 6. INLINE 1-SCREEN COMMERCIAL LICENSES SECTION (PANGRAM UX) */}
+        <InlineLicenseConfigurator font={font} activeDiscount={activePromo?.discount_percent || 0} />
+
       </main>
+
+      <TryFreeModal font={showTryFree ? font : null} onClose={() => setShowTryFree(false)} />
     </div>
   );
 };

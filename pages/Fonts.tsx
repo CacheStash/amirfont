@@ -1,485 +1,392 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowUpRight, ChevronLeft, ChevronRight, Grid2x2, List, Search } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import { ChevronsLeft, ChevronsRight, MoveRight, ChevronLeft, ChevronRight, Eye } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import { Plus } from 'lucide-react';
-import { useCart } from '../context/CartContext';
-import { loadProtectedFontFace, appendMetricProjectionParam, projectDisplayText } from '../utils/secureFontLoader';
-import { setCachedFonts, setCachedPromos, getFontSlug } from '../utils/fontCache';
+import { setCachedFonts, getFontSlug } from '../utils/fontCache';
+import { TryFreeModal } from '../components/editorial/TryFreeModal';
+import { SlotRollText } from '../components/editorial/SlotRollText';
 
-// --- PARTIAL FIX ---
-/** * 1. GUNAKAN PUBLIC DEVELOPMENT URL DARI SCREENSHOT R2 ANDA
- * URL ini adalah jembatan agar browser bisa mengambil file dari Cloudflare
- */
-
-
-// Helper: Mengubah nama file dari database menjadi URL lengkap R2
-const resolvePreviewUrl = (filename: string) => {
+const resolvePreviewUrl = (filename?: string) => {
   if (!filename) return null;
-  
-  // Jika URL sudah lengkap (http/https), biarkan apa adanya
-  if (filename.startsWith('http') || filename.startsWith('https')) return filename;
-  
-  // KUNCI PERBAIKAN IOS:
-  // Kita paksa browser memanggil lewat domain sendiri (/api/images/)
-  // Worker (index.js) nanti yang akan meneruskannya ke R2
-  return `/api/images/${filename}`; 
+  if (filename.startsWith('http')) return filename;
+  return `/api/images/${filename}`;
 };
 
-const DUMMY_LIBRARY = [
-  "One morning, when Gregor Samsa woke from troubled dreams, he found himself transformed in his bed into a horrible vermin.",
-  "The quick brown fox jumps over the lazy dog, showcasing the elegant curves and sharp terminals of this unique typeface.",
-  "Far far away, behind the word mountains, far from the countries Vokalia and Consonantia, there live the blind texts.",
-  "A wonderful serenity has taken possession of my entire soul, like these sweet mornings of spring which I enjoy with my whole heart.",
-  "But I must explain to you how all this mistaken idea of denouncing pleasure and praising pain was born and I will give you a complete account."
-];
-
-
-// --- SUB-COMPONENT: DUAL IMAGE SLIDER ---
-// --- Context Anchor (Above) --- 
-// --- SUB-COMPONENT: DUAL IMAGE SLIDER ---
-const PreviewSlider: React.FC<{ images: string[] }> = ({ images }) => {
-  const resolvedImages = images.map(resolvePreviewUrl).filter(Boolean) as string[];
-  const hasImages = resolvedImages.length > 0;
-  
-  const baseImages = hasImages ? resolvedImages : [
-    'https://placehold.co/400x200?text=Preview+1',
-    'https://placehold.co/400x200?text=Preview+2',
-    'https://placehold.co/400x200?text=Preview+3'
-  ];
-
-  const row1Images = [...baseImages, ...baseImages, ...baseImages];
-  const row2Images = [...baseImages].reverse();
-  const row2Triple = [...row2Images, ...row2Images, ...row2Images];
-
-  return (
-    <div className="grid grid-rows-2 h-[200px] md:h-full w-full md:w-[300px] border-b md:border-b-0 md:border-r border-black overflow-hidden group/slider bg-white">
-      <div className="border-b border-black relative overflow-hidden flex items-center">
-        <div className="flex flex-nowrap w-max animate-marquee-left group-hover/slider:pause">
-          {row1Images.map((img, i) => (
-            <img 
-              key={i} 
-              src={img} 
-              crossOrigin="anonymous"
-              decoding="async"
-              className="w-full h-full object-cover block border-b border-black"
-              alt="Top" 
-            />
-          ))}
-        </div>
-      </div>
-      <div className="relative overflow-hidden flex items-center">
-        <div className="flex flex-nowrap w-max animate-marquee-right group-hover/slider:pause">
-          {row2Triple.map((img, i) => (
-            <img 
-              key={`row2-${i}`} 
-              src={img} 
-              crossOrigin="anonymous"
-              decoding="async"
-              className="w-full h-full object-cover block border-b border-black"
-              alt="Bottom" 
-            />
-          ))}
-        </div>
-      </div>
-      <style>{`
-        @keyframes marquee-left { 0% { transform: translateX(0); } 100% { transform: translateX(-33.333%); } }
-        @keyframes marquee-right { 0% { transform: translateX(-33.333%); } 100% { transform: translateX(0); } }
-        .animate-marquee-left { animation: marquee-left 40s linear infinite; }
-        .animate-marquee-right { animation: marquee-right 40s linear infinite; }
-        .pause { animation-play-state: paused; }
-      `}</style>
-    </div>
-  );
+const getFontBadge = (font: any): string | null => {
+  const explicit = font?.metadata?.badge;
+  if (explicit && String(explicit).trim() && String(explicit).toUpperCase() !== 'NONE') {
+    return String(explicit).trim().toUpperCase();
+  }
+  return null;
 };
-// --- END FIX ---
 
-// --- MAIN COMPONENT ---
+const badgeTone = (badge: string) => {
+  switch (badge) {
+    case 'NEW':
+      return 'bg-[var(--accent)] text-[var(--on-accent)]';
+    case 'HOT':
+      return 'bg-[#FF5C00] text-black';
+    case 'UPDATED':
+    case 'UPDATE':
+      return 'bg-amber-400 text-black';
+    case 'LAYERED':
+    case 'VARIABLE':
+      return 'bg-[var(--ink)] text-[var(--canvas)]';
+    default:
+      return 'bg-[var(--surface-subtle)] text-[var(--ink)] border border-[var(--rule)]';
+  }
+};
+
+/**
+ * Fonts Catalog Page — Clean Foundry Proof Sheet (NO Live Tester; Live Tester lives on /font/:id)
+ * Shows 4 rows (16 cards) per page before auto-pagination.
+ */
 const Fonts: React.FC = () => {
   const [fonts, setFonts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [promos, setPromos] = useState<any[]>([]);
-  const navigate = useNavigate();
-  const [activePromoId, setActivePromoId] = useState<string | null>(null);
-  const [affiliateCode, setAffiliateCode] = useState<string | null>(null);
-  const [copiedFontId, setCopiedFontId] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<'card' | 'list'>('card');
+  const [search, setSearch] = useState('');
+  const [activeTag, setActiveTag] = useState<string>('ALL');
+  const [sortBy, setSortBy] = useState<'newest' | 'price_asc' | 'price_desc' | 'name'>('newest');
+  const [page, setPage] = useState(1);
+  const [tryFreeFont, setTryFreeFont] = useState<any | null>(null);
 
-  const { openConfigurator } = useCart();
-
-  // FIXED: Logika filter promo sebelum pagination
-  const filteredFonts = fonts.filter(font => {
-    if (!activePromoId) return true;
-    const promo = promos.find(p => p.id === activePromoId);
-    if (!promo) return true;
-    if (promo.type === 'global') return true;
-    const fontIds = typeof promo.font_ids === 'string' ? JSON.parse(promo.font_ids) : (promo.font_ids || []);
-    return fontIds.includes(font.id);
-  });
-  const [currentPage, setCurrentPage] = useState(1);
-  const fontsPerPage = 10;
+  const PER_PAGE = 16; // 4 rows x 4 columns
 
   useEffect(() => {
-    fetchData();
+    const loadFonts = async () => {
+      try {
+        const { data } = await supabase.from('fonts').select('*').order('created_at', { ascending: false });
+        if (data) {
+          setFonts(data);
+          setCachedFonts(data);
+        }
+      } catch (err) {
+        console.error('Failed to load fonts:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadFonts();
   }, []);
 
-  const [loadedPreviewFonts, setLoadedPreviewFonts] = useState<Record<string, boolean>>({});
-
-  useEffect(() => {
-    if (fonts.length > 0) {
-      // 1. Immediate Phase: Load primary font for each typeface (subset=basic for non-editable dummy text)
-      fonts.forEach((f) => {
-        const files = Array.isArray(f.font_files) ? f.font_files : [f.file_url];
-        const pIdx = f.metadata?.primary_font_index || 0;
-        const primaryFile = files[pIdx] || files[0];
-        if (!primaryFile) return;
-        const version = new Date(f.updated_at || f.created_at || Date.now()).getTime();
-        const familyKey = `${f.name}-preview-${pIdx}`;
-        loadProtectedFontFace(familyKey, appendMetricProjectionParam(`/api/fonts-preview/${primaryFile}?subset=basic&v=s4_${version}`, primaryFile))
-          .then(() => setLoadedPreviewFonts(prev => (prev[familyKey] ? prev : { ...prev, [familyKey]: true })))
-          .catch(() => setLoadedPreviewFonts(prev => (prev[familyKey] ? prev : { ...prev, [familyKey]: true })));
-      });
-
-      // 2. Idle Phase: Defer secondary weights to prevent network bottlenecks
-      const timer = setTimeout(() => {
-        fonts.forEach((f) => {
-          const files = Array.isArray(f.font_files) ? f.font_files : [f.file_url];
-          const pIdx = f.metadata?.primary_font_index || 0;
-          const version = new Date(f.updated_at || f.created_at || Date.now()).getTime();
-          files.forEach((file: string, idx: number) => {
-            if (!file || idx === pIdx) return;
-            loadProtectedFontFace(`${f.name}-preview-${idx}`, appendMetricProjectionParam(`/api/fonts-preview/${file}?subset=basic&v=s4_${version}`, file));
-          });
+  const allTags = useMemo(() => {
+    const set = new Set<string>();
+    fonts.forEach((f) => {
+      if (Array.isArray(f.tags)) {
+        f.tags.forEach((t: string) => {
+          if (t && t.trim()) set.add(t.trim());
         });
-      }, 600);
-
-      return () => clearTimeout(timer);
-    }
+      }
+    });
+    return ['ALL', ...Array.from(set).slice(0, 12)];
   }, [fonts]);
 
-  const fetchData = async () => {
-    setLoading(true);
-    const [fontsRes, promosRes, { data: { session } }] = await Promise.all([
-      supabase.from('fonts').select('*').order('display_order', { ascending: true }),
-      supabase.from('promotions').select('*').eq('is_active', true),
-      supabase.auth.getSession()
-    ]);
-    
-    if (fontsRes.data) {
-      setFonts(fontsRes.data);
-      setCachedFonts(fontsRes.data);
-    }
-    if (promosRes.data) {
-      setPromos(promosRes.data);
-      setCachedPromos(promosRes.data);
-    }
-    if (session?.user) {
-      const { data: affData } = await supabase
-        .from('affiliates')
-        .select('affiliate_code')
-        .eq('user_id', session.user.id)
-        .maybeSingle();
-      if (affData?.affiliate_code) setAffiliateCode(affData.affiliate_code);
-    }
-    setLoading(false);
-  };
-
-  const getActivePromo = (fontId: string) => {
-    const now = new Date();
-    return promos.find(p => {
-      const start = new Date(p.start_date);
-      const end = new Date(p.end_date);
-      const isTargeted = p.type === 'global' || p.font_ids?.includes(fontId);
-      return now >= start && now <= end && isTargeted;
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const list = fonts.filter((f) => {
+      const matchQuery =
+        !q ||
+        String(f.name || '').toLowerCase().includes(q) ||
+        String(f.description || '').toLowerCase().includes(q) ||
+        (Array.isArray(f.tags) && f.tags.some((t: string) => t.toLowerCase().includes(q)));
+      const matchTag =
+        activeTag === 'ALL' ||
+        (Array.isArray(f.tags) && f.tags.some((t: string) => t.trim().toLowerCase() === activeTag.toLowerCase()));
+      return matchQuery && matchTag;
     });
-  };
 
-  const calculateDaysLeft = (endDate: string) => {
-    const diff = new Date(endDate).getTime() - new Date().getTime();
-    const days = Math.ceil(diff / (1000 * 3600 * 24));
-    if (days <= 0) return "Ends today";
-    return `${days} day${days > 1 ? 's' : ''} left`;
-  };
+    if (sortBy === 'price_asc') return [...list].sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
+    if (sortBy === 'price_desc') return [...list].sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
+    if (sortBy === 'name') return [...list].sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
+    return list;
+  }, [fonts, search, activeTag, sortBy]);
 
-// Logic Pagination menggunakan data yang sudah difilter promo
-  const totalPages = Math.ceil(filteredFonts.length / fontsPerPage);
-  const currentFonts = filteredFonts.slice((currentPage - 1) * fontsPerPage, currentPage * fontsPerPage);
+  useEffect(() => {
+    setPage(1);
+  }, [search, activeTag, sortBy]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+  const paginated = useMemo(() => {
+    const start = (page - 1) * PER_PAGE;
+    return filtered.slice(start, start + PER_PAGE);
+  }, [filtered, page]);
 
   return (
-    <div className="relative z-10 text-black font-sans selection:bg-black selection:text-white min-h-screen bg-transparent overflow-x-hidden">
-      {/* Background Orbs agar selaras dengan Home */}
-
-      {/* 1. HEADER ORB (Atas Kanan) */}
-      <div className="absolute top-[-100px] right-[-100px] w-[800px] h-[600px] pointer-events-none z-0 hidden md:block opacity-50">
-          <div className="w-full h-full mix-blend-multiply blur-[80px]" 
-               style={{ background: 'radial-gradient(closest-side, rgba(255, 80, 80, 0.4) 0%, rgba(253, 186, 116, 0.2) 50%, rgba(253, 186, 116, 0) 100%)' }} />
-      </div>
-
-      {/* 2. MIDDLE ORB (Tengah Kiri) */}
-      <div className="absolute top-[40%] left-[-200px] w-[800px] h-[800px] pointer-events-none z-0 hidden md:block opacity-30">
-          <div className="w-full h-full mix-blend-multiply blur-[100px]" 
-               style={{ background: 'radial-gradient(closest-side, rgba(255, 80, 80, 0.3) 0%, rgba(253, 186, 116, 0.1) 50%, rgba(253, 186, 116, 0) 100%)' }} />
-      </div>
-
-      {/* 3. BOTTOM ORB (Bawah Kanan) */}
-      <div className="absolute bottom-[10%] right-[-200px] w-[800px] h-[800px] pointer-events-none z-0 hidden md:block opacity-40">
-          <div className="w-full h-full mix-blend-multiply blur-[100px]" 
-               style={{ background: 'radial-gradient(closest-side, rgba(255, 80, 80, 0.4) 0%, rgba(253, 186, 116, 0.2) 50%, rgba(253, 186, 116, 0) 100%)' }} />
-      </div>
-      
-      <div className="max-w-full mx-auto">
-        {/* Header Section */}
-        <header className="px-6 py-12 md:px-8 border-b border-black">
-         <h2 className="text-5xl md:text-8xl font-normal uppercase tracking-tighter leading-[0.85] mb-6">
-            All Fonts
-          </h2>
-          <p className="text-xs md:text-sm font-normal text-gray-600 uppercase tracking-widest">
-            Retail & Custom Typefaces
+    <div className="bg-[var(--canvas)] text-[var(--ink)] min-h-screen">
+      {/* HEADER */}
+      <section className="border-b border-[var(--rule)]">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-14 sm:py-20">
+          <span className="font-mono-tech text-xs uppercase tracking-wider text-[var(--accent)] block mb-3">
+            Foundry Catalog · {filtered.length} Typefaces
+          </span>
+          <h1 className="text-4xl sm:text-6xl font-medium tracking-[-0.035em] leading-[1.02]">
+            All Commercial{' '}
+            <span className="font-serif-display italic font-normal text-[var(--accent)]">Fonts</span>
+          </h1>
+          <p className="mt-4 text-sm sm:text-base text-[var(--ink-secondary)] max-w-2xl leading-relaxed">
+            Explore our complete collection of display, editorial, layered, and variable families. Open any typeface to launch the full interactive TypeTester and single-screen license configurator.
           </p>
-        </header>
 
-        {/* FIXED: Menambahkan Toggle Promo di bawah header */}
-        {promos.filter(p => {
-          const now = new Date();
-          return now >= new Date(p.start_date) && now <= new Date(p.end_date);
-        }).length > 0 && (
-          <div className="w-full border-b border-black bg-orange-500/5 backdrop-blur-md px-6 py-4 md:px-8 flex flex-wrap items-center gap-4 sticky top-0 z-[60]">
-            <span className="text-[10px] md:text-xs font-black uppercase tracking-widest text-black">Active Offers:</span>
-            <div className="flex flex-wrap gap-2">
-              {promos
-                .filter(p => {
-                  const now = new Date();
-                  return now >= new Date(p.start_date) && now <= new Date(p.end_date);
-                })
-                .map(promo => (
-                  <button
-                    key={promo.id}
-                    onClick={() => { setActivePromoId(activePromoId === promo.id ? null : promo.id); setCurrentPage(1); }}
-                    className={`px-3 md:px-4 py-1 border border-black text-[10px] md:text-xs font-bold uppercase transition-colors flex items-center gap-2 ${
-                      activePromoId === promo.id ? 'bg-orange-600 text-white border-orange-600' : 'bg-transparent text-black hover:bg-black/5'
-                    }`}
-                  >
-                    <span>{promo.name}</span>
-                    <span className={`${activePromoId === promo.id ? 'text-white' : 'text-red-600 font-black'}`}>
-                      -{promo.discount_percent}%
-                    </span>
-                  </button>
-                ))}
+          {/* FILTER & TOOLBAR */}
+          <div className="mt-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4 pt-6 border-t border-[var(--rule)]">
+            <div className="relative flex-1 max-w-md">
+              <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--ink-muted)]" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search typefaces or styles..."
+                className="w-full h-10 pl-10 pr-4 bg-[var(--surface)] border border-[var(--rule)] focus:border-[var(--accent)] text-xs font-mono-tech text-[var(--ink)] placeholder:text-[var(--ink-muted)] outline-none"
+              />
             </div>
-            {activePromoId && (
-              <button 
-                onClick={() => { setActivePromoId(null); setCurrentPage(1); }}
-                className="ml-auto text-[10px] md:text-xs font-black hover:text-orange-600 transition-colors"
+
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as any)}
+                className="h-10 px-3 bg-[var(--surface)] border border-[var(--rule)] text-xs font-mono-tech uppercase text-[var(--ink)] outline-none cursor-pointer"
               >
-                SHOW ALL FONTS
-              </button>
-            )}
+                <option value="newest">Sort: Newest</option>
+                <option value="name">Sort: A–Z</option>
+                <option value="price_asc">Price: Low to High</option>
+                <option value="price_desc">Price: High to Low</option>
+              </select>
+
+              <div className="inline-flex border border-[var(--rule)] bg-[var(--surface)] p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setViewMode('card')}
+                  className={`h-9 px-3 font-mono-tech text-xs uppercase inline-flex items-center gap-1.5 cursor-pointer ${
+                    viewMode === 'card' ? 'bg-[var(--ink)] text-[var(--canvas)]' : 'text-[var(--ink-secondary)]'
+                  }`}
+                >
+                  <Grid2x2 size={13} /> Card
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('list')}
+                  className={`h-9 px-3 font-mono-tech text-xs uppercase inline-flex items-center gap-1.5 cursor-pointer ${
+                    viewMode === 'list' ? 'bg-[var(--ink)] text-[var(--canvas)]' : 'text-[var(--ink-secondary)]'
+                  }`}
+                >
+                  <List size={13} /> List
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* TAG PILLS */}
+          {allTags.length > 1 && (
+            <div className="mt-4 flex flex-wrap gap-1.5">
+              {allTags.map((tag) => (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => setActiveTag(tag)}
+                  className={`px-3 py-1 font-mono-tech text-[10px] uppercase tracking-wider border transition-colors cursor-pointer ${
+                    activeTag === tag
+                      ? 'bg-[var(--accent)] text-[var(--on-accent)] border-[var(--accent)]'
+                      : 'bg-[var(--surface)] text-[var(--ink-secondary)] border-[var(--rule)] hover:border-[var(--ink)] hover:text-[var(--ink)]'
+                  }`}
+                >
+                  {tag}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* CATALOG GRID / LIST */}
+      <section className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-12 sm:py-16">
+        {loading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} className="aspect-[4/3] bg-[var(--surface)] border border-[var(--rule)] animate-pulse" />
+            ))}
+          </div>
+        ) : paginated.length === 0 ? (
+          <div className="p-16 border border-[var(--rule)] bg-[var(--surface)] text-center space-y-3">
+            <p className="font-mono-tech text-xs uppercase text-[var(--ink-muted)]">No matching typefaces found.</p>
+            <button
+              type="button"
+              onClick={() => {
+                setSearch('');
+                setActiveTag('ALL');
+              }}
+              className="px-4 py-2 bg-[var(--ink)] text-[var(--canvas)] font-mono-tech text-xs uppercase cursor-pointer"
+            >
+              Reset Filters
+            </button>
+          </div>
+        ) : viewMode === 'card' ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {paginated.map((font) => {
+              const imgUrl = resolvePreviewUrl(font.preview_images?.[0]);
+              const slug = getFontSlug(font);
+              const badge = getFontBadge(font);
+              const styleCount = Array.isArray(font.font_files) ? font.font_files.length : 1;
+
+              return (
+                <div
+                  key={font.id}
+                  className="group border border-[var(--rule)] bg-[var(--surface)] hover:border-[var(--ink)] transition-colors flex flex-col justify-between overflow-hidden"
+                >
+                  <Link
+                    to={`/font/${slug}`}
+                    className="block relative aspect-[4/3] bg-[var(--surface-subtle)] overflow-hidden border-b border-[var(--rule)]"
+                  >
+                    {imgUrl ? (
+                      <img
+                        src={imgUrl}
+                        alt={font.name}
+                        loading="lazy"
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center font-medium text-2xl text-[var(--ink-muted)]">
+                        {font.name}
+                      </div>
+                    )}
+                    {badge && (
+                      <span className={`absolute top-3 left-3 px-2 py-0.5 font-mono-tech text-[9px] font-semibold uppercase tracking-widest ${badgeTone(badge)}`}>
+                        {badge}
+                      </span>
+                    )}
+                  </Link>
+
+                  <div className="p-5 flex flex-col justify-between flex-1 gap-4">
+                    <div>
+                      <div className="flex items-start justify-between gap-2">
+                        <Link
+                          to={`/font/${slug}`}
+                          className="text-lg font-medium text-[var(--ink)] hover:text-[var(--accent)] transition-colors leading-snug"
+                        >
+                          {font.name}
+                        </Link>
+                        <span className="font-mono-tech text-xs text-[var(--ink-secondary)] shrink-0">
+                          From ${font.price || 22}
+                        </span>
+                      </div>
+                      <span className="font-mono-tech text-[10px] text-[var(--ink-muted)] uppercase block mt-1">
+                        {styleCount} {styleCount === 1 ? 'Style' : 'Styles'}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <Link
+                        to={`/font/${slug}`}
+                        className="group/btn flex-1 h-9 bg-[var(--ink)] text-[var(--canvas)] hover:bg-[var(--accent)] hover:text-[var(--on-accent)] font-mono-tech text-[10px] font-semibold uppercase tracking-wider inline-flex items-center justify-center gap-1 transition-colors"
+                      >
+                        <SlotRollText text="Explore" />
+                        <ArrowUpRight size={12} />
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => setTryFreeFont(font)}
+                        className="h-9 px-3 border border-[var(--rule)] hover:border-[var(--ink)] font-mono-tech text-[10px] uppercase text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors cursor-pointer"
+                      >
+                        Try Free
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="border border-[var(--rule)] bg-[var(--surface)] divide-y divide-[var(--rule)]">
+            {paginated.map((font) => {
+              const slug = getFontSlug(font);
+              const badge = getFontBadge(font);
+              const styleCount = Array.isArray(font.font_files) ? font.font_files.length : 1;
+
+              return (
+                <div
+                  key={font.id}
+                  className="group px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[var(--surface-subtle)] transition-colors"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <Link
+                      to={`/font/${slug}`}
+                      className="text-xl sm:text-2xl font-medium tracking-tight text-[var(--ink)] hover:text-[var(--accent)] transition-colors truncate"
+                    >
+                      {font.name}
+                    </Link>
+                    {badge && (
+                      <span className={`px-2 py-0.5 font-mono-tech text-[9px] font-semibold uppercase tracking-widest shrink-0 ${badgeTone(badge)}`}>
+                        {badge}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-4 shrink-0">
+                    <span className="font-mono-tech text-xs text-[var(--ink-muted)]">
+                      {styleCount} {styleCount === 1 ? 'Style' : 'Styles'}
+                    </span>
+                    <span className="font-mono-tech text-xs text-[var(--ink)] font-medium">
+                      From ${font.price || 22}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setTryFreeFont(font)}
+                      className="h-9 px-3 border border-[var(--rule)] hover:border-[var(--ink)] font-mono-tech text-[10px] uppercase tracking-wider text-[var(--ink-secondary)] hover:text-[var(--ink)] cursor-pointer"
+                    >
+                      Try Free
+                    </button>
+                    <Link
+                      to={`/font/${slug}`}
+                      className="group/btn h-9 px-4 bg-[var(--ink)] text-[var(--canvas)] hover:bg-[var(--accent)] hover:text-[var(--on-accent)] font-mono-tech text-[10px] font-semibold uppercase tracking-wider inline-flex items-center gap-1 transition-colors"
+                    >
+                      <SlotRollText text="Explore" />
+                      <ArrowUpRight size={12} />
+                    </Link>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         )}
 
-        {/* Fonts List Container */}
-        <main className="w-full">
-          {loading ? (
-            <div className="p-20 text-center font-bold uppercase text-gray-400 animate-pulse tracking-widest">
-              Loading Library...
+        {/* AUTO-PAGINATION (ONLY WHEN > 16 FONTS / 4 ROWS) */}
+        {filtered.length > PER_PAGE && (
+          <div className="mt-10 flex flex-wrap items-center justify-between gap-4 pt-6 border-t border-[var(--rule)]">
+            <span className="font-mono-tech text-xs text-[var(--ink-muted)]">
+              Showing {(page - 1) * PER_PAGE + 1}–{Math.min(page * PER_PAGE, filtered.length)} of {filtered.length} typefaces
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={page === 1}
+                onClick={() => {
+                  setPage((p) => Math.max(1, p - 1));
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="h-9 px-3 border border-[var(--rule)] bg-[var(--surface)] hover:border-[var(--ink)] disabled:opacity-30 inline-flex items-center gap-1 font-mono-tech text-xs cursor-pointer"
+              >
+                <ChevronLeft size={14} /> Prev
+              </button>
+              <span className="font-mono-tech text-xs px-2 text-[var(--ink-secondary)]">
+                {page} / {totalPages}
+              </span>
+              <button
+                type="button"
+                disabled={page === totalPages}
+                onClick={() => {
+                  setPage((p) => Math.min(totalPages, p + 1));
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="h-9 px-3 border border-[var(--rule)] bg-[var(--surface)] hover:border-[var(--ink)] disabled:opacity-30 inline-flex items-center gap-1 font-mono-tech text-xs cursor-pointer"
+              >
+                Next <ChevronRight size={14} />
+              </button>
             </div>
-          ) : currentFonts.length > 0 ? (
-            currentFonts.map((font, idx) => {
-              const styleCount = Array.isArray(font.font_files) ? font.font_files.length : 1;
-              // --- PARTIAL FIX ---
-              const fontPreviews = Array.isArray(font.preview_images) ? font.preview_images : [];
-// --- END FIX ---
+          </div>
+        )}
+      </section>
 
-
-              const isEven = idx % 2 === 0;
-              const promo = getActivePromo(font.id);
-              const basePrice = font.price || 25;
-              const randomText = DUMMY_LIBRARY[idx % DUMMY_LIBRARY.length];
-              const primaryIdx = font.metadata?.primary_font_index || 0;
-              const fontFiles = Array.isArray(font.font_files) ? font.font_files : [font.file_url];
-              const primaryFile = fontFiles[primaryIdx] || fontFiles[0];
-              const fontFamilyStyle = `"${font.name}-preview-${primaryIdx}"`;
-
-              return (
-                <section key={font.id || idx} className="relative grid grid-cols-1 lg:grid-cols-[380px_1fr_120px] border-b border-black group transition-colors hover:bg-white/50 overflow-hidden">
-
-
-                  {/* DYNAMIC ROW ORB EFFECT */}
-                  <div className="absolute z-0 pointer-events-none overflow-visible hidden md:block" 
-                       style={{ 
-                         width: '1000px', 
-                         height: '600px',
-                         top: '50%',
-                         left: isEven ? '22%' : '78%', 
-                         transform: 'translate(-50%, -50%)',
-                         opacity: 0.6
-                       }}>
-                       <div className="w-full h-full mix-blend-multiply blur-[60px]" 
-                            style={{ background: 'radial-gradient(closest-side, rgba(255, 80, 80, 0.6) 0%, rgba(253, 186, 116, 0.3) 50%, rgba(253, 186, 116, 0) 100%)' }} />
-                  </div>
-                  
-                  {/* a. INFO COLUMN */}
-                  <div className="p-6 md:p-8 border-b md:border-b-0 md:border-r border-black flex flex-col justify-between">
-                    <div>
-                      <h3 className="text-2xl md:text-3xl font-normal uppercase tracking-tight leading-none mb-1">{font.name}</h3>
-                      <span className="block text-[10px] md:text-xs font-bold text-gray-400 uppercase tracking-wider">
-                        {styleCount} STYLES
-                      </span>
-                    </div>
-                    
-                   <div className="mt-8">
-                      <div className="flex flex-col">
-                        <div className="flex items-center gap-2 mb-4">
-                           <span className="flex items-center justify-center border border-black rounded-full px-3 h-6 md:h-7 font-regular italic text-[11px] md:text-[14px] lowercase text-black bg-transparent">
-                               starting at
-                             </span>
-                             {promo && (
-                               <span className="flex items-center justify-center border border-orange-600 rounded-full px-3 h-6 md:h-7 font-bold text-[11px] md:text-[14px] uppercase text-red-600 bg-transparent">
-                                 {promo.discount_percent}% OFF
-                               </span>
-                             )}
-                        </div>
-                        <div className="flex flex-col">
-                           {promo ? (
-                             <div className="flex items-start gap-3 md:gap-5">
-                               <span className="text-8xl md:text-9xl font-light tracking-tighter text-black leading-[0.8]">
-                                 ${(basePrice * (1 - (promo.discount_percent / 100))).toFixed(0)}
-                               </span>
-                               <div className="flex flex-col items-center gap-1 md:gap-2 mt-2 md:mt-4 w-fit">
-                                 <div className="relative w-full text-center">
-                                   <span className="text-4xl md:text-5xl font-bold text-red-600 font-mono leading-none">
-                                     ${basePrice}
-                                   </span>
-                                   <div className="absolute top-[50%] left-[-5%] w-[110%] h-[2px] bg-orange-600"></div>
-                                 </div>
-                                 <span className="inline-block border border-orange-600 rounded-full px-2 md:px-3 py-1 font-bold text-[9px] md:text-[10px] uppercase text-red-600 bg-transparent whitespace-nowrap text-center w-full min-w-max">
-                                   {calculateDaysLeft(promo.end_date)}
-                                 </span>
-                               </div>
-                             </div>
-                           ) : (
-                             <div className="text-8xl md:text-9xl font-light tracking-tighter text-black leading-[0.8]">
-                               ${basePrice}
-                             </div>
-                           )}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* b. TYPE VIEW COLUMN */}
-                  <div className="p-6 md:p-8 border-b md:border-b-0 md:border-r border-black flex items-center bg-transparent">
-                    <span 
-                      // FIXED: Menambahkan 'normal-case' agar tidak otomatis uppercase
-                      className={`text-4xl md:text-6xl break-words w-full block transition-opacity duration-200 normal-case ${loadedPreviewFonts[`${font.name}-preview-${primaryIdx}`] ? 'opacity-90 group-hover:opacity-100' : 'opacity-0'}`}
-                      style={{ fontFamily: fontFamilyStyle }}
-                    >
-                      {projectDisplayText(randomText, primaryFile)}
-                    </span>
-                  </div>
-
-                  {/* d. ACTION COLUMN */}
-                  {/* FIXED: Mengubah hover dan ikon menjadi Eye agar selaras dengan Home */}
-                  <div className="grid grid-cols-2 lg:grid-cols-1 lg:grid-rows-2 border-black">
-                    <button 
-                      onClick={() => {
-                        const promo = getActivePromo(font.id);
-                        const discountPercent = promo ? promo.discount_percent : 0;
-                        openConfigurator({ 
-                          ...font, 
-                          trialFileUrl: font.trial_file_url,
-                          activeDiscount: discountPercent 
-                        });
-                      }}
-                      className="flex items-center justify-center p-4 border-r lg:border-r-0 lg:border-b border-black hover:bg-black hover:text-white transition-colors duration-300 group/cart"
-                    >
-                      <Plus 
-                        size={32} 
-                        strokeWidth={1} 
-                        className="text-black group-hover/cart:text-white transition-transform duration-300 group-hover/cart:rotate-90" 
-                      />
-                    </button>
-                    <button 
-                      onClick={() => navigate(`/font/${getFontSlug(font)}`)}
-                      className="flex items-center justify-center p-4 hover:bg-black hover:text-white transition-colors duration-300 group/view"
-                    >
-                      <Eye 
-                        size={32} 
-                        strokeWidth={1} 
-                        className="text-black group-hover/view:text-white transition-transform duration-500 group-hover/view:scale-125" 
-                      />
-                    </button>
-                  </div>
-
-                  {/* AFFILIATE BAR (Active Affiliate Session) */}
-                  {Boolean(affiliateCode) && (
-                    <div className="col-span-full border-t border-black bg-white/90 backdrop-blur-md p-3 px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono relative z-20">
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold uppercase tracking-wider text-black/50 text-[10px]">AFFILIATE_SHARE:</span>
-                        <code className="font-bold text-[#FF5C00]">{`${window.location.origin}/c/${affiliateCode}/${font.id}`}</code>
-                      </div>
-                      <button 
-                        onClick={() => {
-                          navigator.clipboard.writeText(`${window.location.origin}/c/${affiliateCode}/${font.id}`);
-                          setCopiedFontId(font.id);
-                          setTimeout(() => setCopiedFontId(null), 2000);
-                        }}
-                        className="bg-black text-white px-3 py-1 text-[10px] font-bold uppercase tracking-widest shrink-0 hover:bg-[#FF5C00] hover:text-black transition-colors cursor-pointer"
-                      >
-                        {copiedFontId === font.id ? 'COPIED' : 'COPY LINK'}
-                      </button>
-                    </div>
-                  )}
-
-                  {/* 4. MOBILE SPACER */}
-                  <div className="md:hidden h-12 border-t border-black w-full bg-orange-500/10 col-span-full" />
-                </section>
-              );
-            })
-          ) : (
-            <div className="p-20 text-center font-bold uppercase text-gray-400 tracking-widest">
-              No fonts available in the library.
-            </div>
-          )}
-        </main>
-
-        {/* PAGINATION CONTROLS */}
-        {/* PAGINATION ROW */}
-        {totalPages > 1 && (
-          <div className="grid grid-cols-[1fr_1fr_2fr_1fr_1fr] w-full border-b border-black bg-transparent relative z-50">
-            <button 
-              onClick={() => { setCurrentPage(1); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-              disabled={currentPage === 1}
-              className="flex items-center justify-center py-8 border-r border-black hover:bg-black hover:text-white transition-colors disabled:opacity-20 group/page"
-            >
-              <ChevronsLeft size={32} strokeWidth={1} className="transition-transform group-hover/page:-translate-x-1" />
-            </button>
-            <button 
-              onClick={() => { setCurrentPage(prev => Math.max(1, prev - 1)); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-              disabled={currentPage === 1}
-              className="flex items-center justify-center py-8 border-r border-black hover:bg-black hover:text-white transition-colors disabled:opacity-20 group/page"
-            >
-              <ChevronLeft size={32} strokeWidth={1} className="transition-transform group-hover/page:-translate-x-1" />
-            </button>
-            <div className="flex items-center justify-center py-8 border-r border-black text-[11px] font-normal uppercase tracking-widest text-black">
-              Page {currentPage} / {totalPages}
-            </div>
-            <button 
-              onClick={() => { setCurrentPage(prev => Math.min(totalPages, prev + 1)); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-              disabled={currentPage === totalPages}
-              className="flex items-center justify-center py-8 border-r border-black hover:bg-black hover:text-white transition-colors disabled:opacity-20 group/page"
-            >
-              <ChevronRight size={32} strokeWidth={1} className="transition-transform group-hover/page:translate-x-1" />
-            </button>
-            <button 
-              onClick={() => { setCurrentPage(totalPages); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-              disabled={currentPage === totalPages}
-              className="flex items-center justify-center py-8 hover:bg-black hover:text-white transition-colors disabled:opacity-20 group/page"
-            >
-              <ChevronsRight size={32} strokeWidth={1} className="transition-transform group-hover/page:translate-x-1" />
-            </button>
-          </div>
-        )}
-      </div>
+      <TryFreeModal font={tryFreeFont} onClose={() => setTryFreeFont(null)} />
     </div>
   );
 };

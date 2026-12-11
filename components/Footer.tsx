@@ -1,194 +1,199 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowUpRight, Check, Copy, ArrowRight } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import { openFontopsyWithAuth } from '../lib/fontopsySession';
+import { useInViewOnce } from '../hooks/useScrollProgress';
+import { SlotRollText } from './editorial/SlotRollText';
 
-const Footer = () => {
+const Footer: React.FC = () => {
   const [email, setEmail] = useState('');
-  const [honeypot, setHoneypot] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [isAffiliateVisible, setIsAffiliateVisible] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const footerRef = useRef<HTMLElement | null>(null);
+  const footerInView = useInViewOnce(footerRef, 0.15);
 
-  useEffect(() => {
-    supabase.auth.getSession().then(async ({ data: { session } }) => {
-      if (session?.user) {
-        const isTrainer = session.user.email?.toLowerCase() === 'gotrainer19@gmail.com';
-        const { data } = await supabase.from('fontadmin').select('id').eq('id', session.user.id).maybeSingle();
-        const admin = !!data;
-        setIsAdmin(admin);
-        setIsAffiliateVisible(admin || isTrainer);
-      }
-    });
-  }, []);
-
-  const menuItems = ['Fonts', 'License', 'Affiliate', 'Contact', 'Policy', 'FAQ'];
+  const CONTACT_EMAIL = 'hello@subqi.com';
 
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (honeypot) {
-      // Silently discard automated spam bot submission
-      setStatus('success');
-      setEmail('');
-      setTimeout(() => setStatus('idle'), 4000);
-      return;
-    }
+    const cleaned = email.trim().toLowerCase();
+    if (!cleaned || !cleaned.includes('@')) return;
     setStatus('loading');
-
     try {
-      const { validateLegitEmail } = await import('../lib/emailValidator');
-      const validation = await validateLegitEmail(email);
-      if (!validation.isValid) {
-        throw new Error(validation.message || "INVALID_EMAIL");
-      }
-
       const { error } = await supabase
         .from('fontsubscribers')
-        .insert([{ 
-          email: email.toLowerCase().trim(), 
-          source: 'footer_subscription',
-          status: 'active' 
-        }]);
-
-      if (error) {
-        if (error.code === '23505') throw new Error("EMAIL_ALREADY_SUBSCRIBED");
-        throw error;
-      }
-
+        .upsert({ email: cleaned, source: 'footer_subscription', status: 'active' }, { onConflict: 'email' });
+      if (error) throw error;
       setStatus('success');
       setEmail('');
-      setTimeout(() => setStatus('idle'), 5000);
-    } catch (err: any) {
-      console.error(err);
+    } catch {
       setStatus('error');
-      alert(err.message === "EMAIL_ALREADY_SUBSCRIBED" 
-        ? "YOU ARE ALREADY IN OUR SYSTEM!" 
-        : err.message || "SUBSCRIPTION_FAILED. PLEASE TRY AGAIN.");
-      setTimeout(() => setStatus('idle'), 3000);
     }
   };
 
+  const handleCopyEmail = () => {
+    try {
+      navigator.clipboard.writeText(CONTACT_EMAIL);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
+    } catch (_) {}
+  };
+
+  const indexLinks = [
+    { label: 'Fonts', to: '/fonts' },
+    { label: 'Canvas', to: '/canvas' },
+    { label: 'License', to: '/license' },
+    { label: 'Affiliate', to: '/affiliate' },
+    { label: 'FAQ', to: '/faq' },
+    { label: 'Policy', to: '/policy' },
+    { label: 'Contact', to: '/contact' },
+  ];
+
   return (
-    <footer className="w-full bg-[#FF5C00] border-t border-black font-mono uppercase text-black mt-[-1px]">
-      {/* BARIS SATU: NEWSLETTER (COMPACT & FULLWIDTH) */}
-      <div className="w-full py-10 px-3 md:px-8 border-b border-black">
-        <div className="w-full">
-          <form 
-            onSubmit={handleSubscribe} 
-            className="w-full flex border border-black bg-white overflow-hidden relative"
+    <footer
+      ref={footerRef}
+      id="contact"
+      className="bg-[#0d0d0c] text-[#f2f0ea] border-t border-[#282724] relative z-10 overflow-hidden"
+    >
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 pt-20 sm:pt-28 pb-12">
+        {/* MONUMENTAL "LET'S TALK" SLOT-ROLL CTA */}
+        <div className="flex flex-col items-center text-center pb-16 sm:pb-24 border-b border-[#282724]">
+          <p className="inline-flex items-center gap-2.5 font-mono-tech text-xs sm:text-sm text-[#8a877e] mb-6">
+            <span className="inline-block w-2 h-2 rounded-full bg-[#4d88ff]" />
+            <span>Custom typefaces, brand marks, or enterprise licensing?</span>
+          </p>
+
+          <Link
+            to="/contact"
+            aria-label="Let's Talk — Contact Subqi Studio"
+            className={`group relative inline-block overflow-hidden h-[1.02em] text-[clamp(3.4rem,13vw,12.5rem)] font-semibold leading-[1.02] tracking-[-0.04em] uppercase select-none transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              footerInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
+            }`}
           >
-            {/* Honeypot field for bot spam prevention */}
-            <input 
-              type="text" 
-              name="b_nickname" 
-              value={honeypot} 
-              onChange={(e) => setHoneypot(e.target.value)} 
-              tabIndex={-1} 
-              autoComplete="off" 
-              aria-hidden="true"
-              style={{ position: 'absolute', opacity: 0, pointerEvents: 'none', height: 0, width: 0, zIndex: -1 }} 
-            />
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="ENTER YOUR VALID EMAIL TO GET NOTIFIED ON NEW RELEASES & EXCLUSIVE DEALS"
-              className="w-full p-5 bg-transparent outline-none font-normal text-[10px] md:text-sm placeholder:text-black/40"
-              required
-              disabled={status === 'loading'}
-            />
-            <button 
-              type="submit" 
-              disabled={status === 'loading'}
-              className="bg-black text-white px-8 md:px-12 font-black text-xs md:text-sm hover:bg-[#FF5C00] hover:text-black transition-colors border-l border-black uppercase disabled:opacity-50 whitespace-nowrap"
+            <span className="block transition-transform duration-500 ease-[cubic-bezier(0.83,0,0.17,1)] group-hover:-translate-y-1/2">
+              <span className="block h-[1.02em]">
+                <span className="text-[#f2f0ea]">LET&apos;S </span>
+                <span className="text-[#4d88ff]">TALK</span>
+              </span>
+              <span className="block h-[1.02em] text-[#4d88ff]" aria-hidden="true">
+                LET&apos;S TALK
+              </span>
+            </span>
+          </Link>
+
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              to="/contact"
+              className="group h-11 px-6 bg-[#4d88ff] text-[#0a0a0a] font-mono-tech text-xs font-semibold uppercase tracking-wider inline-flex items-center gap-2 hover:bg-[#6c9eff] transition-colors"
             >
-              {status === 'loading' ? 'WAITING...' : 'Subscribe'}
+              <SlotRollText text="Start Inquiry" />
+              <ArrowUpRight size={14} />
+            </Link>
+            <button
+              type="button"
+              onClick={handleCopyEmail}
+              className="group h-11 px-5 border border-[#282724] bg-[#151513] text-[#f2f0ea] hover:border-[#4d88ff] font-mono-tech text-xs inline-flex items-center gap-2 transition-colors cursor-pointer"
+            >
+              {copied ? <Check size={14} className="text-[#4d88ff]" /> : <Copy size={14} className="text-[#8a877e]" />}
+              <SlotRollText text={copied ? 'Email Copied' : CONTACT_EMAIL} />
             </button>
-          </form>
+          </div>
         </div>
-      </div>
 
-      {/* BARIS KEDUA: 4 KOLOM */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-12 p-8 md:p-12 text-[11px] font-normal leading-relaxed">
-        
-        {/* KOLOM 1: DIRECTORY (SYCHRONIZED COLUMNS) */}
-        <div className="flex flex-col gap-3">
-          <span className="opacity-40 tracking-[0.2em] mb-2 italic">DIRECTORY</span>
-          <div className="flex gap-16 md:gap-24">
-            {/* Sub-Column Left */}
-            <div className="flex flex-col gap-3">
-              {menuItems.slice(0, 4).map((item) => (
-                <Link key={item} to={`/${item.toLowerCase()}`} className="hover:underline tracking-widest w-fit">
-                  {item}
-                </Link>
+        {/* FOOTER COLUMNS */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 py-14 border-b border-[#282724]">
+          {/* BRAND & NEWSLETTER */}
+          <div className="md:col-span-5 space-y-5">
+            <Link to="/" className="inline-block">
+              <img src="/Logo.png" alt="Subqi Studio" className="h-6 w-auto invert brightness-200" />
+            </Link>
+            <p className="text-sm text-[#a5a298] leading-relaxed max-w-sm">
+              Independent type foundry crafting contemporary display, editorial, layered, and variable typefaces engineered for brand systems worldwide.
+            </p>
+
+            <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-2 max-w-md pt-2">
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                placeholder="Enter email for new releases & offers"
+                className="flex-1 min-w-0 h-11 px-4 bg-[#151513] border border-[#282724] focus:border-[#4d88ff] text-xs font-mono-tech text-[#f2f0ea] placeholder:text-[#7d7a72] outline-none"
+              />
+              <button
+                type="submit"
+                disabled={status === 'loading'}
+                className="group h-11 px-5 bg-[#f2f0ea] text-[#0d0d0c] hover:bg-[#4d88ff] font-mono-tech text-xs font-semibold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0"
+              >
+                <SlotRollText text={status === 'success' ? 'Subscribed' : 'Join'} />
+                <ArrowRight size={13} />
+              </button>
+            </form>
+            {status === 'success' && (
+              <p className="text-xs font-mono-tech text-[#4d88ff]">Subscribed to Subqi Studio releases.</p>
+            )}
+          </div>
+
+          {/* INDEX MENU (MATCHES NAVBAR) */}
+          <div className="md:col-span-3 space-y-4">
+            <span className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#7d7a72] block">
+              Index
+            </span>
+            <ul className="space-y-2.5 font-mono-tech text-xs uppercase tracking-wider">
+              {indexLinks.map((item) => (
+                <li key={item.to}>
+                  <Link
+                    to={item.to}
+                    className="group inline-flex items-center gap-2 text-[#a5a298] hover:text-[#f2f0ea] transition-colors"
+                  >
+                    <SlotRollText text={item.label} hoverColorClass="text-[#4d88ff]" />
+                  </Link>
+                </li>
               ))}
-            </div>
-            {/* Sub-Column Right: Sejajar dengan baris pertama kolom kiri */}
-            <div className="flex flex-col gap-3">
-              {menuItems.slice(4).map((item) => (
-                <Link key={item} to={`/${item.toLowerCase()}`} className="hover:underline tracking-widest w-fit">
-                  {item}
-                </Link>
-              ))}
+            </ul>
+          </div>
+
+          {/* TOOLS & LAB */}
+          <div className="md:col-span-2 space-y-4">
+            <span className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#7d7a72] block">
+              Tools
+            </span>
+            <ul className="space-y-2.5 font-mono-tech text-xs uppercase tracking-wider">
+              <li>
+                <a href="https://canvas.subqi.com" target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-1.5 text-[#a5a298] hover:text-[#f2f0ea]">
+                  <SlotRollText text="FontCanvas" hoverColorClass="text-[#4d88ff]" />
+                </a>
+              </li>
+              <li>
+                <a href="https://fontshift.subqi.com" target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-1.5 text-[#a5a298] hover:text-[#f2f0ea]">
+                  <SlotRollText text="FontShift" hoverColorClass="text-[#4d88ff]" />
+                </a>
+              </li>
+              <li>
+                <a href="https://fontopsy.subqi.com" target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-1.5 text-[#a5a298] hover:text-[#f2f0ea]">
+                  <SlotRollText text="Fontopsy" hoverColorClass="text-[#4d88ff]" />
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          {/* STUDIO INFO */}
+          <div className="md:col-span-2 space-y-4">
+            <span className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#7d7a72] block">
+              Studio
+            </span>
+            <div className="space-y-2 text-xs text-[#a5a298] font-mono-tech leading-relaxed">
+              <p>Yogyakarta, Indonesia</p>
+              <p>Payments: PayPal · Visa · Mastercard</p>
+              <p className="text-[#7d7a72]">Direct Commercial Licensing</p>
             </div>
           </div>
         </div>
 
-        {/* KOLOM 2: TOOLS & LAB */}
-        <div className="flex flex-col gap-3">
-          <span className="opacity-40 tracking-[0.2em] mb-2 italic">TOOLS & LAB</span>
-          <a 
-            href="https://canvas.subqi.com" 
-            target="_blank" 
-            rel="noopener noreferrer" 
-            className="hover:underline tracking-widest w-fit flex items-center gap-2"
-          >
-            <span>FONTCANVAS STUDIO</span>
-            <span className="text-[9px] font-mono opacity-65 tracking-normal">Beta</span>
-          </a>
-          <a 
-            href="https://fontshift.subqi.com" 
-            target="_blank" 
-            rel="noopener noreferrer" 
-            className="hover:underline tracking-widest w-fit flex items-center gap-2"
-          >
-            <span>FONTSHIFT CONVERTER</span>
-            <span className="text-[9px] font-mono opacity-65 tracking-normal">Free</span>
-          </a>
-          <a 
-            href="https://fontopsy.subqi.com" 
-            target="_blank" 
-            rel="noopener noreferrer" 
-            onClick={(e) => {
-              e.preventDefault();
-              openFontopsyWithAuth('https://fontopsy.subqi.com');
-            }}
-            className="hover:underline tracking-widest w-fit flex items-center gap-2"
-          >
-            <span>FONTOPSY</span>
-            <span className="text-[9px] font-mono opacity-65 tracking-normal">Free</span>
-          </a>
-        </div>
-
-        {/* KOLOM 3: SOCIAL CHANNELS */}
-        <div className="flex flex-col gap-3">
-          <span className="opacity-40 tracking-[0.2em] mb-2 italic">SOCIAL_CHANNELS</span>
-          <a href="https://www.behance.net/amirsubqisetiaji" target="_blank" rel="noopener noreferrer" className="hover:underline tracking-widest w-fit">BEHANCE</a>
-          <a href="https://www.instagram.com/amirsubqi/" target="_blank" rel="noopener noreferrer" className="hover:underline tracking-widest w-fit">INSTAGRAM</a>
-          <a href="mailto:subqistudio@gmail.com" className="hover:underline tracking-widest w-fit">EMAIL_INQUIRY</a>
-        </div>
-
-        {/* KOLOM 4: LEGAL & HQ */}
-        <div className="flex flex-col gap-1 md:text-right">
-          <span className="opacity-40 tracking-[0.2em] mb-2 italic">LEGAL_AND_HQ</span>
-          <span className="tracking-widest text-sm md:text-base italic font-normal">© SUBQI STUDIO 2026</span>
-          <span className="opacity-80 tracking-widest">SLEMAN, YOGYAKARTA</span>
-          <span className="opacity-80 tracking-widest uppercase">Indonesia</span>
-          <div className="mt-6 flex md:justify-end gap-3 opacity-20 grayscale scale-90 origin-right">
-             <span className="border border-black px-1">VISA</span> 
-             <span className="border border-black px-1">MC</span> 
-             <span className="border border-black px-1">PAYPAL</span>
-          </div>
+        {/* BOTTOM COPYRIGHT */}
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono-tech text-[11px] text-[#7d7a72]">
+          <p>© {new Date().getFullYear()} Subqi Studio. All rights reserved.</p>
+          <p>Independent Type Foundry</p>
         </div>
       </div>
     </footer>

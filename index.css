@@ -18,13 +18,72 @@
 
 :root {
   --ease-unslop: cubic-bezier(0.22, 1, 0.36, 1);
+  --canvas: #f3f1eb;
+  --surface: #faf9f5;
+  --surface-subtle: #eae7de;
+  --ink: #111110;
+  --ink-secondary: #57554f;
+  --ink-muted: #76736b;
+  --rule: #d5d1c7;
+  --accent: #0044ff;
+  --accent-hover: #0035cc;
+  --accent-soft: rgba(0, 68, 255, 0.08);
+  --accent-grid: rgba(0, 68, 255, 0.09);
+  --on-accent: #ffffff;
 }
 
-/* Base Styles - Warm studio paper (#EDEBE6) with Subqi signature corner grain orbs */
-body {
-  background-color: #EDEBE6;
-  overflow-x: hidden;
+.dark {
+  --canvas: #0d0d0c;
+  --surface: #151513;
+  --surface-subtle: #1e1e1b;
+  --ink: #f2f0ea;
+  --ink-secondary: #a5a298;
+  --ink-muted: #7d7a72;
+  --rule: #282724;
+  --accent: #4d88ff;
+  --accent-hover: #6c9eff;
+  --accent-soft: rgba(77, 136, 255, 0.12);
+  --accent-grid: rgba(77, 136, 255, 0.11);
+  --on-accent: #0a0a0a;
+}
+
+html {
+  background-color: var(--canvas);
+  color: var(--ink);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Base Styles - Editorial Swiss Foundry Canvas */
+body {
+  background-color: var(--canvas);
+  color: var(--ink);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.font-serif-display {
+  font-family: 'Instrument Serif', Georgia, serif;
+}
+
+.font-mono-tech {
+  font-family: 'IBM Plex Mono', 'Space Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.grid-bg {
+  background-image:
+    linear-gradient(to right, var(--accent-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--accent-grid) 1px, transparent 1px);
+  background-size: 48px 48px;
 }
 
 .grain-orb-base {

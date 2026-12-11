@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { 
   Plus, Edit2, Trash2, Copy, Download, DollarSign, 
-  CheckSquare, Square, X, Check, RefreshCw 
+  CheckSquare, Square, X, Check, RefreshCw, Star 
 } from 'lucide-react';
 import FontUploadForm from './FontUploadForm';
 import { supabase } from '../../lib/supabase';
@@ -79,6 +79,19 @@ const ProductManager = () => {
   const handleEdit = (font: any) => {
     setEditingFont(font);
     setShowForm(true);
+  };
+
+  const handleToggleHandpicked = async (font: any) => {
+    const nextVal = !Boolean(font.metadata?.is_handpicked);
+    const nextMeta = { ...(font.metadata || {}), is_handpicked: nextVal };
+    setFonts((prev) => prev.map((x) => (x.id === font.id ? { ...x, metadata: nextMeta } : x)));
+    await supabase.from('fonts').update({ metadata: nextMeta }).eq('id', font.id);
+  };
+
+  const handleUpdateBadge = async (font: any, badgeValue: string) => {
+    const nextMeta = { ...(font.metadata || {}), badge: badgeValue === 'NONE' ? null : badgeValue };
+    setFonts((prev) => prev.map((x) => (x.id === font.id ? { ...x, metadata: nextMeta } : x)));
+    await supabase.from('fonts').update({ metadata: nextMeta }).eq('id', font.id);
   };
 
   const handleDelete = async (id: string) => {
@@ -381,7 +394,38 @@ const ProductManager = () => {
                       />
                     </td>
                     <td className="p-3 font-bold uppercase font-sans text-sm">
-                      {f.name}
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleToggleHandpicked(f);
+                          }}
+                          title={f.metadata?.is_handpicked ? 'Remove from Handpicked Fonts' : 'Feature in Handpicked Fonts'}
+                          className={`p-1 border transition-colors cursor-pointer ${
+                            f.metadata?.is_handpicked
+                              ? 'border-amber-500 bg-amber-100 text-amber-600'
+                              : 'border-gray-300 text-gray-300 hover:text-amber-500'
+                          }`}
+                        >
+                          <Star size={12} fill={f.metadata?.is_handpicked ? 'currentColor' : 'none'} />
+                        </button>
+                        <span>{f.name}</span>
+                        <select
+                          aria-label={`Status badge for ${f.name}`}
+                          value={f.metadata?.badge || 'NONE'}
+                          onClick={(e) => e.stopPropagation()}
+                          onChange={(e) => handleUpdateBadge(f, e.target.value)}
+                          className="ml-1 px-1.5 py-0.5 text-[10px] font-mono font-bold uppercase border border-black/30 bg-white text-black cursor-pointer"
+                        >
+                          <option value="NONE">No Tag</option>
+                          <option value="NEW">NEW</option>
+                          <option value="UPDATED">UPDATED</option>
+                          <option value="HOT">HOT</option>
+                          <option value="LAYERED">LAYERED</option>
+                          <option value="VARIABLE">VARIABLE</option>
+                        </select>
+                      </div>
                     </td>
                     <td className="p-3 text-right font-mono font-bold text-sm">
                       ${Number(f.price || 0).toFixed(2)}

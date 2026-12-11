@@ -1,824 +1,653 @@
-import React, { useRef, useState, useEffect } from 'react';
-import TypeTester from '../components/TypeTester';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import {
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  Grid2x2,
+  List,
+  ShieldCheck,
+  Sparkles,
+  Download,
+  Layers,
+} from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import { FontConfig } from '../types';
-import { MousePointer2, MoveRight, Circle, Square, Triangle, X } from 'lucide-react';
-import { ChevronLeft, ChevronRight , ChevronDown} from 'lucide-react';
-import { ChevronsLeft, ChevronsRight, Plus, Eye } from 'lucide-react';
-import { useCart } from '../context/CartContext'; // Pastikan path benar
-import { useNavigate } from 'react-router-dom';
-import { loadProtectedFontFace, appendMetricProjectionParam } from '../utils/secureFontLoader';
 import { setCachedFonts, setCachedPromos, getFontSlug } from '../utils/fontCache';
+import { useElementScrollProgress } from '../hooks/useScrollProgress';
+import { HeroHeadline } from '../components/editorial/HeroHeadline';
+import { ReactiveMarquee } from '../components/editorial/ReactiveMarquee';
+import { VariableRoyalGrandeSection } from '../components/editorial/VariableRoyalGrandeSection';
+import { LayeredRottenBanquetSection } from '../components/editorial/LayeredRottenBanquetSection';
+import { BezierSpecimen } from '../components/editorial/BezierSpecimen';
+import { VectorTraceSlider } from '../components/editorial/VectorTraceSlider';
+import { KerningLab } from '../components/editorial/KerningLab';
+import { TryFreeModal } from '../components/editorial/TryFreeModal';
+import { SlotRollText } from '../components/editorial/SlotRollText';
 import HomePromoSection from '../components/HomePromoSection';
 
-
-
-const resolvePreviewUrl = (filename: string) => {
+const resolvePreviewUrl = (filename?: string) => {
   if (!filename) return null;
   if (filename.startsWith('http')) return filename;
-  return `/api/images/${filename}`; 
+  return `/api/images/${filename}`;
 };
 
-const ScrollableImageStack: React.FC<{ 
-  images: string[], 
-  isActive?: boolean,
-  isExpanded?: boolean,
-  onImageClick: (index: number, resolvedImages: string[]) => void 
-}> = ({ images, isActive = false, isExpanded = false, onImageClick }) => {
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const resolvedImages = images.map(resolvePreviewUrl).filter(Boolean) as string[];
-
-  // Auto-reset ke gambar cover paling atas saat slider ditutup/collapse (tunggu animasi slide-out selesai)
-  useEffect(() => {
-    if (isExpanded) return;
-    const timer = setTimeout(() => {
-      if (scrollRef.current) {
-        scrollRef.current.scrollTop = 0;
-      }
-    }, 700);
-    return () => clearTimeout(timer);
-  }, [isExpanded]);
-
-  useEffect(() => {
-    if (!isActive || resolvedImages.length === 0) return;
-
-    const handleWheel = (e: WheelEvent) => {
-      if (e.ctrlKey || e.metaKey || Math.abs(e.deltaY) === 0) return;
-      const el = scrollRef.current;
-      if (!el) return;
-
-      // Only intercept while the expanded preview slider is visible in the viewport
-      const rect = el.getBoundingClientRect();
-      if (rect.bottom <= 40 || rect.top >= window.innerHeight - 40) return;
-
-      const maxScroll = el.scrollHeight - el.clientHeight;
-      if (maxScroll <= 1) return;
-
-      let dy = e.deltaY;
-      if (e.deltaMode === 1) dy *= 32;
-      else if (e.deltaMode === 2) dy *= el.clientHeight;
-
-      const canScrollDown = dy > 0 && el.scrollTop < maxScroll - 1;
-      const canScrollUp = dy < 0 && el.scrollTop > 1;
-
-      if (canScrollDown || canScrollUp) {
-        e.preventDefault();
-        el.scrollTop = Math.max(0, Math.min(maxScroll, el.scrollTop + dy));
-      }
-    };
-
-    window.addEventListener('wheel', handleWheel, { passive: false });
-    return () => window.removeEventListener('wheel', handleWheel);
-  }, [isActive, resolvedImages.length]);
-
-  if (resolvedImages.length === 0) return (
-    <div className="w-full h-full flex items-center justify-center text-xs font-bold text-gray-400 bg-white uppercase tracking-widest">
-      No Previews
-    </div>
-  );
-
-  return (
-    <div ref={scrollRef} className="h-full w-full overflow-y-auto bg-white scrollbar-hide cursor-zoom-in">
-       {resolvedImages.map((img, i) => (
-         <img 
-           key={i} 
-           src={img} 
-           onClick={(e) => { e.stopPropagation(); onImageClick(i, resolvedImages); }}
-           className="w-full h-auto block border-b border-black/5 last:border-0" 
-           alt={`Preview ${i}`} 
-         />
-       ))}
-    </div>
-  );
+const getFontBadge = (font: any): string | null => {
+  const explicit = font?.metadata?.badge;
+  if (explicit && String(explicit).trim() && String(explicit).toUpperCase() !== 'NONE') {
+    return String(explicit).trim().toUpperCase();
+  }
+  return null;
 };
 
-// --- GRAPHIC COMPONENT ---
-const BrutalistGraphic = () => (
-  <div className="flex gap-1">
-    <Circle size={24} strokeWidth={1.5} className="fill-transparent stroke-black" />
-    <Square size={24} strokeWidth={1.5} className="fill-black stroke-black" />
-    <Triangle size={24} strokeWidth={1.5} className="fill-transparent stroke-black" />
-  </div>
-);
+const badgeTone = (badge: string) => {
+  switch (badge) {
+    case 'NEW':
+      return 'bg-[var(--accent)] text-[var(--on-accent)]';
+    case 'HOT':
+      return 'bg-[#FF5C00] text-black';
+    case 'UPDATED':
+    case 'UPDATE':
+      return 'bg-amber-400 text-black';
+    case 'LAYERED':
+    case 'VARIABLE':
+      return 'bg-[var(--ink)] text-[var(--canvas)]';
+    default:
+      return 'bg-[var(--surface-subtle)] text-[var(--ink)] border border-[var(--rule)]';
+  }
+};
 
-
-const DUMMY_LIBRARY = [
-  "One morning, when Gregor Samsa woke from troubled dreams, he found himself transformed in his bed into a horrible vermin.",
-  "The quick brown fox jumps over the lazy dog, showcasing the elegant curves and sharp terminals of this unique typeface.",
-  "Far far away, behind the word mountains, far from the countries Vokalia and Consonantia, there live the blind texts.",
-  "A wonderful serenity has taken possession of my entire soul, like these sweet mornings of spring which I enjoy with my whole heart.",
-  "But I must explain to you how all this mistaken idea of denouncing pleasure and praising pain was born and I will give you a complete account."
+const PURCHASE_FLOW = [
+  {
+    step: '01',
+    tag: 'DISCOVER',
+    title: 'Explore & Evaluate Live',
+    summary:
+      'Browse the foundry catalog, inspect specimen sheets, and test full OpenType alternates, ligatures, chromatic layers, and variable axes directly on each typeface page.',
+  },
+  {
+    step: '02',
+    tag: 'PITCH',
+    title: 'Try Free on Real Layouts',
+    summary:
+      'Unlock an instant personal trial ZIP with just your email to test the typeface inside client mockups, brand decks, and pitch presentations before committing.',
+  },
+  {
+    step: '03',
+    tag: 'LICENSE',
+    title: 'Configure Exact Usage Scale',
+    summary:
+      'Pick Full Family or individual styles, then match your exact Print, Web, Social, App, Broadcast, or Logo scale in one screen — with transparent live pricing and store-wide promo savings.',
+  },
+  {
+    step: '04',
+    tag: 'DELIVER',
+    title: 'Instant Download & Canvas VIP',
+    summary:
+      'Receive immediate OTF/TTF downloads, an official commercial license certificate, permanent 24/7 library access in your User Dashboard, and VIP access to FontCanvas Studio.',
+  },
 ];
 
-// --- FLUID TEXT COMPONENT ---
-const FluidText: React.FC<{ text: string; className?: string; baseWeight?: number; maxWeight?: number }> = ({ 
-  text, 
-  className = "",
-  baseWeight = 900,
-  maxWeight = 100
-}) => {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const charsRef = useRef<(HTMLSpanElement | null)[]>([]);
-
-  if (charsRef.current.length !== text.length) {
-    charsRef.current = Array(text.length).fill(null);
-  }
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const container = containerRef.current;
-    if (!container) return;
-    
-    charsRef.current.forEach((span) => {
-      if (!span) return;
-      const rect = span.getBoundingClientRect();
-      const distance = Math.sqrt(Math.pow(e.clientX - (rect.left + rect.width / 2), 2) + Math.pow(e.clientY - (rect.top + rect.height / 2), 2));
-      const maxDistance = 250; 
-
-      if (distance < maxDistance) {
-        const proximity = 1 - (distance / maxDistance);
-        const ease = proximity * proximity; 
-        const newWeight = baseWeight + ((maxWeight - baseWeight) * ease);
-        span.style.fontVariationSettings = `"wght" ${newWeight}`;
-      } else {
-        span.style.fontVariationSettings = `"wght" ${baseWeight}`;
-      }
-    });
-  };
-
-  const handleMouseLeave = () => {
-    charsRef.current.forEach((span) => {
-      if (span) span.style.fontVariationSettings = `"wght" ${baseWeight}`;
-    });
-  };
-
-  return (
-    <div 
-      ref={containerRef}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      className={`inline-block cursor-default ${className}`}
-      aria-label={text}
-    >
-      {(() => {
-        let charIdx = 0;
-        const words = text.split(' ');
-        return words.map((word, wIdx) => (
-          <React.Fragment key={wIdx}>
-            <span className="inline-block whitespace-nowrap">
-              {word.split('').map((char) => {
-                const idx = charIdx++;
-                return (
-                  <span
-                    key={idx}
-                    ref={(el) => { charsRef.current[idx] = el; }}
-                    className="inline-block transition-[font-variation-settings] duration-150 ease-out will-change-[font-variation-settings]"
-                    style={{
-                      fontFamily: '"Roboto Flex", sans-serif',
-                      fontVariationSettings: `"wght" ${baseWeight}`,
-                    }}
-                  >
-                    {char}
-                  </span>
-                );
-              })}
-            </span>
-            {wIdx < words.length - 1 && (() => {
-              const spaceIdx = charIdx++;
-              return (
-                <span
-                  key={`sp-${wIdx}`}
-                  ref={(el) => { charsRef.current[spaceIdx] = el; }}
-                  className="inline"
-                >
-                  {' '}
-                </span>
-              );
-            })()}
-          </React.Fragment>
-        ));
-      })()}
-    </div>
-  );
-};
-
-// --- MAIN HOME COMPONENT ---
 const Home: React.FC = () => {
-  const [fonts, setFonts] = useState<any[]>([]);
-  const [promos, setPromos] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [sortBy, setSortBy] = useState<'recent' | 'oldest' | 'popular' | 'hipster' | 'cheapest' | 'priciest'>('recent');
-  // PAGINATION STATES
-  const [currentPage, setCurrentPage] = useState(1);
-  const fontsPerPage = 4;
-  const { openConfigurator } = useCart();
   const navigate = useNavigate();
-  const [activeTag, setActiveTag] = useState<string | null>(null);
-  const [activePromoId, setActivePromoId] = useState<string | null>(null);
-  const [expandedFontId, setExpandedFontId] = useState<string | null>(null);
-  const [selectedImage, setSelectedImage] = useState<string | null>(null); // Tetap simpan URL untuk trigger modal
-  const [activeGallery, setActiveGallery] = useState<string[]>([]);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [affiliateCode, setAffiliateCode] = useState<string | null>(null);
-  const [copiedFontId, setCopiedFontId] = useState<string | null>(null);
+  const [fonts, setFonts] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [proofView, setProofView] = useState<'card' | 'list'>('card');
+  const [proofPage, setProofPage] = useState(1);
+  const [tryFreeFont, setTryFreeFont] = useState<any | null>(null);
 
-  const nextImage = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    const newIndex = (activeIndex + 1) % activeGallery.length;
-    setActiveIndex(newIndex);
-    setSelectedImage(activeGallery[newIndex]);
-  };
+  const flowRef = useRef<HTMLDivElement | null>(null);
+  const flowProgress = useElementScrollProgress(flowRef, 0);
 
-  const prevImage = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    const newIndex = (activeIndex - 1 + activeGallery.length) % activeGallery.length;
-    setActiveIndex(newIndex);
-    setSelectedImage(activeGallery[newIndex]);
-  };
+  const PROOF_PER_PAGE = 10; // Max 10 cards (2 rows of 5) before auto-pagination
 
   useEffect(() => {
-    // 1. Coba baca cache cepat dari sessionStorage jika tersedia agar instan tanpa loading screen
-    try {
-      const cached = sessionStorage.getItem('subqi_collection_cache');
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (parsed.fonts && parsed.fonts.length > 0) {
-          setFonts(parsed.fonts);
-          if (parsed.promos) setPromos(parsed.promos);
-          setLoading(false);
+    const loadCatalog = async () => {
+      try {
+        const [fontsRes, promosRes] = await Promise.all([
+          supabase.from('fonts').select('*').order('created_at', { ascending: false }),
+          supabase.from('promotions').select('*').eq('is_active', true),
+        ]);
+        if (fontsRes.data) {
+          setFonts(fontsRes.data);
+          setCachedFonts(fontsRes.data);
         }
+        if (promosRes.data) {
+          setCachedPromos(promosRes.data);
+        }
+      } catch (err) {
+        console.error('Failed to load catalog:', err);
+      } finally {
+        setLoading(false);
       }
-    } catch (_) {}
-
-    // 2. Fetch data terbaru dari database secara asynchronous
-    fetchData();
+    };
+    loadCatalog();
   }, []);
 
-  const fetchData = async () => {
-    try {
-      const [fontsRes, promosRes, historyRes, { data: { session } }] = await Promise.all([
-        // Ambil berdasarkan display_order (Stacking)
-        supabase.from('fonts').select('*').order('display_order', { ascending: true }),
-        supabase.from('promotions').select('*').eq('is_active', true),
-        // Ambil data history untuk hitung sales/popularity
-        supabase.from('font_history').select('font_id'),
-        supabase.auth.getSession()
-      ]);
-      
-      if (fontsRes.data) {
-        // Hitung total sales (Trial + Paid) per Font ID
-        const salesCounts = (historyRes.data || []).reduce((acc: Record<string, number>, curr: any) => {
-          acc[curr.font_id] = (acc[curr.font_id] || 0) + 1;
-          return acc;
-        }, {});
-
-        const enrichedFonts = fontsRes.data.map(f => ({
-          ...f,
-          dynamic_sales: salesCounts[f.id] || 0
-        }));
-        setFonts(enrichedFonts);
-        setCachedFonts(enrichedFonts);
-        if (promosRes.data) setCachedPromos(promosRes.data);
-
-        try {
-          sessionStorage.setItem('subqi_collection_cache', JSON.stringify({
-            fonts: enrichedFonts,
-            promos: promosRes.data || []
-          }));
-        } catch (_) {}
-      }
-      if (promosRes.data) setPromos(promosRes.data);
-      if (session?.user) {
-        const { data: affData } = await supabase
-          .from('affiliates')
-          .select('affiliate_code')
-          .eq('user_id', session.user.id)
-          .maybeSingle();
-        if (affData?.affiliate_code) setAffiliateCode(affData.affiliate_code);
-      }
-    } catch (err) {
-      console.warn("fetchData error:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const getActivePromo = (fontId: string) => {
-    const now = new Date();
-    return promos.find(p => {
-      const start = new Date(p.start_date);
-      const end = new Date(p.end_date);
-      // Mendukung format JSON string dari Supabase atau array murni
-      const fontIds = typeof p.font_ids === 'string' ? JSON.parse(p.font_ids) : (p.font_ids || []);
-      const isTargeted = p.type === 'global' || fontIds.includes(fontId);
-      return now >= start && now <= end && isTargeted;
-    });
-  };
-
-  const calculateDaysLeft = (endDate: string) => {
-    const diff = new Date(endDate).getTime() - new Date().getTime();
-    const days = Math.ceil(diff / (1000 * 3600 * 24));
-    if (days <= 0) return "Ends today";
-    return `${days} day${days > 1 ? 's' : ''} left`;
-  };
-
-  useEffect(() => {
-    if (fonts.length > 0) {
-      // 1. Immediate Phase: Load primary font for each typeface so in-card previews display immediately
-      fonts.forEach((f) => {
-        const files = Array.isArray(f.font_files) ? f.font_files : [f.file_url];
-        const pIdx = f.metadata?.primary_font_index || 0;
-        const primaryFile = files[pIdx] || files[0];
-        if (!primaryFile) return;
-        const version = new Date(f.updated_at || f.created_at || Date.now()).getTime();
-        loadProtectedFontFace(`${f.name}-${pIdx}`, appendMetricProjectionParam(`/api/fonts/${primaryFile}?v=s4_${version}`, primaryFile));
-      });
-
-      // 2. Idle Phase: Defer secondary weights to prevent network bottlenecks
-      const timer = setTimeout(() => {
-        fonts.forEach((f) => {
-          const files = Array.isArray(f.font_files) ? f.font_files : [f.file_url];
-          const pIdx = f.metadata?.primary_font_index || 0;
-          const version = new Date(f.updated_at || f.created_at || Date.now()).getTime();
-          files.forEach((file: string, idx: number) => {
-            if (!file || idx === pIdx) return;
-            loadProtectedFontFace(`${f.name}-${idx}`, appendMetricProjectionParam(`/api/fonts/${file}?v=s4_${version}`, file));
-          });
-        });
-      }, 600);
-
-      return () => clearTimeout(timer);
-    }
+  // Second hero capsule: Rotten Banquet preview image from Subqi's catalog
+  const rottenBanquetCapsule = useMemo(() => {
+    const rb = fonts.find((f) => String(f.name || '').toLowerCase().includes('rotten'));
+    const img = rb?.preview_images?.[0];
+    return img ? resolvePreviewUrl(img) || undefined : undefined;
   }, [fonts]);
 
-  const filteredFonts = activeTag 
-    ? fonts.filter(font => {
-        const tags = Array.isArray(font.tags) ? font.tags : (typeof font.tags === 'string' ? font.tags.split(',') : []);
-        return tags.some((t: string) => t.trim().toLowerCase() === activeTag.toLowerCase());
-      })
-    : fonts;
+  // Dynamic marquee names from Subqi's real catalog
+  const marqueeNames = useMemo(() => {
+    return fonts.map((f) => String(f.name || '').toUpperCase()).filter(Boolean);
+  }, [fonts]);
 
-    const sortedFonts = [...filteredFonts].sort((a, b) => {
-    // Recent & Oldest sekarang mengikuti Display Order (Stacking manual)
-    if (sortBy === 'recent') return (a.display_order || 0) - (b.display_order || 0);
-    if (sortBy === 'oldest') return (b.display_order || 0) - (a.display_order || 0);
-    if (sortBy === 'cheapest') return (a.price || 0) - (b.price || 0);
-    if (sortBy === 'priciest') return (b.price || 0) - (a.price || 0);
-    // Popularitas dihitung dari total baris di font_history
-    if (sortBy === 'popular') return (b.dynamic_sales || 0) - (a.dynamic_sales || 0);
-    if (sortBy === 'hipster') return (a.dynamic_sales || 0) - (b.dynamic_sales || 0);
-    return 0;
-  });
+  // Handpicked fonts (admin-selected via metadata.is_handpicked, fallback to top 4 flagship fonts)
+  const handpickedFonts = useMemo(() => {
+    const tagged = fonts.filter((f) => Boolean(f.metadata?.is_handpicked));
+    if (tagged.length > 0) return tagged.slice(0, 6);
+    const preferredOrder = ['rotten banquet', 'royal grande', 'kovanov', 'bilgosia'];
+    const prioritized = preferredOrder
+      .map((name) => fonts.find((f) => String(f.name || '').toLowerCase().includes(name)))
+      .filter(Boolean);
+    if (prioritized.length >= 4) return prioritized.slice(0, 4);
+    const seen = new Set(prioritized.map((f: any) => f.id));
+    const rest = fonts.filter((f) => !seen.has(f.id));
+    return [...prioritized, ...rest].slice(0, 4);
+  }, [fonts]);
 
-  const displayedFonts = sortedFonts.filter(font => {
-    if (!activePromoId) return true;
-    const promo = promos.find(p => p.id === activePromoId);
-    if (!promo) return true;
-    if (promo.type === 'global') return true;
-    const fontIds = typeof promo.font_ids === 'string' ? JSON.parse(promo.font_ids) : (promo.font_ids || []);
-    return fontIds.includes(font.id);
-  });
+  const totalProofPages = Math.max(1, Math.ceil(fonts.length / PROOF_PER_PAGE));
+  const paginatedProofFonts = useMemo(() => {
+    const start = (proofPage - 1) * PROOF_PER_PAGE;
+    return fonts.slice(start, start + PROOF_PER_PAGE);
+  }, [fonts, proofPage]);
 
-  const totalPages = Math.ceil(displayedFonts.length / fontsPerPage);
-  const currentFonts = displayedFonts.slice((currentPage - 1) * fontsPerPage, currentPage * fontsPerPage);
-  
   return (
-
-    
-    <>
-
-      {/* OVERFLOW-X-HIDDEN ADDED HERE TO FIX MOBILE SCROLL ISSUE */}
-      <div className="relative z-10 text-black font-sans selection:bg-black selection:text-white min-h-screen bg-transparent overflow-x-hidden">
-        <header className="w-full border-b border-black bg-transparent relative overflow-hidden">
-          <div className="absolute -top-20 -right-20 w-[600px] h-[400px] pointer-events-none z-0">
-             <div 
-                className="w-full h-full mix-blend-multiply blur-[60px]"
-                style={{ background: 'radial-gradient(closest-side, rgba(255, 80, 80, 0.8) 0%, rgba(253, 186, 116, 0.5) 50%, rgba(253, 186, 116, 0) 100%)' }}
-             />
+    <div className="bg-[var(--canvas)] text-[var(--ink)] relative">
+      {/* 1. EDITORIAL HERO */}
+      <section className="relative border-b border-[var(--rule)] overflow-x-clip">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 pt-16 sm:pt-24 pb-16 sm:pb-24">
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-10 font-mono-tech text-xs text-[var(--ink-muted)] uppercase tracking-wider">
+            <span className="inline-flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
+              Subqi Studio · Independent Type Foundry
+            </span>
+            <span>{fonts.length > 0 ? `${fonts.length} Commercial Families` : 'Display · Editorial · Variable'}</span>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-[1fr_450px] relative z-10">
-            <div className="p-6 md:p-8 flex flex-col justify-center border-b md:border-b-0 md:border-r border-black">
-              <div className="flex flex-col items-start gap-0 w-full uppercase">
-                {/* Header Tagline Mobile: text-2xl */}
-                <FluidText text="Made of Quiet Lines," className="text-2xl sm:text-5xl md:text-7xl lg:text-8xl leading-[0.9] md:leading-[0.85] tracking-tight hover:text-gray-700 transition-colors duration-300" />
-                <FluidText text="Shaped Into Living Type," className="text-2xl sm:text-5xl md:text-7xl lg:text-8xl leading-[0.9] md:leading-[0.85] tracking-tight hover:text-gray-700 transition-colors duration-300" />
-                <FluidText text="Read In Every Place." className="text-2xl sm:text-5xl md:text-7xl lg:text-8xl leading-[0.9] md:leading-[0.85] tracking-tight hover:text-gray-700 transition-colors duration-300" />
-              </div>
-            </div>
-            <div className="flex flex-col justify-between p-6 md:p-8 min-h-[250px] md:min-h-auto">
-              <div className="hidden md:block"></div>
-              <div className="flex flex-col items-end gap-6 text-right">
-                <button 
-                  onClick={() => document.getElementById('collection-start')?.scrollIntoView({ behavior: 'smooth' })}
-                  className="group flex items-center gap-2 text-sm font-bold border border-black px-4 py-2 bg-transparent hover:bg-black hover:text-white transition-colors"
-                >
-                  <MousePointer2 size={16} />
-                  <span>START YOUR COLLECTION</span>
-                </button>
-                <div className="text-xs md:text-sm font-bold uppercase tracking-widest leading-relaxed">
-                  <p>Find Your Typeface.</p>
-                  <p>Begin Today.</p>
-                </div>
-              </div>
+
+          <HeroHeadline secondCapsuleSrc={rottenBanquetCapsule} />
+
+          <div className="mt-12 pt-8 border-t border-[var(--rule)] flex flex-col md:flex-row md:items-end justify-between gap-8">
+            <p className="text-base sm:text-lg text-[var(--ink-secondary)] max-w-2xl leading-relaxed">
+              Distinctive display, editorial, layered chromatic, and variable typefaces engineered for brand identities, packaging, and digital products — licensed directly from the foundry with full OpenType features.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <Link
+                to="/fonts"
+                className="group h-12 px-6 bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent-hover)] font-mono-tech text-xs font-semibold uppercase tracking-wider inline-flex items-center gap-2 transition-colors"
+              >
+                <SlotRollText text="Explore All Fonts" />
+                <ArrowUpRight size={15} />
+              </Link>
+              <a
+                href="#handpicked"
+                className="group h-12 px-6 border border-[var(--rule)] bg-[var(--surface)] hover:border-[var(--ink)] text-[var(--ink)] font-mono-tech text-xs uppercase tracking-wider inline-flex items-center gap-2 transition-colors"
+              >
+                <SlotRollText text="Handpicked" hoverColorClass="text-[var(--accent)]" />
+              </a>
             </div>
           </div>
-        </header>
+        </div>
+      </section>
 
+      {/* 2. DYNAMIC FONT NAME MARQUEE */}
+      <ReactiveMarquee items={marqueeNames} />
 
-        {activeTag && (
-          <div className="w-full border-b border-black bg-white/10 backdrop-blur-md px-6 py-4 md:px-8 flex justify-between items-center sticky top-0 z-50 transition-colors">
-            <div className="text-xs md:text-sm uppercase font-bold flex items-center gap-2">
-              FILTER ACTIVE: <span className="bg-black text-white px-2 py-1 rounded-full">{activeTag}</span>
+      {/* 3. HANDPICKED FONTS (PANGRAM-STYLE CARDS WITH HOVER ZOOM + BLUR + SLOT-ROLL TITLE) */}
+      <section id="handpicked" className="border-b border-[var(--rule)] scroll-mt-20">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-20 sm:py-28">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-10 border-b border-[var(--rule)]">
+            <div>
+              <span className="font-mono-tech text-xs uppercase tracking-wider text-[var(--accent)] block mb-2">
+                Curated Selection
+              </span>
+              <h2 className="text-3xl sm:text-5xl font-medium tracking-[-0.03em] leading-[1.05]">
+                Handpicked{' '}
+                <span className="font-serif-display italic font-normal text-[var(--accent)]">Fonts</span>
+              </h2>
             </div>
-            <button onClick={() => setActiveTag(null)} className="flex items-center gap-1 text-xs font-bold uppercase hover:underline">
-              <X size={14} /> Clear Filter
-            </button>
+            <Link
+              to="/fonts"
+              className="group font-mono-tech text-xs uppercase tracking-wider text-[var(--ink-secondary)] hover:text-[var(--ink)] inline-flex items-center gap-1.5"
+            >
+              <SlotRollText text="View Complete Catalog" hoverColorClass="text-[var(--accent)]" />
+              <ArrowUpRight size={14} />
+            </Link>
           </div>
-        )}
 
+          {loading ? (
+            <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6">
+              {[0, 1, 2, 3].map((n) => (
+                <div key={n} className="aspect-[16/10] bg-[var(--surface)] border border-[var(--rule)] animate-pulse" />
+              ))}
+            </div>
+          ) : (
+            <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6">
+              {handpickedFonts.map((font) => {
+                const imgUrl = resolvePreviewUrl(font.preview_images?.[0]);
+                const slug = getFontSlug(font);
+                const badge = getFontBadge(font);
+                const styleCount = Array.isArray(font.font_files) ? font.font_files.length : 1;
 
-
-        {/* 0. TITLE BAR COLUMN - RESPONSIVE SORTING */}
-        <div className="w-full border-b border-black bg-transparent">
-          <div className="max-w-full px-6 py-6 md:py-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-4">
-            <div className="flex flex-wrap justify-center gap-x-8 gap-y-3 md:gap-x-16">
-              {[
-                { group: ['recent', 'oldest'], labels: { recent: 'Recent', oldest: 'Oldest' } },
-                { group: ['popular', 'hipster'], labels: { popular: 'Popular', hipster: 'Hipster' } },
-                { group: ['cheapest', 'priciest'], labels: { cheapest: 'Cheapest', priciest: 'Priciest' } }
-              ].map((option) => {
-                const isActive = option.group.includes(sortBy);
-                // Tentukan label berdasarkan state aktif, atau default ke opsi pertama grup
-                const currentLabel = isActive ? option.labels[sortBy as keyof typeof option.labels] : option.labels[option.group[0] as keyof typeof option.labels];
-                
                 return (
-                  <button
-                    key={option.group[0]}
-                    onClick={() => {
-                      if (isActive) {
-                        // Toggle antar anggota grup (misal: recent -> oldest)
-                        const nextSort = sortBy === option.group[0] ? option.group[1] : option.group[0];
-                        setSortBy(nextSort as any);
-                      } else {
-                        // Pilih anggota pertama grup jika grup belum aktif
-                        setSortBy(option.group[0] as any);
-                      }
-                      setCurrentPage(1);
-                    }}
-                    className={`text-[11px] md:text-[14px] font-bold uppercase tracking-[0.2em] transition-colors duration-200 ${
-                      isActive ? 'text-black' : 'text-gray-400 hover:text-black'
+                  <div
+                    key={font.id}
+                    className="group relative aspect-[16/10] overflow-hidden border border-[var(--rule)] bg-[#111110] flex flex-col justify-between p-6 sm:p-8"
+                  >
+                    {/* Preview Background Image with Hover Zoom + Blur */}
+                    {imgUrl && (
+                      <img
+                        src={imgUrl}
+                        alt={`${font.name} specimen`}
+                        loading="lazy"
+                        className="absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 group-hover:blur-[2px]"
+                      />
+                    )}
+                    {/* Dark Scrim for High-Contrast Text Readability */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/30 group-hover:from-black/90 group-hover:via-black/55 transition-colors duration-500" />
+
+                    {/* Top Row: Badge + Style Count + Starting Price */}
+                    <div className="relative z-10 flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2">
+                        {badge && (
+                          <span className={`px-2.5 py-0.5 font-mono-tech text-[10px] font-semibold uppercase tracking-widest ${badgeTone(badge)}`}>
+                            {badge}
+                          </span>
+                        )}
+                        <span className="px-2.5 py-0.5 bg-black/55 backdrop-blur-sm border border-white/20 text-white/90 font-mono-tech text-[10px] uppercase tracking-wider">
+                          {styleCount} {styleCount === 1 ? 'Style' : 'Styles'}
+                        </span>
+                      </div>
+                      <span className="px-2.5 py-0.5 bg-black/55 backdrop-blur-sm border border-white/20 text-white font-mono-tech text-[11px]">
+                        From ${font.price || 22}
+                      </span>
+                    </div>
+
+                    {/* Bottom Row: Kinetic Slot-Roll Font Title + Explore / Try Free */}
+                    <div className="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                      <Link to={`/font/${slug}`} className="min-w-0">
+                        <h3 className="text-3xl sm:text-4xl lg:text-5xl font-medium tracking-[-0.03em] text-white leading-none">
+                          <SlotRollText text={font.name} hoverColorClass="text-[#6c9eff]" />
+                        </h3>
+                      </Link>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        <Link
+                          to={`/font/${slug}`}
+                          className="group/btn h-10 px-4 bg-white text-[#0d0d0c] hover:bg-[#4d88ff] hover:text-white font-mono-tech text-[11px] font-semibold uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors"
+                        >
+                          <SlotRollText text="Explore" />
+                          <ArrowUpRight size={13} />
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => setTryFreeFont(font)}
+                          className="group/btn h-10 px-4 border border-white/45 bg-black/45 backdrop-blur-sm text-white hover:bg-white hover:text-[#0d0d0c] font-mono-tech text-[11px] uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                        >
+                          <SlotRollText text="Try Free" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* 4. FOUNDRY PROOF SHEET (CARD VIEW / LIST VIEW — NO LIVE TESTER, MAX 10 CARDS / 2 ROWS + AUTO PAGINATION) */}
+      <section id="catalog" className="border-b border-[var(--rule)] scroll-mt-20">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-20 sm:py-28">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-[var(--rule)]">
+            <div>
+              <span className="font-mono-tech text-xs uppercase tracking-wider text-[var(--accent)] block mb-2">
+                Foundry Proof Sheet
+              </span>
+              <h2 className="text-3xl sm:text-5xl font-medium tracking-[-0.03em] leading-[1.05]">
+                Complete{' '}
+                <span className="font-serif-display italic font-normal text-[var(--accent)]">Archive</span>
+              </h2>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <div className="inline-flex border border-[var(--rule)] bg-[var(--surface)] p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setProofView('card')}
+                  className={`h-9 px-3.5 font-mono-tech text-xs uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                    proofView === 'card'
+                      ? 'bg-[var(--ink)] text-[var(--canvas)]'
+                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]'
+                  }`}
+                >
+                  <Grid2x2 size={13} /> Card
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setProofView('list')}
+                  className={`h-9 px-3.5 font-mono-tech text-xs uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                    proofView === 'list'
+                      ? 'bg-[var(--ink)] text-[var(--canvas)]'
+                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]'
+                  }`}
+                >
+                  <List size={13} /> List
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {proofView === 'card' ? (
+            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+              {paginatedProofFonts.map((font) => {
+                const imgUrl = resolvePreviewUrl(font.preview_images?.[0]);
+                const slug = getFontSlug(font);
+                const badge = getFontBadge(font);
+                const styleCount = Array.isArray(font.font_files) ? font.font_files.length : 1;
+
+                return (
+                  <div
+                    key={font.id}
+                    className="group border border-[var(--rule)] bg-[var(--surface)] hover:border-[var(--ink)] transition-colors flex flex-col justify-between overflow-hidden"
+                  >
+                    <Link to={`/font/${slug}`} className="block relative aspect-[4/3] bg-[var(--surface-subtle)] overflow-hidden border-b border-[var(--rule)]">
+                      {imgUrl ? (
+                        <img
+                          src={imgUrl}
+                          alt={font.name}
+                          loading="lazy"
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center font-medium text-xl text-[var(--ink-muted)]">
+                          {font.name}
+                        </div>
+                      )}
+                      {badge && (
+                        <span className={`absolute top-2.5 left-2.5 px-2 py-0.5 font-mono-tech text-[9px] font-semibold uppercase tracking-widest ${badgeTone(badge)}`}>
+                          {badge}
+                        </span>
+                      )}
+                    </Link>
+
+                    <div className="p-4 flex flex-col justify-between flex-1 gap-4">
+                      <div>
+                        <div className="flex items-start justify-between gap-2">
+                          <Link to={`/font/${slug}`} className="text-base font-medium text-[var(--ink)] hover:text-[var(--accent)] transition-colors leading-snug">
+                            {font.name}
+                          </Link>
+                          <span className="font-mono-tech text-xs text-[var(--ink-secondary)] shrink-0">
+                            ${font.price || 22}
+                          </span>
+                        </div>
+                        <span className="font-mono-tech text-[10px] text-[var(--ink-muted)] uppercase block mt-1">
+                          {styleCount} {styleCount === 1 ? 'Style' : 'Styles'}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <Link
+                          to={`/font/${slug}`}
+                          className="group/btn flex-1 h-9 bg-[var(--ink)] text-[var(--canvas)] hover:bg-[var(--accent)] hover:text-[var(--on-accent)] font-mono-tech text-[10px] font-semibold uppercase tracking-wider inline-flex items-center justify-center gap-1 transition-colors"
+                        >
+                          <SlotRollText text="Explore" />
+                          <ArrowUpRight size={12} />
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => setTryFreeFont(font)}
+                          className="h-9 px-2.5 border border-[var(--rule)] hover:border-[var(--ink)] font-mono-tech text-[10px] uppercase text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors cursor-pointer"
+                          title="Try Free Personal Demo"
+                        >
+                          Try
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="mt-8 border border-[var(--rule)] bg-[var(--surface)] divide-y divide-[var(--rule)]">
+              {paginatedProofFonts.map((font) => {
+                const slug = getFontSlug(font);
+                const badge = getFontBadge(font);
+                const styleCount = Array.isArray(font.font_files) ? font.font_files.length : 1;
+
+                return (
+                  <div
+                    key={font.id}
+                    className="group px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[var(--surface-subtle)] transition-colors"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <Link
+                        to={`/font/${slug}`}
+                        className="text-xl sm:text-2xl font-medium tracking-tight text-[var(--ink)] hover:text-[var(--accent)] transition-colors truncate"
+                      >
+                        {font.name}
+                      </Link>
+                      {badge && (
+                        <span className={`px-2 py-0.5 font-mono-tech text-[9px] font-semibold uppercase tracking-widest shrink-0 ${badgeTone(badge)}`}>
+                          {badge}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-4 shrink-0">
+                      <span className="font-mono-tech text-xs text-[var(--ink-muted)]">
+                        {styleCount} {styleCount === 1 ? 'Style' : 'Styles'}
+                      </span>
+                      <span className="font-mono-tech text-xs text-[var(--ink)] font-medium">
+                        From ${font.price || 22}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setTryFreeFont(font)}
+                        className="h-9 px-3 border border-[var(--rule)] hover:border-[var(--ink)] font-mono-tech text-[10px] uppercase tracking-wider text-[var(--ink-secondary)] hover:text-[var(--ink)] cursor-pointer"
+                      >
+                        Try Free
+                      </button>
+                      <Link
+                        to={`/font/${slug}`}
+                        className="group/btn h-9 px-4 bg-[var(--ink)] text-[var(--canvas)] hover:bg-[var(--accent)] hover:text-[var(--on-accent)] font-mono-tech text-[10px] font-semibold uppercase tracking-wider inline-flex items-center gap-1 transition-colors"
+                      >
+                        <SlotRollText text="Explore" />
+                        <ArrowUpRight size={12} />
+                      </Link>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {/* AUTO-PAGINATION (ONLY WHEN > 10 FONTS) */}
+          {fonts.length > PROOF_PER_PAGE && (
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-4 pt-6 border-t border-[var(--rule)]">
+              <span className="font-mono-tech text-xs text-[var(--ink-muted)]">
+                Showing {(proofPage - 1) * PROOF_PER_PAGE + 1}–{Math.min(proofPage * PROOF_PER_PAGE, fonts.length)} of {fonts.length} typefaces
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={proofPage === 1}
+                  onClick={() => setProofPage((p) => Math.max(1, p - 1))}
+                  className="h-9 px-3 border border-[var(--rule)] bg-[var(--surface)] hover:border-[var(--ink)] disabled:opacity-30 inline-flex items-center gap-1 font-mono-tech text-xs cursor-pointer"
+                >
+                  <ChevronLeft size={14} /> Prev
+                </button>
+                <span className="font-mono-tech text-xs px-2 text-[var(--ink-secondary)]">
+                  {proofPage} / {totalProofPages}
+                </span>
+                <button
+                  type="button"
+                  disabled={proofPage === totalProofPages}
+                  onClick={() => setProofPage((p) => Math.min(totalProofPages, p + 1))}
+                  className="h-9 px-3 border border-[var(--rule)] bg-[var(--surface)] hover:border-[var(--ink)] disabled:opacity-30 inline-flex items-center gap-1 font-mono-tech text-xs cursor-pointer"
+                >
+                  Next <ChevronRight size={14} />
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* 5. DIRECT FOUNDRY LICENSING ADVANTAGES (ZERO EXTERNAL MARKETPLACE NAMES) */}
+      <section className="border-b border-[var(--rule)] bg-[var(--surface)]">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-16">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[
+              {
+                icon: ShieldCheck,
+                title: 'Direct Commercial Licensing',
+                desc: 'Clear additive tiers for Print, Web, Social, App, Broadcast, Logo, and Corporate with an official PDF/TXT certificate.',
+              },
+              {
+                icon: Layers,
+                title: 'Full OpenType & Alternates',
+                desc: 'Every commercial family ships complete with ligatures, stylistic sets, multilingual Latin support, and clean vector curves.',
+              },
+              {
+                icon: Sparkles,
+                title: 'VIP FontCanvas Studio Access',
+                desc: 'Every paid order automatically unlocks your licensed typefaces and pro export features inside Subqi FontCanvas Studio.',
+              },
+              {
+                icon: Download,
+                title: 'Instant Worldwide Delivery',
+                desc: 'Immediate browser ZIP download upon checkout plus permanent 24/7 re-download access from your User Dashboard.',
+              },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <div key={item.title} className="p-5 border border-[var(--rule)] bg-[var(--canvas)] space-y-2.5">
+                  <Icon size={18} className="text-[var(--accent)]" />
+                  <h3 className="text-sm font-semibold text-[var(--ink)]">{item.title}</h3>
+                  <p className="text-xs text-[var(--ink-secondary)] leading-relaxed">{item.desc}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 6. ROYAL GRANDE VARIABLE SHOWCASE */}
+      <VariableRoyalGrandeSection />
+
+      {/* 7. ROTTEN BANQUET 7-LAYER 3D PERSPECTIVE SHOWCASE */}
+      <LayeredRottenBanquetSection />
+
+      {/* 8. CONTOUR PRECISION & OPTICAL CRAFT */}
+      <section id="craft" className="border-b border-[var(--rule)] scroll-mt-16">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-20 sm:py-28 space-y-12">
+          <div className="pb-8 border-b border-[var(--rule)] max-w-3xl">
+            <span className="font-mono-tech text-xs uppercase tracking-wider text-[var(--accent)] block mb-2">
+              Vector Engineering
+            </span>
+            <h2 className="text-3xl sm:text-5xl font-medium tracking-[-0.03em] leading-[1.05]">
+              Contour Precision &amp;{' '}
+              <span className="font-serif-display italic font-normal text-[var(--accent)]">Optical Craft</span>
+            </h2>
+            <p className="mt-4 text-sm sm:text-base text-[var(--ink-secondary)] leading-relaxed">
+              Every Subqi Studio release is engineered with strict extrema points, smooth cubic Bezier transitions, and hand-tuned OpenType kerning tables built for both micro UI sizes and monumental print.
+            </p>
+          </div>
+
+          <BezierSpecimen />
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <VectorTraceSlider />
+            <KerningLab />
+          </div>
+        </div>
+      </section>
+
+      {/* 9. LICENSING WORKFLOW (REPLACING CV / TRAJECTORY) */}
+      <section id="workflow" className="border-b border-[var(--rule)] scroll-mt-16">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-20 sm:py-28">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+            <div className="lg:col-span-5 lg:sticky lg:top-28 lg:self-start space-y-5">
+              <span className="font-mono-tech text-xs uppercase tracking-wider text-[var(--accent)] block">
+                How Licensing Works
+              </span>
+              <h2 className="text-3xl sm:text-5xl font-medium tracking-[-0.03em] leading-[1.05]">
+                From first pitch to{' '}
+                <span className="font-serif-display italic font-normal text-[var(--accent)]">final release.</span>
+              </h2>
+              <p className="text-sm sm:text-base text-[var(--ink-secondary)] leading-relaxed">
+                Whether you are prototyping a brand identity or deploying across global broadcast and apps, licensing from Subqi Studio takes under two minutes.
+              </p>
+              <div className="pt-2 flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => navigate('/fonts')}
+                  className="group h-11 px-5 bg-[var(--ink)] text-[var(--canvas)] hover:bg-[var(--accent)] hover:text-[var(--on-accent)] font-mono-tech text-xs font-semibold uppercase tracking-wider inline-flex items-center gap-2 transition-colors cursor-pointer"
+                >
+                  <SlotRollText text="Browse Typefaces" />
+                  <ArrowUpRight size={14} />
+                </button>
+                <Link
+                  to="/license"
+                  className="group h-11 px-5 border border-[var(--rule)] bg-[var(--surface)] hover:border-[var(--ink)] font-mono-tech text-xs uppercase tracking-wider inline-flex items-center gap-2 transition-colors"
+                >
+                  <SlotRollText text="Read License Terms" hoverColorClass="text-[var(--accent)]" />
+                </Link>
+              </div>
+            </div>
+
+            <div
+              ref={flowRef}
+              className="lg:col-span-7 divide-y divide-[var(--rule)] border-t lg:border-t-0 lg:border-l border-[var(--rule)] lg:pl-12 relative"
+            >
+              <div
+                aria-hidden="true"
+                style={{ height: `${Math.min(100, Math.round(flowProgress * 115))}%` }}
+                className="hidden lg:block absolute top-0 left-[-1px] w-[2px] bg-[var(--accent)] transition-[height] duration-150 ease-out"
+              />
+
+              {PURCHASE_FLOW.map((item, idx) => {
+                const lit = flowProgress >= idx * 0.22;
+                return (
+                  <article
+                    key={item.step}
+                    className={`py-8 first:pt-0 transition-all duration-500 ${
+                      lit ? 'opacity-100 translate-x-0' : 'opacity-45 translate-x-2'
                     }`}
                   >
-                    {currentLabel}
-                  </button>
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="font-mono-tech text-base font-medium text-[var(--accent)]">
+                        {item.step}
+                      </span>
+                      <span className="font-mono-tech text-xs text-[var(--ink-muted)] uppercase tracking-wider">
+                        {item.tag}
+                      </span>
+                    </div>
+                    <h3 className="mt-3 text-2xl font-medium tracking-tight text-[var(--ink)]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-3 text-sm sm:text-base text-[var(--ink-secondary)] leading-relaxed">
+                      {item.summary}
+                    </p>
+                  </article>
                 );
               })}
             </div>
           </div>
         </div>
+      </section>
 
-{/* FIXED: Menambahkan Toggle Promo yang muncul hanya jika ada promo aktif */}
-        {promos.filter(p => {
-          const now = new Date();
-          return now >= new Date(p.start_date) && now <= new Date(p.end_date);
-        }).length > 0 && (
-          <div className="w-full border-b border-black bg-orange-500/5 backdrop-blur-md px-6 py-4 md:px-8 flex flex-wrap items-center gap-4 sticky top-0 z-[60]">
-            <span className="text-[10px] md:text-xs font-black uppercase tracking-widest text-black">Active Offers:</span>
-            <div className="flex flex-wrap gap-2">
-              {promos
-                .filter(p => {
-                  const now = new Date();
-                  return now >= new Date(p.start_date) && now <= new Date(p.end_date);
-                })
-                .map(promo => (
-                  <button
-                    key={promo.id}
-                    onClick={() => setActivePromoId(activePromoId === promo.id ? null : promo.id)}
-                    className={`px-3 md:px-4 py-1 border border-black text-[10px] md:text-xs font-bold uppercase transition-colors flex items-center gap-2 ${
-                      activePromoId === promo.id ? 'bg-orange-600 text-white border-orange-600' : 'bg-transparent text-black hover:bg-black/5'
-                    }`}
-                  >
-                    <span>{promo.name}</span>
-                    <span className={`${activePromoId === promo.id ? 'text-white' : 'text-red-600 font-black'}`}>
-                      -{promo.discount_percent}%
-                    </span>
-                  </button>
-                ))}
-            </div>
-            {activePromoId && (
-              <button 
-                onClick={() => setActivePromoId(null)}
-                className="ml-auto text-[10px] md:text-xs font-black  hover:text-orange-600 transition-colors"
-              >
-                SHOW ALL FONTS
-              </button>
-            )}
-          </div>
-        )}
-
-       <main id="collection-start" className="w-full px-0">
-          {loading ? (
-            <div className="p-20 text-center font-mono uppercase text-gray-400 animate-pulse">
-              Loading collection...
-            </div>
-          ) : displayedFonts.length > 0 ? (
-            <>
-              {currentFonts.map((font, index) => {
-                const isEven = index % 2 === 0;
-                // DESKTOP: Zig Zag logic
-                // Tablet Portrait (md) disamakan dengan Mobile. Desktop Layout dimulai pada 'lg' (1024px).
-               const gridLayoutClass = isEven 
-                  ? "lg:grid-cols-[320px_60px_1fr]" 
-                  : "lg:grid-cols-[1fr_60px_320px]";
-                
-                const isExpanded = expandedFontId === font.id;
-                const fontPreviews = Array.isArray(font.preview_images) ? font.preview_images : [];
-
-                const displayFont = {
-                  ...font,
-                  family: `"${font.name}"`,
-                  tags: Array.isArray(font.tags) ? font.tags : (typeof font.tags === 'string' ? font.tags.split(',') : []),
-                  styleCount: Array.isArray(font.font_files) ? font.font_files.length : 1,
-                  randomText: DUMMY_LIBRARY[index % DUMMY_LIBRARY.length],
-                  initialRandomAlternates: true,
-};
-
-                const promo = getActivePromo(font.id || '');
-                const basePrice = font.price || 25;
-
-                return (
-                  <section key={font.id} className="relative border-b border-black flex flex-col overflow-hidden lg:overflow-visible">
-                    {/* GRID UTAMA (Info, Toggle, Tester) */}
-                    <div className={`grid grid-cols-1 ${gridLayoutClass}`}>
-                   {/* BACKGROUND ORB EFFECT */}
-                      <div className="absolute z-0 pointer-events-none overflow-visible hidden md:block" 
-                           style={{ 
-                             width: '1000px', 
-                             height: '600px',
-                             top: '50%',
-                             left: isEven ? '22%' : '78%', 
-                             transform: 'translate(-50%, -50%)',
-                             opacity: 0.8
-                           }}>
-                           <div className="w-full h-full mix-blend-multiply blur-[60px]" 
-                         style={{ background: 'radial-gradient(closest-side, rgba(255, 80, 80, 0.8) 0%, rgba(253, 186, 116, 0.5) 50%, rgba(253, 186, 116, 0) 100%)' }} />
-                      </div>
-                      
-                      {/* FIXED: Menghapus pb-6 pada mobile (pb-0) agar button menempel sempurna ke bawah */}
-                    <div className={`p-6 lg:p-8 pb-0 lg:pb-8 flex flex-col justify-between border-b-0 lg:border-b-0 order-1 ${isEven ? 'lg:order-1 lg:border-r border-black' : 'lg:order-3 lg:border-l border-black'}`}>
-                      <div>
-                        {/* Header: Title Only */}
-                        <div className="flex justify-between items-start gap-4 mb-2">
-                          <div className="flex-1">
-                            <h2 className="text-2xl md:text-3xl font-normal uppercase tracking-tight leading-none mb-1 break-words">
-                              {font.name}
-                            </h2>
-                            <span className="block text-[10px] md:text-xs font-bold text-gray-400 uppercase">{displayFont.styleCount} STYLES</span>
-                          </div>
-                        </div>
-
-                        <div className="hidden lg:block mb-8"><BrutalistGraphic /></div>
-                        
-                        <div className="hidden lg:flex flex-wrap gap-2 text-[10px] uppercase mb-6">
-                          {displayFont.tags.map((tag: string) => (
-                            <button key={tag} onClick={() => setActiveTag(activeTag === tag.trim() ? null : tag.trim())} className={`border px-3 py-1 rounded-full font-bold uppercase ${activeTag === tag.trim() ? 'bg-black text-white border-black' : 'border-black text-black hover:bg-black hover:text-white'}`}>{tag}</button>
-                          ))}
-                        </div>
-                      </div>
-                      
-                      {/* FIXED: Mengeluarkan button dari div mb-6 agar margin bottom tidak menciptakan gap */}
-                      <div className="mb-0">
-                        <div className="flex flex-col">
-                          <div className="flex items-center gap-2 mb-4">
-                            <span className="flex items-center justify-center border border-black rounded-full px-3 h-6 md:h-7 font-regular italic text-[11px] md:text-[14px] lowercase text-black bg-transparent">
-                               starting at
-                            </span>
-                            {promo && (
-                              <span className="flex items-center justify-center border border-orange-600 rounded-full px-3 h-6 md:h-7 font-bold text-[11px] md:text-[14px] uppercase text-red-600 bg-transparent">
-                                {promo.discount_percent}% OFF
-                              </span>
-                            )}
-                            </div>
-                        <div className="flex flex-col">
-                           {promo ? (
-                            <div className="flex flex-col items-start gap-2">
-                               <span className="text-8xl sm:text-8xl md:text-9xl font-light tracking-tighter text-black leading-[0.8]">${(basePrice * (1 - (promo.discount_percent / 100))).toFixed(0)}</span>
-                               <div className="flex items-center gap-4 mt-2">
-                                 <div className="relative w-fit text-center">
-                                  <span className="text-3xl md:text-4xl font-bold text-red-600 leading-none">${basePrice}</span>
-                                  <div className="absolute top-[50%] left-[-5%] w-[110%] h-[2px] bg-orange-600"></div>
-                                 </div>
-                                 <span className="inline-block border border-orange-600 rounded-full px-2 md:px-3 py-1 font-bold text-[9px] md:text-[10px] uppercase text-red-600 bg-transparent whitespace-nowrap">{calculateDaysLeft(promo.end_date)}</span>
-                               </div>
-                             </div>
-                           ) : (
-                             <div className="text-8xl sm:text-8xl md:text-9xl font-light tracking-tighter text-black leading-[0.8]">${basePrice}</div>
-                           )}
-                        </div>
-                      </div>
-                      
-                      <div className="flex flex-wrap gap-2 mt-6 lg:hidden">
-                        {displayFont.tags.map((tag: string) => (
-                          <button key={tag} onClick={() => setActiveTag(activeTag === tag.trim() ? null : tag.trim())} className="border border-black px-2 py-1 rounded-full font-bold text-[10px] uppercase whitespace-nowrap bg-transparent text-black">{tag}</button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* MOBILE PREVIEW TOGGLE: Sekarang nempel ke grid bawah karena pb-0 di parent dan mb-[-1.5rem] dihapus */}
-                    <button 
-                      onClick={() => setExpandedFontId(isExpanded ? null : font.id)}
-                      className="lg:hidden w-[calc(100%+3rem)] -mx-6 mt-10 flex items-center justify-center gap-6 py-6 border-y border-black bg-white group/m-toggle hover:bg-black hover:text-white transition-colors relative z-20"
-                    >
-                      <ChevronDown size={16} className={`transition-transform duration-500 ${isExpanded ? 'rotate-180' : ''}`} />
-                      <span className="text-[11px] font-normal tracking-[0.4em] uppercase">Preview Images</span>
-                      <ChevronDown size={16} className={`transition-transform duration-500 ${isExpanded ? 'rotate-180' : ''}`} />
-                    </button>
-                  </div>
-
-                    {/* COLUMN: TOGGLE (DESKTOP) */}
-                    {/* FIXED: Menggunakan ChevronRight untuk ganjil (isEven=true) dan ChevronLeft untuk genap (isEven=false) */}
-                  <div 
-                    onClick={() => setExpandedFontId(isExpanded ? null : font.id)}
-                    className={`hidden lg:flex flex-col items-center justify-between py-12 border-black cursor-pointer hover:bg-black/5 transition-colors z-40 bg-transparent
-                      ${isEven ? 'lg:order-2 border-r' : 'lg:order-2 border-l'}`}
-                  >
-                    <div className={`transition-transform duration-500 ${isExpanded ? 'rotate-180' : 'rotate-0'}`}>
-                      {isEven ? <ChevronRight size={20} /> : <ChevronLeft size={20} />}
-                    </div>
-                    
-                    <span className="uppercase text-[11px] font-normal tracking-[0.4em] whitespace-nowrap -rotate-90 origin-center">
-                      PREVIEW IMAGES
-                    </span>
-                    
-                    <div className={`transition-transform duration-500 ${isExpanded ? 'rotate-180' : 'rotate-0'}`}>
-                      {isEven ? <ChevronRight size={20} /> : <ChevronLeft size={20} />}
-                    </div>
-                  </div>
-
-                    {/* COLUMN: TESTER */}
-                    <div className={`relative min-h-[400px] border-b-0 lg:border-b-0 order-2 flex items-stretch overflow-hidden ${isEven ? 'lg:order-3' : 'lg:order-1'}`}>
-                        <div className={`absolute inset-0 z-30 bg-white transition-transform duration-700 ease-in-out ${isExpanded ? 'translate-x-0 translate-y-0' : ''} ${!isExpanded ? (isEven ? 'lg:-translate-x-full -translate-y-full lg:translate-y-0' : 'lg:translate-x-full -translate-y-full lg:translate-y-0') : ''}`}>
-                          <ScrollableImageStack isExpanded={isExpanded} isActive={isExpanded && !selectedImage} images={fontPreviews} onImageClick={(index, allResolved) => { setActiveGallery(allResolved); setActiveIndex(index); setSelectedImage(allResolved[index]); }} />
-                          <button onClick={(e) => { e.stopPropagation(); setExpandedFontId(null); }} className="absolute top-4 right-4 z-50 p-2 bg-black text-white rounded-full hover:bg-[#FF5C00] hover:text-black transition-colors duration-150"><X size={16} strokeWidth={1.75} /></button>
-                        </div>
-                        <div className="w-full h-full flex items-center">
-                          <TypeTester config={displayFont} isEven={isEven} defaultText={isEven ? "The quick brown fox jumps over the lazy dog." : undefined} />
-                        </div>
-                    </div>
-                  </div> {/* GRID UTAMA SELESAI */}
-
-                  {/* 2. NEW ACTION ROW (HORIZONTAL BOTTOM) */}
-                  {/* FIXED: bg-white diubah menjadi bg-transparent */}
-                  <div className="grid grid-cols-2 w-full border-t border-black bg-transparent relative z-50">
-                     <button 
-                       onClick={() => {
-                         const promo = getActivePromo(font.id);
-                         const discountPercent = promo ? promo.discount_percent : 0;
-                         openConfigurator({ 
-                           ...font, 
-                           trialFileUrl: font.trial_file_url,
-                           activeDiscount: discountPercent 
-                         });
-                       }}
-                       className="flex items-center justify-center gap-4 py-8 border-r border-black hover:bg-black hover:text-white transition-colors group/cart text-black"
-                     >
-                        <Plus size={32} strokeWidth={1} className="transition-transform duration-300 group-hover/cart:rotate-90 flex-shrink-0" />
-                        <span className="text-[11px] font-normal uppercase tracking-widest whitespace-nowrap">Add to Cart</span>
-                     </button>
-                     <button 
-                       onClick={() => navigate(`/font/${font.id}`)} // FIXED: Navigasi ke halaman detail
-                       className="flex items-center justify-center gap-4 py-8 hover:bg-black hover:text-white transition-colors group/view text-black"
-                     >
-                        <Eye size={32} strokeWidth={1} className="transition-transform duration-300 group-hover/view:scale-125 flex-shrink-0" />
-                        <span className="text-[11px] font-normal uppercase tracking-widest whitespace-nowrap">Font Details</span>
-                      </button>
-                  </div>
-
-                  {/* AFFILIATE BAR (Active Affiliate Session) */}
-                  {Boolean(affiliateCode) && (
-                    <div className="w-full border-t border-black bg-white/90 backdrop-blur-md p-3 px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono relative z-20">
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold uppercase tracking-wider text-black/50 text-[10px]">AFFILIATE_SHARE:</span>
-                        <code className="font-bold text-[#FF5C00]">{`${window.location.origin}/c/${affiliateCode}/${font.id}`}</code>
-                      </div>
-                      <button 
-                        onClick={() => {
-                          navigator.clipboard.writeText(`${window.location.origin}/c/${affiliateCode}/${font.id}`);
-                          setCopiedFontId(font.id);
-                          setTimeout(() => setCopiedFontId(null), 2000);
-                        }}
-                        className="bg-black text-white px-3 py-1 text-[10px] font-bold uppercase tracking-widest shrink-0 hover:bg-[#FF5C00] hover:text-black transition-colors cursor-pointer"
-                      >
-                        {copiedFontId === font.id ? 'COPIED' : 'COPY LINK'}
-                      </button>
-                    </div>
-                  )}
-
-                  {/* 3. SPACER: Muncul di semua ukuran layar (Mobile, Tablet, & Desktop) */}
-                  <div className="h-12 border-t border-black w-full bg-orange-500/10" />
-
-                </section>
-              );
-            })}
-
-            {/* PAGINATION ROW */}
-            {totalPages > 1 && (
-              <>
-                <div className="grid grid-cols-[1fr_1fr_2fr_1fr_1fr] w-full border-b border-black bg-transparent relative z-50">
-                  <button 
-                    onClick={() => { setCurrentPage(1); document.getElementById('collection-start')?.scrollIntoView({ behavior: 'smooth' }); }}
-                    disabled={currentPage === 1}
-                    className="flex items-center justify-center py-8 border-r border-black hover:bg-black hover:text-white transition-colors disabled:opacity-20 group/page"
-                  >
-                    <ChevronsLeft size={32} strokeWidth={1} className="transition-transform group-hover/page:-translate-x-1" />
-                  </button>
-                  <button 
-                    onClick={() => { setCurrentPage(prev => Math.max(1, prev - 1)); document.getElementById('collection-start')?.scrollIntoView({ behavior: 'smooth' }); }}
-                    disabled={currentPage === 1}
-                    className="flex items-center justify-center py-8 border-r border-black hover:bg-black hover:text-white transition-colors disabled:opacity-20 group/page"
-                  >
-                    <ChevronLeft size={32} strokeWidth={1} className="transition-transform group-hover/page:-translate-x-1" />
-                  </button>
-                  <div className="flex items-center justify-center py-8 border-r border-black text-[11px] font-normal uppercase tracking-widest text-black">
-                    Page {currentPage} / {totalPages}
-                  </div>
-                  <button 
-                    onClick={() => { setCurrentPage(prev => Math.min(totalPages, prev + 1)); document.getElementById('collection-start')?.scrollIntoView({ behavior: 'smooth' }); }}
-                    disabled={currentPage === totalPages}
-                    className="flex items-center justify-center py-8 border-r border-black hover:bg-black hover:text-white transition-colors disabled:opacity-20 group/page"
-                  >
-                    <ChevronRight size={32} strokeWidth={1} className="transition-transform group-hover/page:translate-x-1" />
-                  </button>
-                  <button 
-                    onClick={() => { setCurrentPage(totalPages); document.getElementById('collection-start')?.scrollIntoView({ behavior: 'smooth' }); }}
-                    disabled={currentPage === totalPages}
-                    className="flex items-center justify-center py-8 hover:bg-black hover:text-white transition-colors disabled:opacity-20 group/page"
-                  >
-                  <ChevronsRight size={32} strokeWidth={1} className="transition-transform group-hover/page:translate-x-1" />
-                  </button>
-                </div>
-                <button 
-                  onClick={() => navigate('/fonts')}
-                  className="w-full h-12 border-b border-black flex items-center justify-center hover:bg-black hover:text-white transition-colors text-[11px] font-normal uppercase tracking-widest text-black bg-transparent relative z-50"
-                >
-                  Browse All Fonts
-                </button>
-              </>
-            )}
-            </>
-          ) : (
-             <div className="p-20 text-center font-mono uppercase text-gray-400">
-               No fonts found with tag "{activeTag}". 
-               <button onClick={() => setActiveTag(null)} className="underline ml-2 text-black font-bold">Clear Filter</button>
-             </div>
-          )}
-        </main>
-      </div>
+      {/* 10. PROMO SECTION ABOVE FOOTER (AUTO-COLLAPSES TOP NAVBAR PROMO BAR) */}
       <HomePromoSection />
-      {/* FULL SCREEN GALLERY MODAL */}
-      {selectedImage && (
-        <div 
-          className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-md flex items-center justify-center p-4 md:p-8 select-none"
-          onClick={() => setSelectedImage(null)}
-        >
-          {/* Close Button */}
-          <button className="absolute top-8 right-8 text-white/50 hover:text-white z-[110] transition-colors">
-            <X size={48} strokeWidth={1} />
-          </button>
 
-          {/* Navigation Arrows */}
-          {activeGallery.length > 1 && (
-            <>
-              <button 
-                onClick={prevImage}
-                className="absolute left-4 md:left-8 p-4 text-white/50 hover:text-white transition-colors bg-white/5 rounded-full hover:bg-white/10"
-              >
-                <ChevronLeft size={32} />
-              </button>
-              <button 
-                onClick={nextImage}
-                className="absolute right-4 md:right-8 p-4 text-white/50 hover:text-white transition-colors bg-white/5 rounded-full hover:bg-white/10"
-              >
-                <ChevronRight size={32} />
-              </button>
-            </>
-          )}
-
-          {/* Image Counter */}
-          <div className="absolute bottom-8 left-1/2 -translate-x-1/2 font-bold text-white/40 text-sm tracking-widest uppercase">
-            {activeIndex + 1} / {activeGallery.length}
-          </div>
-
-          <div className="w-full h-full flex items-center justify-center">
-            <img 
-              key={selectedImage} // Key agar ada animasi setiap ganti gambar
-              src={selectedImage} 
-              className="max-w-full max-h-full object-contain animate-in zoom-in-95 fade-in duration-300 pointer-events-none shadow-2xl"
-              alt="Gallery View" 
-            />
-          </div>
-        </div>
-      )}
-    </>
+      {/* 1-FIELD EMAIL GATE TRY FREE MODAL */}
+      <TryFreeModal font={tryFreeFont} onClose={() => setTryFreeFont(null)} />
+    </div>
   );
 };
 
