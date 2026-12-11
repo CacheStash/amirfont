@@ -125,7 +125,7 @@ const Footer: React.FC = () => {
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 placeholder="Enter email for new releases & offers"
-                className="flex-1 min-w-0 h-11 px-4 bg-[#151513] border border-[#282724] focus:border-[#4d88ff] text-xs font-mono-tech text-[#f2f0ea] placeholder:text-[#7d7a72] outline-none"
+                className="w-full sm:flex-1 min-w-0 h-11 min-h-[44px] px-4 bg-[#151513] border border-[#282724] focus:border-[#4d88ff] text-xs font-mono-tech text-[#f2f0ea] placeholder:text-[#7d7a72] outline-none"
               />
               <button
                 type="submit"
