@@ -12,6 +12,7 @@ import { FontConfig } from '../types';
 import opentype from 'opentype.js';
 import { loadProtectedFontFace, loadProtectedOpenType, appendMetricProjectionParam, projectGlyphChar } from '../utils/secureFontLoader';
 import { getCanvasUrlWithSession } from '../lib/canvasSession';
+import { SlotRollText } from './editorial/SlotRollText';
 
 interface RasterMetricTileProps {
   glyphIdx: number;
@@ -1009,24 +1010,33 @@ const TypeTester: React.FC<TypeTesterProps> = ({
   return (
     <div className="w-full h-full relative bg-transparent selection:bg-black selection:text-white">
       <div className="relative z-10 h-full flex flex-col">
-        <div className="grid grid-cols-2 lg:flex lg:flex-nowrap items-stretch justify-between border-b border-black bg-white/10 backdrop-blur-[2px] relative z-50">
+        <div
+          style={{ backgroundColor: 'var(--navbar-bg)' }}
+          className="grid grid-cols-2 lg:flex lg:flex-nowrap items-stretch justify-between border-b border-[var(--rule)] backdrop-blur-xl text-[var(--ink)] relative z-50"
+        >
 
-          <div className="col-span-2 lg:col-span-1 flex flex-wrap items-center justify-between sm:justify-start gap-2 px-4 lg:px-8 py-3 lg:py-8 border-b lg:border-b-0 lg:border-r border-black">
-            <button 
-              onClick={() => setViewMode(viewMode === 'type' ? 'glyphs' : 'type')} 
-              className="flex items-center gap-2 px-3 py-1 text-xs font-bold uppercase transition-colors bg-black text-white hover:bg-gray-800 shrink-0"
+          <div className="col-span-2 lg:col-span-1 flex flex-wrap items-center justify-between sm:justify-start gap-2.5 px-4 lg:px-7 py-3.5 lg:py-5 border-b lg:border-b-0 lg:border-r border-[var(--rule)]">
+            <button
+              type="button"
+              onClick={() => setViewMode(viewMode === 'type' ? 'glyphs' : 'type')}
+              className="group h-9 px-4 inline-flex items-center gap-2 font-mono-tech text-[11px] font-semibold uppercase tracking-wider transition-colors bg-[var(--accent)] !text-[var(--on-accent)] hover:bg-[var(--accent-hover)] shrink-0 cursor-pointer"
             >
               {viewMode === 'type' ? <Grid size={14}/> : <Keyboard size={14}/>}
-              <span>{viewMode === 'type' ? 'Map View' : 'Type View'}</span>
+              <SlotRollText text={viewMode === 'type' ? 'Map View' : 'Type View'} />
             </button>
-            
+
             {isLayeredSupported && viewMode === 'type' && (
               <button
+                type="button"
                 onClick={() => setIsLayeredMode(!isLayeredMode)}
-                className={`flex items-center gap-2 px-3 py-1 text-xs font-bold uppercase transition-colors border shrink-0 ${isLayeredMode ? 'bg-black text-white border-black' : 'bg-transparent text-black border-black hover:bg-gray-200'}`}
+                className={`group h-9 px-4 inline-flex items-center gap-2 font-mono-tech text-[11px] font-semibold uppercase tracking-wider transition-colors border shrink-0 cursor-pointer ${
+                  isLayeredMode
+                    ? 'bg-[var(--accent)] !text-[var(--on-accent)] border-[var(--accent)] hover:bg-[var(--accent-hover)]'
+                    : 'bg-[var(--surface)] text-[var(--ink)] border-[var(--rule)] hover:border-[var(--accent)] hover:text-[var(--accent)]'
+                }`}
               >
                 <Layers size={14}/>
-                <span>Layer Mode {isLayeredMode ? 'ON' : 'OFF'}</span>
+                <SlotRollText text={`Layer Mode ${isLayeredMode ? 'ON' : 'OFF'}`} hoverColorClass={isLayeredMode ? undefined : 'text-[var(--accent)]'} />
               </button>
             )}
 
@@ -1040,57 +1050,62 @@ const TypeTester: React.FC<TypeTesterProps> = ({
                 const targetUrl = await getCanvasUrlWithSession(rawUrl);
                 window.open(targetUrl, '_blank', 'noopener,noreferrer');
               }}
-              className="flex items-center gap-1.5 px-3 py-1 text-xs font-bold uppercase transition-colors border border-black bg-white hover:bg-[var(--accent)] hover:text-black text-black shrink-0 sm:ml-auto lg:ml-0"
+              className="group h-9 px-4 inline-flex items-center gap-1.5 font-mono-tech text-[11px] font-semibold uppercase tracking-wider transition-colors border border-[var(--rule)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)] shrink-0 sm:ml-auto lg:ml-0"
               title="Open active font in FontCanvas Studio"
             >
-              <span>FontCanvas</span>
-              <span className="text-[10px]">↗</span>
+              <SlotRollText text="FontCanvas" hoverColorClass="text-[var(--accent)]" />
+              <span className="text-[11px]">↗</span>
             </a>
           </div>
 
-          <div className="col-span-2 lg:col-span-1 lg:ml-auto flex items-center gap-6 px-4 lg:px-8 py-4 lg:py-8 border-b lg:border-b-0 lg:border-l border-black justify-between lg:justify-end lg:order-last">
+          <div className="col-span-2 lg:col-span-1 lg:ml-auto flex items-center gap-6 px-4 lg:px-7 py-3.5 lg:py-5 border-b lg:border-b-0 lg:border-l border-[var(--rule)] justify-between lg:justify-end lg:order-last">
             {!isLayeredMode && (
               <div className="flex items-center gap-2 w-full lg:w-auto justify-between lg:justify-start">
-                <span className="font-bold text-xs text-gray-400 uppercase lg:hidden">Style</span>
+                <span className="font-mono-tech text-[11px] text-[var(--ink-muted)] uppercase lg:hidden">Style</span>
                 <div className="relative z-[100]" ref={styleDropdownRef}>
-                  <button 
+                  <button
+                    type="button"
                     onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                    className="flex items-center gap-2 appearance-none font-bold text-xs uppercase outline-none cursor-pointer py-1 pl-0 pr-2 bg-transparent hover:text-gray-600 transition-colors border-b border-transparent hover:border-black min-w-[80px] justify-between relative z-10"
+                    className="group h-9 px-3 flex items-center gap-2.5 appearance-none font-mono-tech font-semibold text-[11px] uppercase tracking-wider text-[var(--ink)] hover:text-[var(--accent)] border border-transparent hover:border-[var(--rule)] bg-transparent outline-none cursor-pointer transition-colors min-w-[96px] justify-between relative z-10"
                   >
-                    <span>
-                      {detectedStyleNames[activeStyleIndex] || (
-                        Array.isArray(config.font_files) && config.font_files.length > 0 
-                          ? `Style ${String(activeStyleIndex + 1).padStart(2, '0')}`
-                          : 'Style 01'
-                      )}
-                    </span>
+                    <SlotRollText
+                      text={
+                        detectedStyleNames[activeStyleIndex] || (
+                          Array.isArray(config.font_files) && config.font_files.length > 0
+                            ? `Style ${String(activeStyleIndex + 1).padStart(2, '0')}`
+                            : 'Style 01'
+                        )
+                      }
+                      hoverColorClass="text-[var(--accent)]"
+                    />
                     <ChevronDown size={14} className={`transition-transform duration-200 ${isDropdownOpen ? 'rotate-180' : ''}`} />
                   </button>
 
                   {isDropdownOpen && (
                     <>
                       <div className="fixed inset-0 z-40" onClick={() => setIsDropdownOpen(false)} />
-                      <div className="absolute right-0 top-full mt-2 w-48 bg-white/95 backdrop-blur-xl border border-black z-50 overflow-hidden shadow-none">
+                      <div className="absolute right-0 top-full mt-2 w-52 bg-[var(--surface-opaque)] backdrop-blur-xl border border-[var(--rule)] z-50 overflow-hidden shadow-2xl divide-y divide-[var(--rule)]">
                         {Array.isArray(config.font_files) && config.font_files.length > 0 ? (
                           config.font_files.map((_, i) => (
                             <button
                               key={i}
-                              onClick={(e) => { 
+                              type="button"
+                              onClick={(e) => {
                                 e.stopPropagation();
-                                setActiveStyleIndex(i); 
-                                setIsDropdownOpen(false); 
+                                setActiveStyleIndex(i);
+                                setIsDropdownOpen(false);
                               }}
-                              className={`w-full text-left px-4 py-3 text-xs font-bold uppercase transition-colors block ${
-                                activeStyleIndex === i 
-                                  ? 'bg-black text-white' 
-                                  : 'text-black hover:bg-black hover:text-white'
+                              className={`w-full text-left px-4 py-3 font-mono-tech text-[11px] font-semibold uppercase tracking-wider transition-colors block cursor-pointer ${
+                                activeStyleIndex === i
+                                  ? 'bg-[var(--accent)] !text-[var(--on-accent)]'
+                                  : 'text-[var(--ink)] hover:bg-[var(--surface-subtle)] hover:text-[var(--accent)]'
                               }`}
                             >
                               {detectedStyleNames[i] || `Style ${String(i + 1).padStart(2, '0')}`}
                             </button>
                           ))
                         ) : (
-                          <button className="w-full text-left px-4 py-3 text-xs font-bold uppercase text-black cursor-default">
+                          <button type="button" className="w-full text-left px-4 py-3 font-mono-tech text-[11px] font-semibold uppercase tracking-wider text-[var(--ink)] cursor-default">
                             Style 01
                           </button>
                         )}
@@ -1102,36 +1117,38 @@ const TypeTester: React.FC<TypeTesterProps> = ({
             )}
           </div>
 
-          <div className="flex items-center gap-2 px-4 lg:px-8 py-4 lg:py-8 border-r border-black justify-center lg:justify-start">
+          <div className="flex items-center gap-2 px-4 lg:px-7 py-3.5 lg:py-5 border-r border-[var(--rule)] justify-center lg:justify-start">
             {viewMode === 'type' ? (
               <>
                 <div className="flex items-center gap-2">
-                  <span className="font-bold text-xs text-gray-400 uppercase lg:hidden">Size</span>
+                  <span className="font-mono-tech text-[11px] text-[var(--ink-muted)] uppercase lg:hidden">Size</span>
                   <div className="relative z-[110]" ref={sizeDropdownRef}>
-                    <button 
+                    <button
+                      type="button"
                       onClick={() => setIsSizeDropdownOpen(!isSizeDropdownOpen)}
-                      className="flex items-center gap-2 appearance-none font-bold text-xs uppercase outline-none cursor-pointer py-1 pl-0 pr-2 bg-transparent hover:text-gray-600 transition-colors border-b border-transparent hover:border-black min-w-[65px] justify-between relative z-10"
+                      className="group h-9 px-3 flex items-center gap-2 appearance-none font-mono-tech font-semibold text-[11px] uppercase tracking-wider text-[var(--ink)] hover:text-[var(--accent)] border border-transparent hover:border-[var(--rule)] bg-transparent outline-none cursor-pointer transition-colors min-w-[78px] justify-between relative z-10"
                     >
-                      <span>{fontSize} PX</span>
+                      <SlotRollText text={`${fontSize} PX`} hoverColorClass="text-[var(--accent)]" />
                       <ChevronDown size={14} className={`transition-transform duration-200 ${isSizeDropdownOpen ? 'rotate-180' : ''}`} />
                     </button>
 
                     {isSizeDropdownOpen && (
                       <>
                         <div className="fixed inset-0 z-40" onClick={() => setIsSizeDropdownOpen(false)} />
-                        <div className="absolute left-0 top-full mt-2 w-32 bg-white/95 backdrop-blur-xl border border-black z-50 overflow-y-auto max-h-[300px] shadow-none custom-scrollbar">
+                        <div className="absolute left-0 top-full mt-2 w-36 bg-[var(--surface-opaque)] backdrop-blur-xl border border-[var(--rule)] z-50 overflow-y-auto max-h-[300px] shadow-2xl divide-y divide-[var(--rule)] custom-scrollbar">
                           {PRESET_SIZES.map((size) => (
                             <button
                               key={size}
-                              onClick={(e) => { 
+                              type="button"
+                              onClick={(e) => {
                                 e.stopPropagation();
-                                setFontSize(size); 
-                                setIsSizeDropdownOpen(false); 
+                                setFontSize(size);
+                                setIsSizeDropdownOpen(false);
                               }}
-                              className={`w-full text-left px-4 py-3 text-xs font-bold uppercase transition-colors block ${
-                                fontSize === size 
-                                  ? 'bg-black text-white' 
-                                  : 'text-black hover:bg-black hover:text-white'
+                              className={`w-full text-left px-4 py-2.5 font-mono-tech text-[11px] font-semibold uppercase tracking-wider transition-colors block cursor-pointer ${
+                                fontSize === size
+                                  ? 'bg-[var(--accent)] !text-[var(--on-accent)]'
+                                  : 'text-[var(--ink)] hover:bg-[var(--surface-subtle)] hover:text-[var(--accent)]'
                               }`}
                             >
                               {size} PX
@@ -1145,10 +1162,15 @@ const TypeTester: React.FC<TypeTesterProps> = ({
               </>
             ) : (
               gridOptions.map(size => (
-                <button 
-                  key={size} 
-                  onClick={() => { setMapGridSize(size); setMapPage(0); }} 
-                  className={`px-2.5 sm:px-3 py-1 text-xs font-bold border border-black transition-colors ${mapGridSize === size ? 'bg-black text-white' : 'bg-transparent hover:bg-gray-200 uppercase'}`}
+                <button
+                  key={size}
+                  type="button"
+                  onClick={() => { setMapGridSize(size); setMapPage(0); }}
+                  className={`h-9 px-3 font-mono-tech text-[11px] font-semibold uppercase border transition-colors cursor-pointer ${
+                    mapGridSize === size
+                      ? 'bg-[var(--accent)] !text-[var(--on-accent)] border-[var(--accent)]'
+                      : 'bg-[var(--surface)] text-[var(--ink)] border-[var(--rule)] hover:border-[var(--accent)] hover:text-[var(--accent)]'
+                  }`}
                 >
                   {size}
                 </button>
@@ -1156,29 +1178,64 @@ const TypeTester: React.FC<TypeTesterProps> = ({
             )}
           </div>
 
-          <div className="flex items-center gap-2 px-4 lg:px-8 py-4 lg:py-8 justify-center xl:border-r xl:border-black lg:justify-start">
+          <div className="flex items-center gap-1.5 px-4 lg:px-7 py-3.5 lg:py-5 justify-center xl:border-r xl:border-[var(--rule)] lg:justify-start">
             {viewMode === 'type' ? (
               <>
-                <button onClick={() => setAlign('left')} className={`p-2 ${align === 'left' ? 'bg-black text-white' : 'hover:bg-gray-200'}`}><AlignLeft size={16}/></button>
-                <button onClick={() => setAlign('center')} className={`p-2 ${align === 'center' ? 'bg-black text-white' : 'hover:bg-gray-200'}`}><AlignCenter size={16}/></button>
-                <button onClick={() => setAlign('right')} className={`p-2 ${align === 'right' ? 'bg-black text-white' : 'hover:bg-gray-200'}`}><AlignRight size={16}/></button>
+                <button
+                  type="button"
+                  onClick={() => setAlign('left')}
+                  aria-label="Align Left"
+                  className={`w-9 h-9 border inline-flex items-center justify-center transition-colors cursor-pointer ${
+                    align === 'left'
+                      ? 'border-[var(--accent)] bg-[var(--accent)] !text-[var(--on-accent)]'
+                      : 'border-[var(--rule)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]'
+                  }`}
+                >
+                  <AlignLeft size={15}/>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAlign('center')}
+                  aria-label="Align Center"
+                  className={`w-9 h-9 border inline-flex items-center justify-center transition-colors cursor-pointer ${
+                    align === 'center'
+                      ? 'border-[var(--accent)] bg-[var(--accent)] !text-[var(--on-accent)]'
+                      : 'border-[var(--rule)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]'
+                  }`}
+                >
+                  <AlignCenter size={15}/>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAlign('right')}
+                  aria-label="Align Right"
+                  className={`w-9 h-9 border inline-flex items-center justify-center transition-colors cursor-pointer ${
+                    align === 'right'
+                      ? 'border-[var(--accent)] bg-[var(--accent)] !text-[var(--on-accent)]'
+                      : 'border-[var(--rule)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)]'
+                  }`}
+                >
+                  <AlignRight size={15}/>
+                </button>
               </>
             ) : (
               <div className="flex gap-1.5 sm:gap-2 items-center">
-                <span className="text-[10px] font-mono font-bold opacity-60 mr-1 select-none">
+                <span className="text-[10px] font-mono-tech font-semibold text-[var(--ink-muted)] mr-1 select-none">
                   {mapPage + 1}/{totalPages}
                 </span>
-                <button 
-                  onClick={() => setMapPage(Math.max(0, mapPage - 1))} 
-                  disabled={mapPage === 0} 
-                  className="p-2 border border-black disabled:opacity-20 hover:bg-black hover:text-white transition-colors"
+                <button
+                  type="button"
+                  onClick={() => setMapPage(Math.max(0, mapPage - 1))}
+                  disabled={mapPage === 0}
+                  className="w-9 h-9 border border-[var(--rule)] bg-[var(--surface)] text-[var(--ink)] inline-flex items-center justify-center disabled:opacity-25 hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer"
                 >
                   <ChevronLeft size={14} />
                 </button>
-                <button 
-                  onClick={() => setMapPage(mapPage + 1)} 
-                  disabled={(mapPage + 1) * glyphsPerPage >= filteredGlyphs.length} 
-                  className="p-2 border border-black disabled:opacity-20 hover:bg-black hover:text-white transition-colors"
+                <button
+                  type="button"
+                  onClick={() => setMapPage(mapPage + 1)}
+                  disabled={(mapPage + 1) * glyphsPerPage >= filteredGlyphs.length}
+                  className="w-9 h-9 border border-[var(--rule)] bg-[var(--surface)] text-[var(--ink)] inline-flex items-center justify-center disabled:opacity-25 hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer"
                 >
                   <ChevronRight size={14} />
                 </button>
