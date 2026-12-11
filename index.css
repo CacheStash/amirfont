@@ -62,6 +62,8 @@ html {
   color: var(--ink);
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   scroll-behavior: smooth;
+  overflow-x: clip;
+  max-width: 100%;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -72,7 +74,13 @@ body {
   background-color: var(--canvas);
   color: var(--ink);
   overflow-x: clip;
+  max-width: 100%;
   -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 ::selection {

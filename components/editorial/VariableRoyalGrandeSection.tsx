@@ -8,7 +8,6 @@ import { SlotRollText } from './SlotRollText';
 
 function getResponsiveRoyalText() {
   if (typeof window === 'undefined') return 'Royal Grande Type';
-  if (window.innerWidth < 640) return 'Royal';
   if (window.innerWidth < 1280) return 'Royal Grande';
   return 'Royal Grande Type';
 }

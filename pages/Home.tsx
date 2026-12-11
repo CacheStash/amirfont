@@ -178,10 +178,10 @@ const Home: React.FC = () => {
   };
 
   return (
-    <div id="top" className="bg-transparent text-[var(--ink)] relative">
+    <div id="top" className="bg-transparent text-[var(--ink)] relative overflow-x-clip">
       {/* 1. HERO SECTION — Exact 1:1 "asli" 12-col Grid (Left Headline + Right Interactive Bezier Glyph) */}
       <section className="relative border-b border-[var(--rule)]">
-        <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 pt-14 sm:pt-20 pb-16 sm:pb-24">
+        <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 pt-28 sm:pt-20 pb-16 sm:pb-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-start">
             {/* Left Column (7 cols): HeroHeadline + Tagline + Primary Actions */}
             <div className="lg:col-span-7">

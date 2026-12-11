@@ -135,7 +135,7 @@ export const HandpickedCardDeck: React.FC<HandpickedCardDeckProps> = ({ fonts, o
   if (items.length === 0) return null;
 
   return (
-    <div ref={trackRef} className="relative mt-10 lg:h-[265vh]">
+    <div ref={trackRef} className="relative mt-10 lg:h-[265vh] overflow-x-clip">
       <div className="lg:sticky lg:top-28 lg:h-[calc(100vh-7.5rem)] lg:flex lg:flex-col lg:justify-between">
         {/* Top Deck Step Pills (Desktop) */}
         <div className="hidden lg:flex items-center justify-between gap-4 pb-4">

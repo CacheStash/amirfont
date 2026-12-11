@@ -84,12 +84,18 @@ type ViewMode = 'scroll' | 'exploded' | 'flat';
  * - Transitions smoothly on scroll from flat (0deg tight stack) -> deep frontal 3D tilt (rotateX 44deg)
  *   with vertical separation across all 7 chromatic plates.
  */
+function getResponsiveBanquetText() {
+  if (typeof window === 'undefined') return 'Rotten Banquet';
+  return window.innerWidth < 640 ? 'Banquet' : 'Rotten Banquet';
+}
+
 export const LayeredRottenBanquetSection: React.FC<{ font?: any }> = ({ font }) => {
   const targetHref = font ? `/font/${getFontSlug(font)}` : '/font/rotten-banquet';
   const stageBoxRef = useRef<HTMLDivElement | null>(null);
   const scrollProgress = useElementScrollProgress(stageBoxRef, 0);
 
-  const [text, setText] = useState('Rotten Banquet');
+  const [text, setText] = useState<string>(getResponsiveBanquetText);
+  const [userEdited, setUserEdited] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>('scroll');
   const [soloLayer, setSoloLayer] = useState<LayerKey | null>(null);
   const [visible, setVisible] = useState<Record<LayerKey, boolean>>({
@@ -120,6 +126,13 @@ export const LayeredRottenBanquetSection: React.FC<{ font?: any }> = ({ font }) 
       mounted = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (userEdited) return;
+    const onResize = () => setText(getResponsiveBanquetText());
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => window.removeEventListener('resize', onResize);
+  }, [userEdited]);
 
   // Delayed symmetrical scroll curve: stay flat until clearly centered (0.42), then explode smoothly
   let scrollCurve = 0;
@@ -201,7 +214,10 @@ export const LayeredRottenBanquetSection: React.FC<{ font?: any }> = ({ font }) 
             <input
               type="text"
               value={text}
-              onChange={(e) => setText(e.target.value.slice(0, 22))}
+              onChange={(e) => {
+                setUserEdited(true);
+                setText(e.target.value.slice(0, 22));
+              }}
               aria-label="Edit Rotten Banquet 3D preview text"
               className="bg-white border border-black/20 px-3 py-1 text-xs font-mono-tech text-[#111110] outline-none focus:border-[#0044ff] w-48 sm:w-64"
               placeholder="Type sample..."
