@@ -279,8 +279,19 @@ body {
 .editorial-cms .text-gray-400 {
   color: var(--ink-muted) !important;
 }
-.editorial-cms .bg-white {
-  background-color: var(--surface) !important;
+.editorial-cms .bg-white,
+.dark .editorial-cms [class*="bg-[#"],
+.dark .editorial-cms [class*="bg-zinc-"],
+.dark .editorial-cms [class*="bg-slate-"],
+.dark .editorial-cms [class*="bg-stone-"],
+.dark .editorial-cms [class*="bg-amber-"],
+.dark .editorial-cms [class*="bg-yellow-"],
+.dark .editorial-cms [class*="bg-orange-"] {
+  background-color: var(--surface-subtle) !important;
+}
+.editorial-cms [class*="text-[#FF5C00]"],
+.editorial-cms [class*="text-orange-"] {
+  color: var(--accent) !important;
 }
 .editorial-cms .bg-gray-50,
 .editorial-cms .bg-gray-100,
@@ -371,6 +382,18 @@ body {
 .dark .editorial-dashboard .bg-green-50,
 .dark .editorial-dashboard .bg-red-50 {
   background-color: var(--surface-subtle) !important;
+}
+.dark .editorial-dashboard .bg-yellow-400,
+.dark .editorial-dashboard .bg-yellow-500,
+.dark .editorial-dashboard .bg-amber-400,
+.dark .editorial-dashboard .bg-amber-500 {
+  color: #111110 !important;
+}
+.dark .editorial-dashboard .bg-yellow-400 *,
+.dark .editorial-dashboard .bg-yellow-500 *,
+.dark .editorial-dashboard .bg-amber-400 *,
+.dark .editorial-dashboard .bg-amber-500 * {
+  color: #111110 !important;
 }
 .editorial-dashboard .border-2 {
   border-width: 1px !important;
