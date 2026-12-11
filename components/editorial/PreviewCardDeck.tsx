@@ -113,6 +113,7 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
       const travel = Math.max(1, track.offsetHeight - vh);
       const p = prefersReduced ? 1 : Math.max(0, Math.min(1, -rect.top / travel));
 
+      const fallbackW = cardRefs.current[0]?.offsetWidth || Math.round(stageW * (cardWidthPct / 100));
       let latestLanded = 0;
       for (let i = 0; i < count; i++) {
         const el = cardRefs.current[i];
@@ -120,7 +121,8 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
         if (!el || !slot) continue;
 
         if (stageW > 0) {
-          const cardW = el.offsetWidth || 0;
+          const rawW = el.offsetWidth || 0;
+          const cardW = rawW > 40 ? rawW : fallbackW;
           const maxLeft = Math.max(0, stageW - cardW);
           const leftPx = count > 1 ? (i / (count - 1)) * maxLeft : 0;
           el.style.left = `${leftPx.toFixed(1)}px`;
@@ -269,7 +271,7 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
                       <img
                         src={url}
                         alt={`${fontName} Preview ${idx + 1}`}
-                        loading={idx < 2 ? 'eager' : 'lazy'}
+                        loading="eager"
                         decoding="async"
                         onLoad={() => applyLayoutRef.current()}
                         className={`block w-auto h-auto max-w-full max-h-[72vh] transition-[filter,transform] duration-300 ease-out ${
