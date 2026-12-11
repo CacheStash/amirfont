@@ -1011,8 +1011,7 @@ const TypeTester: React.FC<TypeTesterProps> = ({
     <div className="w-full h-full relative bg-transparent selection:bg-black selection:text-white">
       <div className="relative z-10 h-full flex flex-col">
         <div
-          style={{ backgroundColor: 'var(--navbar-bg)' }}
-          className="grid grid-cols-2 lg:flex lg:flex-nowrap items-stretch justify-between border-b border-[var(--rule)] backdrop-blur-xl text-[var(--ink)] relative z-50"
+          className="grid grid-cols-2 lg:flex lg:flex-nowrap items-stretch justify-between border-b border-[var(--rule)] bg-[var(--surface-opaque)] backdrop-blur-xl text-[var(--ink)] relative z-50"
         >
 
           <div className="col-span-2 lg:col-span-1 flex flex-wrap items-center justify-between sm:justify-start gap-2.5 px-4 lg:px-7 py-3.5 lg:py-5 border-b lg:border-b-0 lg:border-r border-[var(--rule)]">
@@ -1245,7 +1244,10 @@ const TypeTester: React.FC<TypeTesterProps> = ({
 
         </div>
 
-        <div className="min-h-[300px] pt-6 sm:pt-8 mb-8 relative">
+        <div
+          style={{ backgroundColor: 'var(--navbar-bg)' }}
+          className="min-h-[300px] pt-6 sm:pt-8 mb-8 relative"
+        >
           {viewMode === 'type' ? (
             <div className="relative w-full min-h-[300px]">
               
