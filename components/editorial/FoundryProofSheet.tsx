@@ -111,9 +111,9 @@ const ProofCard: React.FC<ProofCardProps> = ({ font, index, loaded, onTryFree })
             src={coverUrl}
             alt=""
             loading="lazy"
-            className="w-full h-full object-cover scale-105 blur-[1.5px]"
+            className="w-full h-full object-cover scale-105 blur-[1px]"
           />
-          <div className="absolute inset-0 bg-[#0d0d0c]/[0.76] bg-gradient-to-b from-[#0d0d0c]/85 via-[#0d0d0c]/68 to-[#0d0d0c]/90" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#0d0d0c]/65 via-[#0d0d0c]/42 to-[#0d0d0c]/72" />
         </div>
       )}
 
