@@ -534,7 +534,7 @@ body {
   opacity: 1 !important;
 }
 
-/* Dashboard Polish: All colorful badges/pills & colorful buttons use crisp dark text (#0a0a0a) */
+/* Dashboard Polish: All colorful badges/pills & colorful buttons ALWAYS use crisp dark text (#0a0a0a) even in .dark mode */
 .editorial-dashboard .bg-green-500,
 .editorial-dashboard .bg-emerald-500,
 .editorial-dashboard .bg-green-400,
@@ -549,10 +549,28 @@ body {
 .editorial-dashboard .bg-blue-400,
 .editorial-dashboard .bg-amber-300,
 .editorial-dashboard .bg-amber-400,
-.editorial-dashboard .bg-yellow-200,
-.editorial-dashboard .bg-yellow-300,
-.editorial-dashboard .bg-yellow-400,
-.editorial-dashboard .bg-\[\#4d88ff\] {
+.editorial-dashboard .bg-\[\#4d88ff\],
+.dark .editorial-dashboard .bg-green-500,
+.dark .editorial-dashboard .bg-emerald-500,
+.dark .editorial-dashboard .bg-green-400,
+.dark .editorial-dashboard .bg-emerald-400,
+.dark .editorial-dashboard .bg-emerald-300,
+.dark .editorial-dashboard .bg-purple-300,
+.dark .editorial-dashboard .bg-purple-400,
+.dark .editorial-dashboard .bg-violet-300,
+.dark .editorial-dashboard .bg-sky-300,
+.dark .editorial-dashboard .bg-sky-400,
+.dark .editorial-dashboard .bg-blue-300,
+.dark .editorial-dashboard .bg-blue-400,
+.dark .editorial-dashboard .bg-amber-300,
+.dark .editorial-dashboard .bg-amber-400,
+.dark .editorial-dashboard .bg-\[\#4d88ff\],
+.dark .editorial-dashboard span.bg-emerald-300.text-black,
+.dark .editorial-dashboard span.bg-purple-300.text-black,
+.dark .editorial-dashboard span.bg-sky-300.text-black,
+.dark .editorial-dashboard span.bg-blue-300.text-black,
+.dark .editorial-dashboard span.bg-amber-300.text-black,
+.dark .editorial-dashboard span.bg-\[\#4d88ff\] {
   color: #0a0a0a !important;
   font-weight: 700 !important;
 }

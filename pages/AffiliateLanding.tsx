@@ -950,7 +950,7 @@ const AffiliateLanding: React.FC = () => {
 
       {/* 4. ONBOARDING & ACTIVE STATUS SECTION */}
       <section id="register-section" className="relative z-10 py-16 md:py-24 border-b border-[var(--rule)]">
-        <div className="max-w-full mx-auto space-y-8">
+        <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 space-y-8">
           <div className="border border-[var(--rule)] bg-[var(--surface-opaque)] backdrop-blur-sm p-6 sm:p-10">
             {existingAffiliate ? (
               /* Active Affiliate Hub Box */

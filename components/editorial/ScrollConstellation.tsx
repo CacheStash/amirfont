@@ -324,7 +324,7 @@ export function ScrollConstellation({ dark }: { dark: boolean }) {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="fixed inset-0 z-[15] pointer-events-none select-none"
+      className="fixed inset-0 z-0 pointer-events-none select-none"
     />
   )
 }

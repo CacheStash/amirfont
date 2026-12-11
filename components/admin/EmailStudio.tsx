@@ -342,10 +342,10 @@ export default function EmailStudio() {
     const itemsHtml = dummyItems.map(item => `
       <div style="background-color: #0b0b0a; border: 1px solid #282724; box-shadow: none; padding: 18px 20px; margin-bottom: 14px;">
         <div style="font-size: 18px; font-weight: 900; color: #f2f0ea; text-transform: uppercase; letter-spacing: -0.01em; margin-bottom: 6px;">${item.name}</div>
-        <div style="font-size: 12px; color: #262626; margin-bottom: 14px;">
-          LICENSE TIER: <strong style="background-color: #4d88ff; color: #ffffff; border: 1px solid #4d88ff; padding: 2px 8px; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; display: inline-block;">${item.tier}</strong>
+        <div style="font-size: 12px; color: #9b988e; margin-bottom: 14px;">
+          LICENSE TIER: <strong style="background-color: #4d88ff; color: #0a0a0a; border: 1px solid #4d88ff; padding: 2px 8px; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; display: inline-block;">${item.tier}</strong>
         </div>
-        <a href="#" style="display: inline-block; background-color: #f2f0ea; color: #ffffff; font-weight: 900; font-size: 12px; text-decoration: none; padding: 12px 22px; border: 1px solid #282724; box-shadow: none; text-transform: uppercase; letter-spacing: 0.05em;">Download Font & License (.ZIP)</a>
+        <a href="#" style="display: inline-block; background-color: #0044ff; color: #ffffff; font-weight: 700; font-size: 12px; text-decoration: none; padding: 12px 22px; border: 1px solid #282724; box-shadow: none; text-transform: uppercase; letter-spacing: 0.05em;">Download Font & License (.ZIP)</a>
       </div>
     `).join('');
 
@@ -366,11 +366,11 @@ export default function EmailStudio() {
                 <strong>APP URL:</strong> <a href="${config.canvas_url}" style="color: #2563eb; font-weight: 800; text-decoration: underline;">${config.canvas_url}</a>
               </div>
               <div style="margin-bottom: 4px;">
-                <span style="display: inline-block; background-color: #f2f0ea; color: #ffffff; font-family: monospace; font-size: 9px; font-weight: 900; padding: 1px 6px; margin-right: 8px; vertical-align: middle; border: 1px solid #4d88ff;">USER</span>
+                <span style="display: inline-block; background-color: #4d88ff; color: #0a0a0a; font-family: monospace; font-size: 9px; font-weight: 900; padding: 1px 6px; margin-right: 8px; vertical-align: middle; border: 1px solid #4d88ff;">USER</span>
                 <strong>USERNAME:</strong> <span style="font-family: monospace; font-weight: 800; background-color: #1c1c1a; padding: 2px 6px; border: 1px solid #2c2b28;">${testEmail || "alexander@wright.design"}</span>
               </div>
               <div>
-                <span style="display: inline-block; background-color: #f2f0ea; color: #ffffff; font-family: monospace; font-size: 9px; font-weight: 900; padding: 1px 6px; margin-right: 8px; vertical-align: middle; border: 1px solid #4d88ff;">PASS</span>
+                <span style="display: inline-block; background-color: #4d88ff; color: #0a0a0a; font-family: monospace; font-size: 9px; font-weight: 900; padding: 1px 6px; margin-right: 8px; vertical-align: middle; border: 1px solid #4d88ff;">PASS</span>
                 <strong>PASSWORD:</strong> <span style="font-family: monospace; font-weight: 800; background-color: #1c1c1a; padding: 2px 6px; border: 1px solid #2c2b28;">${dummyOrderId}</span>
               </div>
             </div>
@@ -473,11 +473,11 @@ export default function EmailStudio() {
                 <strong>APP URL:</strong> <a href="${config.canvas_url}" style="color: #2563eb; font-weight: 800; text-decoration: underline;">${config.canvas_url}</a>
               </div>
               <div style="margin-bottom: 4px;">
-                <span style="display: inline-block; background-color: #f2f0ea; color: #ffffff; font-family: monospace; font-size: 9px; font-weight: 900; padding: 1px 6px; margin-right: 8px; vertical-align: middle; border: 1px solid #4d88ff;">USER</span>
+                <span style="display: inline-block; background-color: #4d88ff; color: #0a0a0a; font-family: monospace; font-size: 9px; font-weight: 900; padding: 1px 6px; margin-right: 8px; vertical-align: middle; border: 1px solid #4d88ff;">USER</span>
                 <strong>USERNAME:</strong> <span style="font-family: monospace; font-weight: 800; background-color: #1c1c1a; padding: 2px 6px; border: 1px solid #2c2b28;">${buyerEmail}</span>
               </div>
               <div>
-                <span style="display: inline-block; background-color: #f2f0ea; color: #ffffff; font-family: monospace; font-size: 9px; font-weight: 900; padding: 1px 6px; margin-right: 8px; vertical-align: middle; border: 1px solid #4d88ff;">PASS</span>
+                <span style="display: inline-block; background-color: #4d88ff; color: #0a0a0a; font-family: monospace; font-size: 9px; font-weight: 900; padding: 1px 6px; margin-right: 8px; vertical-align: middle; border: 1px solid #4d88ff;">PASS</span>
                 <strong>PASSWORD:</strong> <span style="font-family: monospace; font-weight: 800; background-color: #1c1c1a; padding: 2px 6px; border: 1px solid #2c2b28;">${orderId}</span>
               </div>
             </div>
@@ -512,10 +512,10 @@ export default function EmailStudio() {
               <div style="font-size: 12px; font-weight: 900; color: #f2f0ea; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px;">PURCHASED FONT ASSETS</div>
               <div style="background-color: #0b0b0a; border: 1px solid #282724; box-shadow: none; padding: 18px 20px; margin-bottom: 14px;">
                 <div style="font-size: 18px; font-weight: 900; color: #f2f0ea; text-transform: uppercase; letter-spacing: -0.01em; margin-bottom: 6px;">${fontName}</div>
-                <div style="font-size: 12px; color: #262626; margin-bottom: 14px;">
-                  LICENSE TIER: <strong style="background-color: #4d88ff; color: #ffffff; border: 1px solid #4d88ff; padding: 2px 8px; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; display: inline-block;">${tier}</strong>
+                <div style="font-size: 12px; color: #9b988e; margin-bottom: 14px;">
+                  LICENSE TIER: <strong style="background-color: #4d88ff; color: #0a0a0a; border: 1px solid #4d88ff; padding: 2px 8px; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; display: inline-block;">${tier}</strong>
                 </div>
-                <a href="${downloadUrl}" style="display: inline-block; background-color: #f2f0ea; color: #ffffff; font-weight: 900; font-size: 12px; text-decoration: none; padding: 12px 22px; border: 1px solid #282724; box-shadow: none; text-transform: uppercase; letter-spacing: 0.05em;">Download Font & License (.ZIP)</a>
+                <a href="${downloadUrl}" style="display: inline-block; background-color: #0044ff; color: #ffffff; font-weight: 700; font-size: 12px; text-decoration: none; padding: 12px 22px; border: 1px solid #282724; box-shadow: none; text-transform: uppercase; letter-spacing: 0.05em;">Download Font & License (.ZIP)</a>
               </div>
             </td>
           </tr>
