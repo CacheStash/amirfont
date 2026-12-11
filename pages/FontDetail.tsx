@@ -177,69 +177,58 @@ const FontDetail: React.FC = () => {
   if (!font) return <div className="p-20 text-center uppercase font-bold">Font not found.</div>;
 
   return (
-    <div className="relative z-10 text-black font-sans selection:bg-black selection:text-white min-h-screen bg-transparent overflow-x-hidden">
-      {/* BACKGROUND ORBS - Selaras dengan Home */}
-
-      {/* 1. HEADER: CLEAN SECTION (No Images) */}
-      <header className="relative w-full border-b border-black bg-transparent overflow-hidden">
-        {/* HEADER ORB EFFECT (Atas Kanan) - Identik dengan Home */}
-        <div className="absolute -top-20 -right-20 w-[600px] h-[400px] pointer-events-none z-0">
-           <div 
-              className="w-full h-full mix-blend-multiply blur-[60px]"
-              style={{ background: 'radial-gradient(closest-side, rgba(255, 80, 80, 0.8) 0%, rgba(253, 186, 116, 0.5) 50%, rgba(253, 186, 116, 0) 100%)' }}
-           />
-        </div>
-        {/* FIXED: Mengubah breakpoint dari 'md' ke 'lg' agar header bertumpuk pada tablet portrait, selaras dengan TypeTester */}
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_450px] relative z-10">
-          {/* FIXED: Border bawah aktif di resolusi < 1024px (lg:border-b-0) dan border kanan aktif di >= 1024px (lg:border-r) */}
-          <div className="p-6 md:p-8 flex flex-col justify-center border-b lg:border-b-0 lg:border-r border-black bg-white/10 backdrop-blur-md text-left">
-            <span className="text-[10px] md:text-xs font-bold text-gray-400 uppercase tracking-[0.3em] block mb-4">Specimen Details</span>
-            <h1 className="text-6xl md:text-9xl font-normal uppercase tracking-tighter leading-[0.8] break-words">
+    <div className="relative z-10 text-[var(--ink)] font-sans min-h-screen bg-[var(--canvas)] overflow-x-hidden">
+      {/* 1. EDITORIAL SPECIMEN HEADER (NO OLD ORBS) */}
+      <header className="relative w-full border-b border-[var(--rule)] bg-[var(--canvas)] overflow-hidden grid-bg">
+        <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-[1fr_380px] relative z-10">
+          <div className="px-5 sm:px-8 lg:px-12 py-12 md:py-16 flex flex-col justify-center border-b lg:border-b-0 lg:border-r border-[var(--rule)] text-left">
+            <span className="font-mono-tech text-xs text-[var(--accent)] uppercase tracking-[0.22em] block mb-4">
+              Specimen Details · Subqi Studio
+            </span>
+            <h1 className="text-5xl sm:text-7xl lg:text-8xl font-medium tracking-[-0.04em] leading-[0.95] text-[var(--ink)] break-words">
               {font.name}
             </h1>
-            <span className="block text-sm md:text-base font-bold uppercase tracking-widest mt-4 text-black/50">
-              {styleCount} STYLES AVAILABLE
-              {activePromo && ` | ${activePromo.name} - ${activePromo.discount_percent}% OFF`}
+            <span className="block font-mono-tech text-xs sm:text-sm uppercase tracking-widest mt-5 text-[var(--ink-secondary)]">
+              {styleCount} {styleCount === 1 ? 'Style' : 'Styles'} Available
+              {activePromo && ` · ${activePromo.name} (${activePromo.discount_percent}% OFF)`}
             </span>
           </div>
-          
-          {/* FIXED: Alignment tombol menyesuaikan breakpoint (lg:justify-end) */}
-          <div className="flex flex-col justify-center lg:justify-end p-6 md:p-8 items-end bg-white/10 backdrop-blur-md gap-3">
-            {/* FIXED: Efek hover diubah menjadi outline mode (bg-white & text-black saat hover) */}
+
+          <div className="flex flex-col justify-center p-6 md:p-8 items-stretch lg:items-end bg-[var(--surface)]/70 backdrop-blur-sm gap-3">
             <button 
               onClick={() => {
                 document.getElementById('buy')?.scrollIntoView({ behavior: 'smooth' });
               }}
-              className="group w-full md:w-64 bg-[var(--accent)] text-[var(--on-accent)] px-8 py-5 text-xs font-mono-tech font-semibold uppercase tracking-widest border border-[var(--accent)] hover:bg-[var(--accent-hover)] transition-colors flex items-center justify-center cursor-pointer shadow-xs"
+              className="group w-full md:w-64 bg-[var(--accent)] text-[var(--on-accent)] px-8 py-4 text-xs font-mono-tech font-semibold uppercase tracking-widest border border-[var(--accent)] hover:bg-[var(--accent-hover)] transition-colors flex items-center justify-center cursor-pointer"
             >
               <SlotRollText text="Buy License" />
             </button>
-            <p className="w-full md:w-64 text-[10px] font-mono-tech opacity-75 text-center leading-snug normal-case">
+            <p className="w-full md:w-64 text-[10px] font-mono-tech text-[var(--ink-muted)] text-center leading-snug normal-case">
               Instant Download · Commercial License · VIP Canvas Studio Access
             </p>
             <button 
               onClick={() => setShowTryFree(true)}
-              className="group w-full md:w-64 bg-[var(--surface)] text-[var(--ink)] border border-[var(--rule)] px-8 py-3.5 text-[11px] font-mono-tech font-medium uppercase tracking-widest hover:border-[var(--ink)] transition-colors flex items-center justify-center cursor-pointer"
+              className="group w-full md:w-64 bg-[var(--canvas)] text-[var(--ink)] border border-[var(--rule)] px-8 py-3.5 text-[11px] font-mono-tech font-medium uppercase tracking-widest hover:border-[var(--ink)] transition-colors flex items-center justify-center cursor-pointer"
             >
               <SlotRollText text="Try Free (Personal)" hoverColorClass="text-[var(--accent)]" />
             </button>
 
             <button 
               onClick={() => navigate(-1)} 
-              className="w-full md:w-64 bg-white text-black border border-black px-8 py-4 text-xs font-bold uppercase tracking-widest hover:bg-black hover:text-white transition-colors flex items-center justify-center gap-3 cursor-pointer shadow-xs"
+              className="group w-full md:w-64 bg-transparent text-[var(--ink-secondary)] border border-[var(--rule)] px-8 py-3 text-[11px] font-mono-tech uppercase tracking-widest hover:border-[var(--ink)] hover:text-[var(--ink)] transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
-              <ChevronLeft size={16} /> Back to Collection
+              <ChevronLeft size={14} /> <SlotRollText text="Back to Catalog" />
             </button>
           </div>
         </div>
       </header>
 
-      {/* AFFILIATE BAR (Active Affiliate Session) - Diposisikan di bawah Header dan di atas TypeTester */}
+      {/* AFFILIATE BAR (Active Affiliate Session) */}
       {Boolean(affiliateCode) && (
-        <div className="w-full border-b border-black bg-white/90 backdrop-blur-md p-3 px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono relative z-20">
+        <div className="w-full border-b border-[var(--rule)] bg-[var(--surface)] px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono-tech relative z-20">
           <div className="flex items-center gap-2">
-            <span className="font-bold uppercase tracking-wider text-black/50 text-[10px]">AFFILIATE_SHARE:</span>
-            <code className="font-bold text-[#FF5C00]">{`${window.location.origin}/c/${affiliateCode}/${font.id}`}</code>
+            <span className="uppercase tracking-wider text-[var(--ink-muted)] text-[10px]">Partner Link:</span>
+            <code className="font-semibold text-[var(--accent)]">{`${window.location.origin}/c/${affiliateCode}/${font.id}`}</code>
           </div>
           <button 
             onClick={() => {
@@ -247,41 +236,24 @@ const FontDetail: React.FC = () => {
               setAffiliateCopied(true);
               setTimeout(() => setAffiliateCopied(false), 2000);
             }}
-            className="bg-black text-white px-3 py-1 text-[10px] font-bold uppercase tracking-widest shrink-0 hover:bg-[#FF5C00] hover:text-black transition-colors cursor-pointer"
+            className="bg-[var(--ink)] text-[var(--canvas)] px-3 py-1 text-[10px] font-semibold uppercase tracking-widest shrink-0 hover:bg-[var(--accent)] hover:text-[var(--on-accent)] transition-colors cursor-pointer"
           >
             {affiliateCopied ? 'COPIED' : 'COPY LINK'}
           </button>
         </div>
       )}
 
-      {/* 2. MAIN CONTENT GRID */}
+      {/* 2. MAIN CONTENT GRID (NO OLD ORBS) */}
       <main className="w-full">
-        {/* FIXED: Mengubah grid menjadi 2 kolom (450px untuk info dan sisa untuk tester) */}
-        <section className="relative border-b border-black grid grid-cols-1 lg:grid-cols-[450px_1fr] overflow-hidden">
-          
-          {/* CONTENT ORB EFFECT (Tengah Kiri) - Identik dengan posisi ganjil di Home */}
-          <div className="absolute z-0 pointer-events-none overflow-visible hidden md:block" 
-               style={{ 
-                 width: '1000px', 
-                 height: '600px',
-                 top: '50%',
-                 left: '22%', 
-                 transform: 'translate(-50%, -50%)',
-                 opacity: 0.8
-               }}>
-               <div className="w-full h-full mix-blend-multiply blur-[60px]" 
-                    style={{ background: 'radial-gradient(closest-side, rgba(255, 80, 80, 0.8) 0%, rgba(253, 186, 116, 0.5) 50%, rgba(253, 186, 116, 0) 100%)' }} />
-          </div>
-
+        <section className="relative border-b border-[var(--rule)] grid grid-cols-1 lg:grid-cols-[400px_1fr] overflow-hidden bg-[var(--canvas)]">
           {/* COLUMN A: INFO */}
-          {/* FIXED: Menambahkan 'relative z-10' agar konten berada di atas orb */}
-          <div className="relative z-10 p-6 lg:p-8 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-black bg-transparent">
+          <div className="relative z-10 p-6 lg:p-10 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-[var(--rule)] bg-[var(--surface)]">
             <div>
-              <div className="mb-10">
+              <div className="mb-8">
                 <div className="flex items-center gap-2 mb-4">
-                  <span className="inline-block border border-black rounded-full px-3 py-1 font-regular italic text-[11px] md:text-[14px] lowercase leading-none">starting at</span>
+                  <span className="inline-block border border-[var(--rule)] px-3 py-1 font-mono-tech text-[11px] uppercase tracking-wider text-[var(--ink-secondary)]">Starting at</span>
                   {activePromo && (
-                    <span className="inline-block border border-orange-600 rounded-full px-3 py-1 font-bold text-[11px] md:text-[14px] uppercase text-red-600 leading-none">
+                    <span className="inline-block bg-[var(--accent)] text-[var(--on-accent)] px-3 py-1 font-mono-tech font-semibold text-[11px] uppercase">
                       {activePromo.discount_percent}% OFF
                     </span>
                   )}
@@ -289,32 +261,29 @@ const FontDetail: React.FC = () => {
                 
                 {activePromo ? (
                   <div className="flex flex-col items-start gap-2">
-                    <span className="text-8xl md:text-9xl font-light tracking-tighter leading-[0.8]">
+                    <span className="text-7xl md:text-8xl font-medium tracking-tighter leading-none text-[var(--ink)]">
                       ${(basePrice * (1 - (activePromo.discount_percent / 100))).toFixed(0)}
                     </span>
-                    <div className="flex items-center gap-4 mt-2">
-                      <div className="relative w-fit text-center">
-                        <span className="text-3xl md:text-4xl font-bold text-red-600 leading-none">${basePrice}</span>
-                        <div className="absolute top-[50%] left-[-5%] w-[110%] h-[2px] bg-orange-600"></div>
-                      </div>
-                      <span className="inline-block border border-orange-600 rounded-full px-2 md:px-3 py-1 font-bold text-[9px] md:text-[10px] uppercase text-red-600 whitespace-nowrap">
+                    <div className="flex items-center gap-3 mt-1">
+                      <span className="text-2xl font-mono-tech line-through text-[var(--ink-muted)]">${basePrice}</span>
+                      <span className="inline-block border border-[var(--accent)] px-2.5 py-0.5 font-mono-tech text-[10px] uppercase text-[var(--accent)]">
                         {calculateDaysLeft(activePromo.end_date)}
                       </span>
                     </div>
                   </div>
                 ) : (
-                  <div className="text-8xl md:text-9xl font-light tracking-tighter leading-[0.8]">${basePrice}</div>
+                  <div className="text-7xl md:text-8xl font-medium tracking-tighter leading-none text-[var(--ink)]">${basePrice}</div>
                 )}
               </div>
             </div>
 
-            <div className="pb-10 lg:pb-0">
-              <p className="text-gray-600 text-sm leading-relaxed normal-case italic">{font.description}</p>
+            <div className="pb-4 lg:pb-0">
+              <p className="text-[var(--ink-secondary)] text-sm leading-relaxed normal-case">{font.description}</p>
             </div>
           </div>
 
           {/* COLUMN C: FULL TYPE TESTER */}
-          <div className="relative z-10 flex items-stretch bg-transparent overflow-hidden">
+          <div className="relative z-10 flex items-stretch bg-[#f3f1eb] text-[#111110] overflow-hidden">
             <TypeTester 
               config={{
                 ...font,
@@ -322,21 +291,18 @@ const FontDetail: React.FC = () => {
                 styleCount: styleCount,
                 randomText: font.random_text || "One morning, when Gregor Samsa woke from troubled dreams, he found himself transformed in his bed into a horrible vermin."
               }} 
-              isEven={true} // isEven true untuk menjaga konsistensi Align Left
+              isEven={true}
             />
           </div>
         </section>
 
-        {/* 3. SPACER: Muncul di semua ukuran layar (Mobile, Tablet, & Desktop) */}
-        <div className="relative z-20 h-12 border-b border-black w-full bg-orange-500/10" />
-
-        {/* 4. PREVIEW IMAGES GALLERY */}
-        <section className="relative z-20 w-full grid grid-cols-1 lg:grid-cols-2 border-black border-t-0 bg-transparent">
+        {/* 3. PREVIEW IMAGES GALLERY */}
+        <section className="relative z-20 w-full grid grid-cols-1 lg:grid-cols-2 border-b border-[var(--rule)] bg-[var(--canvas)]">
           {fontPreviews.map((img: string, idx: number) => {
             const imageUrl = resolvePreviewUrl(img);
             if (!imageUrl) return null;
             return (
-              <div key={idx} className="w-full border-b lg:even:border-l border-black overflow-hidden bg-transparent">
+              <div key={idx} className="w-full border-b lg:even:border-l border-[var(--rule)] overflow-hidden bg-[var(--surface)]">
                 <img 
                   src={imageUrl} 
                   alt={`${font.name} Preview ${idx + 1}`} 
@@ -349,12 +315,12 @@ const FontDetail: React.FC = () => {
           })}
         </section>
 
-        {/* 5. CRAWLABLE SPECIFICATIONS (Subqi Studio Brutalist Style) */}
-        <section className="relative z-20 w-full border-b border-black bg-white p-6 md:p-10 font-mono">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-black">
+        {/* 5. SPECIFICATIONS (Editorial Dark/Light Tokens) */}
+        <section className="relative z-20 w-full border-b border-[var(--rule)] bg-[var(--surface)] px-6 md:px-12 py-12 font-mono-tech">
+          <div className="max-w-[1440px] mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 text-[var(--ink)]">
             <div>
-              <div className="text-xs font-black tracking-widest uppercase mb-3 text-orange-600">DELIVERABLES</div>
-              <ul className="text-xs space-y-1.5 opacity-80">
+              <div className="text-xs font-semibold tracking-widest uppercase mb-3 text-[var(--accent)]">Deliverables</div>
+              <ul className="text-xs space-y-2 text-[var(--ink-secondary)]">
                 <li>• OpenType (.OTF) Font Files</li>
                 <li>• Official Commercial License Document (LICENSE.txt)</li>
                 <li>

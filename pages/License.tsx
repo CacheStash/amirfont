@@ -58,46 +58,37 @@ const License: React.FC = () => {
     fetchLicenses();
   }, []);
   const TermCard: React.FC<{ number: string, title: string, children: React.ReactNode }> = ({ number, title, children }) => (
-    <div id={number} className="mb-12 w-full border border-black bg-white relative z-10 scroll-mt-24">
-      {/* Title Section: Nomor di sisi kiri title dengan text yang sama */}
-      <div className="border-b border-black p-6 md:p-10 bg-white">
-        <h3 className="text-3xl md:text-6xl font-normal tracking-tighter uppercase leading-none">
-          <span className="opacity-20 mr-4 md:mr-8">{number}</span>
+    <div id={number} className="mb-10 w-full border border-[var(--rule)] bg-[var(--surface)] relative z-10 scroll-mt-24">
+      <div className="border-b border-[var(--rule)] p-6 md:p-8">
+        <h3 className="text-2xl md:text-4xl font-medium tracking-[-0.03em] text-[var(--ink)] leading-tight">
+          <span className="font-mono-tech text-[var(--accent)] mr-4">{number}</span>
           {title}
         </h3>
       </div>
 
-      {/* Content Section */}
-      <div className="p-6 md:p-14 space-y-10 normal-case text-gray-800 leading-relaxed text-base md:text-xl">
+      <div className="p-6 md:p-10 space-y-6 normal-case text-[var(--ink-secondary)] leading-relaxed text-sm md:text-base">
         {children}
       </div>
     </div>
   );
 
   return (
-    <div className="relative z-10 text-black font-sans selection:bg-black selection:text-white min-h-screen bg-[#F5F5F0] overflow-x-hidden uppercase">
-      
-      {/* VIBRANT BACKGROUND ORBS - Fixed Back-Layering & Pointer-Events */}
-
-      <div className="w-full relative z-10">
-        {/* HEADER SECTION */}
-        <header className="px-6 py-16 md:px-8 border-b border-black mb-12 bg-transparent text-left">
-          <h2 className="text-5xl md:text-8xl font-normal uppercase tracking-tighter leading-[0.85] mb-6 font-sans">
-            License <span className="italic font-serif">Agreement.</span>
+    <div className="relative z-10 text-[var(--ink)] font-sans min-h-screen bg-[var(--canvas)] overflow-x-hidden">
+      <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-14 sm:py-20 relative z-10">
+        <header className="pb-10 border-b border-[var(--rule)] mb-12 text-left">
+          <span className="font-mono-tech text-xs uppercase tracking-widest text-[var(--accent)] block mb-3">
+            Subqi Studio · Commercial EULA
+          </span>
+          <h2 className="text-4xl sm:text-6xl font-medium tracking-[-0.035em] leading-[1.02] mb-5 text-[var(--ink)]">
+            License <span className="italic font-serif-display font-normal text-[var(--accent)]">Agreement</span>
           </h2>
-          {/* 2. SUB-HEADER INFO - Tambah info Update Terakhir */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <p className="text-xs md:text-sm font-normal text-black uppercase tracking-[0.3em]">
-              Clear Additive Terms for Creative Freedom
-            </p>
-            <p className="text-xs md:text-sm font-normal text-black uppercase tracking-widest">
-            — LAST UPDATED: {lastUpdated || 'FEBRUARY 21, 2026'}
-            </p>
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 font-mono-tech text-xs text-[var(--ink-muted)] uppercase tracking-wider">
+            <p>Clear Additive Terms for Creative Freedom</p>
+            <p>Last Updated: {lastUpdated || 'MARCH 2, 2026'}</p>
           </div>
         </header>
 
-        {/* CONTENT MAIN */}
-        <main className="px-3 md:px-8 max-w-full mx-auto text-left">
+        <main className="text-left">
           
           {loading ? (
             <div className="animate-pulse font-bold">LOADING_LICENSE_TERMS...</div>

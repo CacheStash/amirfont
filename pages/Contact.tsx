@@ -16,12 +16,12 @@ interface ContentItem {
 
 // Shared Bullet Style
 const PlusBullet = () => (
-  <Plus size={14} className="shrink-0 mt-[0.4em] text-black" strokeWidth={3} />
+  <Plus size={14} className="shrink-0 mt-[0.4em] text-[var(--ink)]" strokeWidth={3} />
 );
 
 // Shared Box Style
 const BrutalBox: React.FC<{ children: React.ReactNode, className?: string }> = ({ children, className = "" }) => (
-  <div className={`border border-black p-8 md:p-10 bg-white ${className}`}>
+  <div className={`border border-[var(--rule)] p-8 md:p-10 bg-[var(--surface)] ${className}`}>
     {children}
   </div>
 );
@@ -32,10 +32,10 @@ const ContactCard: React.FC<{
   category: string, 
   children: React.ReactNode 
 }> = ({ number, title, category, children }) => (
-  <div className="mb-12 w-full border border-black bg-white relative z-10">
+  <div className="mb-12 w-full border border-[var(--rule)] bg-[var(--surface)] relative z-10">
     {/* Title Section */}
-    <div className="border-b border-black p-6 md:p-10 bg-white">
-      <span className="text-[10px] font-black tracking-[0.3em] text-orange-600 block mb-4 uppercase">
+    <div className="border-b border-[var(--rule)] p-6 md:p-10 bg-[var(--surface)]">
+      <span className="text-[10px] font-black tracking-[0.3em] text-[var(--accent)] block mb-4 uppercase">
         {category}
       </span>
       <h3 className="text-3xl md:text-6xl font-normal tracking-tighter uppercase leading-none">
@@ -45,7 +45,7 @@ const ContactCard: React.FC<{
     </div>
 
     {/* Content Section */}
-    <div className="p-6 md:p-14 space-y-10 normal-case text-gray-800 leading-relaxed">
+    <div className="p-6 md:p-14 space-y-10 normal-case text-[var(--ink-secondary)] leading-relaxed">
       {children}
     </div>
   </div>
@@ -118,21 +118,21 @@ const Contact: React.FC = () => {
  
 
   return (
-    <div className="relative z-10 text-black font-sans selection:bg-black selection:text-white min-h-screen bg-transparent overflow-x-hidden uppercase">
+    <div className="relative z-10 text-[var(--ink)] font-sans selection:bg-black selection:text-white min-h-screen bg-transparent overflow-x-hidden uppercase">
       
       {/* VIBRANT BACKGROUND ORBS - Fixed Back-Layering & Pointer-Events */}
 
       <div className="max-w-full mx-auto relative z-10">
         {/* HEADER SECTION - Konsisten dengan License/Policy/FAQ */}
-        <header className="px-6 py-16 md:px-8 border-b border-black mb-12 bg-transparent text-left">
+        <header className="px-6 py-16 md:px-8 border-b border-[var(--rule)] mb-12 bg-transparent text-left">
           <h2 className="text-5xl md:text-8xl font-normal uppercase tracking-tighter leading-[0.85] mb-6">
             Let’s Keep <br className="hidden md:block" /> It Human
           </h2>
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <p className="text-xs md:text-sm font-semibold text-gray-600 uppercase tracking-widest">
+            <p className="text-xs md:text-sm font-semibold text-[var(--ink-secondary)] uppercase tracking-widest">
               No bots. No corporate jargon. Just us.
             </p>
-            <p className="text-[10px] md:text-xs font-semibold text-black/40 uppercase tracking-widest">
+            <p className="text-[10px] md:text-xs font-semibold text-[var(--ink)]/40 uppercase tracking-widest">
               — LAST UPDATED: FEBRUARY 21, 2026
             </p>
           </div>
@@ -143,13 +143,13 @@ const Contact: React.FC = () => {
           
           {/* SECTION 00: DIRECT DISPATCH */}
           {(() => {
-            const c0 = getItem('CT01', 'Prefer Direct Mail?', '<div class="space-y-6"><p class="text-xl md:text-2xl italic font-normal text-black">To bypass domain spam filters and keep communication simple, all studio correspondence is managed directly via official Gmail.</p><p class="text-lg md:text-xl text-gray-600 normal-case">If you prefer not using the form below, feel free to shoot an email straight to my inbox:</p><div class="pt-2"><a href="mailto:subqistudio@gmail.com" class="inline-flex items-center gap-4 bg-black text-white px-8 py-5 text-sm md:text-base font-black tracking-widest uppercase hover:bg-orange-600 border border-black transition-all"><span class="flex items-center gap-3">SUBQISTUDIO@GMAIL.COM</span></a></div></div>');
+            const c0 = getItem('CT01', 'Prefer Direct Mail?', '<div class="space-y-6"><p class="text-xl md:text-2xl italic font-normal text-[var(--ink)]">To bypass domain spam filters and keep communication simple, all studio correspondence is managed directly via official Gmail.</p><p class="text-lg md:text-xl text-[var(--ink-secondary)] normal-case">If you prefer not using the form below, feel free to shoot an email straight to my inbox:</p><div class="pt-2"><a href="mailto:subqistudio@gmail.com" class="inline-flex items-center gap-4 bg-black text-white px-8 py-5 text-sm md:text-base font-black tracking-widest uppercase hover:bg-orange-600 border border-[var(--rule)] transition-all"><span class="flex items-center gap-3">SUBQISTUDIO@GMAIL.COM</span></a></div></div>');
             return (
               <InContextCardWrapper item={c0} category="contact" pagePath="/contact" onRefresh={fetchContactContent}>
-                <div className="mb-12 w-full border border-black bg-[#FEF9C3]/70 relative z-10">
+                <div className="mb-12 w-full border border-[var(--rule)] bg-[#FEF9C3]/70 relative z-10">
                   {/* Title Section */}
-                  <div className="border-b border-black p-6 md:p-10 bg-transparent">
-                    <span className="text-[10px] font-black tracking-[0.3em] text-orange-600 block mb-4 uppercase">
+                  <div className="border-b border-[var(--rule)] p-6 md:p-10 bg-transparent">
+                    <span className="text-[10px] font-black tracking-[0.3em] text-[var(--accent)] block mb-4 uppercase">
                       Direct Dispatch Protocol
                     </span>
                     <h3 className="text-3xl md:text-6xl font-normal tracking-tighter uppercase leading-none">
@@ -159,7 +159,7 @@ const Contact: React.FC = () => {
                   </div>
 
                   {/* Content Section */}
-                  <div className="p-6 md:p-14 space-y-8 normal-case text-gray-800 leading-relaxed">
+                  <div className="p-6 md:p-14 space-y-8 normal-case text-[var(--ink-secondary)] leading-relaxed">
                     <div className="flex gap-6 items-start">
                       <PlusBullet />
                       <div className="space-y-6 w-full" dangerouslySetInnerHTML={{ __html: c0.content }} />
@@ -179,10 +179,10 @@ const Contact: React.FC = () => {
             <div className="flex gap-6 items-start">
               <PlusBullet />
               <div className="space-y-6">
-                <p className="text-xl md:text-2xl italic font-normal text-black">
+                <p className="text-xl md:text-2xl italic font-normal text-[var(--ink)]">
                   Since Subqi Studio is a one-man operation, you won't get a templated response from a support department.
                 </p>
-                <p className="text-lg md:text-xl text-gray-600 normal-case">
+                <p className="text-lg md:text-xl text-[var(--ink-secondary)] normal-case">
                   When you reach out, you’re talking directly to me. Whether you have a technical glitch, a licensing question, or just want to share what you’re building, I’m listening.
                 </p>
               </div>
@@ -197,8 +197,8 @@ const Contact: React.FC = () => {
           >
             <form className="space-y-12" onSubmit={handleSendMessage}>
               {/* Input Email */}
-              <div className="border-b border-black/10 pb-6">
-                <label className="block text-[10px] font-black tracking-[0.2em] mb-4 text-black/40 uppercase">Your Email Address</label>
+              <div className="border-b border-[var(--rule)] pb-6">
+                <label className="block text-[10px] font-black tracking-[0.2em] mb-4 text-[var(--ink)]/40 uppercase">Your Email Address</label>
                 <input 
                   type="email" 
                   value={email}
@@ -209,8 +209,8 @@ const Contact: React.FC = () => {
               </div>
 
               {/* Dropdown Subject */}
-              <div className="border-b border-black/10 pb-6">
-                <label className="block text-[10px] font-black tracking-[0.2em] mb-4 text-black/40 uppercase">Subject of Inquiry</label>
+              <div className="border-b border-[var(--rule)] pb-6">
+                <label className="block text-[10px] font-black tracking-[0.2em] mb-4 text-[var(--ink)]/40 uppercase">Subject of Inquiry</label>
                 <select 
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
@@ -224,7 +224,7 @@ const Contact: React.FC = () => {
                   <option value="hello">Say Hello: Friendly greeting.</option>
                 </select>
                 <div className="mt-4 min-h-[1.5em]">
-                   <p className="text-xs normal-case italic text-orange-600 font-bold">
+                   <p className="text-xs normal-case italic text-[var(--accent)] font-bold">
                     {subject === "bargain" && "Got a specific project budget? Let’s negotiate and create a custom coupon for you."}
                     {subject === "support" && "Having trouble with installation? Let’s fix it together."}
                     {subject === "upgrade" && "Need more seats or views for your team? I’ve got you covered."}
@@ -236,7 +236,7 @@ const Contact: React.FC = () => {
 
               {/* Message Area */}
               <div className="pb-6">
-                <label className="block text-[10px] font-black tracking-[0.2em] mb-4 text-black/40 uppercase">Your Message</label>
+                <label className="block text-[10px] font-black tracking-[0.2em] mb-4 text-[var(--ink)]/40 uppercase">Your Message</label>
                 <textarea 
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
@@ -248,7 +248,7 @@ const Contact: React.FC = () => {
               {/* Submit Button */}
               <button 
                 type="submit"
-                className="group w-full md:w-fit px-12 py-8 bg-black text-white hover:bg-orange-600 transition-colors duration-500 flex items-center justify-center gap-8 border border-black"
+                className="group w-full md:w-fit px-12 py-8 bg-black text-white hover:bg-orange-600 transition-colors duration-500 flex items-center justify-center gap-8 border border-[var(--rule)]"
               >
                 <span className="text-2xl md:text-4xl font-normal tracking-tighter uppercase">Send Message</span>
                 <Send size={32} className="group-hover:translate-x-2 group-hover:-translate-y-2 transition-transform duration-500" strokeWidth={1.5} />
@@ -258,7 +258,7 @@ const Contact: React.FC = () => {
 
           {/* SECTION 03: QUICK RESOURCES */}
           {(() => {
-            const c2 = getItem('CT02', 'Quick Resources', '<p class="text-lg md:text-xl text-gray-600 normal-case mb-4">Before sending a message, you might find an instant answer in our dedicated documentation pages.</p><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><a href="/faq" class="p-8 border border-black flex items-center justify-between hover:bg-black hover:text-white transition-all font-bold text-xl tracking-tighter"><span>LICENSE FAQ</span><span>&rarr;</span></a><div class="border border-black/10 bg-[#f9f9f9] p-8 flex items-center"><p class="text-xs normal-case italic opacity-60">Typical response time: Within 24-48 hours.</p></div></div>');
+            const c2 = getItem('CT02', 'Quick Resources', '<p class="text-lg md:text-xl text-[var(--ink-secondary)] normal-case mb-4">Before sending a message, you might find an instant answer in our dedicated documentation pages.</p><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><a href="/faq" class="p-8 border border-[var(--rule)] flex items-center justify-between hover:bg-black hover:text-white transition-all font-bold text-xl tracking-tighter"><span>LICENSE FAQ</span><span>&rarr;</span></a><div class="border border-[var(--rule)] bg-[#f9f9f9] p-8 flex items-center"><p class="text-xs normal-case italic opacity-60">Typical response time: Within 24-48 hours.</p></div></div>');
             return (
               <InContextCardWrapper item={c2} category="contact" pagePath="/contact" onRefresh={fetchContactContent}>
                 <ContactCard 

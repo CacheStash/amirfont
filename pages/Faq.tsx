@@ -16,19 +16,19 @@ interface ContentItem {
 
 // Shared Bullet Style - Menggunakan Icon Plus (Hitam)
 const PlusBullet = () => (
-  <Plus size={14} className="shrink-0 mt-[0.4em] text-black" strokeWidth={3} />
+  <Plus size={14} className="shrink-0 mt-[0.4em] text-[var(--ink)]" strokeWidth={3} />
 );
 
 // Shared Box Style - Border 1px konsisten
 const BrutalBox: React.FC<{ children: React.ReactNode, className?: string }> = ({ children, className = "" }) => (
-  <div className={`border border-black p-8 md:p-10 bg-white ${className}`}>
+  <div className={`border border-[var(--rule)] p-8 md:p-10 bg-[var(--surface)] ${className}`}>
     {children}
   </div>
 );
 
 // Brutalist Table Component
 const BrutalTable: React.FC<{ headers: string[], rows: string[][], title?: string }> = ({ headers, rows, title }) => (
-  <div className="w-full border border-black mb-10 overflow-hidden">
+  <div className="w-full border border-[var(--rule)] mb-10 overflow-hidden">
     {title && (
       <div className="bg-black text-white p-4 font-bold text-xs md:text-sm tracking-[0.2em] uppercase">
         {title}
@@ -37,9 +37,9 @@ const BrutalTable: React.FC<{ headers: string[], rows: string[][], title?: strin
     <div className="overflow-x-auto">
       <table className="w-full text-left border-collapse">
         <thead>
-          <tr className="border-b border-black bg-[#f9f9f9]">
+          <tr className="border-b border-[var(--rule)] bg-[#f9f9f9]">
             {headers.map((h, i) => (
-              <th key={i} className="p-4 border-r border-black last:border-0 font-bold text-[10px] md:text-xs uppercase tracking-widest text-gray-500">
+              <th key={i} className="p-4 border-r border-[var(--rule)] last:border-0 font-bold text-[10px] md:text-xs uppercase tracking-widest text-[var(--ink-muted)]">
                 {h}
               </th>
             ))}
@@ -47,9 +47,9 @@ const BrutalTable: React.FC<{ headers: string[], rows: string[][], title?: strin
         </thead>
         <tbody>
           {rows.map((row, i) => (
-            <tr key={i} className="border-b border-black last:border-0">
+            <tr key={i} className="border-b border-[var(--rule)] last:border-0">
               {row.map((cell, j) => (
-                <td key={j} className={`p-4 border-r border-black last:border-0 font-normal text-xs md:text-sm normal-case leading-tight ${cell === '❌' ? 'text-red-500 font-bold' : cell === '✅' ? 'text-green-600 font-bold' : 'text-black'}`}>
+                <td key={j} className={`p-4 border-r border-[var(--rule)] last:border-0 font-normal text-xs md:text-sm normal-case leading-tight ${cell === '❌' ? 'text-red-500 font-bold' : cell === '✅' ? 'text-green-600 font-bold' : 'text-[var(--ink)]'}`}>
                   {cell}
                 </td>
               ))}
@@ -95,35 +95,35 @@ const [lastUpdated, setLastUpdated] = useState<string>('');
 
   const TermCard: React.FC<{ number: string, title: string, children: React.ReactNode }> = ({ number, title, children }) => (
     
-    <div id={number} className="mb-12 w-full border border-black bg-white relative z-10 scroll-mt-24">
-      <div className="border-b border-black p-6 md:p-10 bg-white">
+    <div id={number} className="mb-12 w-full border border-[var(--rule)] bg-[var(--surface)] relative z-10 scroll-mt-24">
+      <div className="border-b border-[var(--rule)] p-6 md:p-10 bg-[var(--surface)]">
         <h3 className="text-2xl md:text-5xl font-normal tracking-tighter uppercase leading-tight">
           <span className="opacity-20 mr-4 md:mr-8">{number}</span>
           <span dangerouslySetInnerHTML={{ __html: title }} />
         </h3>
       </div>
-      <div className="p-6 md:p-14 space-y-10 normal-case text-gray-800 leading-relaxed text-base md:text-xl">
+      <div className="p-6 md:p-14 space-y-10 normal-case text-[var(--ink-secondary)] leading-relaxed text-base md:text-xl">
         {children}
       </div>
     </div>
   );
 
   return (
-    <div className="relative z-10 text-black font-sans selection:bg-black selection:text-white min-h-screen bg-transparent overflow-x-hidden uppercase">
+    <div className="relative z-10 text-[var(--ink)] font-sans selection:bg-black selection:text-white min-h-screen bg-transparent overflow-x-hidden uppercase">
       {/* VIBRANT BACKGROUND ORBS - Fixed Back-Layering & Pointer-Events */}
 
       <div className="max-w-full mx-auto relative z-10">
         {/* HEADER SECTION */}
-        <header className="px-6 py-16 md:px-8 border-b border-black mb-12 bg-transparent text-left">
+        <header className="px-6 py-16 md:px-8 border-b border-[var(--rule)] mb-12 bg-transparent text-left">
           <h2 className="text-5xl md:text-8xl font-normal uppercase tracking-tighter leading-[0.85] mb-6 font-sans">
             Frequently Asked <br className="hidden md:block" />
             <span className="italic font-serif">Questions.</span>
           </h2>
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <p className="text-xs md:text-sm font-semibold text-gray-600 uppercase tracking-widest">
+            <p className="text-xs md:text-sm font-semibold text-[var(--ink-secondary)] uppercase tracking-widest">
               Clarity for Your Creative Workflow
             </p>
-            <p className="text-[10px] md:text-xs font-semibold text-black/40 uppercase tracking-widest">
+            <p className="text-[10px] md:text-xs font-semibold text-[var(--ink)]/40 uppercase tracking-widest">
               — LAST UPDATED: {lastUpdated || 'FEBRUARY 21, 2026'}
             </p>
           </div>
@@ -155,7 +155,7 @@ const [lastUpdated, setLastUpdated] = useState<string>('');
                   );
                 } catch (e) {
                   return (
-                    <div key={item.id} className="p-4 border border-black text-red-600 font-bold mb-10 uppercase text-xs">
+                    <div key={item.id} className="p-4 border border-[var(--rule)] text-red-600 font-bold mb-10 uppercase text-xs">
                       Error_Parsing_Table_Data
                     </div>
                   );

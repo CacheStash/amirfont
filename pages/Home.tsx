@@ -23,6 +23,7 @@ import { VectorTraceSlider } from '../components/editorial/VectorTraceSlider';
 import { KerningLab } from '../components/editorial/KerningLab';
 import { TryFreeModal } from '../components/editorial/TryFreeModal';
 import { SlotRollText } from '../components/editorial/SlotRollText';
+import { ScrollManifesto } from '../components/editorial/ScrollManifesto';
 import HomePromoSection from '../components/HomePromoSection';
 
 const resolvePreviewUrl = (filename?: string) => {
@@ -157,8 +158,8 @@ const Home: React.FC = () => {
 
   return (
     <div className="bg-[var(--canvas)] text-[var(--ink)] relative">
-      {/* 1. EDITORIAL HERO */}
-      <section className="relative border-b border-[var(--rule)] overflow-x-clip">
+      {/* 1. EDITORIAL HERO (with signature architectural grid-bg) */}
+      <section className="relative border-b border-[var(--rule)] overflow-x-clip grid-bg">
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 pt-16 sm:pt-24 pb-16 sm:pb-24">
           <div className="flex flex-wrap items-center justify-between gap-4 mb-10 font-mono-tech text-xs text-[var(--ink-muted)] uppercase tracking-wider">
             <span className="inline-flex items-center gap-2">
@@ -269,8 +270,8 @@ const Home: React.FC = () => {
 
                     {/* Bottom Row: Kinetic Slot-Roll Font Title + Explore / Try Free */}
                     <div className="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                      <Link to={`/font/${slug}`} className="min-w-0">
-                        <h3 className="text-3xl sm:text-4xl lg:text-5xl font-medium tracking-[-0.03em] text-white leading-none">
+                      <Link to={`/font/${slug}`} className="min-w-0 max-w-full overflow-hidden">
+                        <h3 className="text-2xl sm:text-3xl xl:text-4xl font-medium tracking-[-0.03em] text-white leading-none capitalize">
                           <SlotRollText text={font.name} hoverColorClass="text-[#6c9eff]" />
                         </h3>
                       </Link>
@@ -542,6 +543,9 @@ const Home: React.FC = () => {
 
       {/* 7. ROTTEN BANQUET 7-LAYER 3D PERSPECTIVE SHOWCASE */}
       <LayeredRottenBanquetSection />
+
+      {/* 7B. SCROLL-REVEALING SUBQI PRODUCT MANIFESTO */}
+      <ScrollManifesto />
 
       {/* 8. CONTOUR PRECISION & OPTICAL CRAFT */}
       <section id="craft" className="border-b border-[var(--rule)] scroll-mt-16">

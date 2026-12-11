@@ -1,15 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowRight, Plus, Trash2, X, ShoppingBag } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { supabase } from '../../lib/supabase';
 import { getFontSlug } from '../../utils/fontCache';
-import CartItem from '../../pages/shop/CartItem';
-import { ArrowRight, Plus, X } from 'lucide-react';
-import { useNavigate } from 'react-router-dom'; // FIXED: Tambahkan import untuk navigasi
+import { SlotRollText } from '../../components/editorial/SlotRollText';
 
 const CartPage: React.FC = () => {
-  const { cart, removeFromCart, openConfigurator } = useCart();
-  const navigate = useNavigate(); // FIXED: Inisialisasi navigate
+  const { cart, removeFromCart } = useCart();
+  const navigate = useNavigate();
   const total = cart.reduce((acc, curr) => acc + (Number(curr.price) || 0), 0);
   const [pairFonts, setPairFonts] = useState<any[]>([]);
 
@@ -31,99 +30,142 @@ const CartPage: React.FC = () => {
       });
   }, [cart]);
 
-  // FIX: Lubang karcis dengan border hitam agar outline tersambung
-  const TicketEdges = () => (
-    <div className="flex justify-between w-full overflow-hidden pointer-events-none select-none -mt-[1px]">
-      {[...Array(24)].map((_, i) => (
-        <div 
-          key={i} 
-          className="w-8 h-8 bg-[#EDEBE6] rounded-full border border-black -mt-4 shrink-0" 
-        />
-      ))}
-    </div>
-  );
-
   return (
-    <div className="min-h-screen bg-[#EDEBE6] p-6 md:p-20 flex justify-center">
-      {/* FIX: Hapus border-b dan Hapus shadow */}
-      <div className="w-full max-w-xl bg-white border-x border-black relative overflow-hidden">
-        {/* TOMBOL CLOSE: Mengembalikan user ke halaman sebelumnya */}
-        <button 
-          onClick={() => navigate(-1)} 
-          className="absolute top-6 right-6 z-30 p-1 hover:bg-black hover:text-white transition-colors border border-black"
-        >
-          <X size={20} />
-        </button>
-        {/* Lubang karcis atas */}
-        <div className="absolute top-0 left-0 w-full z-20 flex">
-          <TicketEdges />
+    <div className="min-h-screen bg-[var(--canvas)] text-[var(--ink)] px-5 sm:px-8 py-12 sm:py-16">
+      <div className="max-w-5xl mx-auto">
+        <div className="flex items-end justify-between gap-4 pb-8 border-b border-[var(--rule)] mb-10">
+          <div>
+            <span className="font-mono-tech text-xs uppercase tracking-widest text-[var(--accent)] block mb-2">
+              Subqi Studio · Order Review
+            </span>
+            <h1 className="text-4xl sm:text-5xl font-medium tracking-[-0.03em]">
+              Shopping{' '}
+              <span className="font-serif-display italic font-normal text-[var(--accent)]">Bag</span>
+            </h1>
+          </div>
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            className="w-10 h-10 border border-[var(--rule)] bg-[var(--surface)] hover:border-[var(--ink)] flex items-center justify-center cursor-pointer"
+            aria-label="Go back"
+          >
+            <X size={18} />
+          </button>
         </div>
 
-        <div className="p-8 md:p-12 pt-20 pb-16">
-          <div className="text-center mb-10 border-b border-black pb-8">
-            <h1 className="text-3xl font-black tracking-[0.3em] uppercase mb-2">Order Summary</h1>
-            <p className="text-[10px] tracking-widest text-gray-400">SUBQI STUDIO — TRANSACTION REVIEW</p>
-          </div>
-
-          {cart.length > 0 ? (
-            <>
-              <div className="space-y-2 mb-10">
-                {cart.map(item => (
-                  <CartItem key={item.cartId} item={item} onRemove={removeFromCart} />
+        {cart.length > 0 ? (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            {/* LEFT: ITEMIZED CART */}
+            <div className="lg:col-span-7 space-y-6">
+              <div className="border border-[var(--rule)] bg-[var(--surface)] divide-y divide-[var(--rule)]">
+                {cart.map((item) => (
+                  <div key={item.cartId} className="p-5 sm:p-6 flex items-start justify-between gap-4">
+                    <div className="space-y-1.5 min-w-0">
+                      <h3 className="text-xl font-medium text-[var(--ink)]">{item.name}</h3>
+                      <p className="font-mono-tech text-[11px] uppercase tracking-wider text-[var(--accent)]">
+                        {item.tier} · {item.usages.join(', ')}
+                      </p>
+                      {(item.metadata as any)?.mpv && (
+                        <p className="text-xs text-[var(--ink-secondary)] leading-relaxed">
+                          {(item.metadata as any).mpv}
+                        </p>
+                      )}
+                      {(item.metadata as any)?.licensed_to && (
+                        <p className="font-mono-tech text-[11px] text-[var(--ink-muted)]">
+                          Licensed to: <strong className="text-[var(--ink)]">{(item.metadata as any).licensed_to}</strong>
+                        </p>
+                      )}
+                    </div>
+                    <div className="text-right shrink-0 space-y-2">
+                      <div className="font-mono-tech text-xl font-medium text-[var(--ink)]">
+                        ${Number(item.price).toFixed(2)}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => removeFromCart(item.cartId)}
+                        className="inline-flex items-center gap-1 text-[11px] font-mono-tech uppercase text-[var(--ink-muted)] hover:text-red-400 transition-colors cursor-pointer"
+                      >
+                        <Trash2 size={12} /> Remove
+                      </button>
+                    </div>
+                  </div>
                 ))}
               </div>
-              
-              <div className="border-t-4 border-double border-black pt-6 flex justify-between items-end mb-12">
-                <span className="text-sm font-black tracking-widest uppercase">Total Investment</span>
-                <span className="text-5xl font-normal tracking-tighter">${total.toFixed(2)}</span>
-              </div>
-
-              <Link to="/checkout" className="w-full bg-black text-white py-6 flex items-center justify-center gap-4 hover:invert transition-all group">
-                <span className="font-black tracking-[0.4em]">PROCEED TO CHECKOUT</span>
-                <ArrowRight size={20} className="group-hover:translate-x-2 transition-transform" />
-              </Link>
 
               {/* PAIR WITH UPSELL */}
               {pairFonts.length > 0 && (
-                <div className="mt-10 pt-8 border-t border-black/20">
-                  <span className="text-[10px] font-black uppercase tracking-[0.25em] text-[#FF5C00] block mb-4">
+                <div className="border border-[var(--rule)] bg-[var(--surface)] p-5 sm:p-6 space-y-4">
+                  <span className="font-mono-tech text-[11px] uppercase tracking-widest text-[var(--accent)] block">
                     Pair With Another Typeface
                   </span>
-                  <div className="space-y-2.5">
+                  <div className="divide-y divide-[var(--rule)]">
                     {pairFonts.map((f) => (
-                      <div key={f.id} className="flex items-center justify-between gap-3 p-3 border border-black bg-neutral-50">
+                      <div key={f.id} className="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3">
                         <Link
                           to={`/font/${getFontSlug(f)}`}
-                          className="text-left hover:text-[#FF5C00] transition-colors"
+                          className="text-left hover:text-[var(--accent)] transition-colors"
                         >
-                          <span className="block text-sm font-black uppercase tracking-tight">{f.name}</span>
-                          <span className="block text-[10px] font-mono text-black/50">From ${f.price || 25}</span>
+                          <span className="block text-sm font-medium text-[var(--ink)]">{f.name}</span>
+                          <span className="block text-[11px] font-mono-tech text-[var(--ink-muted)]">From ${f.price || 22}</span>
                         </Link>
-                        <button
-                          type="button"
-                          onClick={() => openConfigurator({ ...f, trialFileUrl: f.trial_file_url, directCheckout: false })}
-                          className="px-3 py-1.5 border border-black text-[9px] font-black uppercase tracking-widest flex items-center gap-1 hover:bg-black hover:text-white transition-colors shrink-0 cursor-pointer"
+                        <Link
+                          to={`/font/${getFontSlug(f)}#buy`}
+                          className="px-3 py-1.5 border border-[var(--rule)] hover:border-[var(--ink)] font-mono-tech text-[10px] uppercase tracking-wider inline-flex items-center gap-1 text-[var(--ink)] transition-colors"
                         >
-                          <Plus size={11} /> Add
-                        </button>
+                          <Plus size={11} /> Explore
+                        </Link>
                       </div>
                     ))}
                   </div>
                 </div>
               )}
-            </>
-          ) : (
-            <div className="text-center py-20">
-              <p className="text-gray-400 mb-6 uppercase tracking-widest">Your cart is empty</p>
-              <Link to="/fonts" className="border border-black px-6 py-2 font-bold hover:bg-black hover:text-white transition-all uppercase text-xs">Browse Fonts</Link>
             </div>
-          )}
-        </div>
 
-        {/* Lubang karcis bawah */}
-        <div className="absolute bottom-0 left-0 w-full z-20 rotate-180 flex">
-          <TicketEdges />
-        </div>
+            {/* RIGHT: SUMMARY CARD */}
+            <div className="lg:col-span-5 border border-[var(--rule)] bg-[var(--surface)] p-6 sm:p-8 space-y-6">
+              <div className="border-b border-[var(--rule)] pb-6">
+                <span className="font-mono-tech text-[10px] uppercase tracking-widest text-[var(--ink-muted)] block mb-2">
+                  Subtotal (USD)
+                </span>
+                <div className="text-5xl sm:text-6xl font-medium tracking-[-0.04em] text-[var(--accent)]">
+                  ${total.toFixed(2)}
+                </div>
+                <p className="text-xs text-[var(--ink-muted)] mt-2">
+                  Taxes &amp; instant delivery included. Promo codes apply at checkout.
+                </p>
+              </div>
+
+              <Link
+                to="/checkout"
+                className="group w-full h-12 bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent-hover)] font-mono-tech text-xs font-semibold uppercase tracking-widest flex items-center justify-center gap-2 transition-colors"
+              >
+                <SlotRollText text="Proceed to Checkout" />
+                <ArrowRight size={15} />
+              </Link>
+
+              <Link
+                to="/fonts"
+                className="group w-full h-11 border border-[var(--rule)] hover:border-[var(--ink)] font-mono-tech text-xs uppercase tracking-widest flex items-center justify-center text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors"
+              >
+                <SlotRollText text="Continue Browsing" />
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <div className="border border-[var(--rule)] bg-[var(--surface)] p-16 text-center space-y-5">
+            <ShoppingBag size={36} className="mx-auto text-[var(--ink-muted)]" />
+            <p className="font-mono-tech text-xs uppercase tracking-widest text-[var(--ink-muted)]">
+              Your bag is currently empty
+            </p>
+            <Link
+              to="/fonts"
+              className="group inline-flex items-center gap-2 h-11 px-6 bg-[var(--accent)] text-[var(--on-accent)] font-mono-tech text-xs font-semibold uppercase tracking-widest"
+            >
+              <SlotRollText text="Browse Typefaces" />
+              <ArrowRight size={14} />
+            </Link>
+          </div>
+        )}
       </div>
     </div>
   );

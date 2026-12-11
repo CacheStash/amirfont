@@ -87,7 +87,7 @@ export const LayeredRottenBanquetSection: React.FC = () => {
   const stageBoxRef = useRef<HTMLDivElement | null>(null);
   const scrollProgress = useElementScrollProgress(stageBoxRef, 0);
 
-  const [text, setText] = useState('ROTTEN BANQUET');
+  const [text, setText] = useState('Rotten Banquet');
   const [viewMode, setViewMode] = useState<ViewMode>('scroll');
   const [soloLayer, setSoloLayer] = useState<LayerKey | null>(null);
   const [visible, setVisible] = useState<Record<LayerKey, boolean>>({
@@ -189,28 +189,25 @@ export const LayeredRottenBanquetSection: React.FC = () => {
           </div>
         </div>
 
-        {/* 3D STAGE */}
+        {/* 3D STAGE (Amir Portfolio Warm Paper Stage — Clean Center Alignment & Title Case) */}
         <div
           ref={stageBoxRef}
-          className="mt-10 border border-[var(--rule)] relative overflow-hidden"
-          style={{
-            background: 'radial-gradient(circle at 50% 45%, #16337a 0%, #091538 65%, #050b1d 100%)',
-          }}
+          className="mt-10 border border-[var(--rule)] relative overflow-hidden bg-[#eae8e1] text-[#111110]"
         >
-          <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-b border-white/10 font-mono-tech text-[11px] text-white/75">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-b border-black/10 font-mono-tech text-[11px] text-black/65 bg-white/50">
             <span>{ready ? '7 Registered Chromatic Cuts Active' : 'Loading 7 chromatic plates...'}</span>
             <input
               type="text"
               value={text}
-              onChange={(e) => setText(e.target.value.toUpperCase().slice(0, 22))}
+              onChange={(e) => setText(e.target.value.slice(0, 22))}
               aria-label="Edit Rotten Banquet 3D preview text"
-              className="bg-white/10 border border-white/20 px-3 py-1 text-xs font-mono-tech text-white outline-none focus:border-[#95B7EE] w-48 sm:w-64 uppercase"
-              placeholder="TYPE SAMPLE..."
+              className="bg-white border border-black/20 px-3 py-1 text-xs font-mono-tech text-[#111110] outline-none focus:border-[#0044ff] w-48 sm:w-64"
+              placeholder="Type sample..."
             />
           </div>
 
           <div
-            className="relative min-h-[340px] sm:min-h-[460px] flex items-center justify-center px-6 py-16 overflow-hidden select-none"
+            className="relative h-[340px] sm:h-[440px] flex items-center justify-center px-6 overflow-hidden select-none"
             style={{ perspective: '900px' }}
           >
             <div
@@ -234,19 +231,19 @@ export const LayeredRottenBanquetSection: React.FC = () => {
                       gridArea: '1 / 1',
                       fontFamily: `'${layer.family}', Georgia, serif`,
                       color: layer.color,
-                      fontSize: 'clamp(2.6rem, 7.6vw, 6.8rem)',
-                      lineHeight: 1.05,
-                      letterSpacing: '0.02em',
+                      fontSize: 'clamp(2.8rem, 7.6vw, 6.8rem)',
+                      lineHeight: 1,
+                      letterSpacing: '0.01em',
                       opacity: !isShown ? 0 : isDimmed ? 0.16 : 1,
                       transform: `translate3d(0, ${ty.toFixed(1)}px, ${tz.toFixed(1)}px)`,
                       textShadow:
                         layer.key === 'extrude' && explodeFactor > 0.1
-                          ? '0 18px 34px rgba(0,0,0,0.55)'
+                          ? '0 16px 28px rgba(16,9,108,0.28)'
                           : 'none',
                     }}
-                    className="whitespace-nowrap transition-[transform,opacity] duration-150 ease-out will-change-transform pointer-events-none"
+                    className="whitespace-nowrap transition-[transform,opacity] duration-150 ease-out will-change-transform pointer-events-none block"
                   >
-                    {text || 'ROTTEN BANQUET'}
+                    {text || 'Rotten Banquet'}
                   </span>
                 );
               })}

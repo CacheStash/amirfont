@@ -116,25 +116,25 @@ const Sale: React.FC = () => {
   }
 
   return (
-    <div className="pb-24 relative z-10 text-black px-4 md:px-8 max-w-[1600px] mx-auto font-sans">
+    <div className="pb-24 relative z-10 text-[var(--ink)] px-4 md:px-8 max-w-[1600px] mx-auto font-sans">
       {primaryPromo && discountedFonts.length > 0 ? (
         <>
           {/* ACTIVE EVENT HERO */}
-          <section className="text-center pt-12 pb-16 border-b border-black mb-14 max-w-4xl mx-auto">
-            <span className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.25em] bg-[#FF5C00] text-black px-4 py-1.5 border border-black mb-6">
+          <section className="text-center pt-12 pb-16 border-b border-[var(--rule)] mb-14 max-w-4xl mx-auto">
+            <span className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.25em] bg-[var(--surface-subtle)] text-[var(--ink)] px-4 py-1.5 border border-[var(--rule)] mb-6">
               <Tag size={12} /> Limited-Time Foundry Event
             </span>
             <h1 className="text-4xl sm:text-6xl md:text-7xl font-normal uppercase tracking-tighter leading-[0.9] mb-4">
               {primaryPromo.name}
             </h1>
-            <p className="text-sm md:text-base text-black/60 max-w-2xl mx-auto mb-10">
+            <p className="text-sm md:text-base text-[var(--ink)]/60 max-w-2xl mx-auto mb-10">
               {primaryPromo.description || `Save up to ${primaryPromo.discount_percent}% on official commercial typeface licenses.`}
             </p>
 
             {/* LIVE COUNTDOWN */}
             {countdown && (
-              <div className="inline-flex flex-wrap items-center justify-center gap-4 md:gap-6 border-2 border-black bg-white px-6 py-4 font-mono">
-                <span className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-[#FF5C00]">
+              <div className="inline-flex flex-wrap items-center justify-center gap-4 md:gap-6 border-2 border-[var(--rule)] bg-[var(--surface)] px-6 py-4 font-mono">
+                <span className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-[var(--accent)]">
                   <Clock size={14} /> Ends In
                 </span>
                 {[
@@ -145,7 +145,7 @@ const Sale: React.FC = () => {
                 ].map((unit) => (
                   <div key={unit.label} className="text-center min-w-[46px]">
                     <span className="block text-2xl md:text-3xl font-black leading-none">{unit.val}</span>
-                    <span className="block text-[9px] uppercase tracking-widest text-black/50 mt-1">{unit.label}</span>
+                    <span className="block text-[9px] uppercase tracking-widest text-[var(--ink)]/50 mt-1">{unit.label}</span>
                   </div>
                 ))}
               </div>
@@ -163,9 +163,9 @@ const Sale: React.FC = () => {
               const salePrice = (basePrice * (1 - (promo.discount_percent || 0) / 100)).toFixed(0);
 
               return (
-                <div key={font.id} className="border border-black bg-white flex flex-col justify-between group">
+                <div key={font.id} className="border border-[var(--rule)] bg-[var(--surface)] flex flex-col justify-between group">
                   <div>
-                    <Link to={`/font/${slug}`} className="block relative aspect-[3/2] overflow-hidden bg-neutral-100 border-b border-black">
+                    <Link to={`/font/${slug}`} className="block relative aspect-[3/2] overflow-hidden bg-neutral-100 border-b border-[var(--rule)]">
                       {imgUrl ? (
                         <img
                           src={imgUrl}
@@ -174,26 +174,26 @@ const Sale: React.FC = () => {
                           className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
                         />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center font-black uppercase text-2xl text-black/20">
+                        <div className="w-full h-full flex items-center justify-center font-black uppercase text-2xl text-[var(--ink)]/20">
                           {font.name}
                         </div>
                       )}
-                      <span className="absolute top-3 left-3 bg-[#FF5C00] text-black border border-black text-[10px] font-black uppercase tracking-widest px-3 py-1">
+                      <span className="absolute top-3 left-3 bg-[var(--surface-subtle)] text-[var(--ink)] border border-[var(--rule)] text-[10px] font-black uppercase tracking-widest px-3 py-1">
                         {promo.discount_percent}% OFF
                       </span>
                     </Link>
 
                     <div className="p-6">
                       <div className="flex items-start justify-between gap-4 mb-2">
-                        <Link to={`/font/${slug}`} className="text-2xl font-normal uppercase tracking-tighter hover:text-[#FF5C00] transition-colors">
+                        <Link to={`/font/${slug}`} className="text-2xl font-normal uppercase tracking-tighter hover:text-[var(--accent)] transition-colors">
                           {font.name}
                         </Link>
                         <div className="text-right shrink-0 font-mono">
-                          <span className="text-xs line-through text-black/40 mr-2">${basePrice}</span>
-                          <span className="text-lg font-black text-[#FF5C00]">${salePrice}</span>
+                          <span className="text-xs line-through text-[var(--ink)]/40 mr-2">${basePrice}</span>
+                          <span className="text-lg font-black text-[var(--accent)]">${salePrice}</span>
                         </div>
                       </div>
-                      <p className="text-xs text-black/60 line-clamp-2">
+                      <p className="text-xs text-[var(--ink)]/60 line-clamp-2">
                         {font.description || 'Commercial desktop, web & branding typeface family.'}
                       </p>
                     </div>
@@ -202,7 +202,7 @@ const Sale: React.FC = () => {
                   <div className="p-6 pt-0 flex gap-2">
                     <Link
                       to={`/font/${slug}`}
-                      className="flex-1 py-3 text-center text-[10px] font-black uppercase tracking-widest border border-black hover:bg-black hover:text-white transition-colors"
+                      className="flex-1 py-3 text-center text-[10px] font-black uppercase tracking-widest border border-[var(--rule)] hover:bg-black hover:text-white transition-colors"
                     >
                       Specimen
                     </Link>
@@ -216,7 +216,7 @@ const Sale: React.FC = () => {
                           directCheckout: false
                         })
                       }
-                      className="flex-1 py-3 text-[10px] font-black uppercase tracking-widest bg-black text-white border border-black hover:bg-[#FF5C00] hover:text-black transition-colors cursor-pointer"
+                      className="flex-1 py-3 text-[10px] font-black uppercase tracking-widest bg-black text-white border border-[var(--rule)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)] transition-colors cursor-pointer"
                     >
                       Select License
                     </button>
@@ -229,19 +229,19 @@ const Sale: React.FC = () => {
       ) : (
         /* NO ACTIVE PROMO FALLBACK */
         <section className="max-w-2xl mx-auto text-center py-20">
-          <span className="text-[10px] font-black uppercase tracking-[0.3em] text-[#FF5C00] block mb-4">
+          <span className="text-[10px] font-black uppercase tracking-[0.3em] text-[var(--accent)] block mb-4">
             Seasonal Releases &amp; Deals
           </span>
           <h1 className="text-4xl md:text-6xl font-normal uppercase tracking-tighter leading-[0.9] mb-6">
             No Active Sale Right Now
           </h1>
-          <p className="text-sm md:text-base text-black/60 mb-10 leading-relaxed">
+          <p className="text-sm md:text-base text-[var(--ink)]/60 mb-10 leading-relaxed">
             Join our early-access list to receive private discount codes and first notice whenever a foundry sale goes live.
           </p>
 
           {subscribed ? (
-            <div className="inline-flex items-center gap-2 border-2 border-black bg-white px-6 py-4 text-xs font-black uppercase tracking-widest mb-10">
-              <Check size={16} className="text-[#FF5C00]" /> You are on the priority sale list.
+            <div className="inline-flex items-center gap-2 border-2 border-[var(--rule)] bg-[var(--surface)] px-6 py-4 text-xs font-black uppercase tracking-widest mb-10">
+              <Check size={16} className="text-[var(--accent)]" /> You are on the priority sale list.
             </div>
           ) : (
             <form onSubmit={handleWaitlistSubmit} className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto mb-10">
@@ -251,12 +251,12 @@ const Sale: React.FC = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Enter your email address"
-                className="flex-1 border-2 border-black bg-white px-4 py-3 text-xs font-mono outline-none"
+                className="flex-1 border-2 border-[var(--rule)] bg-[var(--surface)] px-4 py-3 text-xs font-mono outline-none"
               />
               <button
                 type="submit"
                 disabled={submitting}
-                className="bg-black text-white px-6 py-3 text-[10px] font-black uppercase tracking-widest border-2 border-black hover:bg-[#FF5C00] hover:text-black transition-colors disabled:opacity-50 cursor-pointer"
+                className="bg-black text-white px-6 py-3 text-[10px] font-black uppercase tracking-widest border-2 border-[var(--rule)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)] transition-colors disabled:opacity-50 cursor-pointer"
               >
                 {submitting ? 'Saving...' : 'Notify Me'}
               </button>
@@ -266,7 +266,7 @@ const Sale: React.FC = () => {
           <div>
             <Link
               to="/fonts"
-              className="inline-flex items-center gap-3 text-xs font-black uppercase tracking-widest border-b-2 border-black pb-1 hover:text-[#FF5C00] hover:border-[#FF5C00] transition-colors"
+              className="inline-flex items-center gap-3 text-xs font-black uppercase tracking-widest border-b-2 border-[var(--rule)] pb-1 hover:text-[var(--accent)] hover:border-[var(--accent)] transition-colors"
             >
               Explore Full Typeface Collection <ArrowRight size={14} />
             </Link>
