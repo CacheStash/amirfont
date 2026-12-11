@@ -503,6 +503,30 @@ body {
 .dark .editorial-typetester canvas {
   filter: invert(1);
 }
+/* Fix Alt Popover hover & active state in Dark Mode (prevent double-invert black-on-black!) */
+.dark .editorial-typetester .alt-popover-btn {
+  background-color: #161614 !important;
+  border-color: var(--rule) !important;
+  color: var(--ink) !important;
+}
+.dark .editorial-typetester .alt-popover-btn .alt-label {
+  color: var(--ink-secondary) !important;
+}
+.dark .editorial-typetester .alt-popover-btn:hover,
+.dark .editorial-typetester .alt-popover-btn.active {
+  background-color: #0044ff !important;
+  border-color: #4d88ff !important;
+  color: #ffffff !important;
+}
+.dark .editorial-typetester .alt-popover-btn:hover .alt-glyph-preview,
+.dark .editorial-typetester .alt-popover-btn.active .alt-glyph-preview {
+  filter: none !important;
+}
+.dark .editorial-typetester .alt-popover-btn:hover .alt-label,
+.dark .editorial-typetester .alt-popover-btn.active .alt-label {
+  color: #ffffff !important;
+  opacity: 1 !important;
+}
 
 /* Dashboard Polish: All colorful badges/pills & colorful buttons use crisp dark text (#0a0a0a) */
 .editorial-dashboard .bg-green-500,
