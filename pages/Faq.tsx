@@ -26,20 +26,20 @@ const BrutalBox: React.FC<{ children: React.ReactNode, className?: string }> = (
   </div>
 );
 
-// Brutalist Table Component
+// Clean Editorial Table Component (Dark & Light Adaptive)
 const BrutalTable: React.FC<{ headers: string[], rows: string[][], title?: string }> = ({ headers, rows, title }) => (
-  <div className="w-full border border-[var(--rule)] mb-10 overflow-hidden">
+  <div className="w-full border border-[var(--rule)] bg-[var(--surface-opaque)] mb-10 overflow-hidden">
     {title && (
-      <div className="bg-black text-white p-4 font-bold text-xs md:text-sm tracking-[0.2em] uppercase">
+      <div className="bg-[var(--accent)] text-[var(--on-accent)] p-4 font-mono-tech font-semibold text-xs tracking-[0.2em] uppercase">
         {title}
       </div>
     )}
     <div className="overflow-x-auto">
       <table className="w-full text-left border-collapse">
         <thead>
-          <tr className="border-b border-[var(--rule)] bg-[#f9f9f9]">
+          <tr className="border-b border-[var(--rule)] bg-[var(--surface-subtle-opaque)]">
             {headers.map((h, i) => (
-              <th key={i} className="p-4 border-r border-[var(--rule)] last:border-0 font-bold text-[10px] md:text-xs uppercase tracking-widest text-[var(--ink-muted)]">
+              <th key={i} className="p-4 border-r border-[var(--rule)] last:border-0 font-mono-tech font-semibold text-[10px] md:text-xs uppercase tracking-widest text-[var(--ink)]">
                 {h}
               </th>
             ))}
@@ -49,7 +49,7 @@ const BrutalTable: React.FC<{ headers: string[], rows: string[][], title?: strin
           {rows.map((row, i) => (
             <tr key={i} className="border-b border-[var(--rule)] last:border-0">
               {row.map((cell, j) => (
-                <td key={j} className={`p-4 border-r border-[var(--rule)] last:border-0 font-normal text-xs md:text-sm normal-case leading-tight ${cell === '❌' ? 'text-red-500 font-bold' : cell === '✅' ? 'text-green-600 font-bold' : 'text-[var(--ink)]'}`}>
+                <td key={j} className={`p-4 border-r border-[var(--rule)] last:border-0 font-normal text-xs md:text-sm normal-case leading-tight ${cell === '❌' ? 'text-red-400 font-bold' : cell === '✅' ? 'text-emerald-400 font-bold' : 'text-[var(--ink-secondary)]'}`}>
                   {cell}
                 </td>
               ))}
@@ -94,42 +94,38 @@ const [lastUpdated, setLastUpdated] = useState<string>('');
   }, []);
 
   const TermCard: React.FC<{ number: string, title: string, children: React.ReactNode }> = ({ number, title, children }) => (
-    
-    <div id={number} className="mb-12 w-full border border-[var(--rule)] bg-[var(--surface-opaque)] backdrop-blur-sm relative z-10 scroll-mt-24">
-      <div className="border-b border-[var(--rule)] p-6 md:p-10 bg-[var(--surface-opaque)] backdrop-blur-sm">
-        <h3 className="text-2xl md:text-5xl font-normal tracking-tighter uppercase leading-tight">
-          <span className="opacity-20 mr-4 md:mr-8">{number}</span>
+    <div id={number} className="mb-10 w-full border border-[var(--rule)] bg-[var(--surface-opaque)] backdrop-blur-sm relative z-10 scroll-mt-24">
+      <div className="border-b border-[var(--rule)] p-6 md:p-8">
+        <h3 className="text-2xl md:text-4xl font-medium tracking-[-0.03em] text-[var(--ink)] leading-tight normal-case">
+          <span className="font-mono-tech text-[var(--accent)] mr-4">{number}</span>
           <span dangerouslySetInnerHTML={{ __html: title }} />
         </h3>
       </div>
-      <div className="p-6 md:p-14 space-y-10 normal-case text-[var(--ink-secondary)] leading-relaxed text-base md:text-xl">
+      <div className="p-6 md:p-10 space-y-6 normal-case text-[var(--ink-secondary)] leading-relaxed text-sm md:text-base">
         {children}
       </div>
     </div>
   );
 
   return (
-    <div className="relative z-10 text-[var(--ink)] font-sans selection:bg-black selection:text-white min-h-screen bg-transparent overflow-x-clip uppercase">
-      {/* VIBRANT BACKGROUND ORBS - Fixed Back-Layering & Pointer-Events */}
-
-      <div className="max-w-full mx-auto relative z-10">
-        {/* HEADER SECTION */}
-        <header className="px-6 py-16 md:px-8 border-b border-[var(--rule)] mb-12 bg-transparent text-left">
-          <h2 className="text-5xl md:text-8xl font-normal uppercase tracking-tighter leading-[0.85] mb-6 font-sans">
-            Frequently Asked <br className="hidden md:block" />
-            <span className="italic font-serif">Questions.</span>
-          </h2>
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <p className="text-xs md:text-sm font-semibold text-[var(--ink-secondary)] uppercase tracking-widest">
-              Clarity for Your Creative Workflow
-            </p>
-            <p className="text-[10px] md:text-xs font-semibold text-[var(--ink)]/40 uppercase tracking-widest">
-              — LAST UPDATED: {lastUpdated || 'FEBRUARY 21, 2026'}
-            </p>
+    <div className="relative z-10 text-[var(--ink)] font-sans min-h-screen bg-transparent overflow-x-clip">
+      <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 py-14 sm:py-20 relative z-10">
+        {/* HEADER SECTION — Matches License / Canvas / Affiliate Editorial DNA */}
+        <header className="pb-10 border-b border-[var(--rule)] mb-12 text-left">
+          <span className="font-mono-tech text-xs uppercase tracking-widest text-[var(--accent)] block mb-3">
+            Subqi Studio · Support &amp; Licensing Help
+          </span>
+          <h1 className="text-4xl sm:text-6xl font-medium tracking-[-0.035em] leading-[1.02] mb-5 text-[var(--ink)]">
+            Frequently Asked{' '}
+            <span className="italic font-serif-display font-normal text-[var(--accent)]">Questions.</span>
+          </h1>
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 font-mono-tech text-xs text-[var(--ink-muted)] uppercase tracking-wider">
+            <p>Clarity for Your Creative Workflow</p>
+            <p>Last Updated: {lastUpdated || 'FEBRUARY 21, 2026'}</p>
           </div>
         </header>
 
-        <main className="px-3 md:px-8 max-w-full mx-auto text-left">
+        <main className="text-left">
           {loading ? (
             <div className="animate-pulse font-bold">LOADING_CONTENT...</div>
           ) : (

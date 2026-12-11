@@ -38,6 +38,7 @@ const Navbar: React.FC<NavbarProps> = ({ onStateChange }) => {
     { label: 'Fonts', to: '/fonts' },
     { label: 'Canvas', to: '/canvas', badge: 'BETA' },
     { label: 'License', to: '/license' },
+    { label: 'FAQ', to: '/faq' },
     { label: 'Affiliate', to: '/affiliate' },
     { label: 'Contact', to: '/contact' },
   ];

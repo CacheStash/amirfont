@@ -1,6 +1,6 @@
 ﻿import React, { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Check, ShoppingCart, Tag, ShieldCheck, Info } from 'lucide-react';
+import { ArrowRight, Check, X, ShoppingCart, Tag, ShieldCheck, Info, ChevronDown } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { getActiveStorePromo } from '../../utils/promoSchedule';
 import { SlotRollText } from './SlotRollText';
@@ -118,6 +118,7 @@ export const InlineLicenseConfigurator: React.FC<InlineLicenseConfiguratorProps>
   const [isCorporate, setIsCorporate] = useState(false);
   const [licensedTo, setLicensedTo] = useState('');
   const [addedFeedback, setAddedFeedback] = useState(false);
+  const [showCoverage, setShowCoverage] = useState(true);
 
   // Step 2: Active license rows + chosen scale key
   const [selectedScales, setSelectedScales] = useState<Record<string, string | null>>({
@@ -132,6 +133,48 @@ export const InlineLicenseConfigurator: React.FC<InlineLicenseConfiguratorProps>
   const isSingleStyle = selectedPackage !== 'full_family';
   // Single style = 55% of full family base (price anchoring makes Full Family irresistible)
   const effectiveBase = isSingleStyle ? Math.max(10, Math.round(fullFamilyBase * 0.55)) : fullFamilyBase;
+
+  // Dynamic Allowed vs Not Allowed buyer clarity breakdown
+  const coverageBreakdown = useMemo(() => {
+    if (isCorporate) {
+      return {
+        allowed: [
+          'Unlimited desktop seats, print, packaging & commercial graphics',
+          'Brand logos, wordmarks & trademarked identity systems',
+          'Unlimited web (@font-face), social/video channels, apps, games & global broadcast',
+        ],
+        notAllowed: [],
+      };
+    }
+    const allowed: string[] = [];
+    const notAllowed: string[] = [];
+    if (selectedScales.desktop) {
+      allowed.push('Desktop installation, print, packaging & commercial graphics');
+    } else {
+      notAllowed.push('Desktop installation & print/packaging (add Print / Desktop)');
+    }
+    if (selectedScales.web || selectedScales.social) {
+      allowed.push('Website embedding & commercial social/video content');
+    } else {
+      notAllowed.push('Websites & monetized social/video channels (add Web or Social)');
+    }
+    if (selectedScales.logo_branding) {
+      allowed.push('Company logos, wordmarks & trademarked brand identity');
+    } else {
+      notAllowed.push('Brand logos & wordmarks (add Logo & Branding)');
+    }
+    if (selectedScales.app) {
+      allowed.push('Embedding in mobile apps, games & digital publications');
+    } else {
+      notAllowed.push('Mobile apps, games & embedded eBooks (add App / Game)');
+    }
+    if (selectedScales.broadcast) {
+      allowed.push('TV, streaming & motion broadcast advertising');
+    } else {
+      notAllowed.push('TV & broadcast advertising (add Broadcast)');
+    }
+    return { allowed, notAllowed };
+  }, [isCorporate, selectedScales]);
 
   const getRowPrice = (row: LicenseRowDef, scaleKey: string): number => {
     const opt = row.scales.find((s) => s.key === scaleKey);
@@ -467,13 +510,59 @@ export const InlineLicenseConfigurator: React.FC<InlineLicenseConfiguratorProps>
               </button>
             </div>
 
+            {/* LIVE ALLOWED / NOT ALLOWED COVERAGE CHECKLIST */}
+            <div className="pt-4 border-t border-[#282724] space-y-2.5">
+              <button
+                type="button"
+                onClick={() => setShowCoverage((prev) => !prev)}
+                className="w-full flex items-center justify-between text-left font-mono-tech text-[10px] uppercase tracking-wider text-[#f2f0ea] cursor-pointer"
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  <ShieldCheck size={13} className="text-[#4d88ff]" />
+                  <span>What&apos;s Allowed &amp; Excluded</span>
+                </span>
+                <ChevronDown
+                  size={13}
+                  className={`text-[#8a877e] transition-transform ${showCoverage ? 'rotate-180' : ''}`}
+                />
+              </button>
+
+              {showCoverage && (
+                <div className="p-3.5 border border-[#282724] bg-[#0d0d0c] space-y-3 text-[11px] leading-relaxed">
+                  {coverageBreakdown.allowed.length > 0 && (
+                    <div className="space-y-1.5">
+                      <span className="font-mono-tech text-[9px] uppercase tracking-widest text-emerald-400 block">
+                        Allowed with selection
+                      </span>
+                      {coverageBreakdown.allowed.map((item) => (
+                        <div key={item} className="flex items-start gap-2 text-[#d0cdc4]">
+                          <Check size={12} className="text-emerald-400 shrink-0 mt-0.5" />
+                          <span>{item}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {coverageBreakdown.notAllowed.length > 0 && (
+                    <div className="space-y-1.5 pt-2 border-t border-[#282724]">
+                      <span className="font-mono-tech text-[9px] uppercase tracking-widest text-[#8a877e] block">
+                        Not covered (add tier above to unlock)
+                      </span>
+                      {coverageBreakdown.notAllowed.map((item) => (
+                        <div key={item} className="flex items-start gap-2 text-[#7d7a72]">
+                          <X size={12} className="text-red-400/80 shrink-0 mt-0.5" />
+                          <span>{item}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
             {/* TRUST & SUPPORT PILLS */}
             <div className="pt-4 border-t border-[#282724] space-y-3 text-xs text-[#8a877e]">
-              <p className="flex items-start gap-2 leading-relaxed">
-                <ShieldCheck size={14} className="text-[#4d88ff] shrink-0 mt-0.5" />
-                <span>Instant OTF download + official license certificate + VIP FontCanvas Studio access.</span>
-              </p>
-              <div className="flex flex-wrap gap-2 pt-1">
+              <div className="flex flex-wrap gap-2">
                 <Link
                   to="/contact"
                   className="px-3 py-1.5 border border-[#282724] hover:border-[#f2f0ea] text-[10px] font-mono-tech uppercase text-[#a5a298] hover:text-[#f2f0ea] transition-colors"
