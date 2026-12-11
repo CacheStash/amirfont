@@ -13,51 +13,60 @@ const USE_CASES = [
   {
     id: 'desktop',
     label: 'Print, Packaging, Merch or Client Artwork',
-    question: 'How many team members / workstations will install the font?',
+    question: 'How many workstations will install the font?',
     options: [
-      { label: 'Just me (1 user)', rec: { category: 'DESKTOP / PRINT', tier: '1 USER ONLY', summary: 'Covers commercial print, packaging, posters, and static client artwork for a single designer.', note: 'Upgradeable anytime if your team grows.' } },
-      { label: 'Small team (up to 30 users)', rec: { category: 'DESKTOP / PRINT', tier: 'UP TO 30 USERS', summary: 'Covers agency or studio teams up to 30 workstations across unlimited commercial print projects.', note: 'Includes full character set and OpenType features.' } },
-      { label: 'Studio (up to 100 users)', rec: { category: 'DESKTOP / PRINT', tier: 'UP TO 100 USERS', summary: 'Built for large design departments and multi-seat production teams.', note: 'For unlimited seats across all media, consider Corporate All-in-One.' } },
+      { label: '1 workstation (Solo)', rec: { category: 'PRINT / DESKTOP LICENSE', tier: '1 WORKSTATION', summary: 'Covers commercial print, packaging, posters, and static graphics on a single workstation.', note: 'Available for Full Family or Individual Single Style.' } },
+      { label: 'Small team (Up to 3 or 10 workstations)', rec: { category: 'PRINT / DESKTOP LICENSE', tier: 'UP TO 3 / 10 WORKSTATIONS', summary: 'Covers small design studios and agencies across unlimited commercial print projects.', note: 'Includes full character set and OpenType features.' } },
+      { label: 'Studio / Enterprise (30, 100, or Unlimited)', rec: { category: 'PRINT / DESKTOP LICENSE', tier: '30 / 100 / UNLIMITED', summary: 'Built for large design departments and multi-seat production teams.', note: 'For unlimited seats across all 6 media categories, choose Corporate All-In-One.' } },
+    ]
+  },
+  {
+    id: 'web',
+    label: 'Website or Online Store (@font-face)',
+    question: 'What is your estimated monthly website traffic?',
+    options: [
+      { label: 'Up to 10k or 50k Pageviews/Mo', rec: { category: 'WEB LICENSE', tier: '10K / 50K PAGEVIEWS', summary: 'Self-hosted CSS @font-face embedding for portfolios, landing pages, and boutique online stores.', note: 'One-time perpetual payment—no annual traffic renewals.' } },
+      { label: 'Up to 250k or 500k Pageviews/Mo', rec: { category: 'WEB LICENSE', tier: '250K / 500K PAGEVIEWS', summary: 'Designed for growing commercial websites, SaaS marketing sites, and active e-commerce stores.', note: 'Combine with Print / Desktop if you also produce printed collateral.' } },
+      { label: '2M or Unlimited Pageviews/Mo', rec: { category: 'WEB LICENSE', tier: '2M / UNLIMITED PAGEVIEWS', summary: 'High-traffic digital platforms, media publishers, and global web properties.', note: 'Bundle 3+ qualifying tiers ($250+ each) for up to 25% off.' } },
+    ]
+  },
+  {
+    id: 'social',
+    label: 'Social Media Channels & Paid Ads',
+    question: 'What is the total follower count across your channels?',
+    options: [
+      { label: 'Up to 10k or 50k Followers', rec: { category: 'SOCIAL MEDIA LICENSE', tier: '10K / 50K FOLLOWERS', summary: 'Covers monetized creator channels, thumbnails, brand posts, and paid social graphics.', note: 'Priced strictly by follower scale with zero recurring fees.' } },
+      { label: 'Up to 250k or 1M Followers', rec: { category: 'SOCIAL MEDIA LICENSE', tier: '250K / 1M FOLLOWERS', summary: 'Covers established creator brands, agencies, and high-reach social video campaigns.', note: 'Add Logo & Branding if used as your channel wordmark.' } },
+      { label: 'Unlimited Followers', rec: { category: 'SOCIAL MEDIA LICENSE', tier: 'UNLIMITED FOLLOWERS', summary: 'Unlimited commercial social media and creator campaign distribution worldwide.', note: 'Consider Corporate All-In-One if pairing with Web, Logo & Broadcast.' } },
     ]
   },
   {
     id: 'logo_branding',
     label: 'Logo, Wordmark or Brand Identity',
-    question: 'What is the size of the brand / client company?',
+    question: 'What is the size of the brand / client organization?',
     options: [
-      { label: 'Personal / Solo Creator', rec: { category: 'LOGO & BRANDING', tier: 'PERSONAL', summary: 'Covers personal brand wordmarks and non-corporate creator identities.', note: 'Automatically includes Desktop usage for designing the logo.' } },
-      { label: 'Small Business (1–10 employees)', rec: { category: 'LOGO & BRANDING', tier: '1-10 EMPLOYEES', summary: 'Commercial logo and trademark usage for small businesses and independent brands.', note: 'Includes Desktop usage for logo creation.' } },
-      { label: 'Growing Brand (11–50 employees)', rec: { category: 'LOGO & BRANDING', tier: '11-50 EMPLOYEES', summary: 'Commercial brand identity license for mid-sized businesses and retail brands.', note: 'Bundle 3+ licenses ($250+ each) for up to 25% off.' } },
-      { label: 'Large Organization (51+ employees)', rec: { category: 'LOGO & BRANDING', tier: '51-250 / 251+ EMPLOYEES', summary: 'Enterprise brand identity coverage. If you also need Web, App, and Broadcast, Corporate All-in-One is usually best value.', note: 'Auto-switches to Corporate Suite if combined cost exceeds Corporate price.' } },
+      { label: 'Personal / Solo Brand', rec: { category: 'LOGO & BRANDING LICENSE', tier: 'PERSONAL / SOLO', summary: 'Covers permanent wordmarks and core visual identity for solo creators and freelancers.', note: 'Add Print / Desktop if you also install the font for general layout work.' } },
+      { label: '1–10 or 11–50 Employees', rec: { category: 'LOGO & BRANDING LICENSE', tier: '1–10 / 11–50 EMPLOYEES', summary: 'Commercial trademarked logo and brand identity rights for small to mid-sized businesses.', note: 'Bundle 3+ qualifying tiers ($250+ each) for 15%–25% off.' } },
+      { label: '51–250 or 251+ Employees', rec: { category: 'LOGO & BRANDING LICENSE', tier: '51–250 / 251+ EMPLOYEES', summary: 'Enterprise brand identity coverage for large organizations and retail rollouts.', note: 'Corporate All-In-One is often better value if you need all 6 categories.' } },
     ]
   },
   {
-    id: 'social_web',
-    label: 'Website, Online Store or Social Media',
-    question: 'What is the approximate monthly traffic or reach?',
+    id: 'app',
+    label: 'Mobile App, Software or Game',
+    question: 'How many monthly active users (MAU) does the app/game have?',
     options: [
-      { label: 'Up to 50K monthly views', rec: { category: 'SOCIAL MEDIA & WEB', tier: '50K VIEWS', summary: 'Ideal for personal portfolios, boutique shops, and emerging social channels.', note: 'Covers webfont embedding and branded social visuals.' } },
-      { label: 'Up to 500K monthly views', rec: { category: 'SOCIAL MEDIA & WEB', tier: '500K VIEWS', summary: 'Designed for established commercial websites, e-commerce stores, and active social campaigns.', note: 'Combine with Desktop if you also produce printed collateral.' } },
-      { label: '2M+ or Unlimited views', rec: { category: 'SOCIAL MEDIA & WEB', tier: '2M / UNLIMITED VIEWS', summary: 'High-traffic digital platforms, media publishers, and major commercial campaigns.', note: 'No recurring annual traffic fees.' } },
+      { label: 'Up to 10k or 50k Active Users/Mo', rec: { category: 'APP / GAME LICENSE', tier: '10K / 50K ACTIVE USERS', summary: 'Permits embedding the font binary inside compiled mobile apps, desktop software, or indie games.', note: 'One-time perpetual license based on monthly active users.' } },
+      { label: 'Up to 250k or 1M Active Users/Mo', rec: { category: 'APP / GAME LICENSE', tier: '250K / 1M ACTIVE USERS', summary: 'Built for commercial apps, SaaS products, and multi-platform game releases.', note: 'Qualifies toward multi-tier bundle discounts (up to 25% off).' } },
+      { label: 'Unlimited Active Users', rec: { category: 'APP / GAME LICENSE', tier: 'UNLIMITED ACTIVE USERS', summary: 'Global software and game embedding with no active user cap.', note: 'Consider Corporate All-In-One for full multi-channel rights.' } },
     ]
   },
   {
     id: 'broadcast',
-    label: 'Video, Streaming, Film or Commercial Ads',
-    question: 'Where will the video or broadcast be distributed?',
+    label: 'TV, Streaming, Cinema or Video Ads',
+    question: 'What is the expected campaign impression reach?',
     options: [
-      { label: 'Regional / Online Channels', rec: { category: 'BROADCAST', tier: 'REGIONAL', summary: 'Covers monetized video channels, regional campaigns, and digital commercials.', note: 'Includes Desktop usage for title & motion design.' } },
-      { label: 'National Broadcast / Streaming', rec: { category: 'BROADCAST', tier: 'NATIONAL', summary: 'Covers nationwide television, cinema, and streaming productions.', note: 'Includes Desktop usage.' } },
-      { label: 'Worldwide Distribution', rec: { category: 'BROADCAST', tier: 'WORLDWIDE', summary: 'Global broadcast, film, and international advertising rights.', note: 'Consider Corporate All-in-One if combined with Web & Merch.' } },
-    ]
-  },
-  {
-    id: 'app_server',
-    label: 'Mobile App, Game, eBook or SaaS Server',
-    question: 'How is the font integrated into the software?',
-    options: [
-      { label: 'Embedded in App / Game / eBook', rec: { category: 'APP / GAME / EBOOK', tier: '1 / 10 / 50 / UNLIMITED TITLES', summary: 'Permits embedding the font binary inside compiled mobile apps, games, or digital publications.', note: 'Select tier based on total number of published titles.' } },
-      { label: 'Cloud / Web Design Server (SaaS)', rec: { category: 'SERVER', tier: 'SINGLE / 50 / UNLIMITED SERVERS', summary: 'Permits server-side rendering or user-customizable design tools hosted on your servers.', note: 'Includes Desktop usage for internal design team.' } },
+      { label: 'Up to 100k or 1M Impressions', rec: { category: 'BROADCAST LICENSE', tier: '100K / 1M IMPRESSIONS', summary: 'Covers commercial video ads, streaming motion titles, and regional broadcast spots.', note: 'Perpetual commercial usage for your licensed impression tier.' } },
+      { label: 'Up to 5M Impressions or Worldwide', rec: { category: 'BROADCAST LICENSE', tier: '5M / WORLDWIDE BROADCAST', summary: 'Covers national and international TV, cinema, streaming series, and global ad campaigns.', note: 'Corporate All-In-One unlocks Worldwide Broadcast plus all other 5 categories.' } },
     ]
   },
   {
@@ -65,9 +74,9 @@ const USE_CASES = [
     label: 'Full Company / All Media (Unlimited)',
     question: '',
     directRec: {
-      category: 'CORPORATE (ALL-IN-ONE PACKAGE)',
-      tier: 'UNLIMITED SUITE',
-      summary: 'One flat license covering Desktop, Web, Social, Logo/Branding, App, Server, and Broadcast with unlimited seats.',
+      category: 'CORPORATE ALL-IN-ONE PACKAGE',
+      tier: 'UNLIMITED GLOBAL SUITE',
+      summary: 'One flat license covering Print/Desktop, Web, Social Media, Logo & Branding, App/Game, and Broadcast with unlimited global scale.',
       note: 'Best value for agencies, enterprise teams, and multi-channel brand rollouts.'
     }
   }
@@ -75,20 +84,20 @@ const USE_CASES = [
 
 const QUICK_FAQS = [
   {
-    q: 'Can I use the Free Trial for client work?',
-    a: 'No. Free Trial / Demo files are strictly for personal testing and mockups. Any commercial or client deliverable requires a paid commercial license.'
+    q: 'How do Free Trial downloads work?',
+    a: 'Click Try Free on any font and enter your email to go straight to Checkout Success with an instant .ZIP download. Standalone trials do not send email links—log into your User Dashboard anytime to re-download.'
+  },
+  {
+    q: 'Can I buy a Single Style instead of the Full Family?',
+    a: 'Yes. On multi-style families, Step 1 of the license configurator lets you choose either the Full Family (best value) or an Individual Single Style.'
   },
   {
     q: 'Is this a one-time payment or subscription?',
-    a: 'All licenses are one-time perpetual purchases with no recurring renewal fees.'
+    a: 'All commercial licenses are one-time perpetual purchases with no recurring renewal fees, and include VIP access to canvas.subqi.com.'
   },
   {
-    q: 'Can I buy a license on behalf of my client?',
-    a: 'Yes. Enter the client company name or project details during checkout so the EULA receipt is issued properly.'
-  },
-  {
-    q: 'Do you offer bundle discounts?',
-    a: 'Yes — combining 3+ qualifying licenses ($250+ each) automatically applies 15% to 25% off, and auto-caps at the Corporate All-in-One price.'
+    q: 'How do bundle & promo discounts work?',
+    a: 'Combining 3+ qualifying tiers ($250+ each) automatically unlocks 15%–25% off, and you can also apply active storewide promo codes at checkout.'
   }
 ];
 
@@ -124,36 +133,46 @@ const LicenseAssistant: React.FC = () => {
   return (
     <div className="fixed bottom-4 left-4 md:bottom-8 md:left-8 z-[990] font-sans">
       {open ? (
-        <div className="w-[calc(100vw-2rem)] sm:w-[370px] bg-white border-2 border-black shadow-2xl text-black overflow-hidden flex flex-col max-h-[78vh]">
+        <div className="w-[calc(100vw-2rem)] sm:w-[390px] bg-[var(--surface-opaque)] backdrop-blur-md border border-[var(--rule)] shadow-[0_24px_70px_-20px_rgba(0,0,0,0.7)] text-[var(--ink)] overflow-hidden flex flex-col max-h-[80vh]">
           {/* HEADER */}
-          <div className="bg-black text-white px-4 py-3.5 flex items-center justify-between">
+          <div className="bg-[#0d0d0c] text-[#f2f0ea] px-5 py-4 border-b border-[var(--rule)] flex items-center justify-between">
             <div>
-              <span className="text-[9px] font-mono font-bold uppercase tracking-[0.25em] text-[var(--accent)] block">Foundry Concierge</span>
-              <span className="text-sm font-black uppercase tracking-wider">License Assistant</span>
+              <span className="font-mono-tech text-[10px] uppercase tracking-[0.22em] text-[#4d88ff] block">
+                Foundry Concierge
+              </span>
+              <span className="text-sm font-semibold tracking-tight">License Assistant</span>
             </div>
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="p-1 text-white/70 hover:text-white transition-colors cursor-pointer"
+              className="p-1.5 text-[#a5a298] hover:text-white transition-colors cursor-pointer"
               aria-label="Close License Assistant"
             >
-              <X size={18} />
+              <X size={16} />
             </button>
           </div>
 
           {/* TABS */}
-          <div className="grid grid-cols-2 border-b border-black text-[10px] font-black uppercase tracking-widest">
+          <div className="grid grid-cols-2 border-b border-[var(--rule)] font-mono-tech text-[10px] uppercase tracking-widest">
             <button
               type="button"
               onClick={() => setTab('guide')}
-              className={`py-2.5 cursor-pointer transition-colors ${tab === 'guide' ? 'bg-black/5 text-black' : 'text-black/40 hover:text-black'}`}
+              className={`py-2.5 cursor-pointer transition-colors ${
+                tab === 'guide'
+                  ? 'bg-[var(--accent)] text-[var(--on-accent)] font-semibold'
+                  : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
+              }`}
             >
               Find My License
             </button>
             <button
               type="button"
               onClick={() => setTab('faq')}
-              className={`py-2.5 border-l border-black cursor-pointer transition-colors ${tab === 'faq' ? 'bg-black/5 text-black' : 'text-black/40 hover:text-black'}`}
+              className={`py-2.5 border-l border-[var(--rule)] cursor-pointer transition-colors ${
+                tab === 'faq'
+                  ? 'bg-[var(--accent)] text-[var(--on-accent)] font-semibold'
+                  : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
+              }`}
             >
               Quick FAQ
             </button>
@@ -164,18 +183,20 @@ const LicenseAssistant: React.FC = () => {
             {tab === 'guide' ? (
               recommendation ? (
                 <div className="space-y-4">
-                  <div className="border border-black bg-neutral-50 p-4 space-y-2">
-                    <div className="flex items-center gap-2 text-[var(--accent)] text-[10px] font-black uppercase tracking-widest">
+                  <div className="border border-[var(--rule)] bg-[var(--surface-subtle)] p-4 space-y-2.5">
+                    <div className="flex items-center gap-2 text-[var(--accent)] font-mono-tech text-[10px] uppercase tracking-widest">
                       <CheckCircle2 size={14} /> Recommended License
                     </div>
-                    <div className="text-base font-black uppercase tracking-tight">{recommendation.category}</div>
-                    <div className="inline-block text-[10px] font-mono font-bold uppercase tracking-wider bg-black text-white px-2.5 py-1">
+                    <div className="text-base font-semibold tracking-tight text-[var(--ink)]">
+                      {recommendation.category}
+                    </div>
+                    <div className="inline-block font-mono-tech text-[10px] uppercase tracking-wider bg-[var(--accent)] text-[var(--on-accent)] px-2.5 py-1 font-semibold">
                       {recommendation.tier}
                     </div>
-                    <p className="text-xs leading-relaxed text-black/80 pt-1">
+                    <p className="text-xs leading-relaxed text-[var(--ink-secondary)] pt-1">
                       {recommendation.summary}
                     </p>
-                    <p className="text-[11px] font-mono text-black/60 border-t border-black/10 pt-2">
+                    <p className="font-mono-tech text-[11px] text-[var(--ink-muted)] border-t border-[var(--rule)] pt-2">
                       {recommendation.note}
                     </p>
                   </div>
@@ -185,7 +206,7 @@ const LicenseAssistant: React.FC = () => {
                       <Link
                         to="/fonts"
                         onClick={() => setOpen(false)}
-                        className="bg-black text-white py-3 px-4 text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-[var(--accent)] hover:text-black transition-colors"
+                        className="bg-[var(--accent)] text-[var(--on-accent)] py-2.5 px-4 font-mono-tech text-[11px] font-semibold uppercase tracking-widest flex items-center justify-center gap-2 hover:opacity-90 transition-opacity"
                       >
                         Browse Fonts <ArrowRight size={13} />
                       </Link>
@@ -194,14 +215,14 @@ const LicenseAssistant: React.FC = () => {
                       <button
                         type="button"
                         onClick={resetGuide}
-                        className="flex-1 py-2.5 px-3 border border-black text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-1.5 hover:bg-black hover:text-white transition-colors cursor-pointer"
+                        className="flex-1 py-2.5 px-3 border border-[var(--rule)] font-mono-tech text-[10px] uppercase tracking-widest flex items-center justify-center gap-1.5 hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer"
                       >
                         <RotateCcw size={12} /> Start Over
                       </button>
                       <Link
                         to="/license"
                         onClick={() => setOpen(false)}
-                        className="flex-1 py-2.5 px-3 border border-black text-[10px] font-black uppercase tracking-widest text-center hover:bg-black hover:text-white transition-colors"
+                        className="flex-1 py-2.5 px-3 border border-[var(--rule)] font-mono-tech text-[10px] uppercase tracking-widest text-center hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
                       >
                         Full EULA
                       </Link>
@@ -213,28 +234,28 @@ const LicenseAssistant: React.FC = () => {
                   <button
                     type="button"
                     onClick={resetGuide}
-                    className="text-[10px] font-black uppercase tracking-widest text-[var(--accent)] hover:underline cursor-pointer"
+                    className="font-mono-tech text-[10px] uppercase tracking-widest text-[var(--accent)] hover:underline cursor-pointer"
                   >
                     ← Change Project Type
                   </button>
-                  <p className="text-xs font-bold leading-relaxed">{activeCase.question}</p>
+                  <p className="text-xs font-medium leading-relaxed text-[var(--ink)]">{activeCase.question}</p>
                   <div className="flex flex-col gap-2">
                     {activeCase.options.map((opt) => (
                       <button
                         key={opt.label}
                         type="button"
                         onClick={() => setRecommendation(opt.rec)}
-                        className="w-full text-left p-3 border border-black bg-white hover:bg-black hover:text-white transition-colors text-xs font-medium flex items-center justify-between gap-2 cursor-pointer"
+                        className="w-full text-left p-3 border border-[var(--rule)] bg-[var(--surface-subtle)] hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--on-accent)] transition-colors text-xs font-medium flex items-center justify-between gap-2 cursor-pointer"
                       >
                         <span>{opt.label}</span>
-                        <ArrowRight size={13} className="shrink-0 opacity-60" />
+                        <ArrowRight size={13} className="shrink-0 opacity-70" />
                       </button>
                     ))}
                   </div>
                 </div>
               ) : (
                 <div className="space-y-3">
-                  <p className="text-xs text-black/60">
+                  <p className="text-xs text-[var(--ink-muted)]">
                     Not sure which license fits your project? Select what you are creating:
                   </p>
                   <div className="flex flex-col gap-2">
@@ -243,10 +264,10 @@ const LicenseAssistant: React.FC = () => {
                         key={c.id}
                         type="button"
                         onClick={() => handleSelectCase(c)}
-                        className="w-full text-left p-3 border border-black bg-white hover:bg-black hover:text-white transition-colors text-xs font-medium flex items-center justify-between gap-2 cursor-pointer"
+                        className="w-full text-left p-3 border border-[var(--rule)] bg-[var(--surface-subtle)] hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--on-accent)] transition-colors text-xs font-medium flex items-center justify-between gap-2 cursor-pointer"
                       >
                         <span>{c.label}</span>
-                        <ArrowRight size={13} className="shrink-0 opacity-60" />
+                        <ArrowRight size={13} className="shrink-0 opacity-70" />
                       </button>
                     ))}
                   </div>
@@ -255,21 +276,30 @@ const LicenseAssistant: React.FC = () => {
             ) : (
               <div className="space-y-3">
                 {QUICK_FAQS.map((item) => (
-                  <div key={item.q} className="border-b border-black/15 pb-3 last:border-0">
-                    <div className="text-xs font-bold mb-1 flex items-start gap-1.5">
+                  <div key={item.q} className="border-b border-[var(--rule)] pb-3 last:border-0">
+                    <div className="text-xs font-semibold mb-1 flex items-start gap-1.5 text-[var(--ink)]">
                       <HelpCircle size={13} className="text-[var(--accent)] shrink-0 mt-0.5" />
                       <span>{item.q}</span>
                     </div>
-                    <p className="text-xs text-black/70 leading-relaxed pl-5">{item.a}</p>
+                    <p className="text-xs text-[var(--ink-secondary)] leading-relaxed pl-5">{item.a}</p>
                   </div>
                 ))}
-                <Link
-                  to="/contact"
-                  onClick={() => setOpen(false)}
-                  className="block text-center py-2.5 border border-black text-[10px] font-black uppercase tracking-widest hover:bg-black hover:text-white transition-colors"
-                >
-                  Need Custom Quote? Contact Us
-                </Link>
+                <div className="grid grid-cols-2 gap-2 pt-1">
+                  <Link
+                    to="/faq"
+                    onClick={() => setOpen(false)}
+                    className="block text-center py-2.5 border border-[var(--rule)] font-mono-tech text-[10px] uppercase tracking-widest hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
+                  >
+                    All FAQs
+                  </Link>
+                  <Link
+                    to="/contact"
+                    onClick={() => setOpen(false)}
+                    className="block text-center py-2.5 bg-[var(--accent)] text-[var(--on-accent)] font-mono-tech text-[10px] font-semibold uppercase tracking-widest hover:opacity-90 transition-opacity"
+                  >
+                    Contact Us
+                  </Link>
+                </div>
               </div>
             )}
           </div>
@@ -278,11 +308,11 @@ const LicenseAssistant: React.FC = () => {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="flex items-center gap-2.5 px-4 py-3 bg-white text-black border-2 border-black hover:bg-black hover:text-white transition-all duration-300 shadow-lg cursor-pointer"
+          className="flex items-center gap-2.5 px-4 py-3 bg-[var(--surface-opaque)] backdrop-blur-md text-[var(--ink)] border border-[var(--rule)] hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--on-accent)] transition-colors duration-200 shadow-lg cursor-pointer"
           aria-label="Open License Guide"
         >
-          <MessageSquare size={16} />
-          <span className="text-[10px] font-black uppercase tracking-widest">License Guide</span>
+          <MessageSquare size={15} />
+          <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-widest">License Guide</span>
         </button>
       )}
     </div>

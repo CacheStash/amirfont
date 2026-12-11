@@ -8,6 +8,7 @@ import BackToTop from './components/BackToTop';
 import Footer from './components/Footer';
 import CartCard from './components/CartCard';
 import { ScrollConstellation } from './components/editorial/ScrollConstellation';
+import { Preloader } from './components/editorial/Preloader';
 import { CartProvider, useCart } from './context/CartContext';
 import { AdminProvider } from './context/AdminContext';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
@@ -285,6 +286,7 @@ const App: React.FC = () => {
           </>
         ) : (
           <div className="min-h-screen bg-transparent text-[var(--ink)] font-sans selection:bg-[var(--accent)] selection:text-[var(--on-accent)] relative flex flex-col">
+            <Preloader />
             <LiveConstellation />
             <Navbar onStateChange={setIsNavActive} />
             
