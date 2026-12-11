@@ -179,11 +179,11 @@ const FontDetail: React.FC = () => {
   if (!font) return <div className="p-20 text-center uppercase font-bold">Font not found.</div>;
 
   return (
-    <div className="relative z-10 text-[var(--ink)] font-sans min-h-screen bg-transparent overflow-x-hidden">
-      {/* 1. CLEAN EDITORIAL HEADER (NO GRID-BG, POLYGONAL CONSTELLATION VISIBLE) */}
+    <div className="relative z-10 text-[var(--ink)] font-sans min-h-screen bg-transparent overflow-x-clip">
+      {/* 1. CLEAN EDITORIAL HEADER (NO GRID-BG, PIXEL-ALIGNED WITH TYPETESTER CONTAINER) */}
       <header className="relative w-full border-b border-[var(--rule)] bg-transparent overflow-hidden">
-        <div className="w-full max-w-[1680px] mx-auto grid grid-cols-1 lg:grid-cols-[1fr_380px] relative z-10">
-          <div className="px-5 sm:px-8 lg:px-12 py-12 md:py-16 flex flex-col justify-center border-b lg:border-b-0 lg:border-r border-[var(--rule)] text-left">
+        <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-[1fr_340px] relative z-10">
+          <div className="py-12 md:py-16 lg:pr-10 flex flex-col justify-center border-b lg:border-b-0 lg:border-r border-[var(--rule)] text-left">
             <span className="font-mono-tech text-xs text-[var(--accent)] uppercase tracking-[0.22em] block mb-4">
               Typeface Details · Subqi Studio
             </span>
@@ -196,30 +196,30 @@ const FontDetail: React.FC = () => {
             </span>
           </div>
 
-          <div className="flex flex-col justify-center p-6 md:p-8 items-stretch lg:items-end bg-[var(--surface)]/[0.92] backdrop-blur-sm gap-3">
+          <div className="flex flex-col justify-center py-8 lg:py-12 lg:pl-10 items-stretch lg:items-end gap-3">
             <button 
               onClick={() => {
                 document.getElementById('buy')?.scrollIntoView({ behavior: 'smooth' });
               }}
-              className="group w-full md:w-72 bg-[var(--accent)] text-[var(--on-accent)] px-6 py-4 text-xs font-mono-tech font-semibold uppercase tracking-widest border border-[var(--accent)] hover:bg-[var(--accent-hover)] transition-colors flex items-center justify-center gap-3 cursor-pointer"
+              className="group w-full bg-[var(--accent)] text-[var(--on-accent)] px-6 py-4 text-xs font-mono-tech font-semibold uppercase tracking-widest border border-[var(--accent)] hover:bg-[var(--accent-hover)] transition-colors flex items-center justify-center gap-3 cursor-pointer"
             >
               <SlotRollText text="Buy License" />
               <span className="w-px h-3.5 bg-current opacity-35" aria-hidden="true" />
               <span className="opacity-95">From ${discountPrice || basePrice}</span>
             </button>
-            <p className="w-full md:w-72 text-[10px] font-mono-tech text-[var(--ink-muted)] text-center leading-snug normal-case">
+            <p className="w-full text-[10px] font-mono-tech text-[var(--ink-muted)] text-center leading-snug normal-case">
               Commercial License · VIP Canvas Studio Access
             </p>
             <button 
               onClick={() => setShowTryFree(true)}
-              className="group w-full md:w-72 bg-[var(--canvas)] text-[var(--ink)] border border-[var(--rule)] px-6 py-3.5 text-[11px] font-mono-tech font-medium uppercase tracking-widest hover:border-[var(--ink)] transition-colors flex items-center justify-center cursor-pointer"
+              className="group w-full bg-[var(--surface)]/[0.94] text-[var(--ink)] border border-[var(--rule)] px-6 py-3.5 text-[11px] font-mono-tech font-medium uppercase tracking-widest hover:border-[var(--ink)] transition-colors flex items-center justify-center cursor-pointer"
             >
               <SlotRollText text="Try Free (Personal)" hoverColorClass="text-[var(--accent)]" />
             </button>
 
             <button 
               onClick={() => navigate(-1)} 
-              className="group w-full md:w-72 bg-transparent text-[var(--ink-secondary)] border border-[var(--rule)] px-6 py-3 text-[11px] font-mono-tech uppercase tracking-widest hover:border-[var(--ink)] hover:text-[var(--ink)] transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              className="group w-full bg-transparent text-[var(--ink-secondary)] border border-[var(--rule)] px-6 py-3 text-[11px] font-mono-tech uppercase tracking-widest hover:border-[var(--ink)] hover:text-[var(--ink)] transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
               <ChevronLeft size={14} /> <SlotRollText text="Back to Catalog" />
             </button>

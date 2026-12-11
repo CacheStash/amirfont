@@ -61,7 +61,7 @@ const CanvasLanding: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-transparent text-[var(--ink)] font-mono selection:bg-black selection:text-white pb-24 relative overflow-x-hidden">
+    <div className="min-h-screen bg-transparent text-[var(--ink)] font-sans selection:bg-black selection:text-white pb-24 relative overflow-x-hidden">
       {/* Background Orbs agar selaras dengan Home & Fonts */}
 
       {/* 1. HEADER ORB (Atas Kanan) */}
@@ -90,7 +90,7 @@ const CanvasLanding: React.FC = () => {
 
       {/* 1. HERO HEADER */}
       <header className="relative z-10 px-4 md:px-8 py-14 md:py-20 border-b border-[var(--rule)] bg-[var(--surface)]/30 backdrop-blur-xs">
-        <div className="max-w-full mx-auto">
+        <div className="w-full max-w-[1680px] mx-auto">
           <div className="flex flex-wrap items-center gap-3 mb-6">
             <span className="bg-black text-[var(--accent)] px-3 py-1 text-xs font-black uppercase tracking-widest">
               NEW RELEASE
@@ -131,7 +131,7 @@ const CanvasLanding: React.FC = () => {
 
       {/* 2. INTERACTIVE DEMO / PREVIEW SHOWCASE */}
       <section className="relative z-10 px-4 md:px-8 py-12 border-b border-[var(--rule)] bg-[var(--surface)]/40 backdrop-blur-xs">
-        <div className="max-w-full mx-auto">
+        <div className="w-full max-w-[1680px] mx-auto">
           <div className="border border-[var(--rule)] bg-[var(--canvas)] p-4 md:p-8 relative overflow-hidden backdrop-blur-xs">
             {/* Top Bar Simulator */}
             <div className="flex items-center justify-between border-b border-[var(--rule)] pb-4 mb-6">
@@ -147,14 +147,14 @@ const CanvasLanding: React.FC = () => {
                 <span className="bg-[var(--surface-subtle)] text-[var(--ink)] px-2 py-0.5 text-[10px] font-black uppercase">
                   LINKED FAMILY SYNC
                 </span>
-                <span className="border border-[var(--rule)] px-2 py-0.5 text-[10px] font-bold uppercase bg-[var(--surface)]/[0.94] backdrop-blur-sm">
+                <span className="border border-[var(--rule)] px-2 py-0.5 text-[10px] font-bold uppercase bg-[#f8f7f2]/[0.95] dark:bg-[#121211]/[0.95] backdrop-blur-sm">
                   ZOOM: 100%
                 </span>
               </div>
             </div>
 
             {/* Canvas Artwork Mockup */}
-            <div className="min-h-[320px] md:min-h-[460px] bg-[var(--surface)]/[0.94] backdrop-blur-sm border border-[var(--rule)] flex flex-col items-center justify-center p-6 md:p-12 relative text-center group cursor-pointer">
+            <div className="min-h-[320px] md:min-h-[460px] bg-[#f8f7f2]/[0.95] dark:bg-[#121211]/[0.95] backdrop-blur-sm border border-[var(--rule)] flex flex-col items-center justify-center p-6 md:p-12 relative text-center group cursor-pointer">
               {/* Grid dots background */}
               <div 
                 className="absolute inset-0 opacity-15 pointer-events-none"
@@ -205,16 +205,16 @@ const CanvasLanding: React.FC = () => {
 
             {/* Bottom feature badges */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2 pt-4 text-[10px] uppercase font-bold tracking-wider">
-              <div className="flex items-center gap-1.5 border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm p-2">
+              <div className="flex items-center gap-1.5 border border-[var(--rule)] bg-[#f8f7f2]/[0.95] dark:bg-[#121211]/[0.95] backdrop-blur-sm p-2">
                 <span className="text-[var(--accent)]">■</span> 4-Point Envelope Warping
               </div>
-              <div className="flex items-center gap-1.5 border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm p-2">
+              <div className="flex items-center gap-1.5 border border-[var(--rule)] bg-[#f8f7f2]/[0.95] dark:bg-[#121211]/[0.95] backdrop-blur-sm p-2">
                 <span className="text-[var(--accent)]">■</span> Linked Layered Families
               </div>
-              <div className="flex items-center gap-1.5 border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm p-2">
+              <div className="flex items-center gap-1.5 border border-[var(--rule)] bg-[#f8f7f2]/[0.95] dark:bg-[#121211]/[0.95] backdrop-blur-sm p-2">
                 <span className="text-[var(--accent)]">■</span> Text on Curved Path
               </div>
-              <div className="flex items-center gap-1.5 border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm p-2">
+              <div className="flex items-center gap-1.5 border border-[var(--rule)] bg-[#f8f7f2]/[0.95] dark:bg-[#121211]/[0.95] backdrop-blur-sm p-2">
                 <span className="text-[var(--accent)]">■</span> Clean SVG Outline Export
               </div>
             </div>
@@ -224,7 +224,7 @@ const CanvasLanding: React.FC = () => {
 
       {/* 3. CAPABILITIES GRID (BRUTALIST CARDS) */}
       <section className="relative z-10 px-4 md:px-8 py-16 md:py-24 border-b border-[var(--rule)] bg-[var(--surface)]/20 backdrop-blur-xs">
-        <div className="max-w-full mx-auto">
+        <div className="w-full max-w-[1680px] mx-auto">
           <div className="mb-12">
             <span className="text-xs uppercase tracking-widest text-[var(--accent)] font-bold">
               LAB CAPABILITIES
@@ -240,7 +240,7 @@ const CanvasLanding: React.FC = () => {
               const p1 = getItem('CV01', 'Bezier Envelope Warping', 'Warp and deform live fonts into custom shapes, arches, waves, banners, and asymmetric envelopes with real-time 4-point Bézier cages and interactive tangent handles.');
               return (
                 <InContextCardWrapper item={p1} category="canvas" pagePath="/canvas" onRefresh={fetchCanvasContent}>
-                  <div className="border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm p-8 flex flex-col justify-between hover:border-[var(--accent)] transition-colors h-full">
+                  <div className="border border-[var(--rule)] bg-[#f8f7f2]/[0.95] dark:bg-[#121211]/[0.95] backdrop-blur-sm p-8 flex flex-col justify-between hover:border-[var(--accent)] transition-colors h-full">
                     <div>
                       <div className="flex items-center justify-between mb-6">
                         <span className="text-2xl font-black">01</span>
@@ -264,7 +264,7 @@ const CanvasLanding: React.FC = () => {
               const p2 = getItem('CV02', 'Linked Layered System', 'Work with chromatic and layered font families seamlessly. Linked layers synchronize font metrics, alternate glyph replacements, and transformations without vertical shifts or misalignment.');
               return (
                 <InContextCardWrapper item={p2} category="canvas" pagePath="/canvas" onRefresh={fetchCanvasContent}>
-                  <div className="border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm p-8 flex flex-col justify-between hover:border-[var(--accent)] transition-colors h-full">
+                  <div className="border border-[var(--rule)] bg-[#f8f7f2]/[0.95] dark:bg-[#121211]/[0.95] backdrop-blur-sm p-8 flex flex-col justify-between hover:border-[var(--accent)] transition-colors h-full">
                     <div>
                       <div className="flex items-center justify-between mb-6">
                         <span className="text-2xl font-black">02</span>
@@ -288,7 +288,7 @@ const CanvasLanding: React.FC = () => {
               const p3 = getItem('CV03', 'Text On Path & Vector Pen', 'Attach typography to arbitrary Bézier paths or shapes. Drag text interactively along curved perimeters with smooth baseline alignment, or draw custom vector paths directly on the artboard.');
               return (
                 <InContextCardWrapper item={p3} category="canvas" pagePath="/canvas" onRefresh={fetchCanvasContent}>
-                  <div className="border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm p-8 flex flex-col justify-between hover:border-[var(--accent)] transition-colors h-full">
+                  <div className="border border-[var(--rule)] bg-[#f8f7f2]/[0.95] dark:bg-[#121211]/[0.95] backdrop-blur-sm p-8 flex flex-col justify-between hover:border-[var(--accent)] transition-colors h-full">
                     <div>
                       <div className="flex items-center justify-between mb-6">
                         <span className="text-2xl font-black">03</span>
@@ -312,7 +312,7 @@ const CanvasLanding: React.FC = () => {
               const p4 = getItem('CV04', 'Alternate Glyph Access', 'Click any character on canvas to reveal and apply contextual alternates, swashes, stylistic sets, and discretionary ligatures without digging through complex OpenType menus.');
               return (
                 <InContextCardWrapper item={p4} category="canvas" pagePath="/canvas" onRefresh={fetchCanvasContent}>
-                  <div className="border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm p-8 flex flex-col justify-between hover:border-[var(--accent)] transition-colors h-full">
+                  <div className="border border-[var(--rule)] bg-[#f8f7f2]/[0.95] dark:bg-[#121211]/[0.95] backdrop-blur-sm p-8 flex flex-col justify-between hover:border-[var(--accent)] transition-colors h-full">
                     <div>
                       <div className="flex items-center justify-between mb-6">
                         <span className="text-2xl font-black">04</span>
@@ -336,7 +336,7 @@ const CanvasLanding: React.FC = () => {
               const p5 = getItem('CV05', 'Touch & iPad Gestures', '<p class="mb-2">Full multi-touch interaction support for iPad and tablet browsers. Smooth 2-finger pinch zoom, fluid single-finger canvas panning, and tap-and-hold marquee multi-selection.</p><p class="text-[11px] leading-relaxed text-[var(--ink)]/90 font-medium normal-case bg-black/5 p-2 border-l border-[var(--rule)]">Desktop Recommended: While touch devices are supported, using a desktop computer with a larger screen and mouse/trackpad precision is strongly recommended for the most optimal design workflow.</p>');
               return (
                 <InContextCardWrapper item={p5} category="canvas" pagePath="/canvas" onRefresh={fetchCanvasContent}>
-                  <div className="border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm p-8 flex flex-col justify-between hover:border-[var(--accent)] transition-colors h-full">
+                  <div className="border border-[var(--rule)] bg-[#f8f7f2]/[0.95] dark:bg-[#121211]/[0.95] backdrop-blur-sm p-8 flex flex-col justify-between hover:border-[var(--accent)] transition-colors h-full">
                     <div>
                       <div className="flex items-center justify-between mb-6">
                         <span className="text-2xl font-black">05</span>
@@ -360,7 +360,7 @@ const CanvasLanding: React.FC = () => {
               const p6 = getItem('CV06', 'Vector SVG & PNG Export', 'Export your typographic layouts, outlines, and warped wordmarks as production-ready clean SVGs or high-resolution PNGs ready for Illustrator, Figma, or print production.');
               return (
                 <InContextCardWrapper item={p6} category="canvas" pagePath="/canvas" onRefresh={fetchCanvasContent}>
-                  <div className="border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm p-8 flex flex-col justify-between hover:border-[var(--accent)] transition-colors h-full">
+                  <div className="border border-[var(--rule)] bg-[#f8f7f2]/[0.95] dark:bg-[#121211]/[0.95] backdrop-blur-sm p-8 flex flex-col justify-between hover:border-[var(--accent)] transition-colors h-full">
                     <div>
                       <div className="flex items-center justify-between mb-6">
                         <span className="text-2xl font-black">06</span>
@@ -384,7 +384,7 @@ const CanvasLanding: React.FC = () => {
 
       {/* 4. LICENSING & COMMERCIAL POLICY */}
       <section className="relative z-10 px-4 md:px-8 py-16 md:py-20 border-b border-[var(--rule)] bg-[var(--surface)]/40 backdrop-blur-xs">
-        <div className="max-w-full mx-auto">
+        <div className="w-full max-w-[1680px] mx-auto">
           {/* Card 7 (Policy) */}
           {(() => {
             const p7 = getItem('CV07', 'Free In-Browser Access & Crucial Pro Workflows', '<p class="mb-3">FontCanvas Studio is free for anyone to use and experiment without restriction. Designers and typographers can freely draft custom lettering layouts, explore stylistic alternates, test warping envelopes, and preview typography directly in their browser.</p><p>To unlock crucial production capabilities—including clean unwatermarked vector SVG & high-res PNG exports, chromatic layer stacking, and full access to all accompanying ornament fonts and SVG assets—simply purchase at least one paid font from our collection. Please note that FontCanvas specifically unlocks and loads your purchased fonts.</p>');
@@ -464,7 +464,7 @@ const CanvasLanding: React.FC = () => {
 
       {/* 5. BOTTOM CTA BANNER */}
       <section className="relative z-10 px-4 md:px-8 pt-16 md:pt-24">
-        <div className="max-w-full mx-auto">
+        <div className="w-full max-w-[1680px] mx-auto">
           <div className="border border-[var(--rule)] bg-black text-white p-10 md:p-20 text-center relative overflow-hidden">
             <div className="relative z-10 max-w-3xl mx-auto">
               <div className="bg-[#0044ff] text-white border border-[#0044ff] p-10 sm:p-16 text-center">

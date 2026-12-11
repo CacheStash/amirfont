@@ -18,10 +18,12 @@ const resolvePreviewUrl = (filename?: string) => {
 
 /**
  * Scroll-Aware Responsive Preview Card Deck for FontDetail:
- * - Desktop (>= 1024px): Pinned horizontal overlapping stack; dynamically computes card width
- *   and horizontal overlap based on total image count so ALL previews span 100% of container width.
- * - Numbered step pills (01, 02, 03...) at top — click any number to jump straight to that preview.
- * - Mobile/Tablet (< 1024px): Clean sticky vertical stacking cards.
+ * - Pins rock-solid on desktop (identical choreography to Handpicked Fonts on Home)
+ * - Auto-detects & preserves natural image aspect ratio with ZERO cropping (`w-full h-auto`)
+ * - Large, bold card width (52%–68% of container) that dynamically adjusts overlap based on image count
+ *   so ALL previews fit cleanly inside the full max-w-[1680px] container
+ * - Numbered step pills (01..NN) at top — click any number to smoothly jump straight to that preview
+ * - Sticky vertical stack on mobile/tablet (< 1024px)
  */
 export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontName }) => {
   const validUrls = useMemo(
@@ -39,27 +41,25 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
 
   const count = validUrls.length;
 
-  // Dynamic responsive width & horizontal slot positions based on preview count:
-  // More previews => tighter overlap, always filling 0% -> 100% of container width cleanly.
+  // Large, dramatic preview cards whose overlap scales dynamically with preview count
+  // so the full set spans 0% -> 100% of container width cleanly without cropping
   const { cardWidthPct, slots } = useMemo(() => {
     if (count <= 1) {
       return {
-        cardWidthPct: 100,
-        slots: [{ leftPct: 0, startP: 0, endP: 0.01 }],
+        cardWidthPct: 78,
+        slots: [{ leftPct: 11, startP: 0, endP: 0.01 }],
       };
     }
     const widthPct =
       count === 2
-        ? 56
+        ? 62
         : count === 3
-          ? 48
-          : count === 4
-            ? 42
-            : count <= 6
-              ? 36
-              : count <= 9
-                ? 32
-                : 28;
+          ? 58
+          : count <= 5
+            ? 54
+            : count <= 8
+              ? 50
+              : 46;
     const maxLeft = 100 - widthPct;
     const stepLeft = maxLeft / (count - 1);
     const stepP = 0.94 / (count - 1);
@@ -113,9 +113,9 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
         const e = easeOutCubic(localRaw);
         if (localRaw > 0.25) latestLanded = i;
 
-        const translateY = (1 - e) * vh * 0.85;
+        const translateY = (1 - e) * vh * 0.88;
         const scale = 0.94 + 0.06 * e;
-        const opacity = Math.min(1, Math.max(0, localRaw * 2.5));
+        const opacity = Math.min(1, Math.max(0, localRaw * 2.4));
 
         el.style.transform = `translate3d(0, ${translateY.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
         el.style.opacity = opacity.toFixed(3);
@@ -152,11 +152,11 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
 
   if (count === 0) return null;
 
-  const trackHeightVh = Math.min(340, Math.max(140, count * 48));
+  const trackHeightVh = Math.min(360, Math.max(180, count * 55));
 
   return (
     <section className="relative z-10 w-full border-b border-[var(--rule)] bg-transparent">
-      <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 py-14 sm:py-20">
+      <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 py-12 sm:py-16">
         <div
           ref={trackRef}
           style={isDesktop && count > 1 ? { height: `${trackHeightVh}vh` } : undefined}
@@ -164,7 +164,7 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
         >
           <div className="lg:sticky lg:top-28 lg:h-[calc(100vh-8rem)] lg:flex lg:flex-col lg:justify-between">
             {/* Numbered Preview Pills (Click to jump straight to that slide) */}
-            <div className="flex items-center justify-between gap-4 pb-5 flex-wrap">
+            <div className="flex items-center justify-between gap-4 pb-4 flex-wrap">
               <div className="flex items-center gap-1.5 flex-wrap">
                 {validUrls.map((_, idx) => {
                   const isCurrent = idx === activeIdx;
@@ -175,12 +175,12 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
                       key={idx}
                       type="button"
                       onClick={() => scrollToSlide(idx)}
-                      className={`h-8 min-w-[36px] px-2.5 border font-mono-tech text-[11px] transition-colors cursor-pointer ${
+                      className={`h-8 min-w-[38px] px-2.5 border font-mono-tech text-[11px] transition-colors cursor-pointer ${
                         isCurrent
                           ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)] font-semibold'
                           : reached
-                            ? 'border-[var(--ink)]/35 bg-[var(--surface)]/[0.94] text-[var(--ink)] hover:border-[var(--accent)]'
-                            : 'border-[var(--rule)] bg-[var(--surface)]/70 text-[var(--ink-muted)] hover:border-[var(--ink)]/40'
+                            ? 'border-[var(--ink)]/35 bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--accent)]'
+                            : 'border-[var(--rule)] bg-[var(--surface)]/80 text-[var(--ink-muted)] hover:border-[var(--ink)]/40'
                       }`}
                     >
                       {label}
@@ -197,8 +197,8 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
               </span>
             </div>
 
-            {/* Stage: Responsive Horizontal Overlap on Desktop, Sticky Vertical Stack on Mobile */}
-            <div className="relative flex flex-col gap-5 lg:block lg:flex-1 lg:min-h-[380px] lg:max-h-[580px] lg:my-auto">
+            {/* Stage: Large Uncropped Natural-Ratio Previews Overlapping Cleanly on Desktop, Sticky Stack on Mobile */}
+            <div className="relative flex flex-col gap-5 lg:block lg:flex-1 lg:min-h-[460px] lg:my-auto">
               {validUrls.map((url, idx) => {
                 const slot = slots[idx];
                 const isHovered = hoveredIdx === idx;
@@ -206,7 +206,7 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
                   isDesktop && count > 1
                     ? {
                         left: `${slot.leftPct}%`,
-                        top: '4%',
+                        top: '50%',
                         width: `${cardWidthPct}%`,
                         zIndex: isHovered ? 50 : 10 + idx,
                       }
@@ -224,17 +224,19 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
                     onMouseEnter={() => setHoveredIdx(idx)}
                     onMouseLeave={() => setHoveredIdx(null)}
                     style={cardStyle}
-                    className="group sticky lg:absolute w-full border border-[var(--rule)] hover:border-[var(--accent)] bg-[#10100f] overflow-hidden will-change-transform transition-[border-color,box-shadow] duration-300 shadow-[0_28px_70px_-24px_rgba(0,0,0,0.68)]"
+                    className={`group sticky lg:absolute w-full ${
+                      isDesktop && count > 1 ? 'lg:-mt-[22%]' : ''
+                    } border border-[var(--rule)] hover:border-[var(--accent)] bg-[#0f0f0e] overflow-hidden will-change-transform transition-[border-color,box-shadow] duration-300 shadow-[0_32px_80px_-24px_rgba(0,0,0,0.75)]`}
                   >
-                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#10100f]">
+                    <div className="relative w-full bg-[#0f0f0e]">
                       <img
                         src={url}
                         alt={`${fontName} Preview ${idx + 1}`}
                         loading="lazy"
                         decoding="async"
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                        className="w-full h-auto max-h-[66vh] object-contain block mx-auto"
                       />
-                      <span className="absolute top-3 left-3 px-2 py-0.5 bg-black/75 backdrop-blur-sm border border-white/20 font-mono-tech text-[10px] text-white">
+                      <span className="absolute top-3 left-3 px-2.5 py-0.5 bg-black/80 backdrop-blur-sm border border-white/25 font-mono-tech text-[10px] text-white">
                         {String(idx + 1).padStart(2, '0')}
                       </span>
                     </div>

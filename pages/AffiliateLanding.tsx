@@ -379,7 +379,7 @@ const AffiliateLanding: React.FC = () => {
   const cityOptions = getCitiesForState(country, stateProvince);
 
   return (
-    <div className="min-h-screen bg-transparent text-[var(--ink)] font-mono selection:bg-black selection:text-white pb-24 relative overflow-x-hidden">
+    <div className="min-h-screen bg-transparent text-[var(--ink)] font-sans selection:bg-black selection:text-white pb-24 relative overflow-x-hidden">
       {/* Background Orbs selaras dengan Canvas & Home */}
 
       {/* 1. HEADER ORB */}
@@ -408,7 +408,7 @@ const AffiliateLanding: React.FC = () => {
 
       {/* 1. HERO HEADER */}
       <header className="relative z-10 px-4 md:px-8 py-14 md:py-20 border-b border-[var(--rule)] bg-[var(--surface)]/30 backdrop-blur-xs">
-        <div className="max-w-full mx-auto">
+        <div className="w-full max-w-[1680px] mx-auto">
           <div className="flex flex-wrap items-center gap-3 mb-6">
             <span className="bg-black text-[var(--accent)] px-3 py-1 text-xs font-black uppercase tracking-widest">
               CREATOR PARTNER GUILD
@@ -420,7 +420,7 @@ const AffiliateLanding: React.FC = () => {
 
           <h1 className="text-5xl sm:text-7xl lg:text-9xl font-normal uppercase tracking-tighter leading-[0.85] mb-8 font-sans">
             MONETIZE <br className="hidden sm:block" />
-            <span className="italic font-serif">YOUR TASTE.</span>
+            <span className="italic font-serif-display font-normal text-[var(--accent)]">YOUR TASTE.</span>
           </h1>
 
           <p className="text-base md:text-xl font-normal max-w-3xl leading-relaxed text-[var(--ink)]/80 mb-10 normal-case">
@@ -431,7 +431,7 @@ const AffiliateLanding: React.FC = () => {
             {existingAffiliate ? (
               <Link
                 to="/user/dashboard"
-                className="bg-black text-white hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)] transition-colors px-8 py-4 font-bold text-sm uppercase tracking-widest flex items-center gap-3 border border-[var(--rule)] group"
+                className="bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)] transition-colors px-8 py-4 font-bold text-sm uppercase tracking-widest flex items-center gap-3 border border-[var(--rule)] group"
               >
                 <span>Go to Affiliate Hub</span>
                 <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
@@ -439,7 +439,7 @@ const AffiliateLanding: React.FC = () => {
             ) : (
               <a
                 href="#register-section"
-                className="bg-black text-white hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)] transition-colors px-8 py-4 font-bold text-sm uppercase tracking-widest flex items-center gap-3 border border-[var(--rule)] group"
+                className="bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)] transition-colors px-8 py-4 font-bold text-sm uppercase tracking-widest flex items-center gap-3 border border-[var(--rule)] group"
               >
                 <span>Activate Partner Code</span>
                 <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
@@ -457,7 +457,7 @@ const AffiliateLanding: React.FC = () => {
 
       {/* 2. VANITY ROUTE PREVIEW SHOWCASE */}
       <section className="relative z-10 px-4 md:px-8 py-12 border-b border-[var(--rule)] bg-[var(--surface)]/40 backdrop-blur-xs">
-        <div className="max-w-full mx-auto">
+        <div className="w-full max-w-[1680px] mx-auto">
           <div className="border border-[var(--rule)] bg-[var(--canvas)] p-4 md:p-8 relative overflow-hidden backdrop-blur-xs">
             {/* Top Bar Simulator */}
             <div className="flex items-center justify-between border-b border-[var(--rule)] pb-4 mb-6">
@@ -473,14 +473,14 @@ const AffiliateLanding: React.FC = () => {
                 <span className="bg-[var(--surface-subtle)] text-[var(--ink)] px-2 py-0.5 text-[10px] font-black uppercase">
                   ACTIVE PARTNER
                 </span>
-                <span className="border border-[var(--rule)] px-2 py-0.5 text-[10px] font-bold uppercase bg-[var(--surface)]/[0.94] backdrop-blur-sm">
+                <span className="border border-[var(--rule)] px-2 py-0.5 text-[10px] font-bold uppercase bg-[#f8f7f2]/[0.95] dark:bg-[#121211]/[0.95] backdrop-blur-sm">
                   WINDOW: 30-DAY
                 </span>
               </div>
             </div>
 
             {/* Vanity Mockup Artboard */}
-            <div className="min-h-[200px] md:min-h-[260px] bg-[var(--surface)]/[0.94] backdrop-blur-sm border border-[var(--rule)] flex flex-col items-center justify-center p-6 md:p-12 relative text-center">
+            <div className="min-h-[200px] md:min-h-[260px] bg-[#f8f7f2]/[0.95] dark:bg-[#121211]/[0.95] backdrop-blur-sm border border-[var(--rule)] flex flex-col items-center justify-center p-6 md:p-12 relative text-center">
               <div 
                 className="absolute inset-0 opacity-15 pointer-events-none"
                 style={{
@@ -490,10 +490,10 @@ const AffiliateLanding: React.FC = () => {
               />
 
               <div className="relative z-10 max-w-2xl w-full">
-                <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-[var(--accent)] font-black block mb-2">
+                <span className="text-[10px] font-mono-tech uppercase tracking-[0.25em] text-[var(--accent)] font-black block mb-2">
                   YOUR PERSONAL DIRECT SHARE LINK & PROMO CODE
                 </span>
-                <div className="border border-[var(--rule)] bg-[var(--surface-subtle)] px-4 py-3 text-lg md:text-2xl font-mono font-black text-[var(--ink)] tracking-tight inline-block max-w-full truncate">
+                <div className="border border-[var(--rule)] bg-[var(--surface-subtle)] px-4 py-3 text-lg md:text-2xl font-mono-tech font-black text-[var(--ink)] tracking-tight inline-block max-w-full truncate">
                   {shareUrl}
                 </div>
                 <p className="text-xs uppercase tracking-widest text-[var(--ink)]/50 mt-4">
@@ -504,16 +504,16 @@ const AffiliateLanding: React.FC = () => {
 
             {/* Micro Feature Grid */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6 text-xs uppercase font-bold">
-              <div className="flex items-center gap-1.5 border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm p-2">
+              <div className="flex items-center gap-1.5 border border-[var(--rule)] bg-[#f8f7f2]/[0.95] dark:bg-[#121211]/[0.95] backdrop-blur-sm p-2">
                 <span className="text-[var(--accent)]">■</span> 20% Net Commission
               </div>
-              <div className="flex items-center gap-1.5 border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm p-2">
+              <div className="flex items-center gap-1.5 border border-[var(--rule)] bg-[#f8f7f2]/[0.95] dark:bg-[#121211]/[0.95] backdrop-blur-sm p-2">
                 <span className="text-[var(--accent)]">■</span> 30-Day Cookie Tag
               </div>
-              <div className="flex items-center gap-1.5 border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm p-2">
+              <div className="flex items-center gap-1.5 border border-[var(--rule)] bg-[#f8f7f2]/[0.95] dark:bg-[#121211]/[0.95] backdrop-blur-sm p-2">
                 <span className="text-[var(--accent)]">■</span> 14-Day Safe Clearance
               </div>
-              <div className="flex items-center gap-1.5 border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm p-2">
+              <div className="flex items-center gap-1.5 border border-[var(--rule)] bg-[#f8f7f2]/[0.95] dark:bg-[#121211]/[0.95] backdrop-blur-sm p-2">
                 <span className="text-[var(--accent)]">■</span> Monthly PayPal Payouts
               </div>
             </div>
@@ -523,7 +523,7 @@ const AffiliateLanding: React.FC = () => {
 
       {/* 3. MARKETING PILLARS */}
       <section className="relative z-10 px-4 md:px-8 py-16 md:py-24 border-b border-[var(--rule)] bg-[var(--surface)]/20 backdrop-blur-xs">
-        <div className="max-w-full mx-auto">
+        <div className="w-full max-w-[1680px] mx-auto">
           <div className="mb-12">
             <span className="text-xs uppercase tracking-widest text-[var(--accent)] font-bold">
               WHY JOIN OUR GUILD?
@@ -539,7 +539,7 @@ const AffiliateLanding: React.FC = () => {
               const a1 = getItem('AF01', 'Monetize Your Design Taste', 'Turn your visual recommendations into an extra revenue stream by earning on every typeface license your network buys.');
               return (
                 <InContextCardWrapper item={a1} category="affiliate" pagePath="/affiliate" onRefresh={fetchAffiliateContent}>
-                  <div className="border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm p-8 flex flex-col justify-between hover:border-[var(--accent)] transition-colors h-full">
+                  <div className="border border-[var(--rule)] bg-[#f8f7f2]/[0.95] dark:bg-[#121211]/[0.95] backdrop-blur-sm p-8 flex flex-col justify-between hover:border-[var(--accent)] transition-colors h-full">
                     <div>
                       <div className="flex items-center justify-between mb-6">
                         <span className="text-2xl font-black">01</span>
@@ -563,7 +563,7 @@ const AffiliateLanding: React.FC = () => {
               const a2 = getItem('AF02', 'Zero Overhead & Zero Hassle', 'Never worry about font file distribution, licensing paperwork, customer support, or billing disputes. Subqi handles all delivery and support.');
               return (
                 <InContextCardWrapper item={a2} category="affiliate" pagePath="/affiliate" onRefresh={fetchAffiliateContent}>
-                  <div className="border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm p-8 flex flex-col justify-between hover:border-[var(--accent)] transition-colors h-full">
+                  <div className="border border-[var(--rule)] bg-[#f8f7f2]/[0.95] dark:bg-[#121211]/[0.95] backdrop-blur-sm p-8 flex flex-col justify-between hover:border-[var(--accent)] transition-colors h-full">
                     <div>
                       <div className="flex items-center justify-between mb-6">
                         <span className="text-2xl font-black">02</span>
@@ -587,7 +587,7 @@ const AffiliateLanding: React.FC = () => {
               const a3 = getItem('AF03', 'Typefaces That Sell Themselves', 'Subqi fonts feature chromatic layer stacking, custom OpenType alternates, and real-time experimentation in FontCanvas.');
               return (
                 <InContextCardWrapper item={a3} category="affiliate" pagePath="/affiliate" onRefresh={fetchAffiliateContent}>
-                  <div className="border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm p-8 flex flex-col justify-between hover:border-[var(--accent)] transition-colors h-full">
+                  <div className="border border-[var(--rule)] bg-[#f8f7f2]/[0.95] dark:bg-[#121211]/[0.95] backdrop-blur-sm p-8 flex flex-col justify-between hover:border-[var(--accent)] transition-colors h-full">
                     <div>
                       <div className="flex items-center justify-between mb-6">
                         <span className="text-2xl font-black">03</span>
@@ -611,7 +611,7 @@ const AffiliateLanding: React.FC = () => {
 
       {/* 3.1. MILESTONE REWARDS & RECURRING DISCOUNT CYCLES */}
       <section className="relative z-10 px-4 md:px-8 py-16 md:py-20 border-b border-[var(--rule)] bg-[var(--surface)]/40 backdrop-blur-xs">
-        <div className="max-w-full mx-auto">
+        <div className="w-full max-w-[1680px] mx-auto">
           {(() => {
             const a5 = getItem('AF05', 'Milestone Discount Cycles (10% to 50% OFF)', 'In addition to your 20% Net Commission, unlock steep personal discounts to expand your own type library. Every $1,000 in gross referral sales, the reward cycle resets so you can earn them repeatedly!');
             return (
@@ -678,21 +678,21 @@ const AffiliateLanding: React.FC = () => {
                 className={`border border-[var(--rule)] p-6 flex flex-col justify-between transition-colors relative ${
                   milestone.highlight 
                     ? 'bg-[var(--surface-subtle)] text-[var(--ink)]' 
-                    : 'bg-[var(--surface)]/[0.94] backdrop-blur-sm hover:border-[var(--accent)]'
+                    : 'bg-[#f8f7f2]/[0.95] dark:bg-[#121211]/[0.95] backdrop-blur-sm hover:border-[var(--accent)]'
                 }`}
               >
                 <div>
                   <div className="flex items-center justify-between mb-4 border-b border-[var(--rule)] pb-3">
-                    <span className="text-[10px] font-mono font-black uppercase tracking-wider text-[var(--ink)]/60">
+                    <span className="text-[10px] font-mono-tech font-black uppercase tracking-wider text-[var(--ink)]/60">
                       MILESTONE {milestone.step}
                     </span>
-                    <span className="font-mono text-xs font-black bg-black text-white px-2 py-0.5">
+                    <span className="font-mono-tech text-xs font-black bg-[var(--accent)] text-[var(--on-accent)] px-2 py-0.5">
                       {milestone.threshold} GROSS
                     </span>
                   </div>
 
                   <div className="mb-4">
-                    <div className="text-3xl sm:text-4xl font-black font-mono tracking-tight leading-none mb-1 text-[var(--ink)]">
+                    <div className="text-3xl sm:text-4xl font-black font-mono-tech tracking-tight leading-none mb-1 text-[var(--ink)]">
                       {milestone.discount}
                     </div>
                     <span className="text-xs font-bold uppercase tracking-wider text-[var(--ink)] block font-sans">
@@ -705,7 +705,7 @@ const AffiliateLanding: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="pt-4 mt-6 border-t border-[var(--rule)] flex items-center justify-between text-[10px] font-mono font-bold uppercase">
+                <div className="pt-4 mt-6 border-t border-[var(--rule)] flex items-center justify-between text-[10px] font-mono-tech font-bold uppercase">
                   <span>Target: {milestone.threshold}</span>
                   <span className={milestone.highlight ? 'font-black text-[var(--ink)]' : 'text-[var(--accent)]'}>
                     {milestone.highlight ? '🔄 Auto-Resets' : '⚡ Auto-Applied'}
@@ -722,13 +722,13 @@ const AffiliateLanding: React.FC = () => {
               <InContextCardWrapper item={a6} category="affiliate" pagePath="/affiliate" onRefresh={fetchAffiliateContent}>
                 <div className="border border-[#0044ff] bg-[#0044ff] text-white p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-xl">
                   <div className="space-y-2 max-w-3xl">
-                    <div className="flex items-center gap-2 text-white/90 font-mono-tech text-xs font-semibold uppercase tracking-widest">
+                    <div className="flex items-center gap-2 text-white/90 font-mono-tech-tech text-xs font-semibold uppercase tracking-widest">
                       <RotateCcw size={15} className="animate-spin-slow" />
                       <span>{a6.title}</span>
                     </div>
                     <div className="text-xs md:text-sm text-white/90 font-sans leading-relaxed [&_p]:!text-white/90" dangerouslySetInnerHTML={{ __html: a6.content }} />
                   </div>
-                  <div className="shrink-0 font-mono-tech text-center md:text-right border-t md:border-t-0 md:border-l border-white/25 pt-4 md:pt-0 md:pl-6">
+                  <div className="shrink-0 font-mono-tech-tech text-center md:text-right border-t md:border-t-0 md:border-l border-white/25 pt-4 md:pt-0 md:pl-6">
                     <span className="text-[10px] uppercase font-semibold tracking-widest text-white/75 block mb-1">
                       CYCLE HORIZON
                     </span>
@@ -748,7 +748,7 @@ const AffiliateLanding: React.FC = () => {
 
       {/* 3.2. CREATOR PRESTIGE LEVEL BADGES */}
       <section className="relative z-10 px-4 md:px-8 py-16 md:py-20 border-b border-[var(--rule)] bg-[var(--surface)]/20 backdrop-blur-xs">
-        <div className="max-w-full mx-auto">
+        <div className="w-full max-w-[1680px] mx-auto">
           {(() => {
             const a7 = getItem('AF07', 'Creator Level Badges', 'Every sales milestone unlocks an official creator tier badge displayed on your partner profile, spec sheets, and affiliate portal. Rise through the ranks from Level 1 to Level 10 based on verified gross sales volume.');
             return (
@@ -779,12 +779,12 @@ const AffiliateLanding: React.FC = () => {
             {EARNING_BADGE_LEVELS.map((tier) => (
               <div 
                 key={tier.level}
-                className="border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm p-4 flex flex-col items-center text-center hover:border-[var(--accent)] transition-colors"
+                className="border border-[var(--rule)] bg-[#f8f7f2]/[0.95] dark:bg-[#121211]/[0.95] backdrop-blur-sm p-4 flex flex-col items-center text-center hover:border-[var(--accent)] transition-colors"
               >
                 {/* Visual Star / Medal Box */}
                 <div className="w-12 h-12 flex flex-col items-center justify-center border border-[var(--rule)] bg-[var(--surface-subtle)] text-[var(--ink)] mb-3">
                   <Star size={11} className="fill-black text-[var(--ink)]" />
-                  <span className="text-base font-black leading-none font-mono mt-0.5">
+                  <span className="text-base font-black leading-none font-mono-tech mt-0.5">
                     {tier.level}
                   </span>
                   <span className="text-[7px] font-black uppercase tracking-tighter leading-none">
@@ -795,7 +795,7 @@ const AffiliateLanding: React.FC = () => {
                 <span className="text-xs font-black uppercase tracking-tight text-[var(--ink)] block mb-0.5 font-sans">
                   Level {tier.level}
                 </span>
-                <span className="text-[11px] font-mono font-bold text-[var(--accent)] block mb-2">
+                <span className="text-[11px] font-mono-tech font-bold text-[var(--accent)] block mb-2">
                   ${tier.threshold.toLocaleString()}+ Gross
                 </span>
                 <span className="text-[10px] text-[var(--ink)]/60 font-medium leading-tight font-sans">
@@ -818,7 +818,7 @@ const AffiliateLanding: React.FC = () => {
 
       {/* 3.3. DUAL CAMPAIGN CONVERSION STRATEGY */}
       <section className="relative z-10 px-4 md:px-8 py-16 md:py-20 border-b border-[var(--rule)] bg-[var(--surface)]/40 backdrop-blur-xs">
-        <div className="max-w-full mx-auto">
+        <div className="w-full max-w-[1680px] mx-auto">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
             <div>
               <div className="flex items-center gap-2 mb-2">
@@ -845,13 +845,13 @@ const AffiliateLanding: React.FC = () => {
               const a8 = getItem('AF08', 'Personal Vanity Link (/c/slug)', 'Place in your YouTube descriptions, design case studies, Instagram bio, or newsletter links. Visitors are tagged for 30 full days across all font purchases. Calculated on 100% full catalog price for maximum dollar commission.');
               return (
                 <InContextCardWrapper item={a8} category="affiliate" pagePath="/affiliate" onRefresh={fetchAffiliateContent}>
-                  <div className="border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm p-6 sm:p-8 flex flex-col justify-between hover:border-[var(--accent)] transition-colors h-full">
+                  <div className="border border-[var(--rule)] bg-[#f8f7f2]/[0.95] dark:bg-[#121211]/[0.95] backdrop-blur-sm p-6 sm:p-8 flex flex-col justify-between hover:border-[var(--accent)] transition-colors h-full">
                     <div>
                       <div className="flex items-center justify-between mb-4">
-                        <span className="text-[10px] font-mono font-black uppercase tracking-widest text-[var(--accent)]">
+                        <span className="text-[10px] font-mono-tech font-black uppercase tracking-widest text-[var(--accent)]">
                           TOOL 01 • DIRECT TRACKING
                         </span>
-                        <span className="text-[10px] font-mono font-black bg-black text-white px-2 py-0.5 uppercase">
+                        <span className="text-[10px] font-mono-tech font-black bg-[var(--accent)] text-[var(--on-accent)] px-2 py-0.5 uppercase">
                           30-Day Cookie
                         </span>
                       </div>
@@ -875,7 +875,7 @@ const AffiliateLanding: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="mt-6 pt-4 border-t border-[var(--rule)] font-mono text-[11px] bg-[var(--surface-subtle)] p-3 border border-[var(--rule)] flex items-center justify-between">
+                    <div className="mt-6 pt-4 border-t border-[var(--rule)] font-mono-tech text-[11px] bg-[var(--surface-subtle)] p-3 border border-[var(--rule)] flex items-center justify-between">
                       <span className="text-[var(--ink-muted)] uppercase">Share URL Format:</span>
                       <span className="font-bold text-[var(--ink)]">subqi.com/c/YOUR_CODE</span>
                     </div>
@@ -889,13 +889,13 @@ const AffiliateLanding: React.FC = () => {
               const a9 = getItem('AF09', 'Audience Promo Coupon Code', 'Share a personalized coupon code that grants your followers an instant 10% to 30% OFF at checkout. Significantly accelerates sales conversions for budget-conscious buyers.');
               return (
                 <InContextCardWrapper item={a9} category="affiliate" pagePath="/affiliate" onRefresh={fetchAffiliateContent}>
-                  <div className="border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm p-6 sm:p-8 flex flex-col justify-between hover:border-[var(--accent)] transition-colors h-full">
+                  <div className="border border-[var(--rule)] bg-[#f8f7f2]/[0.95] dark:bg-[#121211]/[0.95] backdrop-blur-sm p-6 sm:p-8 flex flex-col justify-between hover:border-[var(--accent)] transition-colors h-full">
                     <div>
                       <div className="flex items-center justify-between mb-4">
-                        <span className="text-[10px] font-mono font-black uppercase tracking-widest text-green-800">
+                        <span className="text-[10px] font-mono-tech font-black uppercase tracking-widest text-green-800">
                           TOOL 02 • IMPULSE CONVERTER
                         </span>
-                        <span className="text-[10px] font-mono font-black bg-green-200 text-green-950 px-2 py-0.5 uppercase border border-[var(--rule)]">
+                        <span className="text-[10px] font-mono-tech font-black bg-green-200 text-green-950 px-2 py-0.5 uppercase border border-[var(--rule)]">
                           High Conversion
                         </span>
                       </div>
@@ -919,9 +919,9 @@ const AffiliateLanding: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="mt-6 pt-4 border-t border-[var(--rule)] font-mono text-[11px] bg-[var(--surface-subtle)] p-3 border border-[var(--rule)] flex items-center justify-between">
+                    <div className="mt-6 pt-4 border-t border-[var(--rule)] font-mono-tech text-[11px] bg-[var(--surface-subtle)] p-3 border border-[var(--rule)] flex items-center justify-between">
                       <span className="text-[var(--ink-muted)] uppercase">Coupon Format:</span>
-                      <span className="font-bold text-[var(--ink)] font-mono">YOUR_CODE10</span>
+                      <span className="font-bold text-[var(--ink)] font-mono-tech">YOUR_CODE10</span>
                     </div>
                   </div>
                 </InContextCardWrapper>
@@ -930,7 +930,7 @@ const AffiliateLanding: React.FC = () => {
           </div>
 
           {/* DISBURSEMENT METRICS BAR */}
-          <div className="border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm p-6 grid grid-cols-2 sm:grid-cols-4 gap-4 text-center font-mono">
+          <div className="border border-[var(--rule)] bg-[#f8f7f2]/[0.95] dark:bg-[#121211]/[0.95] backdrop-blur-sm p-6 grid grid-cols-2 sm:grid-cols-4 gap-4 text-center font-mono-tech">
             <div>
               <span className="text-[10px] text-[var(--ink-muted)] uppercase tracking-wider block mb-1">Commission Rate</span>
               <span className="text-xl sm:text-2xl font-black text-[var(--accent)]">20% NET</span>
@@ -954,7 +954,7 @@ const AffiliateLanding: React.FC = () => {
       {/* 4. ONBOARDING & ACTIVE STATUS SECTION */}
       <section id="register-section" className="relative z-10 px-4 md:px-8 py-16 md:py-24 border-b border-[var(--rule)]">
         <div className="max-w-full mx-auto space-y-8">
-          <div className="border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm p-6 sm:p-10">
+          <div className="border border-[var(--rule)] bg-[#f8f7f2]/[0.95] dark:bg-[#121211]/[0.95] backdrop-blur-sm p-6 sm:p-10">
             {existingAffiliate ? (
               /* Active Affiliate Hub Box */
               <div className="space-y-8">
@@ -988,18 +988,18 @@ const AffiliateLanding: React.FC = () => {
                       <span className="text-[10px] font-bold uppercase tracking-widest text-[var(--accent)] block">
                         1. Personal Share Link
                       </span>
-                      <span className="text-[9px] font-mono text-[var(--ink)]/60">30-day cookie</span>
+                      <span className="text-[9px] font-mono-tech text-[var(--ink)]/60">30-day cookie</span>
                     </div>
-                    <div className="flex items-center gap-2 bg-[var(--surface)]/[0.94] backdrop-blur-sm p-1.5 border border-[var(--rule)]">
+                    <div className="flex items-center gap-2 bg-[#f8f7f2]/[0.95] dark:bg-[#121211]/[0.95] backdrop-blur-sm p-1.5 border border-[var(--rule)]">
                       <input 
                         type="text" 
                         readOnly 
                         value={shareUrl} 
-                        className="w-full bg-transparent font-mono text-xs font-bold outline-none text-[var(--ink)] truncate"
+                        className="w-full bg-transparent font-mono-tech text-xs font-bold outline-none text-[var(--ink)] truncate"
                       />
                       <button 
                         onClick={handleCopyLink}
-                        className="bg-black text-white hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)] py-1 px-3 text-[10px] font-bold tracking-widest uppercase flex items-center gap-1 shrink-0"
+                        className="bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)] py-1 px-3 text-[10px] font-bold tracking-widest uppercase flex items-center gap-1 shrink-0"
                       >
                         {copiedLink ? <Check size={12} /> : <Copy size={12} />}
                         {copiedLink ? 'COPIED' : 'COPY'}
@@ -1020,16 +1020,16 @@ const AffiliateLanding: React.FC = () => {
                         10% OFF
                       </span>
                     </div>
-                    <div className="flex items-center gap-2 bg-[var(--surface)]/[0.94] backdrop-blur-sm p-1.5 border border-[var(--rule)]">
+                    <div className="flex items-center gap-2 bg-[#f8f7f2]/[0.95] dark:bg-[#121211]/[0.95] backdrop-blur-sm p-1.5 border border-[var(--rule)]">
                       <input 
                         type="text" 
                         readOnly 
                         value={couponCode} 
-                        className="w-full bg-transparent font-mono text-xs font-bold outline-none text-[var(--ink)] tracking-wider"
+                        className="w-full bg-transparent font-mono-tech text-xs font-bold outline-none text-[var(--ink)] tracking-wider"
                       />
                       <button 
                         onClick={handleCopyCoupon}
-                        className="bg-black text-white hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)] py-1 px-3 text-[10px] font-bold tracking-widest uppercase flex items-center gap-1 shrink-0"
+                        className="bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)] py-1 px-3 text-[10px] font-bold tracking-widest uppercase flex items-center gap-1 shrink-0"
                       >
                         {copiedCoupon ? <Check size={12} /> : <Copy size={12} />}
                         {copiedCoupon ? 'COPIED' : 'COPY'}
@@ -1044,13 +1044,13 @@ const AffiliateLanding: React.FC = () => {
                 {/* 3 Metric Summary Boxes */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-[var(--rule)]">
                   <div className="border border-[var(--rule)] p-4 bg-[var(--surface-subtle)]">
-                    <span className="text-[10px] font-mono uppercase tracking-wider block text-[var(--ink-muted)] mb-1">
+                    <span className="text-[10px] font-mono-tech uppercase tracking-wider block text-[var(--ink-muted)] mb-1">
                       PAYPAL PAYOUT DESTINATION
                     </span>
-                    <span className="font-mono text-sm font-bold truncate block">{existingAffiliate.paypal_email}</span>
+                    <span className="font-mono-tech text-sm font-bold truncate block">{existingAffiliate.paypal_email}</span>
                   </div>
                   <div className="border border-[var(--rule)] p-4 bg-[var(--surface-subtle)]">
-                    <span className="text-[10px] font-mono uppercase tracking-wider block text-[var(--ink-muted)] mb-1">
+                    <span className="text-[10px] font-mono-tech uppercase tracking-wider block text-[var(--ink-muted)] mb-1">
                       COMMISSION RATE
                     </span>
                     <span className="text-sm font-bold block text-[var(--ink)]">
@@ -1058,7 +1058,7 @@ const AffiliateLanding: React.FC = () => {
                     </span>
                   </div>
                   <div className="border border-[var(--rule)] p-4 bg-[var(--surface-subtle)]">
-                    <span className="text-[10px] font-mono uppercase tracking-wider block text-[var(--ink-muted)] mb-1">
+                    <span className="text-[10px] font-mono-tech uppercase tracking-wider block text-[var(--ink-muted)] mb-1">
                       CLEARANCE SCHEDULE
                     </span>
                     <span className="text-sm font-bold uppercase block text-[var(--ink)]">
@@ -1101,7 +1101,7 @@ const AffiliateLanding: React.FC = () => {
                   <div className="p-3 bg-[var(--surface-subtle)] border border-[var(--rule)] flex items-center justify-between text-xs">
                     <span className="flex items-center gap-2 font-bold text-[var(--ink)]">
                       <UserCheck size={16} className="text-green-800" />
-                      Verified Account: <span className="font-mono">{sessionUser.email}</span>
+                      Verified Account: <span className="font-mono-tech">{sessionUser.email}</span>
                     </span>
                     <span className="text-[10px] font-bold uppercase tracking-widest text-green-900 bg-green-200 px-2 py-0.5 border border-green-400">
                       Logged In
@@ -1122,9 +1122,9 @@ const AffiliateLanding: React.FC = () => {
                       value={fullName} 
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="e.g. Johnathan Doe" 
-                      className="w-full border border-[var(--rule)] px-4 py-3 font-sans text-sm bg-[var(--surface)]/[0.94] backdrop-blur-sm outline-none"
+                      className="w-full border border-[var(--rule)] px-4 py-3 font-sans text-sm bg-[#f8f7f2]/[0.95] dark:bg-[#121211]/[0.95] backdrop-blur-sm outline-none"
                     />
-                    <span className="text-[11px] text-[var(--ink)]/50 block font-mono">
+                    <span className="text-[11px] text-[var(--ink)]/50 block font-mono-tech">
                       Your legal personal or company name for financial compliance.
                     </span>
                   </div>
@@ -1134,8 +1134,8 @@ const AffiliateLanding: React.FC = () => {
                     <label className="text-xs font-bold uppercase tracking-wider text-[var(--ink)] block">
                       Requested Vanity Code & Promo Base
                     </label>
-                    <div className="flex items-center border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm">
-                      <span className="px-4 py-3 bg-[var(--surface-subtle)] border-r border-[var(--rule)] text-xs font-mono font-bold text-[var(--ink)]/60 select-none">
+                    <div className="flex items-center border border-[var(--rule)] bg-[#f8f7f2]/[0.95] dark:bg-[#121211]/[0.95] backdrop-blur-sm">
+                      <span className="px-4 py-3 bg-[var(--surface-subtle)] border-r border-[var(--rule)] text-xs font-mono-tech font-bold text-[var(--ink)]/60 select-none">
                         subqi.com/c/
                       </span>
                       <input 
@@ -1144,30 +1144,30 @@ const AffiliateLanding: React.FC = () => {
                         value={affiliateCode} 
                         onChange={(e) => setAffiliateCode(e.target.value.toUpperCase())}
                         placeholder="STUDIO_NAME" 
-                        className="grow px-4 py-3 font-mono text-sm font-bold uppercase bg-transparent outline-none"
+                        className="grow px-4 py-3 font-mono-tech text-sm font-bold uppercase bg-transparent outline-none"
                       />
                       {codeAvailability === 'checking' && (
-                        <span className="px-3 text-xs text-[var(--ink)]/60 font-mono flex items-center gap-1">
+                        <span className="px-3 text-xs text-[var(--ink)]/60 font-mono-tech flex items-center gap-1">
                           <RefreshCw size={12} className="animate-spin" /> Checking...
                         </span>
                       )}
                       {codeAvailability === 'available' && (
-                        <span className="px-3 text-xs text-green-700 font-bold font-mono flex items-center gap-1">
+                        <span className="px-3 text-xs text-green-700 font-bold font-mono-tech flex items-center gap-1">
                           <Check size={14} className="text-green-700" /> Available
                         </span>
                       )}
                       {codeAvailability === 'taken' && (
-                        <span className="px-3 text-xs text-red-600 font-bold font-mono flex items-center gap-1">
+                        <span className="px-3 text-xs text-red-600 font-bold font-mono-tech flex items-center gap-1">
                           <AlertCircle size={14} className="text-red-600" /> Taken
                         </span>
                       )}
                     </div>
                     {codeAvailability === 'taken' && (
-                      <span className="text-xs text-red-600 font-bold font-mono block">
+                      <span className="text-xs text-red-600 font-bold font-mono-tech block">
                         This vanity code is already reserved by another creator. Please pick another code.
                       </span>
                     )}
-                    <span className="text-[11px] text-[var(--ink)]/50 block font-mono">
+                    <span className="text-[11px] text-[var(--ink)]/50 block font-mono-tech">
                       Creates link <code className="font-bold">subqi.com/c/{affiliateCode || 'STUDIO'}</code> and audience coupon <code className="font-bold">{(affiliateCode || 'STUDIO')}10</code> (10% OFF).
                     </span>
                   </div>
@@ -1183,9 +1183,9 @@ const AffiliateLanding: React.FC = () => {
                       value={paypalEmail} 
                       onChange={(e) => setPaypalEmail(e.target.value)}
                       placeholder="payouts@yourdomain.com" 
-                      className="w-full border border-[var(--rule)] px-4 py-3 font-mono text-sm bg-[var(--surface)]/[0.94] backdrop-blur-sm outline-none"
+                      className="w-full border border-[var(--rule)] px-4 py-3 font-mono-tech text-sm bg-[#f8f7f2]/[0.95] dark:bg-[#121211]/[0.95] backdrop-blur-sm outline-none"
                     />
-                    <span className="text-[11px] text-[var(--ink)]/50 block font-mono">
+                    <span className="text-[11px] text-[var(--ink)]/50 block font-mono-tech">
                       All monthly commission disbursements will be paid directly to this PayPal address.
                     </span>
                   </div>
@@ -1195,7 +1195,7 @@ const AffiliateLanding: React.FC = () => {
                     <label className="text-xs font-bold uppercase tracking-wider text-[var(--ink)] block flex items-center gap-1.5">
                       <Phone size={14} className="text-[var(--accent)]" /> Phone Number
                     </label>
-                    <div className="flex border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm">
+                    <div className="flex border border-[var(--rule)] bg-[#f8f7f2]/[0.95] dark:bg-[#121211]/[0.95] backdrop-blur-sm">
                       <PhoneDialCombobox
                         value={phoneCode}
                         onChange={setPhoneCode}
@@ -1207,7 +1207,7 @@ const AffiliateLanding: React.FC = () => {
                         value={phoneNumber}
                         onChange={(e) => setPhoneNumber(e.target.value.replace(/[^0-9]/g, ''))}
                         placeholder="4155550198"
-                        className="w-full px-4 py-3 font-mono text-sm font-bold outline-none bg-transparent text-[var(--ink)]"
+                        className="w-full px-4 py-3 font-mono-tech text-sm font-bold outline-none bg-transparent text-[var(--ink)]"
                       />
                     </div>
                   </div>
@@ -1239,7 +1239,7 @@ const AffiliateLanding: React.FC = () => {
                           <select
                             value={stateProvince}
                             onChange={(e) => setStateProvince(e.target.value)}
-                            className="w-full p-2.5 border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm font-mono text-xs font-bold outline-none cursor-pointer text-[var(--ink)]"
+                            className="w-full p-2.5 border border-[var(--rule)] bg-[#f8f7f2]/[0.95] dark:bg-[#121211]/[0.95] backdrop-blur-sm font-mono-tech text-xs font-bold outline-none cursor-pointer text-[var(--ink)]"
                           >
                             {provinceOptions.map((p) => (
                               <option key={p} value={p}>
@@ -1254,7 +1254,7 @@ const AffiliateLanding: React.FC = () => {
                             value={stateProvince}
                             onChange={(e) => setStateProvince(e.target.value)}
                             placeholder="State or Region" 
-                            className="w-full p-2.5 border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm font-mono text-xs font-bold outline-none text-[var(--ink)]"
+                            className="w-full p-2.5 border border-[var(--rule)] bg-[#f8f7f2]/[0.95] dark:bg-[#121211]/[0.95] backdrop-blur-sm font-mono-tech text-xs font-bold outline-none text-[var(--ink)]"
                           />
                         )}
                       </div>
@@ -1272,7 +1272,7 @@ const AffiliateLanding: React.FC = () => {
                           value={city}
                           onChange={(e) => setCity(e.target.value)}
                           placeholder="e.g. San Francisco" 
-                          className="w-full p-2.5 border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm font-mono text-xs font-bold outline-none text-[var(--ink)]"
+                          className="w-full p-2.5 border border-[var(--rule)] bg-[#f8f7f2]/[0.95] dark:bg-[#121211]/[0.95] backdrop-blur-sm font-mono-tech text-xs font-bold outline-none text-[var(--ink)]"
                         />
                         {cityOptions.length > 0 && (
                           <datalist id="affiliate-subqi-landing-city-list">
@@ -1293,7 +1293,7 @@ const AffiliateLanding: React.FC = () => {
                           value={postalCode}
                           onChange={(e) => setPostalCode(e.target.value)}
                           placeholder="e.g. 94105" 
-                          className="w-full p-2.5 border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm font-mono text-xs font-bold outline-none text-[var(--ink)]"
+                          className="w-full p-2.5 border border-[var(--rule)] bg-[#f8f7f2]/[0.95] dark:bg-[#121211]/[0.95] backdrop-blur-sm font-mono-tech text-xs font-bold outline-none text-[var(--ink)]"
                         />
                       </div>
                     </div>
@@ -1308,7 +1308,7 @@ const AffiliateLanding: React.FC = () => {
                         value={streetAddress}
                         onChange={(e) => setStreetAddress(e.target.value)}
                         placeholder="e.g. 525 Market St, Suite 3200" 
-                        className="w-full p-2.5 border border-[var(--rule)] bg-[var(--surface)]/[0.94] backdrop-blur-sm font-mono text-xs font-bold outline-none text-[var(--ink)]"
+                        className="w-full p-2.5 border border-[var(--rule)] bg-[#f8f7f2]/[0.95] dark:bg-[#121211]/[0.95] backdrop-blur-sm font-mono-tech text-xs font-bold outline-none text-[var(--ink)]"
                       />
                     </div>
                   </div>
@@ -1318,7 +1318,7 @@ const AffiliateLanding: React.FC = () => {
                     const a4 = getItem('AF04', 'Program Terms & Policies:', '<ul class="list-disc list-inside space-y-1 text-[11px] text-[var(--ink)]/70"><li>Commission is <strong>20% of net received sales</strong> (calculated after PayPal processing fees).</li><li>Earnings have a <strong>14-day warranty holding period</strong> against customer refund claims.</li><li>Minimum payout threshold is <strong>$50.00 USD</strong> disbursed monthly via PayPal.</li><li>Self-referral purchases are strictly prohibited and will be voided.</li></ul>');
                     return (
                       <InContextCardWrapper item={a4} category="affiliate" pagePath="/affiliate" onRefresh={fetchAffiliateContent}>
-                        <div className="p-4 border border-[var(--rule)] bg-[var(--surface-subtle)] text-xs text-[var(--ink)]/80 space-y-1.5 normal-case font-mono">
+                        <div className="p-4 border border-[var(--rule)] bg-[var(--surface-subtle)] text-xs text-[var(--ink)]/80 space-y-1.5 normal-case font-mono-tech">
                           <span className="font-bold text-[11px] uppercase tracking-wider block text-[var(--ink)]">
                             {a4.title}
                           </span>

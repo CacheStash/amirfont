@@ -1813,101 +1813,105 @@ export default function BroadcastStudio() {
             </div>
           )}
 
-          {/* 4. EMAIL PREVIEW (PLACED PROMINENTLY UNDER PRESET & TYPEFACE SELECTOR) */}
-          <div className="border-2 border-black p-5 bg-white space-y-4">
-            <div className="flex items-center justify-between text-xs uppercase tracking-widest font-black border-b-2 border-black pb-2">
-              <span className="flex items-center gap-2">
+          {/* 4. EMAIL PREVIEW (SWISS-EDITORIAL LIVE VIEW) */}
+          <div className="border border-[var(--rule)] p-5 sm:p-6 bg-[#111110]/[0.95] backdrop-blur-sm space-y-4">
+            <div className="flex items-center justify-between font-mono-tech text-xs uppercase tracking-widest font-medium border-b border-[var(--rule)] pb-3 text-[var(--ink)]">
+              <span className="flex items-center gap-2 text-[var(--accent)]">
                 <Eye size={15} /> Subqi Email Preview
               </span>
-              <span className="text-[10px] font-normal opacity-60">Recipient Live View</span>
+              <span className="text-[10px] font-normal text-[var(--ink-muted)]">Recipient Live View</span>
             </div>
 
-            {/* PREVIEW CONTAINER (FULL WIDTH WITH REALISTIC READING WIDTH) */}
-            <div className="max-w-2xl mx-auto border-2 border-black bg-white p-6 sm:p-8 text-black">
-              {/* Header Branding */}
-              <div className="text-center pb-5 mb-5 border-b-2 border-black">
-                <div className="text-[10px] font-black uppercase tracking-[0.25em] text-[#0044ff]">
-                  OFFICIAL FOUNDRY DISPATCH
+            {/* PREVIEW CONTAINER — Swiss-Editorial High-Contrast Email Card */}
+            <div className="max-w-2xl mx-auto border border-[#2c2b28] bg-[#0b0b0a] text-[#f2f0ea] overflow-hidden shadow-2xl">
+              {/* Cobalt Top Accent Bar */}
+              <div className="h-1.5 w-full bg-[#0044ff]" />
+
+              <div className="p-7 sm:p-10">
+                {/* Header Branding */}
+                <div className="text-center pb-6 mb-6 border-b border-[#282724]">
+                  <div className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.26em] text-[#4d88ff]">
+                    OFFICIAL FOUNDRY DISPATCH
+                  </div>
+                  <div className="font-sans font-semibold text-2xl sm:text-3xl tracking-[-0.03em] text-[#f2f0ea] mt-2">
+                    SUBQI STUDIO
+                  </div>
+                  <div className="font-mono-tech text-[10px] tracking-[0.22em] text-[#9b988e] uppercase mt-1.5">
+                    CONTEMPORARY &amp; EDITORIAL TYPE DESIGN
+                  </div>
                 </div>
-                <div className="font-sans font-black text-2xl tracking-tight uppercase mt-1">
-                  SUBQI STUDIO
-                </div>
-                <div className="text-[9px] font-mono tracking-widest text-black/60 uppercase mt-1 font-bold">
-                  CONTEMPORARY &amp; EDITORIAL TYPE DESIGN
-                </div>
-              </div>
 
-              {/* Modular Blocks Preview (Stacked in Exact Order) */}
-              {blocks.length === 0 ? (
-                <div className="text-center py-8 text-xs font-mono text-gray-400">
-                  No content sections added yet. Add sections in the builder below.
-                </div>
-              ) : (
-                blocks.map((block, idx) => {
-                  if (block.type === 'heading') {
-                    return (
-                      <div key={block.id || idx} className="text-center my-6">
-                        <h2 className="font-sans font-black text-xl uppercase tracking-tight leading-tight">
-                          {block.title || "SECTION HEADING"}
-                        </h2>
-                        {block.subtitle && (
-                          <p className="text-xs font-bold text-[#0044ff] uppercase tracking-wider mt-1.5">
-                            {block.subtitle}
-                          </p>
-                        )}
-                      </div>
-                    );
-                  }
-
-                  if (block.type === 'text') {
-                    return (
-                      <div key={block.id || idx} className="text-xs sm:text-sm leading-relaxed text-black/80 whitespace-pre-line my-4 font-sans">
-                        {block.text || "Your announcement text will appear here."}
-                      </div>
-                    );
-                  }
-
-                  if (block.type === 'button') {
-                    return (
-                      <div key={block.id || idx} className="text-center my-6">
-                        <span className="inline-block bg-black text-white text-[11px] font-black uppercase tracking-[0.1em] px-6 py-3 border-2 border-black">
-                          {block.buttonText || "TEST & BUY LICENSE"} &rarr;
-                        </span>
-                      </div>
-                    );
-                  }
-
-                  if (block.type === 'image') {
-                    return block.imageUrl ? (
-                      <div key={block.id || idx} className="my-6 text-center">
-                        <div className="border-2 border-black overflow-hidden inline-block w-full">
-                          <img src={block.imageUrl} alt={block.imageCaption || "Studio image"} className="w-full h-auto object-cover" />
-                        </div>
-                        {block.imageCaption && (
-                          <div className="text-[10px] font-mono text-black/60 uppercase tracking-wider mt-1.5 font-bold">
-                            {block.imageCaption}
-                          </div>
-                        )}
-                      </div>
-                    ) : (
-                      <div key={block.id || idx} className="my-4 border-2 border-dashed border-black/30 p-6 text-center text-xs font-mono text-gray-400">
-                        [Image placeholder: Upload or paste URL in section editor below]
-                      </div>
-                    );
-                  }
-
-                  if (block.type === 'coupon') {
-                    if (block.dealKind === 'promotion') {
-                      const pName = block.promoName || selectedEventName || 'FOUNDRY PROMOTION EVENT';
-                      const pDiscount = block.promoDiscount ? `${block.promoDiscount}% OFF` : `${promoDiscountPercent}% OFF`;
-                      const pScope = block.promoTarget === 'bundle' ? 'ON SELECTED CONTEMPORARY TYPEFACES' : 'STORE-WIDE ON ALL TYPEFACES';
-                      const pUrgency = block.promoEndDate ? `VALID UNTIL ${new Date(block.promoEndDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase()}` : '';
+                {/* Modular Blocks Preview (Stacked in Exact Order) */}
+                {blocks.length === 0 ? (
+                  <div className="text-center py-8 text-xs font-mono-tech text-[#8a877e]">
+                    No content sections added yet. Add sections in the builder below.
+                  </div>
+                ) : (
+                  blocks.map((block, idx) => {
+                    if (block.type === 'heading') {
                       return (
-                        <div key={block.id || idx} className="border-2 border-black bg-orange-50 p-6 text-center my-6">
-                          <div className="inline-block bg-black text-white px-3 py-1 text-[10px] font-mono font-black uppercase tracking-[0.15em] mb-3">
-                            {pName}
+                        <div key={block.id || idx} className="text-center my-7">
+                          <h2 className="font-sans font-semibold text-xl sm:text-2xl tracking-[-0.02em] leading-tight text-[#f2f0ea]">
+                            {block.title || "SECTION HEADING"}
+                          </h2>
+                          {block.subtitle && (
+                            <p className="font-mono-tech text-[11px] font-medium text-[#4d88ff] uppercase tracking-[0.16em] mt-2">
+                              {block.subtitle}
+                            </p>
+                          )}
+                        </div>
+                      );
+                    }
+
+                    if (block.type === 'text') {
+                      return (
+                        <div key={block.id || idx} className="text-sm leading-relaxed text-[#d4d1c7] whitespace-pre-line my-5 font-sans">
+                          {block.text || "Your announcement text will appear here."}
+                        </div>
+                      );
+                    }
+
+                    if (block.type === 'button') {
+                      return (
+                        <div key={block.id || idx} className="text-center my-7">
+                          <span className="inline-block bg-[#0044ff] text-white font-mono-tech text-[11px] font-semibold uppercase tracking-[0.14em] px-7 py-3.5 border border-[#4d88ff]/40">
+                            {block.buttonText || "TEST & BUY LICENSE"} &rarr;
+                          </span>
+                        </div>
+                      );
+                    }
+
+                    if (block.type === 'image') {
+                      return block.imageUrl ? (
+                        <div key={block.id || idx} className="my-6 text-center">
+                          <div className="border border-[#2c2b28] overflow-hidden inline-block w-full">
+                            <img src={block.imageUrl} alt={block.imageCaption || "Studio image"} className="w-full h-auto object-cover" />
                           </div>
-                          <div>
+                          {block.imageCaption && (
+                            <div className="font-mono-tech text-[10px] text-[#9b988e] uppercase tracking-wider mt-2">
+                              {block.imageCaption}
+                            </div>
+                          )}
+                        </div>
+                      ) : (
+                        <div key={block.id || idx} className="my-4 border border-dashed border-[#3a3935] p-6 text-center text-xs font-mono-tech text-[#8a877e]">
+                          [Image placeholder: Upload or paste URL in section editor below]
+                        </div>
+                      );
+                    }
+
+                    if (block.type === 'coupon') {
+                      if (block.dealKind === 'promotion') {
+                        const pName = block.promoName || selectedEventName || 'FOUNDRY PROMOTION EVENT';
+                        const pDiscount = block.promoDiscount ? `${block.promoDiscount}% OFF` : `${promoDiscountPercent}% OFF`;
+                        const pScope = block.promoTarget === 'bundle' ? 'ON SELECTED CONTEMPORARY TYPEFACES' : 'STORE-WIDE ON ALL TYPEFACES';
+                        const pUrgency = block.promoEndDate ? `VALID UNTIL ${new Date(block.promoEndDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).toUpperCase()}` : '';
+                        return (
+                          <div key={block.id || idx} className="border border-[#4d88ff]/50 bg-[#0044ff] text-white p-6 text-center my-6">
+                            <div className="inline-block bg-black/30 text-white px-3 py-1 text-[10px] font-mono-tech font-semibold uppercase tracking-[0.15em] mb-3">
+                              {pName}
+                            </div>
+                            <div>
                             <div className="inline-block bg-[#0044ff] text-black border-2 border-black px-6 py-2.5 font-sans font-black text-3xl sm:text-4xl tracking-tight leading-none">
                               {pDiscount}
                             </div>
@@ -1957,12 +1961,13 @@ export default function BroadcastStudio() {
                 })
               )}
 
-              {/* Footer */}
-              <div className="text-center pt-4 border-t-2 border-black text-[10px] text-black/60 leading-relaxed font-bold">
-                <div className="text-black uppercase tracking-wider mb-0.5">
-                  Subqi Studio
+                {/* Footer */}
+                <div className="text-center pt-5 mt-6 border-t border-[#282724] font-mono-tech text-[10px] text-[#9b988e] leading-relaxed">
+                  <div className="text-[#f2f0ea] font-semibold uppercase tracking-widest mb-1">
+                    Subqi Studio
+                  </div>
+                  <div>You are receiving this communication as a registered buyer or subscriber.</div>
                 </div>
-                <div>You are receiving this communication as a registered buyer or subscriber.</div>
               </div>
             </div>
           </div>

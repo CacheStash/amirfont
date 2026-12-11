@@ -339,16 +339,23 @@ body {
 /* ==========================================================================
    Swiss-Editorial Dashboard Adaptive Theme (.editorial-dashboard)
    Unifies Buyer Dashboard & Admin Backstage sub-panels cleanly across Dark & Light mode
+   with rich dark card opacity sitting cleanly ABOVE the polygonal constellation.
    ========================================================================== */
+.dark .editorial-dashboard {
+  background-color: rgba(11, 11, 10, 0.86) !important;
+}
+.dark .editorial-dashboard aside {
+  background-color: rgba(16, 16, 15, 0.96) !important;
+}
 .dark .editorial-dashboard .bg-white {
-  background-color: var(--surface) !important;
+  background-color: rgba(19, 19, 18, 0.95) !important;
 }
 .dark .editorial-dashboard .bg-gray-50,
 .dark .editorial-dashboard .bg-gray-100,
 .dark .editorial-dashboard .bg-neutral-50,
 .dark .editorial-dashboard .bg-neutral-100,
 .dark .editorial-dashboard .bg-zinc-50 {
-  background-color: var(--surface-subtle) !important;
+  background-color: rgba(26, 26, 24, 0.95) !important;
 }
 .dark .editorial-dashboard .hover\:bg-gray-50:hover,
 .dark .editorial-dashboard .hover\:bg-gray-100:hover,
@@ -371,7 +378,11 @@ body {
   color: var(--ink) !important;
 }
 .dark .editorial-dashboard .text-gray-700,
-.dark .editorial-dashboard .text-gray-600 {
+.dark .editorial-dashboard .text-gray-600,
+.dark .editorial-dashboard .text-black\/80,
+.dark .editorial-dashboard .text-black\/70,
+.dark .editorial-dashboard .text-black\/60,
+.dark .editorial-dashboard .text-black\/50 {
   color: var(--ink-secondary) !important;
 }
 .dark .editorial-dashboard .text-gray-500,
