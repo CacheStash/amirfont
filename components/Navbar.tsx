@@ -1,6 +1,6 @@
 ﻿import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Search, ArrowRight, ShoppingCart, ChevronDown, Sun, Moon } from 'lucide-react';
+import { Menu, X, Search, ArrowRight, ShoppingCart, ChevronDown, Sun, Moon, User as UserIcon } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useTheme } from '../context/ThemeContext';
 import { supabase } from '../lib/supabase';
@@ -156,21 +156,22 @@ const Navbar: React.FC<NavbarProps> = ({ onStateChange }) => {
   }, [location]);
 
   return (
+    <>
     <nav
       style={{ backgroundColor: 'var(--navbar-bg)' }}
       className="w-full sticky top-0 z-[100] backdrop-blur-xl text-[var(--ink)] transition-colors duration-200"
     >
       <div className="border-b border-[var(--rule)]">
-        <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-4">
+        <div className="w-full max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-2 sm:gap-4">
           {/* LEFT: Mobile Menu Trigger + Subqi Studio Logo */}
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0 min-w-0">
             <button
               type="button"
               onClick={() => {
                 setIsOpen(!isOpen);
                 if (!isOpen) setIsSearchOpen(false);
               }}
-              className="lg:hidden w-9 h-9 border border-[var(--rule)] bg-[var(--surface)] hover:border-[var(--ink)] flex items-center justify-center transition-colors cursor-pointer"
+              className="lg:hidden w-9 h-9 shrink-0 border border-[var(--rule)] bg-[var(--surface)] hover:border-[var(--ink)] flex items-center justify-center transition-colors cursor-pointer"
               aria-label="Toggle navigation menu"
             >
               {isOpen ? <X size={18} /> : <Menu size={18} />}
@@ -178,13 +179,13 @@ const Navbar: React.FC<NavbarProps> = ({ onStateChange }) => {
 
             <Link
               to="/"
-              className="group inline-flex items-center gap-2.5 text-[var(--ink)]"
+              className="group inline-flex items-center gap-2.5 text-[var(--ink)] shrink-0"
               aria-label="Subqi Studio Home"
             >
               <img
                 src="/Logo.png"
                 alt="Subqi Studio"
-                className={`h-5 sm:h-6 w-auto object-contain transition-all ${dark ? 'invert brightness-200' : ''}`}
+                className={`h-4 sm:h-6 w-auto object-contain transition-all ${dark ? 'invert brightness-200' : ''}`}
               />
             </Link>
           </div>
@@ -259,7 +260,7 @@ const Navbar: React.FC<NavbarProps> = ({ onStateChange }) => {
           </div>
 
           {/* RIGHT: Search, Account, Cart, Light/Dark Toggle */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={() => {
@@ -272,16 +273,20 @@ const Navbar: React.FC<NavbarProps> = ({ onStateChange }) => {
               {isSearchOpen ? <X size={16} /> : <Search size={16} />}
             </button>
 
-            {/* ACCOUNT / LOGIN */}
+            {/* ACCOUNT / LOGIN (Compact People Icon on Mobile, Text on Desktop) */}
             <div className="relative group/acc">
               {user ? (
                 <>
-                  <button
-                    type="button"
-                    className="group h-9 px-3 border border-[var(--rule)] bg-[var(--surface)] hover:border-[var(--ink)] text-[11px] font-mono-tech uppercase tracking-wider text-[var(--ink)] flex items-center cursor-pointer transition-colors"
+                  <Link
+                    to={isAdmin ? '/backstage' : '/user/dashboard'}
+                    aria-label="Account"
+                    className="group w-9 sm:w-auto h-9 px-0 sm:px-3 border border-[var(--rule)] bg-[var(--surface)] hover:border-[var(--ink)] text-[11px] font-mono-tech uppercase tracking-wider text-[var(--ink)] flex items-center justify-center cursor-pointer transition-colors"
                   >
-                    <SlotRollText text="Account" hoverColorClass="text-[var(--accent)]" />
-                  </button>
+                    <UserIcon size={16} className="sm:hidden" />
+                    <span className="hidden sm:inline-flex">
+                      <SlotRollText text="Account" hoverColorClass="text-[var(--accent)]" />
+                    </span>
+                  </Link>
                   <div className="absolute top-full right-0 pt-1.5 hidden group-hover/acc:block z-[150]">
                     <div className="w-48 bg-[var(--surface)] border border-[var(--rule)] shadow-2xl divide-y divide-[var(--rule)] font-mono-tech text-xs uppercase">
                       <Link
@@ -305,9 +310,13 @@ const Navbar: React.FC<NavbarProps> = ({ onStateChange }) => {
               ) : (
                 <Link
                   to="/user/auth"
-                  className="group h-9 px-3.5 border border-[var(--rule)] bg-[var(--surface)] hover:border-[var(--ink)] text-[11px] font-mono-tech uppercase tracking-wider text-[var(--ink)] inline-flex items-center transition-colors"
+                  aria-label="Login"
+                  className="group w-9 sm:w-auto h-9 px-0 sm:px-3.5 border border-[var(--rule)] bg-[var(--surface)] hover:border-[var(--ink)] text-[11px] font-mono-tech uppercase tracking-wider text-[var(--ink)] inline-flex items-center justify-center transition-colors"
                 >
-                  <SlotRollText text="Login" hoverColorClass="text-[var(--accent)]" />
+                  <UserIcon size={16} className="sm:hidden" />
+                  <span className="hidden sm:inline-flex">
+                    <SlotRollText text="Login" hoverColorClass="text-[var(--accent)]" />
+                  </span>
                 </Link>
               )}
             </div>
@@ -422,55 +431,56 @@ const Navbar: React.FC<NavbarProps> = ({ onStateChange }) => {
 
       {/* HANGING STICKY PROMO BAR (SITS UNDERNEATH NAVBAR & SEARCH PANEL, AUTO-COLLAPSES AT HOMEPAGE PROMO) */}
       <StickyPromoBar />
+    </nav>
 
-      {/* MOBILE DRAWER */}
-      {isOpen && (
-        <div className="lg:hidden fixed inset-0 top-16 z-[135] bg-[var(--canvas)] border-t border-[var(--rule)] overflow-y-auto p-6 space-y-6">
-          <div className="divide-y divide-[var(--rule)] border-y border-[var(--rule)]">
-            {drawerLinks.map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                onClick={() => setIsOpen(false)}
-                className="group flex items-center justify-between py-4 text-2xl font-medium tracking-tight text-[var(--ink)]"
+    {/* MOBILE DRAWER (Rendered outside <nav> so backdrop-blur-xl never traps position:fixed) */}
+    {isOpen && (
+      <div className="lg:hidden fixed inset-0 top-16 z-[135] bg-[var(--canvas)] text-[var(--ink)] border-t border-[var(--rule)] overflow-y-auto p-6 space-y-6">
+        <div className="divide-y divide-[var(--rule)] border-y border-[var(--rule)]">
+          {drawerLinks.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              onClick={() => setIsOpen(false)}
+              className="group flex items-center justify-between py-4 text-2xl font-medium tracking-tight text-[var(--ink)]"
+            >
+              <SlotRollText text={item.label} hoverColorClass="text-[var(--accent)]" />
+              <ArrowRight size={18} className="text-[var(--ink-muted)]" />
+            </Link>
+          ))}
+        </div>
+
+        <div className="space-y-2">
+          <span className="font-mono-tech text-[10px] uppercase tracking-widest text-[var(--ink-muted)] block">
+            Foundry Tools
+          </span>
+          <div className="grid grid-cols-1 gap-2">
+            {toolLinks.map((tool) => (
+              <a
+                key={tool.name}
+                href={tool.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => {
+                  if (tool.isFontopsy) {
+                    e.preventDefault();
+                    openFontopsyWithAuth(isAdmin);
+                  } else if (tool.name === 'Canvas') {
+                    e.preventDefault();
+                    openCanvasWithSession(tool.href);
+                  }
+                }}
+                className="p-3 border border-[var(--rule)] bg-[var(--surface)] flex items-center justify-between font-mono-tech text-xs text-[var(--ink)]"
               >
-                <SlotRollText text={item.label} hoverColorClass="text-[var(--accent)]" />
-                <ArrowRight size={18} className="text-[var(--ink-muted)]" />
-              </Link>
+                <span>{tool.name}</span>
+                <span className="text-[10px] text-[var(--accent)]">{tool.badge}</span>
+              </a>
             ))}
           </div>
-
-          <div className="space-y-2">
-            <span className="font-mono-tech text-[10px] uppercase tracking-widest text-[var(--ink-muted)] block">
-              Foundry Tools
-            </span>
-            <div className="grid grid-cols-1 gap-2">
-              {toolLinks.map((tool) => (
-                <a
-                  key={tool.name}
-                  href={tool.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={(e) => {
-                    if (tool.isFontopsy) {
-                      e.preventDefault();
-                      openFontopsyWithAuth(isAdmin);
-                    } else if (tool.name === 'Canvas') {
-                      e.preventDefault();
-                      openCanvasWithSession(tool.href);
-                    }
-                  }}
-                  className="p-3 border border-[var(--rule)] bg-[var(--surface)] flex items-center justify-between font-mono-tech text-xs"
-                >
-                  <span>{tool.name}</span>
-                  <span className="text-[10px] text-[var(--accent)]">{tool.badge}</span>
-                </a>
-              ))}
-            </div>
-          </div>
         </div>
-      )}
-    </nav>
+      </div>
+    )}
+    </>
   );
 };
 
