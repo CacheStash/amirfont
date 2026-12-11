@@ -88,40 +88,37 @@ const CanvasLanding: React.FC = () => {
         />
       </div>
 
-      {/* 1. HERO HEADER */}
-      <header className="relative z-10 py-14 md:py-20 border-b border-[var(--rule)] bg-[var(--surface)]/30 backdrop-blur-xs">
+      {/* 1. HERO HEADER — Matches License / Fonts Editorial DNA */}
+      <header className="relative z-10 py-14 sm:py-20 border-b border-[var(--rule)] bg-transparent">
         <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12">
-          <div className="flex flex-wrap items-center gap-3 mb-6">
-            <span className="bg-black text-[var(--accent)] px-3 py-1 text-xs font-black uppercase tracking-widest">
-              NEW RELEASE
-            </span>
-            <span className="text-xs uppercase tracking-widest text-[var(--ink)]/60 font-semibold">
-              IN-BROWSER VECTOR TYPOGRAPHY ENGINE
-            </span>
-          </div>
+          <span className="font-mono-tech text-xs uppercase tracking-widest text-[var(--accent)] block mb-3">
+            Subqi Studio · In-Browser Vector Typography Engine
+          </span>
 
-          <h1 className="text-5xl sm:text-7xl lg:text-9xl font-normal uppercase tracking-tighter leading-[0.85] mb-8 font-sans">
-            FONTCANVAS <br className="hidden sm:block" />
-            <span className="italic font-serif">STUDIO LAB.</span>
+          <h1 className="text-4xl sm:text-6xl font-medium tracking-[-0.035em] leading-[1.02] mb-5 text-[var(--ink)] font-sans">
+            FontCanvas{' '}
+            <span className="italic font-serif-display font-normal text-[var(--accent)]">
+              Studio Lab.
+            </span>
           </h1>
 
-          <p className="text-base md:text-xl font-normal max-w-3xl leading-relaxed text-[var(--ink)]/80 mb-10 normal-case">
+          <p className="text-sm sm:text-base max-w-2xl leading-relaxed text-[var(--ink-secondary)] mb-9">
             An in-browser vector laboratory designed to test, distort, stack, and sculpt Subqi Studio fonts with mathematical precision before buying or downloading.
           </p>
 
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-3">
             <a
               href={CANVAS_APP_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="bg-black text-white hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)] transition-colors px-8 py-4 font-bold text-sm uppercase tracking-widest flex items-center gap-3 border border-[var(--rule)] group"
+              className="bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent-hover)] transition-colors h-12 px-6 font-mono-tech font-semibold text-xs uppercase tracking-wider inline-flex items-center gap-2 border border-[var(--accent)] group"
             >
               <span>Launch FontCanvas Editor</span>
-              <ArrowUpRight size={18} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+              <ArrowUpRight size={15} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
             </a>
             <Link
               to="/fonts"
-              className="canvas-explore-btn px-8 py-4 font-bold text-sm uppercase tracking-widest cursor-pointer"
+              className="h-12 px-6 border border-[var(--rule)] bg-[var(--surface-opaque)] text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors font-mono-tech font-medium text-xs uppercase tracking-wider inline-flex items-center cursor-pointer"
             >
               Explore Fonts
             </Link>

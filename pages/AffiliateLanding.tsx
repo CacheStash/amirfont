@@ -406,48 +406,45 @@ const AffiliateLanding: React.FC = () => {
         />
       </div>
 
-      {/* 1. HERO HEADER */}
-      <header className="relative z-10 py-14 md:py-20 border-b border-[var(--rule)] bg-[var(--surface)]/30 backdrop-blur-xs">
+      {/* 1. HERO HEADER — Matches License / Fonts Editorial DNA */}
+      <header className="relative z-10 py-14 sm:py-20 border-b border-[var(--rule)] bg-transparent">
         <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12">
-          <div className="flex flex-wrap items-center gap-3 mb-6">
-            <span className="bg-black text-[var(--accent)] px-3 py-1 text-xs font-black uppercase tracking-widest">
-              CREATOR PARTNER GUILD
-            </span>
-            <span className="text-xs uppercase tracking-widest text-[var(--ink)]/60 font-semibold">
-              PASSIVE REVENUE • 20% NET STORE COMMISSION
-            </span>
-          </div>
+          <span className="font-mono-tech text-xs uppercase tracking-widest text-[var(--accent)] block mb-3">
+            Subqi Studio · Partner Program · 20% Net Commission
+          </span>
 
-          <h1 className="text-5xl sm:text-7xl lg:text-9xl font-normal uppercase tracking-tighter leading-[0.85] mb-8 font-sans">
-            MONETIZE <br className="hidden sm:block" />
-            <span className="italic font-serif-display font-normal text-[var(--accent)]">YOUR TASTE.</span>
+          <h1 className="text-4xl sm:text-6xl font-medium tracking-[-0.035em] leading-[1.02] mb-5 text-[var(--ink)] font-sans">
+            Monetize{' '}
+            <span className="italic font-serif-display font-normal text-[var(--accent)]">
+              Your Taste.
+            </span>
           </h1>
 
-          <p className="text-base md:text-xl font-normal max-w-3xl leading-relaxed text-[var(--ink)]/80 mb-10 normal-case">
-            Turn your typography recommendations into continuous passive income. Share Subqi Studio's distinctive display fonts with your design followers, YouTube audience, clients, and newsletters. Earn 20% on every license sale with zero inventory and zero customer support effort.
+          <p className="text-sm sm:text-base max-w-2xl leading-relaxed text-[var(--ink-secondary)] mb-9">
+            Turn your typography recommendations into continuous passive income. Share Subqi Studio&apos;s distinctive display fonts with your design followers, audience, clients, and newsletters. Earn 20% on every license sale with zero inventory and zero customer support effort.
           </p>
 
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-3">
             {existingAffiliate ? (
               <Link
                 to="/user/dashboard"
-                className="bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)] transition-colors px-8 py-4 font-bold text-sm uppercase tracking-widest flex items-center gap-3 border border-[var(--rule)] group"
+                className="bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent-hover)] transition-colors h-12 px-6 font-mono-tech font-semibold text-xs uppercase tracking-wider inline-flex items-center gap-2 border border-[var(--accent)] group"
               >
                 <span>Go to Affiliate Hub</span>
-                <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
+                <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform" />
               </Link>
             ) : (
               <a
                 href="#register-section"
-                className="bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)] transition-colors px-8 py-4 font-bold text-sm uppercase tracking-widest flex items-center gap-3 border border-[var(--rule)] group"
+                className="bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent-hover)] transition-colors h-12 px-6 font-mono-tech font-semibold text-xs uppercase tracking-wider inline-flex items-center gap-2 border border-[var(--accent)] group"
               >
                 <span>Activate Partner Code</span>
-                <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
+                <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform" />
               </a>
             )}
             <Link
               to="/fonts"
-              className="canvas-explore-btn px-8 py-4 font-bold text-sm uppercase tracking-widest cursor-pointer"
+              className="h-12 px-6 border border-[var(--rule)] bg-[var(--surface-opaque)] text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors font-mono-tech font-medium text-xs uppercase tracking-wider inline-flex items-center cursor-pointer"
             >
               Explore Fonts
             </Link>
