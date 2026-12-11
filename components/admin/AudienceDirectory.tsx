@@ -422,16 +422,16 @@ export const AudienceDirectory: React.FC = () => {
           <button
             onClick={handleCopyAllEmails}
             disabled={filteredMembers.length === 0}
-            className="flex items-center gap-1.5 px-3 py-2 text-xs font-black uppercase bg-[#0044ff] text-white hover:bg-black hover:text-white border-2 border-black transition-all cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-2 text-xs font-mono-tech font-bold uppercase bg-[#4d88ff] !text-[#0a0a0a] hover:bg-[#6c9eff] border border-[#4d88ff] transition-all cursor-pointer"
             title="Copy all filtered email addresses to clipboard"
           >
-            {copiedAll ? <Check size={13} className="text-emerald-700" /> : <Copy size={13} />}
+            {copiedAll ? <Check size={13} className="text-[#0a0a0a]" /> : <Copy size={13} />}
             <span>{copiedAll ? 'Copied All!' : 'Copy Emails'}</span>
           </button>
           <button
             onClick={handleExportCSV}
             disabled={filteredMembers.length === 0}
-            className="flex items-center gap-1.5 px-3 py-2 text-xs font-black uppercase bg-[#4d88ff] text-white hover:bg-black border-2 border-black transition-all cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-2 text-xs font-mono-tech font-bold uppercase bg-[#93c5fd] !text-[#0a0a0a] hover:bg-[#bfdbfe] border border-[#93c5fd] transition-all cursor-pointer"
           >
             <Download size={13} />
             <span>Export CSV</span>
@@ -447,34 +447,34 @@ export const AudienceDirectory: React.FC = () => {
           <p className="text-[10px] font-bold text-gray-500 uppercase mt-0.5">Deduplicated Contacts</p>
         </div>
 
-        <div className="p-4 bg-emerald-50 border-2 border-black">
-          <span className="text-[10px] font-black uppercase text-emerald-800 block">Paid Buyers</span>
-          <div className="text-2xl font-black text-emerald-900 mt-0.5">{metrics.paidCount}</div>
-          <p className="text-[10px] font-bold text-emerald-700 uppercase mt-0.5">${metrics.totalRevenue.toFixed(0)} Revenue</p>
+        <div className="p-4 bg-emerald-50 border border-[var(--rule)]">
+          <span className="text-[10px] font-mono-tech font-semibold uppercase text-emerald-300 block">Paid Buyers</span>
+          <div className="text-2xl font-semibold text-emerald-300 mt-0.5">{metrics.paidCount}</div>
+          <p className="text-[10px] font-mono-tech font-medium text-emerald-400/90 uppercase mt-0.5">${metrics.totalRevenue.toFixed(0)} Revenue</p>
         </div>
 
-        <div className="p-4 bg-purple-50 border-2 border-black">
-          <span className="text-[10px] font-black uppercase text-purple-800 block">Trial / Demo</span>
-          <div className="text-2xl font-black text-purple-900 mt-0.5">{metrics.trialCount}</div>
-          <p className="text-[10px] font-bold text-purple-700 uppercase mt-0.5">Potential Conversions</p>
+        <div className="p-4 bg-purple-50 border border-[var(--rule)]">
+          <span className="text-[10px] font-mono-tech font-semibold uppercase text-violet-300 block">Trial / Demo</span>
+          <div className="text-2xl font-semibold text-violet-300 mt-0.5">{metrics.trialCount}</div>
+          <p className="text-[10px] font-mono-tech font-medium text-violet-400/90 uppercase mt-0.5">Potential Conversions</p>
         </div>
 
-        <div className="p-4 bg-sky-50 border-2 border-black">
-          <span className="text-[10px] font-black uppercase text-sky-800 block">Subscribers</span>
-          <div className="text-2xl font-black text-sky-900 mt-0.5">{metrics.subCount}</div>
-          <p className="text-[10px] font-bold text-sky-700 uppercase mt-0.5">Newsletter Readers</p>
+        <div className="p-4 bg-sky-50 border border-[var(--rule)]">
+          <span className="text-[10px] font-mono-tech font-semibold uppercase text-sky-300 block">Subscribers</span>
+          <div className="text-2xl font-semibold text-sky-300 mt-0.5">{metrics.subCount}</div>
+          <p className="text-[10px] font-mono-tech font-medium text-sky-400/90 uppercase mt-0.5">Newsletter Readers</p>
         </div>
 
-        <div className="p-4 bg-amber-50 border-2 border-black">
-          <span className="text-[10px] font-black uppercase text-amber-800 block">Partners</span>
-          <div className="text-2xl font-black text-amber-900 mt-0.5">{metrics.partnerCount}</div>
-          <p className="text-[10px] font-bold text-amber-700 uppercase mt-0.5">Affiliate Advocates</p>
+        <div className="p-4 bg-amber-50 border border-[var(--rule)]">
+          <span className="text-[10px] font-mono-tech font-semibold uppercase text-amber-300 block">Partners</span>
+          <div className="text-2xl font-semibold text-amber-300 mt-0.5">{metrics.partnerCount}</div>
+          <p className="text-[10px] font-mono-tech font-medium text-amber-400/90 uppercase mt-0.5">Affiliate Advocates</p>
         </div>
 
-        <div className="p-4 bg-yellow-200 border-2 border-black">
-          <span className="text-[10px] font-black uppercase text-black block">Multi-Role</span>
-          <div className="text-2xl font-black text-black mt-0.5">{metrics.multiRoleCount}</div>
-          <p className="text-[10px] font-bold text-black/70 uppercase mt-0.5">2+ Active Labels</p>
+        <div className="p-4 bg-[#4d88ff] border border-[#4d88ff]">
+          <span className="text-[10px] font-mono-tech font-bold uppercase !text-[#0a0a0a] block">Multi-Role</span>
+          <div className="text-2xl font-bold !text-[#0a0a0a] mt-0.5">{metrics.multiRoleCount}</div>
+          <p className="text-[10px] font-mono-tech font-semibold !text-[#0a0a0a]/80 uppercase mt-0.5">2+ Active Labels</p>
         </div>
       </div>
 

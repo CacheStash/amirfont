@@ -200,6 +200,8 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
               {validUrls.map((url, idx) => {
                 const slot = slots[idx];
                 const isHovered = hoveredIdx === idx;
+                const focusedIdx = hoveredIdx !== null ? hoveredIdx : activeIdx;
+                const isFocused = idx === focusedIdx;
                 const cardStyle: React.CSSProperties =
                   isDesktop && count > 1
                     ? {
@@ -222,7 +224,9 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
                     onMouseEnter={() => setHoveredIdx(idx)}
                     onMouseLeave={() => setHoveredIdx(null)}
                     style={cardStyle}
-                    className="group sticky lg:absolute w-full border border-[var(--rule)] hover:border-[var(--accent)] bg-[#0f0f0e] overflow-hidden will-change-transform transition-[border-color,box-shadow] duration-300 shadow-[0_32px_80px_-24px_rgba(0,0,0,0.75)]"
+                    className={`group sticky lg:absolute w-full border ${
+                      isFocused ? 'border-[var(--accent)]' : 'border-[var(--rule)]'
+                    } bg-[#0f0f0e] overflow-hidden will-change-transform transition-[border-color,box-shadow,filter] duration-300 shadow-[0_32px_80px_-24px_rgba(0,0,0,0.75)]`}
                   >
                     <div className="relative w-full bg-[#0f0f0e]">
                       <img
@@ -230,7 +234,11 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
                         alt={`${fontName} Preview ${idx + 1}`}
                         loading="lazy"
                         decoding="async"
-                        className="w-full h-auto max-h-[75vh] object-contain block mx-auto"
+                        className={`w-full h-auto max-h-[75vh] object-contain block mx-auto transition-[filter,transform] duration-300 ease-out ${
+                          isDesktop && count > 1 && !isFocused
+                            ? 'blur-[3.5px] brightness-[0.68]'
+                            : 'blur-0 brightness-100'
+                        }`}
                       />
                       <span className="absolute top-3 left-3 px-2.5 py-0.5 bg-black/80 backdrop-blur-sm border border-white/25 font-mono-tech text-[10px] text-white">
                         {String(idx + 1).padStart(2, '0')}

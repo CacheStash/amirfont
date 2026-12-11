@@ -340,38 +340,38 @@ export default function EmailStudio() {
     ];
 
     const itemsHtml = dummyItems.map(item => `
-      <div style="background-color: #ffffff; border: 1px solid #d5d1c7; box-shadow: none; padding: 18px 20px; margin-bottom: 14px;">
-        <div style="font-size: 18px; font-weight: 900; color: #000000; text-transform: uppercase; letter-spacing: -0.01em; margin-bottom: 6px;">${item.name}</div>
+      <div style="background-color: #0b0b0a; border: 1px solid #282724; box-shadow: none; padding: 18px 20px; margin-bottom: 14px;">
+        <div style="font-size: 18px; font-weight: 900; color: #f2f0ea; text-transform: uppercase; letter-spacing: -0.01em; margin-bottom: 6px;">${item.name}</div>
         <div style="font-size: 12px; color: #262626; margin-bottom: 14px;">
-          LICENSE TIER: <strong style="background-color: #0044ff; color: #ffffff; border: 1.5px solid #000000; padding: 2px 8px; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; display: inline-block;">${item.tier}</strong>
+          LICENSE TIER: <strong style="background-color: #4d88ff; color: #ffffff; border: 1px solid #4d88ff; padding: 2px 8px; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; display: inline-block;">${item.tier}</strong>
         </div>
-        <a href="#" style="display: inline-block; background-color: #000000; color: #ffffff; font-weight: 900; font-size: 12px; text-decoration: none; padding: 12px 22px; border: 1px solid #d5d1c7; box-shadow: none; text-transform: uppercase; letter-spacing: 0.05em;">Download Font & License (.ZIP)</a>
+        <a href="#" style="display: inline-block; background-color: #f2f0ea; color: #ffffff; font-weight: 900; font-size: 12px; text-decoration: none; padding: 12px 22px; border: 1px solid #282724; box-shadow: none; text-transform: uppercase; letter-spacing: 0.05em;">Download Font & License (.ZIP)</a>
       </div>
     `).join('');
 
     const canvasHtml = config.canvas_vip_enabled ? `
       <tr>
         <td style="padding: 0 32px 24px 32px;">
-          <div style="background-color: #eff6ff; border: 1px solid #d5d1c7; box-shadow: none; padding: 20px;">
+          <div style="background-color: #141413; border: 1px solid #282724; box-shadow: none; padding: 20px;">
             <div style="margin-bottom: 10px;">
-              <span style="background-color: #2563eb; color: #ffffff; font-size: 10px; font-weight: 900; padding: 3px 8px; border: 1.5px solid #000000; text-transform: uppercase; letter-spacing: 0.08em; display: inline-block;">VIP BONUS</span>
-              <span style="color: #000000; font-size: 16px; font-weight: 900; text-transform: uppercase; margin-left: 8px; display: inline-block; vertical-align: middle;">${config.canvas_heading}</span>
+              <span style="background-color: #2563eb; color: #ffffff; font-size: 10px; font-weight: 900; padding: 3px 8px; border: 1px solid #4d88ff; text-transform: uppercase; letter-spacing: 0.08em; display: inline-block;">VIP BONUS</span>
+              <span style="color: #f2f0ea; font-size: 16px; font-weight: 900; text-transform: uppercase; margin-left: 8px; display: inline-block; vertical-align: middle;">${config.canvas_heading}</span>
             </div>
-            <p style="font-size: 13px; color: #1e293b; margin: 8px 0 14px 0; line-height: 1.5; font-weight: 500;">
+            <p style="font-size: 13px; color: #d4d1c7; margin: 8px 0 14px 0; line-height: 1.5; font-weight: 500;">
               ${config.canvas_text}
             </p>
-            <div style="background-color: #ffffff; border: 1px solid #d5d1c7; box-shadow: 2px 2px 0px #000000; padding: 14px 16px; margin-bottom: 14px; font-size: 13px; line-height: 2;">
+            <div style="background-color: #0b0b0a; border: 1px solid #282724; box-shadow: none; padding: 14px 16px; margin-bottom: 14px; font-size: 13px; line-height: 2;">
               <div style="margin-bottom: 4px;">
-                <span style="display: inline-block; background-color: #2563eb; color: #ffffff; font-family: monospace; font-size: 9px; font-weight: 900; padding: 1px 6px; margin-right: 8px; vertical-align: middle; border: 1.5px solid #000000;">URL</span>
+                <span style="display: inline-block; background-color: #2563eb; color: #ffffff; font-family: monospace; font-size: 9px; font-weight: 900; padding: 1px 6px; margin-right: 8px; vertical-align: middle; border: 1px solid #4d88ff;">URL</span>
                 <strong>APP URL:</strong> <a href="${config.canvas_url}" style="color: #2563eb; font-weight: 800; text-decoration: underline;">${config.canvas_url}</a>
               </div>
               <div style="margin-bottom: 4px;">
-                <span style="display: inline-block; background-color: #000000; color: #ffffff; font-family: monospace; font-size: 9px; font-weight: 900; padding: 1px 6px; margin-right: 8px; vertical-align: middle; border: 1.5px solid #000000;">USER</span>
-                <strong>USERNAME:</strong> <span style="font-family: monospace; font-weight: 800; background-color: #f1f5f9; padding: 2px 6px; border: 1px solid #cbd5e1;">${testEmail || "alexander@wright.design"}</span>
+                <span style="display: inline-block; background-color: #f2f0ea; color: #ffffff; font-family: monospace; font-size: 9px; font-weight: 900; padding: 1px 6px; margin-right: 8px; vertical-align: middle; border: 1px solid #4d88ff;">USER</span>
+                <strong>USERNAME:</strong> <span style="font-family: monospace; font-weight: 800; background-color: #1c1c1a; padding: 2px 6px; border: 1px solid #2c2b28;">${testEmail || "alexander@wright.design"}</span>
               </div>
               <div>
-                <span style="display: inline-block; background-color: #000000; color: #ffffff; font-family: monospace; font-size: 9px; font-weight: 900; padding: 1px 6px; margin-right: 8px; vertical-align: middle; border: 1.5px solid #000000;">PASS</span>
-                <strong>PASSWORD:</strong> <span style="font-family: monospace; font-weight: 800; background-color: #f1f5f9; padding: 2px 6px; border: 1px solid #cbd5e1;">${dummyOrderId}</span>
+                <span style="display: inline-block; background-color: #f2f0ea; color: #ffffff; font-family: monospace; font-size: 9px; font-weight: 900; padding: 1px 6px; margin-right: 8px; vertical-align: middle; border: 1px solid #4d88ff;">PASS</span>
+                <strong>PASSWORD:</strong> <span style="font-family: monospace; font-weight: 800; background-color: #1c1c1a; padding: 2px 6px; border: 1px solid #2c2b28;">${dummyOrderId}</span>
               </div>
             </div>
           </div>
@@ -386,42 +386,42 @@ export default function EmailStudio() {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${heading}</title>
 </head>
-<body style="margin: 0; padding: 32px 16px; background-color: #f5f5f5; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #000000; line-height: 1.5;">
+<body style="margin: 0; padding: 32px 16px; background-color: #09090b; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #f2f0ea; line-height: 1.5;">
   <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0">
     <tr>
       <td align="center">
-        <table role="presentation" style="max-width: 600px; width: 100%; background-color: #ffffff; border: 1px solid #d5d1c7; box-shadow: 8px 8px 0px #000000; text-align: left;" border="0" cellspacing="0" cellpadding="0">
+        <table role="presentation" style="max-width: 600px; width: 100%; background-color: #0b0b0a; border: 1px solid #282724; box-shadow: 0 24px 60px rgba(0,0,0,0.65); text-align: left;" border="0" cellspacing="0" cellpadding="0">
           <tr>
-            <td style="padding: 32px 32px 24px 32px; border-bottom: 3px solid #000000; background-color: #ffffff; text-align: center;">
-              <div style="font-size: 26px; font-weight: 900; letter-spacing: -0.02em; text-transform: uppercase; color: #000000; margin-bottom: 4px;">SUBQI STUDIO</div>
-              <div style="font-size: 11px; font-weight: 900; letter-spacing: 0.15em; color: #0044ff; text-transform: uppercase; margin-bottom: 16px;">CONTEMPORARY TYPE DESIGN</div>
-              <div style="font-family: monospace; color: #000000; font-size: 12px; font-weight: 900; letter-spacing: 0.05em; margin-bottom: 8px;">ORDER #${dummyOrderId}</div>
-              <h1 style="margin: 0; color: #000000; font-size: 24px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.2;">${heading}</h1>
-              <p style="margin: 12px auto 0 auto; color: #525252; font-size: 14px; line-height: 1.6; max-width: 480px; font-weight: 500;">${introText}</p>
+            <td style="padding: 32px 32px 24px 32px; border-top: 6px solid #0044ff; border-bottom: 1px solid #282724; background-color: #0b0b0a; text-align: center;">
+              <div style="font-size: 26px; font-weight: 900; letter-spacing: -0.02em; text-transform: uppercase; color: #f2f0ea; margin-bottom: 4px;">SUBQI STUDIO</div>
+              <div style="font-size: 11px; font-weight: 900; letter-spacing: 0.15em; color: #4d88ff; text-transform: uppercase; margin-bottom: 16px;">CONTEMPORARY TYPE DESIGN</div>
+              <div style="font-family: monospace; color: #f2f0ea; font-size: 12px; font-weight: 900; letter-spacing: 0.05em; margin-bottom: 8px;">ORDER #${dummyOrderId}</div>
+              <h1 style="margin: 0; color: #f2f0ea; font-size: 24px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.2;">${heading}</h1>
+              <p style="margin: 12px auto 0 auto; color: #c8c5bc; font-size: 14px; line-height: 1.6; max-width: 480px; font-weight: 500;">${introText}</p>
             </td>
           </tr>
           <tr>
             <td style="padding: 24px 32px 12px 32px;">
-              <div style="font-size: 12px; font-weight: 900; color: #000000; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px;">PURCHASED FONT ASSETS</div>
+              <div style="font-size: 12px; font-weight: 900; color: #f2f0ea; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px;">PURCHASED FONT ASSETS</div>
               ${itemsHtml}
             </td>
           </tr>
           <tr>
             <td style="padding: 0 32px 20px 32px;">
-              <div style="background-color: #eef3ff; border: 1px solid #d5d1c7; box-shadow: none; padding: 18px 20px;">
+              <div style="background-color: #141413; border: 1px solid #282724; box-shadow: none; padding: 18px 20px;">
                 <div style="margin-bottom: 6px;">
-                  <strong style="color: #0044ff; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 900;">⚠️ ${config.warning_title || DEFAULT_CONFIG.warning_title}</strong>
+                  <strong style="color: #4d88ff; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 900;">⚠️ ${config.warning_title || DEFAULT_CONFIG.warning_title}</strong>
                 </div>
-                <p style="margin: 0; color: #431407; font-size: 13px; line-height: 1.6; font-weight: 500;">${warningText}</p>
+                <p style="margin: 0; color: #d4d1c7; font-size: 13px; line-height: 1.6; font-weight: 500;">${warningText}</p>
                 <div style="margin-top: 14px;">
-                  <a href="${config.vault_url || DEFAULT_CONFIG.vault_url}" style="display: inline-block; background-color: #ffffff; color: #000000; border: 1px solid #d5d1c7; padding: 8px 16px; font-weight: 900; font-size: 11px; text-decoration: none; text-transform: uppercase; letter-spacing: 0.05em; box-shadow: 2px 2px 0px #000000;">Open User Vault (Permanent Access) →</a>
+                  <a href="${config.vault_url || DEFAULT_CONFIG.vault_url}" style="display: inline-block; background-color: #0b0b0a; color: #f2f0ea; border: 1px solid #282724; padding: 8px 16px; font-weight: 900; font-size: 11px; text-decoration: none; text-transform: uppercase; letter-spacing: 0.05em; box-shadow: none;">Open User Vault (Permanent Access) →</a>
                 </div>
               </div>
             </td>
           </tr>
           ${canvasHtml}
           <tr>
-            <td style="padding: 20px 32px; border-top: 3px solid #000000; background-color: #fafafa; text-align: center; font-size: 11px; color: #737373; line-height: 1.6; font-weight: 600;">
+            <td style="padding: 20px 32px; border-top: 1px solid #282724; background-color: #111110; text-align: center; font-size: 11px; color: #8a877e; line-height: 1.6; font-weight: 600;">
               ${config.footer_text || DEFAULT_CONFIG.footer_text}
             </td>
           </tr>
@@ -459,26 +459,26 @@ export default function EmailStudio() {
     const canvasHtml = config.canvas_vip_enabled ? `
       <tr>
         <td style="padding: 0 32px 24px 32px;">
-          <div style="background-color: #eff6ff; border: 1px solid #d5d1c7; box-shadow: none; padding: 20px;">
+          <div style="background-color: #141413; border: 1px solid #282724; box-shadow: none; padding: 20px;">
             <div style="margin-bottom: 10px;">
-              <span style="background-color: #2563eb; color: #ffffff; font-size: 10px; font-weight: 900; padding: 3px 8px; border: 1.5px solid #000000; text-transform: uppercase; letter-spacing: 0.08em; display: inline-block;">VIP BONUS</span>
-              <span style="color: #000000; font-size: 16px; font-weight: 900; text-transform: uppercase; margin-left: 8px; display: inline-block; vertical-align: middle;">${config.canvas_heading}</span>
+              <span style="background-color: #2563eb; color: #ffffff; font-size: 10px; font-weight: 900; padding: 3px 8px; border: 1px solid #4d88ff; text-transform: uppercase; letter-spacing: 0.08em; display: inline-block;">VIP BONUS</span>
+              <span style="color: #f2f0ea; font-size: 16px; font-weight: 900; text-transform: uppercase; margin-left: 8px; display: inline-block; vertical-align: middle;">${config.canvas_heading}</span>
             </div>
-            <p style="font-size: 13px; color: #1e293b; margin: 8px 0 14px 0; line-height: 1.5; font-weight: 500;">
+            <p style="font-size: 13px; color: #d4d1c7; margin: 8px 0 14px 0; line-height: 1.5; font-weight: 500;">
               ${config.canvas_text}
             </p>
-            <div style="background-color: #ffffff; border: 1px solid #d5d1c7; box-shadow: 2px 2px 0px #000000; padding: 14px 16px; margin-bottom: 14px; font-size: 13px; line-height: 2;">
+            <div style="background-color: #0b0b0a; border: 1px solid #282724; box-shadow: none; padding: 14px 16px; margin-bottom: 14px; font-size: 13px; line-height: 2;">
               <div style="margin-bottom: 4px;">
-                <span style="display: inline-block; background-color: #2563eb; color: #ffffff; font-family: monospace; font-size: 9px; font-weight: 900; padding: 1px 6px; margin-right: 8px; vertical-align: middle; border: 1.5px solid #000000;">URL</span>
+                <span style="display: inline-block; background-color: #2563eb; color: #ffffff; font-family: monospace; font-size: 9px; font-weight: 900; padding: 1px 6px; margin-right: 8px; vertical-align: middle; border: 1px solid #4d88ff;">URL</span>
                 <strong>APP URL:</strong> <a href="${config.canvas_url}" style="color: #2563eb; font-weight: 800; text-decoration: underline;">${config.canvas_url}</a>
               </div>
               <div style="margin-bottom: 4px;">
-                <span style="display: inline-block; background-color: #000000; color: #ffffff; font-family: monospace; font-size: 9px; font-weight: 900; padding: 1px 6px; margin-right: 8px; vertical-align: middle; border: 1.5px solid #000000;">USER</span>
-                <strong>USERNAME:</strong> <span style="font-family: monospace; font-weight: 800; background-color: #f1f5f9; padding: 2px 6px; border: 1px solid #cbd5e1;">${buyerEmail}</span>
+                <span style="display: inline-block; background-color: #f2f0ea; color: #ffffff; font-family: monospace; font-size: 9px; font-weight: 900; padding: 1px 6px; margin-right: 8px; vertical-align: middle; border: 1px solid #4d88ff;">USER</span>
+                <strong>USERNAME:</strong> <span style="font-family: monospace; font-weight: 800; background-color: #1c1c1a; padding: 2px 6px; border: 1px solid #2c2b28;">${buyerEmail}</span>
               </div>
               <div>
-                <span style="display: inline-block; background-color: #000000; color: #ffffff; font-family: monospace; font-size: 9px; font-weight: 900; padding: 1px 6px; margin-right: 8px; vertical-align: middle; border: 1.5px solid #000000;">PASS</span>
-                <strong>PASSWORD:</strong> <span style="font-family: monospace; font-weight: 800; background-color: #f1f5f9; padding: 2px 6px; border: 1px solid #cbd5e1;">${orderId}</span>
+                <span style="display: inline-block; background-color: #f2f0ea; color: #ffffff; font-family: monospace; font-size: 9px; font-weight: 900; padding: 1px 6px; margin-right: 8px; vertical-align: middle; border: 1px solid #4d88ff;">PASS</span>
+                <strong>PASSWORD:</strong> <span style="font-family: monospace; font-weight: 800; background-color: #1c1c1a; padding: 2px 6px; border: 1px solid #2c2b28;">${orderId}</span>
               </div>
             </div>
           </div>
@@ -493,48 +493,48 @@ export default function EmailStudio() {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${heading}</title>
 </head>
-<body style="margin: 0; padding: 32px 16px; background-color: #f5f5f5; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #000000; line-height: 1.5;">
+<body style="margin: 0; padding: 32px 16px; background-color: #09090b; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #f2f0ea; line-height: 1.5;">
   <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0">
     <tr>
       <td align="center">
-        <table role="presentation" style="max-width: 600px; width: 100%; background-color: #ffffff; border: 1px solid #d5d1c7; box-shadow: 8px 8px 0px #000000; text-align: left;" border="0" cellspacing="0" cellpadding="0">
+        <table role="presentation" style="max-width: 600px; width: 100%; background-color: #0b0b0a; border: 1px solid #282724; box-shadow: 0 24px 60px rgba(0,0,0,0.65); text-align: left;" border="0" cellspacing="0" cellpadding="0">
           <tr>
-            <td style="padding: 32px 32px 24px 32px; border-bottom: 3px solid #000000; background-color: #ffffff; text-align: center;">
-              <div style="font-size: 26px; font-weight: 900; letter-spacing: -0.02em; text-transform: uppercase; color: #000000; margin-bottom: 4px;">SUBQI STUDIO</div>
-              <div style="font-size: 11px; font-weight: 900; letter-spacing: 0.15em; color: #0044ff; text-transform: uppercase; margin-bottom: 16px;">CONTEMPORARY TYPE DESIGN</div>
-              <div style="font-family: monospace; color: #000000; font-size: 12px; font-weight: 900; letter-spacing: 0.05em; margin-bottom: 8px;">ORDER #${orderId}</div>
-              <h1 style="margin: 0; color: #000000; font-size: 24px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.2;">${heading}</h1>
-              <p style="margin: 12px auto 0 auto; color: #525252; font-size: 14px; line-height: 1.6; max-width: 480px; font-weight: 500;">${introText}</p>
+            <td style="padding: 32px 32px 24px 32px; border-top: 6px solid #0044ff; border-bottom: 1px solid #282724; background-color: #0b0b0a; text-align: center;">
+              <div style="font-size: 26px; font-weight: 900; letter-spacing: -0.02em; text-transform: uppercase; color: #f2f0ea; margin-bottom: 4px;">SUBQI STUDIO</div>
+              <div style="font-size: 11px; font-weight: 900; letter-spacing: 0.15em; color: #4d88ff; text-transform: uppercase; margin-bottom: 16px;">CONTEMPORARY TYPE DESIGN</div>
+              <div style="font-family: monospace; color: #f2f0ea; font-size: 12px; font-weight: 900; letter-spacing: 0.05em; margin-bottom: 8px;">ORDER #${orderId}</div>
+              <h1 style="margin: 0; color: #f2f0ea; font-size: 24px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.2;">${heading}</h1>
+              <p style="margin: 12px auto 0 auto; color: #c8c5bc; font-size: 14px; line-height: 1.6; max-width: 480px; font-weight: 500;">${introText}</p>
             </td>
           </tr>
           <tr>
             <td style="padding: 24px 32px 12px 32px;">
-              <div style="font-size: 12px; font-weight: 900; color: #000000; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px;">PURCHASED FONT ASSETS</div>
-              <div style="background-color: #ffffff; border: 1px solid #d5d1c7; box-shadow: none; padding: 18px 20px; margin-bottom: 14px;">
-                <div style="font-size: 18px; font-weight: 900; color: #000000; text-transform: uppercase; letter-spacing: -0.01em; margin-bottom: 6px;">${fontName}</div>
+              <div style="font-size: 12px; font-weight: 900; color: #f2f0ea; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px;">PURCHASED FONT ASSETS</div>
+              <div style="background-color: #0b0b0a; border: 1px solid #282724; box-shadow: none; padding: 18px 20px; margin-bottom: 14px;">
+                <div style="font-size: 18px; font-weight: 900; color: #f2f0ea; text-transform: uppercase; letter-spacing: -0.01em; margin-bottom: 6px;">${fontName}</div>
                 <div style="font-size: 12px; color: #262626; margin-bottom: 14px;">
-                  LICENSE TIER: <strong style="background-color: #0044ff; color: #ffffff; border: 1.5px solid #000000; padding: 2px 8px; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; display: inline-block;">${tier}</strong>
+                  LICENSE TIER: <strong style="background-color: #4d88ff; color: #ffffff; border: 1px solid #4d88ff; padding: 2px 8px; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; display: inline-block;">${tier}</strong>
                 </div>
-                <a href="${downloadUrl}" style="display: inline-block; background-color: #000000; color: #ffffff; font-weight: 900; font-size: 12px; text-decoration: none; padding: 12px 22px; border: 1px solid #d5d1c7; box-shadow: none; text-transform: uppercase; letter-spacing: 0.05em;">Download Font & License (.ZIP)</a>
+                <a href="${downloadUrl}" style="display: inline-block; background-color: #f2f0ea; color: #ffffff; font-weight: 900; font-size: 12px; text-decoration: none; padding: 12px 22px; border: 1px solid #282724; box-shadow: none; text-transform: uppercase; letter-spacing: 0.05em;">Download Font & License (.ZIP)</a>
               </div>
             </td>
           </tr>
           <tr>
             <td style="padding: 0 32px 20px 32px;">
-              <div style="background-color: #eef3ff; border: 1px solid #d5d1c7; box-shadow: none; padding: 18px 20px;">
+              <div style="background-color: #141413; border: 1px solid #282724; box-shadow: none; padding: 18px 20px;">
                 <div style="margin-bottom: 6px;">
-                  <strong style="color: #0044ff; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 900;">⚠️ ${config.warning_title || DEFAULT_CONFIG.warning_title}</strong>
+                  <strong style="color: #4d88ff; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 900;">⚠️ ${config.warning_title || DEFAULT_CONFIG.warning_title}</strong>
                 </div>
-                <p style="margin: 0; color: #431407; font-size: 13px; line-height: 1.6; font-weight: 500;">${warningText}</p>
+                <p style="margin: 0; color: #d4d1c7; font-size: 13px; line-height: 1.6; font-weight: 500;">${warningText}</p>
                 <div style="margin-top: 14px;">
-                  <a href="${config.vault_url || DEFAULT_CONFIG.vault_url}" style="display: inline-block; background-color: #ffffff; color: #000000; border: 1px solid #d5d1c7; padding: 8px 16px; font-weight: 900; font-size: 11px; text-decoration: none; text-transform: uppercase; letter-spacing: 0.05em; box-shadow: 2px 2px 0px #000000;">Open User Vault (Permanent Access) →</a>
+                  <a href="${config.vault_url || DEFAULT_CONFIG.vault_url}" style="display: inline-block; background-color: #0b0b0a; color: #f2f0ea; border: 1px solid #282724; padding: 8px 16px; font-weight: 900; font-size: 11px; text-decoration: none; text-transform: uppercase; letter-spacing: 0.05em; box-shadow: none;">Open User Vault (Permanent Access) →</a>
                 </div>
               </div>
             </td>
           </tr>
           ${canvasHtml}
           <tr>
-            <td style="padding: 20px 32px; border-top: 3px solid #000000; background-color: #fafafa; text-align: center; font-size: 11px; color: #737373; line-height: 1.6; font-weight: 600;">
+            <td style="padding: 20px 32px; border-top: 1px solid #282724; background-color: #111110; text-align: center; font-size: 11px; color: #8a877e; line-height: 1.6; font-weight: 600;">
               ${config.footer_text || DEFAULT_CONFIG.footer_text}
             </td>
           </tr>
