@@ -1,7 +1,7 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Plus, Edit2, Trash2, Copy, Download, DollarSign, 
-  CheckSquare, Square, X, Check, RefreshCw, Star 
+  CheckSquare, Square, X, Check, RefreshCw, Star, ArrowLeft 
 } from 'lucide-react';
 import FontUploadForm from './FontUploadForm';
 import { supabase } from '../../lib/supabase';
@@ -45,9 +45,9 @@ const ProductManager = () => {
 
   // Scroll Lock saat Modal Aktif
   useEffect(() => {
-    document.body.style.overflow = (showForm || showBatchPriceModal) ? 'hidden' : 'unset';
+    document.body.style.overflow = showBatchPriceModal ? 'hidden' : 'unset';
     return () => { document.body.style.overflow = 'unset'; };
-  }, [showForm, showBatchPriceModal]);
+  }, [showBatchPriceModal]);
 
   const fetchFonts = async () => {
     setLoading(true);
@@ -79,6 +79,7 @@ const ProductManager = () => {
   const handleEdit = (font: any) => {
     setEditingFont(font);
     setShowForm(true);
+    window.scrollTo({ top: 0 });
   };
 
   const handleToggleHandpicked = async (font: any) => {
@@ -251,18 +252,54 @@ const ProductManager = () => {
     }
   };
 
+  if (showForm) {
+    return (
+      <div className="space-y-8 font-sans">
+        {/* INLINE FORM HEADER (REPLACES INVENTORY HEADER) */}
+        <div className="flex items-end gap-5 border-b border-[var(--rule)] pb-6">
+          <button
+            type="button"
+            onClick={() => setShowForm(false)}
+            aria-label="Back to inventory"
+            title="Back to Inventory"
+            className="bg-[var(--surface)] text-[var(--ink)] border border-[var(--rule)] w-11 h-11 shrink-0 flex items-center justify-center hover:bg-[var(--accent)] hover:text-white transition-colors cursor-pointer"
+          >
+            <ArrowLeft size={18} />
+          </button>
+          <div>
+            <h2 className="text-4xl font-normal uppercase tracking-tight">
+              {editingFont ? 'Edit Font' : 'Add New Font'}
+            </h2>
+            <span className="text-xs font-bold text-[var(--ink-muted)] uppercase tracking-wider">
+              {editingFont ? editingFont.name : 'Upload new typeface'}
+            </span>
+          </div>
+        </div>
+
+        {/* INLINE FORM BODY (PAGE-SCROLLABLE) */}
+        <div className="bg-[var(--surface)] border border-[var(--rule)] p-6 md:p-8 w-full max-w-4xl">
+          <FontUploadForm
+            key={editingFont?.id ?? 'new'}
+            initialData={editingFont}
+            onSuccess={() => { setShowForm(false); setEditingFont(null); fetchFonts(); }}
+          />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-8 font-sans">
       {/* HEADER SECTION */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 border-b-2 border-black pb-6">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 border-b border-[var(--rule)] pb-6">
         <div>
           <h2 className="text-4xl font-normal uppercase tracking-tight">Inventory</h2>
           <div className="flex items-center gap-3 mt-1">
-            <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">
+            <span className="text-xs font-bold text-[var(--ink-muted)] uppercase tracking-wider">
               {fonts.length} Typefaces
             </span>
             {selectedFontIds.length > 0 && (
-              <span className="text-xs font-bold bg-black text-white px-2 py-0.5 uppercase tracking-wider">
+              <span className="text-xs font-bold bg-[var(--ink)] text-[var(--canvas)] px-2 py-0.5 uppercase tracking-wider">
                 {selectedFontIds.length} Selected
               </span>
             )}
@@ -276,7 +313,7 @@ const ProductManager = () => {
             placeholder="Search fonts..."
             value={searchTerm}
             onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
-            className="bg-white border-2 border-black px-4 py-2.5 text-xs font-bold uppercase outline-none focus:bg-[var(--surface-subtle)] w-40 sm:w-56"
+            className="bg-[var(--surface)] border border-[var(--rule)] px-4 py-2.5 text-xs font-bold uppercase outline-none focus:bg-[var(--surface-subtle)] w-40 sm:w-56"
           />
 
           {/* BATCH PRICE ADJUST TRIGGER BUTTON */}
@@ -290,13 +327,13 @@ const ProductManager = () => {
               }
               setShowBatchPriceModal(true);
             }}
-            className="bg-[var(--surface-subtle)] text-[var(--ink)] border border-[var(--rule)] hover:border-[var(--accent)] hover:text-[var(--accent)] px-4 py-2.5 font-bold uppercase text-xs flex items-center gap-2 hover:bg-[#0044ff] text-white transition-all cursor-pointer"
+            className="bg-[var(--surface-subtle)] text-[var(--ink)] border border-[var(--rule)] hover:border-[var(--accent)] hover:text-[var(--accent)] px-4 py-2.5 font-bold uppercase text-xs flex items-center gap-2 transition-colors cursor-pointer"
             title="Batch adjust base prices across all or selected fonts"
           >
             <DollarSign size={14} />
             <span>Batch Price Adjust</span>
             {selectedFontIds.length > 0 && (
-              <span className="bg-black text-white px-1.5 py-0.2 text-[9px] rounded-full font-mono">
+              <span className="bg-[var(--ink)] text-[var(--canvas)] px-1.5 py-0.2 text-[9px] rounded-full font-mono">
                 {selectedFontIds.length}
               </span>
             )}
@@ -304,8 +341,8 @@ const ProductManager = () => {
 
           {/* ADD NEW FONT BUTTON */}
           <button 
-            onClick={() => { setEditingFont(null); setShowForm(true); }}
-            className="bg-black text-white px-5 py-2.5 font-bold uppercase text-xs flex items-center gap-2 hover:bg-gray-800 transition-all cursor-pointer"
+            onClick={() => { setEditingFont(null); setShowForm(true); window.scrollTo({ top: 0 }); }}
+            className="bg-[var(--ink)] text-[var(--canvas)] px-5 py-2.5 font-bold uppercase text-xs flex items-center gap-2 hover:bg-[var(--accent)] transition-all cursor-pointer"
           >
             <Plus size={16} /> Add New Font
           </button>
@@ -313,7 +350,7 @@ const ProductManager = () => {
       </div>
 
       {/* QUICK SELECTION CONTROLS BAR */}
-      <div className="flex items-center justify-between text-xs py-2 px-1 border-b border-black/20">
+      <div className="flex items-center justify-between text-xs py-2 px-1 border-b border-[var(--rule)]">
         <div className="flex items-center gap-4">
           <button
             type="button"
@@ -327,7 +364,7 @@ const ProductManager = () => {
           <button
             type="button"
             onClick={handleSelectAllArchive}
-            className="text-xs font-bold uppercase tracking-wider text-gray-600 hover:text-black underline cursor-pointer"
+            className="text-xs font-bold uppercase tracking-wider text-[var(--ink-secondary)] hover:text-[var(--ink)] underline cursor-pointer"
           >
             {selectedFontIds.length === fonts.length ? 'Deselect All' : `Select All Archive (${fonts.length})`}
           </button>
@@ -345,10 +382,10 @@ const ProductManager = () => {
       </div>
 
       {/* TABLE SECTION */}
-      <div className="border-2 border-black bg-white overflow-x-auto">
+      <div className="border border-[var(--rule)] bg-[var(--surface)] overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b-2 border-black bg-gray-50 text-xs uppercase font-bold tracking-widest text-gray-500">
+            <tr className="border-b border-[var(--rule)] bg-[var(--surface-subtle)] text-xs uppercase font-bold tracking-widest text-[var(--ink-muted)]">
               <th className="p-3 w-10 text-center">
                 <input 
                   type="checkbox" 
@@ -365,11 +402,11 @@ const ProductManager = () => {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={4} className="p-16 text-center italic text-gray-400 font-serif">Consulting Archive Ledger...</td>
+                <td colSpan={4} className="p-16 text-center italic text-[var(--ink-muted)] font-serif">Consulting Archive Ledger...</td>
               </tr>
             ) : paginatedFonts.length === 0 ? (
               <tr>
-                <td colSpan={4} className="p-16 text-center italic text-gray-400 font-serif">No typefaces found matching the query.</td>
+                <td colSpan={4} className="p-16 text-center italic text-[var(--ink-muted)] font-serif">No typefaces found matching the query.</td>
               </tr>
             ) : (
               paginatedFonts.map((f, i) => {
@@ -383,7 +420,7 @@ const ProductManager = () => {
                     onDragStart={() => handleDragStart(globalIdx)}
                     onDragOver={handleDragOver}
                     onDrop={() => handleDrop(globalIdx)}
-                    className={`border-b border-black hover:bg-[var(--accent-tint)] transition-colors cursor-move ${ draggedIdx === globalIdx ? 'opacity-20' : '' } ${isSelected ? 'bg-[var(--accent-tint)]' : ''}`}
+                    className={`border-b border-[var(--rule)] hover:bg-[var(--accent-tint)] transition-colors cursor-move ${ draggedIdx === globalIdx ? 'opacity-20' : '' } ${isSelected ? 'bg-[var(--accent-tint)]' : ''}`}
                   >
                     <td className="p-3 text-center" onClick={(e) => e.stopPropagation()}>
                       <input 
@@ -404,8 +441,8 @@ const ProductManager = () => {
                           title={f.metadata?.is_handpicked ? 'Remove from Handpicked Fonts' : 'Feature in Handpicked Fonts'}
                           className={`p-1 border transition-colors cursor-pointer ${
                             f.metadata?.is_handpicked
-                              ? 'border-amber-500 bg-amber-100 text-amber-600'
-                              : 'border-gray-300 text-gray-300 hover:text-amber-500'
+                              ? 'border-amber-500 bg-amber-500/10 text-amber-600'
+                              : 'border-[var(--rule)] text-gray-300 hover:text-amber-500'
                           }`}
                         >
                           <Star size={12} fill={f.metadata?.is_handpicked ? 'currentColor' : 'none'} />
@@ -416,7 +453,7 @@ const ProductManager = () => {
                           value={f.metadata?.badge || 'NONE'}
                           onClick={(e) => e.stopPropagation()}
                           onChange={(e) => handleUpdateBadge(f, e.target.value)}
-                          className="ml-1 px-1.5 py-0.5 text-[10px] font-mono font-bold uppercase border border-black/30 bg-white text-black cursor-pointer"
+                          className="ml-1 px-1.5 py-0.5 text-[10px] font-mono font-bold uppercase border border-[var(--rule)] bg-[var(--surface)] text-[var(--ink)] cursor-pointer"
                         >
                           <option value="NONE">No Tag</option>
                           <option value="NEW">NEW</option>
@@ -435,13 +472,13 @@ const ProductManager = () => {
                         type="button" 
                         disabled={downloadingId === f.id} 
                         onClick={() => handleDownloadZip(f)} 
-                        className="text-black font-bold uppercase text-xs hover:underline inline-flex items-center gap-1 disabled:opacity-30 cursor-pointer"
+                        className="text-[var(--ink)] font-bold uppercase text-xs hover:underline inline-flex items-center gap-1 disabled:opacity-30 cursor-pointer"
                         title="Download font files as .zip"
                       >
                         <Download size={12} className={downloadingId === f.id ? 'animate-bounce' : ''} /> 
                         {downloadingId === f.id ? 'Zipping...' : 'Zip'}
                       </button>
-                      <button onClick={() => handleEdit(f)} className="text-blue-600 font-bold uppercase text-xs hover:underline inline-flex items-center gap-1 cursor-pointer"><Edit2 size={12} /> Edit</button>
+                      <button onClick={() => handleEdit(f)} className="text-[var(--accent)] font-bold uppercase text-xs hover:underline inline-flex items-center gap-1 cursor-pointer"><Edit2 size={12} /> Edit</button>
                       <button onClick={() => handleDuplicate(f)} className="text-green-600 font-bold uppercase text-xs hover:underline inline-flex items-center gap-1 cursor-pointer"><Copy size={12} /> Duplicate</button>
                       <button onClick={() => handleDelete(f.id)} className="text-red-500 font-bold uppercase text-xs hover:underline inline-flex items-center gap-1 cursor-pointer"><Trash2 size={12} /> Delete</button>
                     </td>
@@ -456,33 +493,33 @@ const ProductManager = () => {
       {/* PAGINATION CONTROLS */}
       {totalPages > 1 && (
         <div className="flex justify-center items-center gap-4 mt-6">
-          <button disabled={currentPage === 1} onClick={() => setCurrentPage(prev => prev - 1)} className="border-2 border-black px-4 py-2 font-bold uppercase text-[10px] disabled:opacity-30 hover:bg-black hover:text-white transition-colors cursor-pointer">Prev</button>
+          <button disabled={currentPage === 1} onClick={() => setCurrentPage(prev => prev - 1)} className="border border-[var(--rule)] px-4 py-2 font-bold uppercase text-[10px] disabled:opacity-30 hover:bg-[var(--accent)] hover:text-white transition-colors cursor-pointer">Prev</button>
           <span className="font-bold text-xs uppercase tracking-widest">Page {currentPage} / {totalPages}</span>
-          <button disabled={currentPage === totalPages} onClick={() => setCurrentPage(prev => prev + 1)} className="border-2 border-black px-4 py-2 font-bold uppercase text-[10px] disabled:opacity-30 hover:bg-black hover:text-white transition-all cursor-pointer">Next</button>
+          <button disabled={currentPage === totalPages} onClick={() => setCurrentPage(prev => prev + 1)} className="border border-[var(--rule)] px-4 py-2 font-bold uppercase text-[10px] disabled:opacity-30 hover:bg-[var(--accent)] hover:text-white transition-all cursor-pointer">Next</button>
         </div>
       )}
 
       {/* BATCH PRICE ADJUSTMENT MODAL */}
       {showBatchPriceModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white border-2 border-black p-6 sm:p-8 max-w-xl w-full space-y-6 my-8">
+          <div className="bg-[var(--surface)] border border-[var(--rule)] p-6 sm:p-8 max-w-xl w-full space-y-6 my-8">
             
             {/* Header */}
-            <div className="flex items-start justify-between border-b-2 border-black pb-4">
+            <div className="flex items-start justify-between border-b border-[var(--rule)] pb-4">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-widest text-gray-500 block">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-[var(--ink-muted)] block">
                   Bulk Pricing Manager
                 </span>
                 <h3 className="text-2xl font-bold uppercase tracking-tight">
                   Batch Price Adjust
                 </h3>
-                <p className="text-xs text-gray-600 mt-1">
+                <p className="text-xs text-[var(--ink-secondary)] mt-1">
                   Adjust base valuation before discounts for multiple fonts in a single update.
                 </p>
               </div>
               <button 
                 onClick={() => setShowBatchPriceModal(false)}
-                className="p-1 hover:bg-gray-100 border border-black cursor-pointer"
+                className="p-1 hover:bg-[var(--surface-subtle)] border border-[var(--rule)] cursor-pointer"
               >
                 <X size={18} />
               </button>
@@ -497,7 +534,7 @@ const ProductManager = () => {
                 <button
                   type="button"
                   onClick={() => setBatchScope('all')}
-                  className={`p-3 text-left border-2 border-black transition-all cursor-pointer ${ batchScope === 'all' ? 'bg-black text-white font-bold' : 'bg-gray-50 hover:bg-[var(--accent-tint)] text-black' }`}
+                  className={`p-3 text-left border border-[var(--rule)] transition-all cursor-pointer ${ batchScope === 'all' ? 'bg-[var(--ink)] text-[var(--canvas)] font-bold' : 'bg-[var(--surface-subtle)] hover:bg-[var(--accent-tint)] text-[var(--ink)]' }`}
                 >
                   <span className="block text-xs uppercase tracking-wider font-bold">All Products</span>
                   <span className="text-[10px] font-mono opacity-80">Affects all {fonts.length} fonts in catalog</span>
@@ -512,7 +549,7 @@ const ProductManager = () => {
                     }
                     setBatchScope('selected');
                   }}
-                  className={`p-3 text-left border-2 border-black transition-all cursor-pointer ${ batchScope === 'selected' ? 'bg-black text-white font-bold' : 'bg-gray-50 hover:bg-[var(--accent-tint)] text-black' } ${selectedFontIds.length === 0 ? 'opacity-50' : ''}`}
+                  className={`p-3 text-left border border-[var(--rule)] transition-all cursor-pointer ${ batchScope === 'selected' ? 'bg-[var(--ink)] text-[var(--canvas)] font-bold' : 'bg-[var(--surface-subtle)] hover:bg-[var(--accent-tint)] text-[var(--ink)]' } ${selectedFontIds.length === 0 ? 'opacity-50' : ''}`}
                 >
                   <span className="block text-xs uppercase tracking-wider font-bold">Selected Only</span>
                   <span className="text-[10px] font-mono opacity-80">
@@ -523,25 +560,25 @@ const ProductManager = () => {
             </div>
 
             {/* Adjustment Form */}
-            <div className="space-y-3 p-4 border-2 border-black bg-[var(--surface-subtle)]">
+            <div className="space-y-3 p-4 border border-[var(--rule)] bg-[var(--surface-subtle)]">
               <label className="text-xs font-bold uppercase tracking-wider block">
                 2. Price Change Amount ($ USD)
               </label>
 
               <div className="flex items-center gap-3">
                 {/* Sign Selector (+ or -) */}
-                <div className="flex border-2 border-black bg-white">
+                <div className="flex border border-[var(--rule)] bg-[var(--surface)]">
                   <button
                     type="button"
                     onClick={() => setAdjustmentSign('+')}
-                    className={`px-4 py-2 text-sm font-bold uppercase transition-colors cursor-pointer ${ adjustmentSign === '+' ? 'bg-black text-white' : 'hover:bg-gray-100' }`}
+                    className={`px-4 py-2 text-sm font-bold uppercase transition-colors cursor-pointer ${ adjustmentSign === '+' ? 'bg-[var(--ink)] text-[var(--canvas)]' : 'hover:bg-[var(--surface-subtle)]' }`}
                   >
                     + Add
                   </button>
                   <button
                     type="button"
                     onClick={() => setAdjustmentSign('-')}
-                    className={`px-4 py-2 text-sm font-bold uppercase transition-colors cursor-pointer ${ adjustmentSign === '-' ? 'bg-black text-white' : 'hover:bg-gray-100' }`}
+                    className={`px-4 py-2 text-sm font-bold uppercase transition-colors cursor-pointer ${ adjustmentSign === '-' ? 'bg-[var(--ink)] text-[var(--canvas)]' : 'hover:bg-[var(--surface-subtle)]' }`}
                   >
                     - Deduct
                   </button>
@@ -549,14 +586,14 @@ const ProductManager = () => {
 
                 {/* Amount Input */}
                 <div className="relative grow">
-                  <span className="absolute left-3 top-2.5 font-bold text-gray-500">$</span>
+                  <span className="absolute left-3 top-2.5 font-bold text-[var(--ink-muted)]">$</span>
                   <input
                     type="number"
                     step="0.5"
                     min="0.1"
                     value={adjustmentAmount}
                     onChange={e => setAdjustmentAmount(e.target.value)}
-                    className="border-2 border-black pl-7 pr-3 py-2 font-mono text-base font-bold w-full bg-white outline-none focus:bg-[var(--accent-tint)]"
+                    className="border border-[var(--rule)] pl-7 pr-3 py-2 font-mono text-base font-bold w-full bg-[var(--surface)] outline-none focus:bg-[var(--accent-tint)]"
                     placeholder="3.00"
                   />
                 </div>
@@ -564,13 +601,13 @@ const ProductManager = () => {
 
               {/* Quick Preset Pills */}
               <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                <span className="text-[10px] font-bold uppercase text-gray-600 mr-1">Presets:</span>
+                <span className="text-[10px] font-bold uppercase text-[var(--ink-secondary)] mr-1">Presets:</span>
                 {['1.00', '2.00', '2.50', '3.00', '5.00', '10.00'].map(val => (
                   <button
                     key={val}
                     type="button"
                     onClick={() => setAdjustmentAmount(val)}
-                    className={`px-2 py-0.5 text-xs font-mono border border-black bg-white hover:bg-black hover:text-white transition-colors cursor-pointer ${ adjustmentAmount === val ? 'font-bold bg-black text-white' : '' }`}
+                    className={`px-2 py-0.5 text-xs font-mono border border-[var(--rule)] bg-[var(--surface)] hover:bg-[var(--accent)] hover:text-white transition-colors cursor-pointer ${ adjustmentAmount === val ? 'font-bold bg-[var(--ink)] text-[var(--canvas)]' : '' }`}
                   >
                     {adjustmentSign}${val}
                   </button>
@@ -584,18 +621,18 @@ const ProductManager = () => {
                 <label className="text-xs font-bold uppercase tracking-wider block">
                   3. Live Impact Preview ({targetFontsForPriceUpdate.length} Typefaces)
                 </label>
-                <span className="text-[10px] text-gray-500 font-mono">
+                <span className="text-[10px] text-[var(--ink-muted)] font-mono">
                   Floor: Min $1.00 USD
                 </span>
               </div>
 
-              <div className="border-2 border-black max-h-48 overflow-y-auto bg-white">
+              <div className="border border-[var(--rule)] max-h-48 overflow-y-auto bg-[var(--surface)]">
                 <table className="w-full text-left border-collapse text-xs font-mono">
                   <thead>
-                    <tr className="border-b-2 border-black bg-gray-100 text-[10px] font-bold uppercase">
-                      <th className="p-2 border-r border-black">Typeface</th>
-                      <th className="p-2 border-r border-black text-right">Current Base</th>
-                      <th className="p-2 border-r border-black text-right">Adjustment</th>
+                    <tr className="border-b border-[var(--rule)] bg-[var(--surface-subtle)] text-[10px] font-bold uppercase">
+                      <th className="p-2 border-r border-[var(--rule)]">Typeface</th>
+                      <th className="p-2 border-r border-[var(--rule)] text-right">Current Base</th>
+                      <th className="p-2 border-r border-[var(--rule)] text-right">Adjustment</th>
                       <th className="p-2 text-right font-bold">New Valuation</th>
                     </tr>
                   </thead>
@@ -605,9 +642,9 @@ const ProductManager = () => {
                       const newP = Math.max(1, Number((oldP + signedDelta).toFixed(2)));
                       return (
                         <tr key={font.id} className="hover:bg-[var(--accent-tint)]">
-                          <td className="p-2 border-r border-black font-sans font-bold uppercase">{font.name}</td>
-                          <td className="p-2 border-r border-black text-right">${oldP.toFixed(2)}</td>
-                          <td className={`p-2 border-r border-black text-right font-bold ${ adjustmentSign === '+' ? 'text-green-700' : 'text-red-700' }`}>
+                          <td className="p-2 border-r border-[var(--rule)] font-sans font-bold uppercase">{font.name}</td>
+                          <td className="p-2 border-r border-[var(--rule)] text-right">${oldP.toFixed(2)}</td>
+                          <td className={`p-2 border-r border-[var(--rule)] text-right font-bold ${ adjustmentSign === '+' ? 'text-emerald-500' : 'text-red-500' }`}>
                             {adjustmentSign}${deltaNum.toFixed(2)}
                           </td>
                           <td className="p-2 text-right font-bold">
@@ -619,18 +656,18 @@ const ProductManager = () => {
                   </tbody>
                 </table>
               </div>
-              <p className="text-[11px] italic text-gray-500">
+              <p className="text-[11px] italic text-[var(--ink-muted)]">
                 Notice: All extended commercial licenses (Desktop Team/Studio, Web, App, Logo, Broadcast, Corporate) will be automatically scaled proportionally with the new base valuation.
               </p>
             </div>
 
             {/* Modal Actions */}
-            <div className="flex items-center justify-end gap-3 pt-4 border-t-2 border-black">
+            <div className="flex items-center justify-end gap-3 pt-4 border-t border-[var(--rule)]">
               <button
                 type="button"
                 onClick={() => setShowBatchPriceModal(false)}
                 disabled={isUpdatingPrices}
-                className="border-2 border-black px-4 py-2.5 text-xs font-bold uppercase hover:bg-gray-100 transition-colors cursor-pointer"
+                className="border border-[var(--rule)] px-4 py-2.5 text-xs font-bold uppercase hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
               >
                 Cancel
               </button>
@@ -638,7 +675,7 @@ const ProductManager = () => {
                 type="button"
                 onClick={handleExecuteBatchPriceAdjustment}
                 disabled={isUpdatingPrices || targetFontsForPriceUpdate.length === 0}
-                className="bg-black text-white border-2 border-black px-6 py-2.5 text-xs font-bold uppercase tracking-wider flex items-center gap-2 hover:bg-gray-800 transition-all cursor-pointer"
+                className="bg-[var(--ink)] text-[var(--canvas)] border border-[var(--rule)] px-6 py-2.5 text-xs font-bold uppercase tracking-wider flex items-center gap-2 hover:bg-[var(--accent)] transition-all cursor-pointer"
               >
                 {isUpdatingPrices ? (
                   <>
@@ -652,19 +689,6 @@ const ProductManager = () => {
               </button>
             </div>
 
-          </div>
-        </div>
-      )}
-
-      {/* MODAL FORM (UPLOAD / EDIT) */}
-      {showForm && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white border-2 border-black p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="flex justify-between items-start mb-6">
-              <h3 className="text-2xl font-normal uppercase tracking-tight">{editingFont ? 'Edit Typeface' : 'Upload New Typeface'}</h3>
-              <button onClick={() => setShowForm(false)} className="text-xs font-bold hover:underline uppercase tracking-widest cursor-pointer">Close [X]</button>
-            </div>
-            <FontUploadForm initialData={editingFont} onSuccess={() => { setShowForm(false); fetchFonts(); }} />
           </div>
         </div>
       )}

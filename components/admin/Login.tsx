@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useNavigate } from 'react-router-dom'; // TAMBAHKAN INI
 
@@ -38,35 +38,35 @@ const Login = () => {
   };
 
   return (
-    <div className="max-w-md mx-auto my-20 p-8 border-2 border-black bg-white">
-      <h2 className="text-3xl font-normal uppercase mb-6 border-b-2 border-black pb-2 tracking-tight">
+    <div className="max-w-md mx-auto my-20 p-8 border border-[var(--rule)] bg-[var(--surface)]">
+      <h2 className="text-3xl font-normal uppercase mb-6 border-b border-[var(--rule)] pb-2 tracking-tight">
         {isRegister ? 'Register Admin' : 'Admin Access'}
       </h2>
       <form onSubmit={handleAuth} className="space-y-4 text-sm"> {/* FIXED: Gunakan handleAuth */}
         <div>
-          <label className="block mb-1 font-bold text-xs uppercase tracking-wider text-gray-500">Email Address</label>
+          <label className="block mb-1 font-bold text-xs uppercase tracking-wider text-[var(--ink-muted)]">Email Address</label>
           <input 
             type="email" 
             value={email} 
             onChange={e => setEmail(e.target.value)} 
-            className="w-full border border-black p-3 outline-none font-bold focus:border-[var(--accent)] transition-colors uppercase text-xs" 
+            className="w-full border border-[var(--rule)] p-3 outline-none font-bold focus:border-[var(--accent)] transition-colors uppercase text-xs" 
             placeholder="ADMIN@SUBQI.STUDIO"
             required 
           />
         </div>
         <div>
-          <label className="block mb-1 font-bold text-xs uppercase tracking-wider text-gray-500">Password</label>
+          <label className="block mb-1 font-bold text-xs uppercase tracking-wider text-[var(--ink-muted)]">Password</label>
           <input 
             type="password" 
             value={password} 
             onChange={e => setPassword(e.target.value)} 
-            className="w-full border border-black p-3 outline-none font-bold focus:border-[var(--accent)] transition-colors text-xs" 
+            className="w-full border border-[var(--rule)] p-3 outline-none font-bold focus:border-[var(--accent)] transition-colors text-xs" 
             required 
           />
         </div>
         <button 
           disabled={loading} 
-          className="w-full bg-black text-white p-4 font-bold uppercase hover:bg-gray-800 transition-all"
+          className="w-full bg-[var(--ink)] text-[var(--canvas)] p-4 font-bold uppercase hover:bg-[var(--accent)] transition-all"
         >
           {loading ? 'Processing...' : isRegister ? 'Create Admin Account' : 'Enter Dashboard'}
         </button>

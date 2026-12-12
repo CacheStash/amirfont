@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo, useEffect, useReducer } from 'react';
+import React, { useState, useMemo, useEffect, useReducer } from 'react';
 import { useCart } from '../../context/CartContext';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Plus, Copy, Sparkles, Lock } from 'lucide-react';
@@ -492,7 +492,7 @@ const Checkout: React.FC = () => {
           
           <Link 
             to="/fonts" 
-            className="flex items-center gap-2 bg-transparent hover:bg-black hover:text-white px-3 py-1.5 border border-[var(--rule)] transition-all"
+            className="flex items-center gap-2 bg-transparent hover:bg-[var(--accent)] hover:text-white px-3 py-1.5 border border-[var(--rule)] transition-all"
           >
             <Plus size={14} /> BROWSE MORE FONTS
           </Link>
@@ -508,9 +508,9 @@ const Checkout: React.FC = () => {
           <div className="w-full p-8 md:p-16 pt-24 pb-20">
             {/* Header Struk */}
             <div className="flex flex-col items-center text-center border-b border-[var(--rule)] border-dashed pb-12 mb-12">
-              <h1 className="text-4xl md:text-6xl font-black tracking-tighter mb-2 italic">SUBQI STUDIO</h1>
+              <h1 className="text-4xl md:text-6xl font-semibold tracking-tighter mb-2 italic">SUBQI STUDIO</h1>
               <p className="text-xs md:text-sm font-bold tracking-widest leading-none">SLEMAN — YOGYAKARTA — INDONESIA</p>
-              <div className="mt-8 px-4 py-1 border border-[var(--rule)] text-xs font-bold bg-black text-white">
+              <div className="mt-8 px-4 py-1 border border-[var(--rule)] text-xs font-bold bg-[var(--ink)] text-[var(--canvas)]">
                 OFFICIAL PAYMENT RECEIPT
               </div>
             </div>
@@ -526,7 +526,7 @@ const Checkout: React.FC = () => {
                 <div className="flex justify-between md:justify-end md:gap-10"><span>CASHIER</span> <span>SYSTEM_WEB_01</span></div>
                 <div className="flex justify-between md:justify-end md:gap-10">
                   <span>STATUS</span> 
-                  <span className={isPaid ? "text-green-600 font-black" : "text-red-600 font-black animate-pulse"}>
+                  <span className={isPaid ? "text-green-600 font-semibold" : "text-red-600 font-semibold animate-pulse"}>
                     {isPaid ? "PAID" : (total <= 0 ? "FREE" : "UNPAID")}
                   </span>
                 </div>
@@ -537,7 +537,7 @@ const Checkout: React.FC = () => {
             <div className="space-y-6 mb-12">
               {cart.map((item) => (
                 <div key={item.cartId} className="flex flex-col gap-2">
-                  <div className="flex justify-between text-lg md:text-2xl font-black">
+                  <div className="flex justify-between text-lg md:text-2xl font-semibold">
                     <span>{item.name}</span>
                     <span>${Number(item.price).toFixed(2)}</span>
                   </div>
@@ -557,7 +557,7 @@ const Checkout: React.FC = () => {
                 <span>-${(total - finalTotal).toFixed(2)}</span>
               </div>
             ) : creatorMilestone ? (
-              <div className="flex justify-between items-center mb-6 text-[var(--ink)] font-black text-base md:text-lg border-b border-[var(--rule)] border-dashed pb-6 bg-[#4d88ff] text-[#0a0a0a] px-3 py-2 border border-[var(--rule)]">
+              <div className="flex justify-between items-center mb-6 text-[var(--ink)] font-semibold text-base md:text-lg border-b border-[var(--rule)] border-dashed pb-6 bg-[var(--accent)] !text-[var(--on-accent)] px-3 py-2 border border-[var(--rule)]">
                 <span className="flex items-center gap-1.5"><Sparkles size={16} className="text-[var(--accent)]" /> CREATOR MILESTONE REWARD ({creatorMilestone.discountPercent}% OFF)</span>
                 <span>-${(total - finalTotal).toFixed(2)}</span>
               </div>
@@ -565,7 +565,7 @@ const Checkout: React.FC = () => {
 
             {/* Final Total */}
             <div className="border-y-4 border-double border-[var(--rule)] py-8 flex justify-between items-center mb-12">
-              <span className="text-xl md:text-2xl font-black tracking-[0.2em]">GRAND TOTAL</span>
+              <span className="text-xl md:text-2xl font-semibold tracking-[0.2em]">GRAND TOTAL</span>
               <div className="text-right">
                 {(appliedCoupon || creatorMilestone) && (
                   <span className="text-lg md:text-2xl font-bold tracking-tighter line-through opacity-40 block -mb-2 text-[var(--ink)]">
@@ -583,11 +583,11 @@ const Checkout: React.FC = () => {
                     {creatorMilestone && !appliedCoupon && (
                       <div className="p-4 bg-[var(--surface)] border-2 border-[var(--rule)] space-y-2">
                         <div className="flex items-center justify-between">
-                          <span className="font-black text-xs uppercase tracking-wider flex items-center gap-1.5 text-[var(--ink)]">
+                          <span className="font-semibold text-xs uppercase tracking-wider flex items-center gap-1.5 text-[var(--ink)]">
                             <Sparkles size={14} className="text-[var(--accent)]" />
                             EXCLUSIVE CREATOR REWARD: {creatorMilestone.discountPercent}% OFF AUTO-APPLIED!
                           </span>
-                          <span className="font-mono font-black text-xs bg-[#4d88ff] text-[#0a0a0a] px-2 py-0.5 border border-[var(--rule)]">
+                          <span className="font-mono font-semibold text-xs bg-[var(--accent)] !text-[var(--on-accent)] px-2 py-0.5 border border-[var(--rule)]">
                             -${(total - finalTotal).toFixed(2)} USD
                           </span>
                         </div>
@@ -601,7 +601,7 @@ const Checkout: React.FC = () => {
                     )}
 
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="bg-black text-white px-2 py-1 text-[10px] font-black tracking-[0.2em] uppercase">
+                      <span className="bg-[var(--ink)] text-[var(--canvas)] px-2 py-1 text-[10px] font-semibold tracking-[0.2em] uppercase">
                         PROMO / DISCOUNT CODE
                       </span>
                       <span className="text-[10px] font-bold tracking-wider opacity-80 normal-case">
@@ -612,12 +612,12 @@ const Checkout: React.FC = () => {
                     {!appliedCoupon && !creatorMilestone && (
                       <div className="flex flex-wrap items-center justify-between gap-2 p-3 bg-[var(--surface)] border-2 border-[var(--rule)] text-xs font-sans normal-case">
                         <span>
-                          <strong>{activeStorePromo.title}:</strong> Save {activeStorePromo.discountPercent}% with code <code className="font-mono font-black">{activeStorePromo.code}</code>
+                          <strong>{activeStorePromo.title}:</strong> Save {activeStorePromo.discountPercent}% with code <code className="font-mono font-semibold">{activeStorePromo.code}</code>
                         </span>
                         <button
                           type="button"
                           onClick={() => applyCouponByCode(activeStorePromo.code)}
-                          className="px-3 py-1 bg-black text-[var(--accent)] text-[10px] font-black uppercase tracking-widest hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)] border border-[var(--rule)] transition-colors cursor-pointer"
+                          className="px-3 py-1 bg-[var(--accent-tint)] text-[var(--accent)] text-[10px] font-semibold uppercase tracking-widest hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)] border border-[var(--rule)] transition-colors cursor-pointer"
                         >
                           1-Click Apply
                         </button>
@@ -637,14 +637,14 @@ const Checkout: React.FC = () => {
                         <button 
                           onClick={handleApplyCoupon}
                           disabled={isApplyingCoupon || !couponCodeInput.trim()}
-                          className="shrink-0 bg-black text-white px-6 md:px-8 py-3.5 sm:py-0 font-black uppercase tracking-widest text-xs hover:bg-[var(--surface)] hover:text-[var(--ink)] border-2 border-[var(--rule)] disabled:opacity-50 transition-all cursor-pointer"
+                          className="shrink-0 bg-[var(--ink)] text-[var(--canvas)] px-6 md:px-8 py-3.5 sm:py-0 font-semibold uppercase tracking-widest text-xs hover:bg-[var(--surface)] hover:text-[var(--ink)] border-2 border-[var(--rule)] disabled:opacity-50 transition-all cursor-pointer"
                         >
                           {isApplyingCoupon ? 'VERIFYING...' : 'APPLY'}
                         </button>
                       ) : (
                         <button 
                           onClick={handleRemoveCoupon}
-                          className="shrink-0 bg-red-600 text-white px-6 md:px-8 py-3.5 sm:py-0 font-black uppercase tracking-widest text-xs hover:bg-black border-2 border-[var(--rule)] transition-all cursor-pointer"
+                          className="shrink-0 bg-red-600 text-white px-6 md:px-8 py-3.5 sm:py-0 font-semibold uppercase tracking-widest text-xs hover:bg-[var(--accent)] border-2 border-[var(--rule)] transition-all cursor-pointer"
                         >
                           REMOVE
                         </button>
@@ -652,7 +652,7 @@ const Checkout: React.FC = () => {
                     </div>
                     
                     {couponMessage && (
-                      <div className={`mt-4 p-3 border border-[var(--rule)] font-mono-tech font-semibold text-[11px] tracking-widest uppercase flex items-center gap-2 ${couponMessage.type === 'success' ? 'bg-[#4d88ff] text-[#0a0a0a]' : 'bg-red-500 text-white'}`}>
+                      <div className={`mt-4 p-3 border border-[var(--rule)] font-mono-tech font-semibold text-[11px] tracking-widest uppercase flex items-center gap-2 ${couponMessage.type === 'success' ? 'bg-[var(--accent)] !text-[var(--on-accent)]' : 'bg-red-500/100 text-white'}`}>
                         <span>{couponMessage.type === 'success' ? '✓' : '⚠️'}</span>
                         <span>{couponMessage.text}</span>
                       </div>
@@ -664,9 +664,9 @@ const Checkout: React.FC = () => {
                 {!isPaid && (
                   <div className="mb-10 p-6 border border-[var(--rule)] bg-[var(--surface-subtle)] text-[var(--ink)]">
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-                  <label className="block text-[11px] font-black tracking-[0.18em] uppercase">Purchaser &amp; License Holder Details</label>
+                  <label className="block text-[11px] font-semibold tracking-[0.18em] uppercase">Purchaser &amp; License Holder Details</label>
                   {Boolean(user) && (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-black text-white text-[9px] font-black tracking-wider uppercase font-mono shrink-0">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[var(--ink)] text-[var(--canvas)] text-[9px] font-semibold tracking-wider uppercase font-mono shrink-0">
                       <Lock size={11} className="text-[var(--accent)]" /> Account Verified
                     </span>
                   )}
@@ -711,10 +711,10 @@ const Checkout: React.FC = () => {
 
                 {/* ALERT: DETEKSI TRIAL GANDA */}
                 {trialConflicts.length > 0 && (
-                  <div className="mb-4 p-4 bg-black text-white border-2 border-white animate-pulse">
-                    <p className="text-[10px] font-black underline mb-1 italic">DUPLICATE_TRIAL_DETECTED:</p>
+                  <div className="mb-4 p-4 bg-[var(--ink)] text-[var(--canvas)] border-2 border-white animate-pulse">
+                    <p className="text-[10px] font-semibold underline mb-1 italic">DUPLICATE_TRIAL_DETECTED:</p>
                     <p className="text-[10px] leading-tight font-bold">
-                      YOU HAVE ALREADY CLAIMED THE DEMO FOR: <span className="text-[var(--accent)] font-black">{trialConflicts.join(', ')}</span>. 
+                      YOU HAVE ALREADY CLAIMED THE DEMO FOR: <span className="text-[var(--accent)] font-semibold">{trialConflicts.join(', ')}</span>. 
                       PLEASE REMOVE THEM FROM YOUR CART TO PROCEED.
                     </p>
                   </div>
@@ -730,7 +730,7 @@ const Checkout: React.FC = () => {
                       className="sr-only"
                     />
                     <div className="w-5 h-5 border border-[var(--rule)] bg-[var(--surface)] flex items-center justify-center">
-                      {subscribe && <div className="w-3 h-3 bg-black" />}
+                      {subscribe && <div className="w-3 h-3 bg-[var(--ink)]" />}
                     </div>
                   </div>
                   <span className="text-[10px] font-bold tracking-widest group-hover:underline">
@@ -743,7 +743,7 @@ const Checkout: React.FC = () => {
                   <button 
                     onClick={handleFreeTrial}
                     disabled={loading}
-                    className="w-full mt-6 bg-black text-white py-5 text-sm font-black tracking-[0.2em] hover:bg-[var(--surface)] hover:text-[var(--ink)] border border-[var(--rule)] transition-all disabled:opacity-50 animate-in slide-in-from-top-2"
+                    className="w-full mt-6 bg-[var(--ink)] text-[var(--canvas)] py-5 text-sm font-semibold tracking-[0.2em] hover:bg-[var(--surface)] hover:text-[var(--ink)] border border-[var(--rule)] transition-all disabled:opacity-50 animate-in slide-in-from-top-2"
                   >
                     {loading ? "PROCESSING..." : "CLAIM FREE DEMO ACCESS"}
                   </button>
@@ -759,31 +759,31 @@ const Checkout: React.FC = () => {
             {!isPaid && (
               <div className="mb-10 p-6 md:p-8 border-2 border-[var(--rule)] bg-[var(--surface)] space-y-6">
                 <div className="space-y-4">
-                  <h4 className="text-sm md:text-base font-black tracking-[0.18em] uppercase">
+                  <h4 className="text-sm md:text-base font-semibold tracking-[0.18em] uppercase">
                     Instant Delivery &amp; Library Access
                   </h4>
                   
                   <div className="space-y-3 text-xs md:text-sm font-medium leading-relaxed normal-case text-[var(--ink)]">
                     <p>
-                      Your font files (OTF) and official commercial license certificate are unlocked for <strong className="font-black">immediate download</strong> right after payment, and stored permanently in your <strong className="underline decoration-orange-500 decoration-2 font-black">User Dashboard</strong> for 24/7 access.
+                      Your font files (OTF) and official commercial license certificate are unlocked for <strong className="font-semibold">immediate download</strong> right after payment, and stored permanently in your <strong className="underline decoration-orange-500 decoration-2 font-semibold">User Dashboard</strong> for 24/7 access.
                     </p>
                   </div>
                 </div>
 
                 <div className="pt-6 border-t-2 border-[var(--rule)] border-dashed space-y-4">
-                  <h4 className="text-[10px] font-black tracking-widest opacity-50 uppercase">
+                  <h4 className="text-[10px] font-semibold tracking-widest opacity-50 uppercase">
                     Dashboard Login Details
                   </h4>
                   
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="border border-[var(--rule)] p-4 bg-[var(--surface-subtle)] flex justify-between items-center group">
                       <div className="min-w-0 pr-2">
-                        <span className="text-[9px] font-black opacity-50 block mb-1 uppercase">Username</span>
+                        <span className="text-[9px] font-semibold opacity-50 block mb-1 uppercase">Username</span>
                         <span className="text-xs md:text-sm font-bold break-all">{email || "YOUR EMAIL"}</span>
                       </div>
                       <button 
                         onClick={() => handleCopy(email, "USERNAME")}
-                        className="p-2 hover:bg-black hover:text-white transition-all border border-transparent hover:border-[var(--rule)] shrink-0"
+                        className="p-2 hover:bg-[var(--accent)] hover:text-white transition-all border border-transparent hover:border-[var(--rule)] shrink-0"
                         title="Copy Username"
                       >
                         <Copy size={14} />
@@ -791,12 +791,12 @@ const Checkout: React.FC = () => {
                     </div>
                     <div className="border border-[var(--rule)] p-4 bg-[var(--surface-subtle)] flex justify-between items-center group">
                       <div className="min-w-0 pr-2">
-                        <span className="text-[9px] font-black opacity-50 block mb-1 uppercase">Order Access Key</span>
+                        <span className="text-[9px] font-semibold opacity-50 block mb-1 uppercase">Order Access Key</span>
                         <span className="text-xs md:text-sm font-bold">{orderId}</span>
                       </div>
                       <button 
                         onClick={() => handleCopy(orderId, "ACCESS KEY")}
-                        className="p-2 hover:bg-black hover:text-white transition-all border border-transparent hover:border-[var(--rule)] shrink-0"
+                        className="p-2 hover:bg-[var(--accent)] hover:text-white transition-all border border-transparent hover:border-[var(--rule)] shrink-0"
                         title="Copy Access Key"
                       >
                         <Copy size={14} />
@@ -813,8 +813,8 @@ const Checkout: React.FC = () => {
 
             {/* INSTANT DOWNLOAD AFTER PAYMENT */}
             {isPaid && (
-              <div className="mb-12 p-8 border-4 border-double border-green-600 bg-green-50 text-center animate-in zoom-in-95">
-                <h4 className="text-2xl font-black text-green-600 mb-2 italic">PAYMENT_SUCCESSFUL</h4>
+              <div className="mb-12 p-8 border-4 border-double border-green-600 bg-emerald-500/10 text-center animate-in zoom-in-95">
+                <h4 className="text-2xl font-semibold text-green-600 mb-2 italic">PAYMENT_SUCCESSFUL</h4>
                 <p className="text-[10px] font-bold mb-6 text-[var(--ink)]/60 uppercase tracking-widest">
                   ACCESS GRANTED. {purchasedItems.length} FONT(S) ADDED TO YOUR LIBRARY.
                 </p>
@@ -828,7 +828,7 @@ const Checkout: React.FC = () => {
                           : (item.font_files?.[0] || 'null'), 
                         Number(item.price) === 0 ? 'trial' : 'full'
                       )}
-                      className="bg-black text-white px-8 py-5 font-black tracking-[0.2em] hover:bg-green-600 transition-all flex items-center justify-center gap-4"
+                      className="bg-[var(--ink)] text-[var(--canvas)] px-8 py-5 font-semibold tracking-[0.2em] hover:bg-green-600 transition-all flex items-center justify-center gap-4"
                     >
                       DOWNLOAD_{item.name.replace(/\s+/g, '_')}{Number(item.price) === 0 ? '_TRIAL' : ''}_ZIP
                     </button>
@@ -839,14 +839,14 @@ const Checkout: React.FC = () => {
                     <div className="mt-6 p-6 border-2 border-[var(--rule)] bg-[var(--surface-subtle)] text-left text-[var(--ink)] space-y-4">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-[var(--rule)] pb-3">
                         <div>
-                          <span className="bg-black text-white px-2 py-0.5 text-[9px] font-black tracking-widest uppercase">
+                          <span className="bg-[var(--ink)] text-[var(--canvas)] px-2 py-0.5 text-[9px] font-semibold tracking-widest uppercase">
                             PERSONAL TRIAL ONLY
                           </span>
-                          <h5 className="text-lg font-black uppercase tracking-tight mt-1">
+                          <h5 className="text-lg font-semibold uppercase tracking-tight mt-1">
                             Ready for Commercial or Client Work? Save {TRIAL_UPGRADE_DISCOUNT}%
                           </h5>
                         </div>
-                        <span className="font-mono text-xs font-black px-3 py-1 bg-black text-[var(--accent)] w-fit">
+                        <span className="font-mono text-xs font-semibold px-3 py-1 bg-[var(--accent-tint)] text-[var(--accent)] w-fit">
                           CODE: {TRIAL_UPGRADE_CODE}
                         </span>
                       </div>
@@ -862,7 +862,7 @@ const Checkout: React.FC = () => {
                               setPendingPromoCode(TRIAL_UPGRADE_CODE);
                               navigate(`/font/${getFontSlug({ name: item.name, id: item.id })}`);
                             }}
-                            className="bg-black text-white px-5 py-2.5 text-[10px] font-black uppercase tracking-widest border-2 border-[var(--rule)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)] transition-colors cursor-pointer"
+                            className="bg-[var(--ink)] text-[var(--canvas)] px-5 py-2.5 text-[10px] font-semibold uppercase tracking-widest border-2 border-[var(--rule)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)] transition-colors cursor-pointer"
                           >
                             Upgrade {item.name} ({TRIAL_UPGRADE_DISCOUNT}% OFF) →
                           </button>
@@ -876,14 +876,14 @@ const Checkout: React.FC = () => {
                     <div className="mt-6 p-6 md:p-8 border-2 border-[var(--rule)] bg-[var(--surface-subtle)] text-left space-y-4">
                       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b-2 border-[var(--rule)] pb-4">
                         <div>
-                          <span className="bg-black text-white px-2 py-0.5 text-[9px] font-black tracking-widest uppercase">VIP BONUS</span>
-                          <h5 className="text-xl font-black italic tracking-tight text-[var(--ink)] mt-1">FONT CANVAS & USER VAULT ACCESS</h5>
+                          <span className="bg-[var(--ink)] text-[var(--canvas)] px-2 py-0.5 text-[9px] font-semibold tracking-widest uppercase">VIP BONUS</span>
+                          <h5 className="text-xl font-semibold italic tracking-tight text-[var(--ink)] mt-1">FONT CANVAS & USER VAULT ACCESS</h5>
                         </div>
                         <a 
                           href="https://canvas.subqi.com" 
                           target="_blank" 
                           rel="noopener noreferrer" 
-                          className="bg-black text-white px-5 py-3 text-xs font-black uppercase tracking-widest hover:bg-[var(--surface)] hover:text-[var(--ink)] border-2 border-[var(--rule)] transition-all flex items-center justify-center gap-2 w-fit self-start md:self-auto"
+                          className="bg-[var(--ink)] text-[var(--canvas)] px-5 py-3 text-xs font-semibold uppercase tracking-widest hover:bg-[var(--surface)] hover:text-[var(--ink)] border-2 border-[var(--rule)] transition-all flex items-center justify-center gap-2 w-fit self-start md:self-auto"
                         >
                           OPEN FONT CANVAS ↗
                         </a>
@@ -891,16 +891,16 @@ const Checkout: React.FC = () => {
 
                       <div className="bg-[var(--surface)] p-4 border-2 border-[var(--rule)] text-xs font-mono space-y-1">
                         <p><span className="font-bold opacity-60">PORTAL URL :</span> <a href="https://canvas.subqi.com" target="_blank" rel="noopener noreferrer" className="underline font-bold text-[var(--ink)]">https://canvas.subqi.com</a></p>
-                        <p><span className="font-bold opacity-60">USERNAME   :</span> <span className="font-black text-[var(--ink)]">{email}</span></p>
-                        <p><span className="font-bold opacity-60">ACCESS KEY :</span> <span className="font-black text-[var(--ink)]">{orderId}</span> <span className="opacity-50 text-[10px]">(Order ID / Password)</span></p>
+                        <p><span className="font-bold opacity-60">USERNAME   :</span> <span className="font-semibold text-[var(--ink)]">{email}</span></p>
+                        <p><span className="font-bold opacity-60">ACCESS KEY :</span> <span className="font-semibold text-[var(--ink)]">{orderId}</span> <span className="opacity-50 text-[10px]">(Order ID / Password)</span></p>
                       </div>
 
                       <div className="space-y-2 pt-2 text-xs font-mono">
-                        <p className="font-black uppercase tracking-wider text-[var(--ink)]">VAULT PERKS INCLUDED:</p>
+                        <p className="font-semibold uppercase tracking-wider text-[var(--ink)]">VAULT PERKS INCLUDED:</p>
                         <ul className="space-y-1.5 list-disc list-inside opacity-90">
-                          <li><strong className="font-black">Auto-Unlocked Fonts:</strong> All fonts you purchased are automatically unlocked in Canvas.</li>
-                          <li><strong className="font-black">Free Extras & Dingbats:</strong> Full free access to all font extras, ornaments & exclusive dingbats catalog-wide.</li>
-                          <li><strong className="font-black">Full Pro Creator Suite:</strong> Unrestricted access to locked features (Export, Save, Import & more).</li>
+                          <li><strong className="font-semibold">Auto-Unlocked Fonts:</strong> All fonts you purchased are automatically unlocked in Canvas.</li>
+                          <li><strong className="font-semibold">Free Extras & Dingbats:</strong> Full free access to all font extras, ornaments & exclusive dingbats catalog-wide.</li>
+                          <li><strong className="font-semibold">Full Pro Creator Suite:</strong> Unrestricted access to locked features (Export, Save, Import & more).</li>
                         </ul>
                       </div>
                     </div>
@@ -908,7 +908,7 @@ const Checkout: React.FC = () => {
 
                   <Link 
                     to="/user/auth"
-                    className="w-full mt-4 bg-transparent border-2 border-[var(--rule)] text-[var(--ink)] py-5 text-center text-sm font-black tracking-[0.2em] hover:bg-black hover:text-white transition-all flex items-center justify-center gap-4 group"
+                    className="w-full mt-4 bg-transparent border-2 border-[var(--rule)] text-[var(--ink)] py-5 text-center text-sm font-semibold tracking-[0.2em] hover:bg-[var(--accent)] hover:text-white transition-all flex items-center justify-center gap-4 group"
                   >
                     LOGIN TO ACCESS FULL LIBRARY <Plus size={18} className="group-hover:rotate-90 transition-transform"/>
                   </Link>
@@ -920,11 +920,11 @@ const Checkout: React.FC = () => {
             <div className="w-full flex flex-col gap-10 print:hidden">
               <div className="w-full">
                 {/* GLOBAL PAYMENT (PAYPAL) */}
-                <div className={`flex flex-col gap-4 p-6 border-2 border-[var(--rule)] border-dashed bg-black/5 relative ${finalTotal <= 0 ? 'opacity-20 pointer-events-none hidden' : ''}`}>
-                  <div className="absolute -top-3 left-4 bg-[var(--canvas)] px-2 text-[10px] font-black tracking-widest border border-[var(--rule)]">
+                <div className={`flex flex-col gap-4 p-6 border-2 border-[var(--rule)] border-dashed bg-[var(--surface-subtle)] relative ${finalTotal <= 0 ? 'opacity-20 pointer-events-none hidden' : ''}`}>
+                  <div className="absolute -top-3 left-4 bg-[var(--canvas)] px-2 text-[10px] font-semibold tracking-widest border border-[var(--rule)]">
                     PAYMENT GATEWAY (USD)
                   </div>
-                  <span className="text-[10px] font-black tracking-widest text-[var(--ink)]/40 px-2">PAYPAL / CREDIT CARD</span>
+                  <span className="text-[10px] font-semibold tracking-widest text-[var(--ink)]/40 px-2">PAYPAL / CREDIT CARD</span>
                   
                   <div className={`relative z-0 transition-all w-full flex justify-center ${(loading || !name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || trialConflicts.length > 0) ? 'opacity-20 pointer-events-none grayscale' : 'opacity-100'}`}>
                     <div className="w-full max-w-[750px]">
@@ -976,8 +976,8 @@ const Checkout: React.FC = () => {
 
                 {/* BUTTON UNTUK DISKON 100% */}
                 {!isPaid && total > 0 && finalTotal === 0 && (
-                  <div className="w-full p-6 border-2 border-[var(--rule)] border-dashed bg-green-50 text-center animate-in zoom-in-95">
-                    <h4 className="text-xl font-black text-green-600 mb-2 italic">100% DISCOUNT GRANTED</h4>
+                  <div className="w-full p-6 border-2 border-[var(--rule)] border-dashed bg-emerald-500/10 text-center animate-in zoom-in-95">
+                    <h4 className="text-xl font-semibold text-green-600 mb-2 italic">100% DISCOUNT GRANTED</h4>
                     <p className="text-[10px] font-bold mb-4 text-[var(--ink)]/60 uppercase tracking-widest">
                       NO PAYMENT GATEWAY REQUIRED. PROCEED TO CLAIM YOUR ASSETS.
                     </p>
@@ -992,7 +992,7 @@ const Checkout: React.FC = () => {
                         await handlePurchaseSuccess(orderId);
                       }}
                       disabled={loading || !name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || trialConflicts.length > 0}
-                      className="w-full bg-black text-white py-5 text-sm font-black tracking-[0.2em] hover:bg-green-600 transition-all disabled:opacity-50"
+                      className="w-full bg-[var(--ink)] text-[var(--canvas)] py-5 text-sm font-semibold tracking-[0.2em] hover:bg-green-600 transition-all disabled:opacity-50"
                     >
                       {loading ? "PROCESSING..." : "COMPLETE FREE PURCHASE"}
                     </button>

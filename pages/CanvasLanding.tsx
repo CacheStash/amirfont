@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Layers, Sparkles, Sliders, PenTool, ShieldCheck, Download, Move, Smartphone } from 'lucide-react';
 import { supabase } from '../lib/supabase';
@@ -133,7 +133,7 @@ const CanvasLanding: React.FC = () => {
             {/* Top Bar Simulator */}
             <div className="flex items-center justify-between border-b border-[var(--rule)] pb-4 mb-6">
               <div className="flex items-center gap-3">
-                <span className="w-3 h-3 rounded-full bg-black inline-block"></span>
+                <span className="w-3 h-3 rounded-full bg-[var(--ink)] inline-block"></span>
                 <span className="w-3 h-3 rounded-full bg-black/40 inline-block"></span>
                 <span className="w-3 h-3 rounded-full bg-black/20 inline-block"></span>
                 <span className="text-xs uppercase font-bold tracking-widest ml-2 hidden sm:inline">
@@ -141,7 +141,7 @@ const CanvasLanding: React.FC = () => {
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="bg-[var(--surface-subtle)] text-[var(--ink)] px-2 py-0.5 text-[10px] font-black uppercase">
+                <span className="bg-[var(--surface-subtle)] text-[var(--ink)] px-2 py-0.5 text-[10px] font-semibold uppercase">
                   LINKED FAMILY SYNC
                 </span>
                 <span className="border border-[var(--rule)] px-2 py-0.5 text-[10px] font-bold uppercase bg-[var(--surface-opaque)] backdrop-blur-sm">
@@ -163,20 +163,20 @@ const CanvasLanding: React.FC = () => {
 
               {/* Bézier cage mockup guides */}
               <div className="absolute inset-8 border border-dashed border-[var(--rule)] pointer-events-none flex items-center justify-center">
-                <div className="absolute -top-1.5 -left-1.5 w-3 h-3 bg-black border border-white"></div>
-                <div className="absolute -top-1.5 -right-1.5 w-3 h-3 bg-black border border-white"></div>
-                <div className="absolute -bottom-1.5 -left-1.5 w-3 h-3 bg-black border border-white"></div>
-                <div className="absolute -bottom-1.5 -right-1.5 w-3 h-3 bg-black border border-white"></div>
+                <div className="absolute -top-1.5 -left-1.5 w-3 h-3 bg-[var(--ink)] border border-white"></div>
+                <div className="absolute -top-1.5 -right-1.5 w-3 h-3 bg-[var(--ink)] border border-white"></div>
+                <div className="absolute -bottom-1.5 -left-1.5 w-3 h-3 bg-[var(--ink)] border border-white"></div>
+                <div className="absolute -bottom-1.5 -right-1.5 w-3 h-3 bg-[var(--ink)] border border-white"></div>
                 <div className="absolute top-1/2 -left-1.5 -translate-y-1/2 w-3 h-3 bg-[var(--surface-subtle)] border border-white"></div>
                 <div className="absolute top-1/2 -right-1.5 -translate-y-1/2 w-3 h-3 bg-[var(--surface-subtle)] border border-white"></div>
               </div>
 
               {/* Typography Preview */}
               <div className="relative z-10">
-                <div className="text-6xl sm:text-8xl md:text-9xl font-black uppercase tracking-tighter text-[var(--ink)] select-none font-sans drop-shadow-sm">
+                <div className="text-6xl sm:text-8xl md:text-9xl font-semibold uppercase tracking-tighter text-[var(--ink)] select-none font-sans drop-shadow-sm">
                   SUBQI
                 </div>
-                <div className="text-2xl sm:text-4xl md:text-5xl font-black uppercase tracking-widest text-[var(--accent)] -mt-2 md:-mt-4 select-none font-sans">
+                <div className="text-2xl sm:text-4xl md:text-5xl font-semibold uppercase tracking-widest text-[var(--accent)] -mt-2 md:-mt-4 select-none font-sans">
                   FONTCANVAS
                 </div>
                 <p className="text-xs uppercase tracking-widest text-[var(--ink)]/50 mt-4">
@@ -191,7 +191,7 @@ const CanvasLanding: React.FC = () => {
                 rel="noopener noreferrer"
                 className="absolute inset-0 bg-black/80 text-white flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20 p-4"
               >
-                <span className="text-2xl md:text-3xl font-black uppercase tracking-tight mb-2">
+                <span className="text-2xl md:text-3xl font-semibold uppercase tracking-tight mb-2">
                   Launch Live Editor
                 </span>
                 <span className="text-xs uppercase tracking-widest text-[var(--accent)] font-bold">
@@ -240,7 +240,7 @@ const CanvasLanding: React.FC = () => {
                   <div className="border border-[var(--rule)] bg-[var(--surface-opaque)] backdrop-blur-sm p-8 flex flex-col justify-between hover:border-[var(--accent)] transition-colors h-full">
                     <div>
                       <div className="flex items-center justify-between mb-6">
-                        <span className="text-2xl font-black">01</span>
+                        <span className="text-2xl font-semibold">01</span>
                         <Sliders size={24} className="text-[var(--accent)]" />
                       </div>
                       <h3 className="text-xl font-bold uppercase tracking-tight mb-3">
@@ -264,7 +264,7 @@ const CanvasLanding: React.FC = () => {
                   <div className="border border-[var(--rule)] bg-[var(--surface-opaque)] backdrop-blur-sm p-8 flex flex-col justify-between hover:border-[var(--accent)] transition-colors h-full">
                     <div>
                       <div className="flex items-center justify-between mb-6">
-                        <span className="text-2xl font-black">02</span>
+                        <span className="text-2xl font-semibold">02</span>
                         <Layers size={24} className="text-[var(--accent)]" />
                       </div>
                       <h3 className="text-xl font-bold uppercase tracking-tight mb-3">
@@ -288,7 +288,7 @@ const CanvasLanding: React.FC = () => {
                   <div className="border border-[var(--rule)] bg-[var(--surface-opaque)] backdrop-blur-sm p-8 flex flex-col justify-between hover:border-[var(--accent)] transition-colors h-full">
                     <div>
                       <div className="flex items-center justify-between mb-6">
-                        <span className="text-2xl font-black">03</span>
+                        <span className="text-2xl font-semibold">03</span>
                         <PenTool size={24} className="text-[var(--accent)]" />
                       </div>
                       <h3 className="text-xl font-bold uppercase tracking-tight mb-3">
@@ -312,7 +312,7 @@ const CanvasLanding: React.FC = () => {
                   <div className="border border-[var(--rule)] bg-[var(--surface-opaque)] backdrop-blur-sm p-8 flex flex-col justify-between hover:border-[var(--accent)] transition-colors h-full">
                     <div>
                       <div className="flex items-center justify-between mb-6">
-                        <span className="text-2xl font-black">04</span>
+                        <span className="text-2xl font-semibold">04</span>
                         <Layers size={20} strokeWidth={1.5} className="text-[var(--accent)]" />
                       </div>
                       <h3 className="text-xl font-bold uppercase tracking-tight mb-3">
@@ -330,13 +330,13 @@ const CanvasLanding: React.FC = () => {
 
             {/* Card 5 */}
             {(() => {
-              const p5 = getItem('CV05', 'Touch & iPad Gestures', '<p class="mb-2">Full multi-touch interaction support for iPad and tablet browsers. Smooth 2-finger pinch zoom, fluid single-finger canvas panning, and tap-and-hold marquee multi-selection.</p><p class="text-[11px] leading-relaxed text-[var(--ink)]/90 font-medium normal-case bg-black/5 p-2 border-l border-[var(--rule)]">Desktop Recommended: While touch devices are supported, using a desktop computer with a larger screen and mouse/trackpad precision is strongly recommended for the most optimal design workflow.</p>');
+              const p5 = getItem('CV05', 'Touch & iPad Gestures', '<p class="mb-2">Full multi-touch interaction support for iPad and tablet browsers. Smooth 2-finger pinch zoom, fluid single-finger canvas panning, and tap-and-hold marquee multi-selection.</p><p class="text-[11px] leading-relaxed text-[var(--ink)]/90 font-medium normal-case bg-[var(--surface-subtle)] p-2 border-l border-[var(--rule)]">Desktop Recommended: While touch devices are supported, using a desktop computer with a larger screen and mouse/trackpad precision is strongly recommended for the most optimal design workflow.</p>');
               return (
                 <InContextCardWrapper item={p5} category="canvas" pagePath="/canvas" onRefresh={fetchCanvasContent}>
                   <div className="border border-[var(--rule)] bg-[var(--surface-opaque)] backdrop-blur-sm p-8 flex flex-col justify-between hover:border-[var(--accent)] transition-colors h-full">
                     <div>
                       <div className="flex items-center justify-between mb-6">
-                        <span className="text-2xl font-black">05</span>
+                        <span className="text-2xl font-semibold">05</span>
                         <Smartphone size={24} className="text-[var(--accent)]" />
                       </div>
                       <h3 className="text-xl font-bold uppercase tracking-tight mb-3">
@@ -360,7 +360,7 @@ const CanvasLanding: React.FC = () => {
                   <div className="border border-[var(--rule)] bg-[var(--surface-opaque)] backdrop-blur-sm p-8 flex flex-col justify-between hover:border-[var(--accent)] transition-colors h-full">
                     <div>
                       <div className="flex items-center justify-between mb-6">
-                        <span className="text-2xl font-black">06</span>
+                        <span className="text-2xl font-semibold">06</span>
                         <Download size={24} className="text-[var(--accent)]" />
                       </div>
                       <h3 className="text-xl font-bold uppercase tracking-tight mb-3">
@@ -460,7 +460,7 @@ const CanvasLanding: React.FC = () => {
       </section>
 
       {/* 5. BOTTOM CTA BANNER — Full-Bleed Cobalt Blue Section */}
-      <section className="relative z-10 w-full bg-[#0044ff] text-white border-t border-white/20 py-20 sm:py-28 overflow-hidden">
+      <section className="relative z-10 w-full bg-[var(--accent)] !text-[var(--on-accent)] border-t border-white/20 py-20 sm:py-28 overflow-hidden">
         <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 text-center relative z-10">
           <div className="max-w-3xl mx-auto">
             <span className="font-mono-tech text-xs uppercase tracking-widest text-white/80 font-medium block mb-4">
@@ -474,7 +474,7 @@ const CanvasLanding: React.FC = () => {
               href={CANVAS_APP_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-3 bg-white text-[#0044ff] hover:bg-black hover:text-white transition-colors px-10 py-4 font-mono-tech font-semibold text-xs uppercase tracking-widest"
+              className="inline-flex items-center gap-3 bg-[var(--surface)] text-[var(--accent)] hover:bg-[var(--accent)] hover:text-white transition-colors px-10 py-4 font-mono-tech font-semibold text-xs uppercase tracking-widest"
             >
               <span>Launch FontCanvas Studio</span>
               <ArrowUpRight size={18} />

@@ -168,7 +168,7 @@ export const ContextMenu: React.FC = () => {
     <div
       ref={menuRef}
       role="menu"
-      className="fixed z-[999999] bg-white border-2 border-black p-1.5 min-w-[210px] text-xs font-mono select-none animate-in fade-in zoom-in-95 duration-100"
+      className="fixed z-[999999] bg-[var(--surface)] border border-[var(--rule)] p-1.5 min-w-[210px] text-xs font-mono select-none animate-in fade-in zoom-in-95 duration-100"
       style={{ left: `${menu.x}px`, top: `${menu.y}px` }}
       onMouseDown={(e) => e.stopPropagation()}
     >
@@ -178,7 +178,7 @@ export const ContextMenu: React.FC = () => {
           <button
             type="button"
             onClick={handleSearch}
-            className="w-full px-2 py-1.5 hover:bg-black hover:text-white rounded-none flex items-center justify-between transition-colors cursor-pointer text-left group"
+            className="w-full px-2 py-1.5 hover:bg-[var(--accent)] hover:text-white rounded-none flex items-center justify-between transition-colors cursor-pointer text-left group"
           >
             <span className="flex items-center gap-2 truncate max-w-[130px]">
               <Search size={12} className="shrink-0" />
@@ -196,7 +196,7 @@ export const ContextMenu: React.FC = () => {
           type="button"
           disabled={!menu.hasSelection}
           onClick={handleCut}
-          className={`w-full px-2 py-1.5 rounded-none flex items-center justify-between transition-colors text-left group ${ menu.hasSelection ? 'hover:bg-black hover:text-white cursor-pointer' : 'opacity-35 cursor-not-allowed' }`}
+          className={`w-full px-2 py-1.5 rounded-none flex items-center justify-between transition-colors text-left group ${ menu.hasSelection ? 'hover:bg-[var(--accent)] hover:text-white cursor-pointer' : 'opacity-35 cursor-not-allowed' }`}
         >
           <span className="flex items-center gap-2">
             <Scissors size={12} />
@@ -211,7 +211,7 @@ export const ContextMenu: React.FC = () => {
         type="button"
         disabled={!menu.hasSelection}
         onClick={handleCopy}
-        className={`w-full px-2 py-1.5 rounded-none flex items-center justify-between transition-colors text-left group ${ menu.hasSelection ? 'hover:bg-black hover:text-white cursor-pointer' : 'opacity-35 cursor-not-allowed' }`}
+        className={`w-full px-2 py-1.5 rounded-none flex items-center justify-between transition-colors text-left group ${ menu.hasSelection ? 'hover:bg-[var(--accent)] hover:text-white cursor-pointer' : 'opacity-35 cursor-not-allowed' }`}
       >
         <span className="flex items-center gap-2">
           <Copy size={12} />
@@ -225,7 +225,7 @@ export const ContextMenu: React.FC = () => {
         <button
           type="button"
           onClick={handlePaste}
-          className="w-full px-2 py-1.5 hover:bg-black hover:text-white rounded-none flex items-center justify-between transition-colors cursor-pointer text-left group"
+          className="w-full px-2 py-1.5 hover:bg-[var(--accent)] hover:text-white rounded-none flex items-center justify-between transition-colors cursor-pointer text-left group"
         >
           <span className="flex items-center gap-2">
             <ClipboardPaste size={12} />
@@ -239,7 +239,7 @@ export const ContextMenu: React.FC = () => {
       <button
         type="button"
         onClick={handleSelectAll}
-        className="w-full px-2 py-1.5 hover:bg-black hover:text-white rounded-none flex items-center justify-between transition-colors cursor-pointer text-left group"
+        className="w-full px-2 py-1.5 hover:bg-[var(--accent)] hover:text-white rounded-none flex items-center justify-between transition-colors cursor-pointer text-left group"
       >
         <span className="flex items-center gap-2">
           <CheckSquare size={12} />
@@ -254,7 +254,7 @@ export const ContextMenu: React.FC = () => {
       <button
         type="button"
         onClick={handleBack}
-        className="w-full px-2 py-1.5 hover:bg-black hover:text-white rounded-none flex items-center justify-between transition-colors cursor-pointer text-left group"
+        className="w-full px-2 py-1.5 hover:bg-[var(--accent)] hover:text-white rounded-none flex items-center justify-between transition-colors cursor-pointer text-left group"
       >
         <span className="flex items-center gap-2">
           <ArrowLeft size={12} />
@@ -266,7 +266,7 @@ export const ContextMenu: React.FC = () => {
       <button
         type="button"
         onClick={handleForward}
-        className="w-full px-2 py-1.5 hover:bg-black hover:text-white rounded-none flex items-center justify-between transition-colors cursor-pointer text-left group"
+        className="w-full px-2 py-1.5 hover:bg-[var(--accent)] hover:text-white rounded-none flex items-center justify-between transition-colors cursor-pointer text-left group"
       >
         <span className="flex items-center gap-2">
           <ArrowRight size={12} />
@@ -278,7 +278,7 @@ export const ContextMenu: React.FC = () => {
       <button
         type="button"
         onClick={handleReload}
-        className="w-full px-2 py-1.5 hover:bg-black hover:text-white rounded-none flex items-center justify-between transition-colors cursor-pointer text-left group"
+        className="w-full px-2 py-1.5 hover:bg-[var(--accent)] hover:text-white rounded-none flex items-center justify-between transition-colors cursor-pointer text-left group"
       >
         <span className="flex items-center gap-2">
           <RotateCw size={12} />

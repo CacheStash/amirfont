@@ -170,7 +170,7 @@ const UserDashboard = () => {
           <button
             type="button"
             onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-3.5 py-2.5 text-xs font-mono-tech text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+            className="w-full flex items-center gap-3 px-3.5 py-2.5 text-xs font-mono-tech text-red-400 hover:bg-red-500/100/10 transition-colors cursor-pointer"
           >
             <LogOut size={16} /> Sign Out
           </button>

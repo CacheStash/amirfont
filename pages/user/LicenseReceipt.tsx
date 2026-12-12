@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { Printer, ArrowLeft } from 'lucide-react';
@@ -86,7 +86,7 @@ const LicenseReceipt = () => {
 
 // --- Context Anchor (Below) --- 
   return (
-    <div className="min-h-screen bg-[#EDEBE6] py-12 px-4 font-mono uppercase text-black">
+    <div className="min-h-screen bg-[#EDEBE6] py-12 px-4 font-mono uppercase text-[var(--ink)]">
      
       <style dangerouslySetInnerHTML={{ __html: `
         @media print {
@@ -104,27 +104,27 @@ const LicenseReceipt = () => {
         </Link>
         <button 
           onClick={() => window.print()}
-          className="flex items-center gap-2 bg-black text-white px-4 py-2 text-[10px] font-bold"
+          className="flex items-center gap-2 bg-[var(--ink)] text-[var(--canvas)] px-4 py-2 text-[10px] font-bold"
         >
           <Printer size={14} /> PRINT_LICENSE_PDF
         </button>
       </div>
 
-      <div className="max-w-2xl mx-auto bg-white border border-black p-8 md:p-16 print:shadow-none">
-        <header className="receipt-header text-center border-b border-black border-dashed pb-8 mb-8">
-          <h1 className="text-4xl font-black italic">SUBQI STUDIO</h1>
+      <div className="max-w-2xl mx-auto bg-[var(--surface)] border border-[var(--rule)] p-8 md:p-16 print:shadow-none">
+        <header className="receipt-header text-center border-b border-[var(--rule)] border-dashed pb-8 mb-8">
+          <h1 className="text-4xl font-semibold italic">SUBQI STUDIO</h1>
           <p className="text-[10px] tracking-widest mt-2">OFFICIAL_LICENSE_CERTIFICATE</p>
         </header>
 
         <div className="space-y-4 mb-10 text-xs">
           <div className="flex justify-between"><span>ORDER_ID</span> <span>{orderId}</span></div>
           <div className="flex justify-between"><span>LICENSE_HOLDER</span> <span>{userEmail || 'N/A'}</span></div>
-          <div className="flex justify-between"><span>LICENSEE_NAME</span> <span className="font-black underline">{buyerInfo.name}</span></div>
+          <div className="flex justify-between"><span>LICENSEE_NAME</span> <span className="font-semibold underline">{buyerInfo.name}</span></div>
           <div className="flex justify-between gap-8"><span className="shrink-0">LICENSEE_ADDRESS</span> <span className="text-right italic">{buyerInfo.address}</span></div>
           <div className="flex justify-between"><span>ISSUE_DATE</span> <span>{new Date(data[0]?.download_date).toLocaleDateString()}</span></div>
         </div>
 
-        <div className="border-y border-black py-8 mb-10 space-y-12">
+        <div className="border-y border-[var(--rule)] py-8 mb-10 space-y-12">
           {data.map((item: any) => {
             const isTrial = item.download_type === 'trial';
             const usages = isTrial ? ['trial'] : (item.usages || ['desktop']);
@@ -133,15 +133,15 @@ const LicenseReceipt = () => {
             return (
               <div key={item.id} className="space-y-8">
                 <div className="flex justify-between items-baseline">
-                  <span className="text-3xl md:text-5xl font-black italic tracking-tighter leading-none">{item.fonts.name}</span>
-                  <span className={`text-[10px] font-bold border border-black px-2 py-1 ${isTrial ? 'bg-[#0044ff] text-white text-black' : 'bg-black text-white'}`}>
+                  <span className="text-3xl md:text-5xl font-semibold italic tracking-tighter leading-none">{item.fonts.name}</span>
+                  <span className={`text-[10px] font-bold border border-[var(--rule)] px-2 py-1 ${isTrial ? 'bg-[var(--accent)] !text-[var(--on-accent)] !text-[var(--on-accent)]' : 'bg-[var(--ink)] text-[var(--canvas)]'}`}>
                     {isTrial ? 'DEMO' : 'COMMERCIAL'}
                   </span>
                 </div>
                 
                 {/* FIXED: Logika penamaan Tier & Usage disesuaikan dengan format baru index.js */}
                 <div className="space-y-6">
-                  <span className="text-[10px] font-black opacity-40 block uppercase">01. Licensed Usage Terms:</span>
+                  <span className="text-[10px] font-semibold opacity-40 block uppercase">01. Licensed Usage Terms:</span>
                   {usages.map((u: string, idx: number) => {
                     // Ambil label spesifik (misal: 1 USER ONLY) berdasarkan kategori penggunaan dan tier
                     const specificLabel = isTrial ? 'PERSONAL USE ONLY' : (MASTER_TIER_LABELS[u]?.[currentTier.toLowerCase()] || currentTier.toUpperCase());
@@ -149,32 +149,32 @@ const LicenseReceipt = () => {
                     return (
                       <div key={idx} className="space-y-4">
                         <div className="text-[13px] md:text-base normal-case space-y-3 leading-relaxed">
-                          <p className="font-black text-xs md:text-sm underline uppercase italic">
+                          <p className="font-semibold text-xs md:text-sm underline uppercase italic">
                             {isTrial ? LICENSE_DB.trial.title : `${u.replace('_', ' & ').toUpperCase()} LICENSE: ( ${specificLabel} )`}
                           </p>
                           {isTrial ? (
                             <>
                               <p>{LICENSE_DB.trial.grant}</p>
-                              <p><span className="font-black underline uppercase">Character Set:</span> {LICENSE_DB.trial.charSet}</p>
-                              <p><span className="font-black underline uppercase">Restrictions:</span> {LICENSE_DB.trial.restrictions}</p>
+                              <p><span className="font-semibold underline uppercase">Character Set:</span> {LICENSE_DB.trial.charSet}</p>
+                              <p><span className="font-semibold underline uppercase">Restrictions:</span> {LICENSE_DB.trial.restrictions}</p>
                             </>
                           ) : (
                             <p>{LICENSE_DB[u] || LICENSE_DB.desktop}</p>
                           )}
                         </div>
-                        {idx < usages.length - 1 && <div className="h-2 bg-black w-full" />}
+                        {idx < usages.length - 1 && <div className="h-2 bg-[var(--ink)] w-full" />}
                       </div>
                     );
                   })}
                 </div>
-                <div className="h-2 bg-black w-full" />
+                <div className="h-2 bg-[var(--ink)] w-full" />
               </div>
             );
           })}
         </div>
 
         <div className="space-y-6 text-[11px] md:text-[13px] normal-case leading-snug">
-          <p className="font-black uppercase italic text-sm border-b border-black pb-2">GENERAL_RULES:</p>
+          <p className="font-semibold uppercase italic text-sm border-b border-[var(--rule)] pb-2">GENERAL_RULES:</p>
           <div className="space-y-4 opacity-80">
             <p>1. You may not sell, rent, sublicense, or redistribute the font files to any third party.</p>
             <p>2. You may not modify, adapt, or decompile the font software.</p>
@@ -182,8 +182,8 @@ const LicenseReceipt = () => {
           </div>
         </div>
 
-        <div className="mt-16 text-center border-t border-black border-dashed pt-8">
-          <p className="text-[10px] font-black">SUBQI-STUDIO</p>
+        <div className="mt-16 text-center border-t border-[var(--rule)] border-dashed pt-8">
+          <p className="text-[10px] font-semibold">SUBQI-STUDIO</p>
         </div>
       </div>
     </div>

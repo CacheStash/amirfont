@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Plus, Send, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
@@ -36,7 +36,7 @@ const ContactCard: React.FC<{
   <div className="mb-12 w-full border border-[var(--rule)] bg-[var(--surface-opaque)] backdrop-blur-sm relative z-10">
     {/* Title Section */}
     <div className="border-b border-[var(--rule)] p-6 md:p-10 bg-[var(--surface-opaque)] backdrop-blur-sm">
-      <span className="text-[10px] font-black tracking-[0.3em] text-[var(--accent)] block mb-4 uppercase">
+      <span className="text-[10px] font-semibold tracking-[0.3em] text-[var(--accent)] block mb-4 uppercase">
         {category}
       </span>
       <h3 className="text-3xl md:text-6xl font-normal tracking-tighter uppercase leading-none">
@@ -143,11 +143,11 @@ const Contact: React.FC = () => {
           
           {/* SECTION 00: DIRECT DISPATCH */}
           {(() => {
-            const c0 = getItem('CT01', 'Prefer Direct Mail?', '<div class="space-y-6"><p class="text-xl md:text-2xl italic font-normal text-[var(--ink)]">To bypass domain spam filters and keep communication simple, all studio correspondence is managed directly via official Gmail.</p><p class="text-lg md:text-xl text-[var(--ink-secondary)] normal-case">If you prefer not using the form below, feel free to shoot an email straight to my inbox:</p><div class="pt-2"><a href="mailto:subqistudio@gmail.com" class="inline-flex items-center gap-4 bg-black text-white px-8 py-5 text-sm md:text-base font-black tracking-widest uppercase hover:bg-[var(--accent)] border border-[var(--rule)] transition-all"><span class="flex items-center gap-3">SUBQISTUDIO@GMAIL.COM</span></a></div></div>');
+            const c0 = getItem('CT01', 'Prefer Direct Mail?', '<div class="space-y-6"><p class="text-xl md:text-2xl italic font-normal text-[var(--ink)]">To bypass domain spam filters and keep communication simple, all studio correspondence is managed directly via official Gmail.</p><p class="text-lg md:text-xl text-[var(--ink-secondary)] normal-case">If you prefer not using the form below, feel free to shoot an email straight to my inbox:</p><div class="pt-2"><a href="mailto:subqistudio@gmail.com" class="inline-flex items-center gap-4 bg-[var(--ink)] text-[var(--canvas)] px-8 py-5 text-sm md:text-base font-semibold tracking-widest uppercase hover:bg-[var(--accent)] border border-[var(--rule)] transition-all"><span class="flex items-center gap-3">SUBQISTUDIO@GMAIL.COM</span></a></div></div>');
             return (
               <InContextCardWrapper item={c0} category="contact" pagePath="/contact" onRefresh={fetchContactContent}>
                 <ScrollReveal>
-                <div className="mb-12 w-full border border-[#0044ff] bg-[#0044ff] text-white relative z-10 shadow-xl">
+                <div className="mb-12 w-full border border-[var(--accent)] bg-[var(--accent)] !text-[var(--on-accent)] relative z-10 shadow-xl">
                   {/* Title Section */}
                   <div className="border-b border-white/20 p-6 md:p-10 bg-transparent">
                     <span className="font-mono-tech text-[10px] font-medium tracking-[0.25em] text-white/80 block mb-3 uppercase">
@@ -162,7 +162,7 @@ const Contact: React.FC = () => {
                   {/* Content Section */}
                   <div className="p-6 md:p-12 space-y-6 normal-case text-white/90 leading-relaxed">
                     <div className="flex gap-5 items-start">
-                      <div className="space-y-5 w-full [&_p]:!text-white/90 [&_a]:!bg-white [&_a]:!text-[#0044ff] [&_a]:!border-white [&_a]:hover:!bg-white/90" dangerouslySetInnerHTML={{ __html: c0.content }} />
+                      <div className="space-y-5 w-full [&_p]:!text-white/90 [&_a]:!bg-[var(--surface)] [&_a]:!text-[var(--accent)] [&_a]:!border-white [&_a]:hover:!bg-[var(--surface-opaque)]" dangerouslySetInnerHTML={{ __html: c0.content }} />
                     </div>
                   </div>
                 </div>
@@ -199,7 +199,7 @@ const Contact: React.FC = () => {
             <form className="space-y-12" onSubmit={handleSendMessage}>
               {/* Input Email */}
               <div className="border-b border-[var(--rule)] pb-6">
-                <label className="block text-[10px] font-black tracking-[0.2em] mb-4 text-[var(--ink)]/40 uppercase">Your Email Address</label>
+                <label className="block text-[10px] font-semibold tracking-[0.2em] mb-4 text-[var(--ink)]/40 uppercase">Your Email Address</label>
                 <input 
                   type="email" 
                   value={email}
@@ -211,7 +211,7 @@ const Contact: React.FC = () => {
 
               {/* Dropdown Subject */}
               <div className="border-b border-[var(--rule)] pb-6">
-                <label className="block text-[10px] font-black tracking-[0.2em] mb-4 text-[var(--ink)]/40 uppercase">Subject of Inquiry</label>
+                <label className="block text-[10px] font-semibold tracking-[0.2em] mb-4 text-[var(--ink)]/40 uppercase">Subject of Inquiry</label>
                 <select 
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
@@ -237,7 +237,7 @@ const Contact: React.FC = () => {
 
               {/* Message Area */}
               <div className="pb-6">
-                <label className="block text-[10px] font-black tracking-[0.2em] mb-4 text-[var(--ink)]/40 uppercase">Your Message</label>
+                <label className="block text-[10px] font-semibold tracking-[0.2em] mb-4 text-[var(--ink)]/40 uppercase">Your Message</label>
                 <textarea 
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
@@ -249,7 +249,7 @@ const Contact: React.FC = () => {
               {/* Submit Button */}
               <button 
                 type="submit"
-                className="group w-full md:w-fit px-12 py-8 bg-black text-white hover:bg-[var(--accent)] transition-colors duration-500 flex items-center justify-center gap-8 border border-[var(--rule)]"
+                className="group w-full md:w-fit px-12 py-8 bg-[var(--ink)] text-[var(--canvas)] hover:bg-[var(--accent)] transition-colors duration-500 flex items-center justify-center gap-8 border border-[var(--rule)]"
               >
                 <span className="text-2xl md:text-4xl font-normal tracking-tighter uppercase">Send Message</span>
                 <Send size={32} className="group-hover:translate-x-2 group-hover:-translate-y-2 transition-transform duration-500" strokeWidth={1.5} />
@@ -259,7 +259,7 @@ const Contact: React.FC = () => {
 
           {/* SECTION 03: QUICK RESOURCES */}
           {(() => {
-            const c2 = getItem('CT02', 'Quick Resources', '<p class="text-lg md:text-xl text-[var(--ink-secondary)] normal-case mb-4">Before sending a message, you might find an instant answer in our dedicated documentation pages.</p><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><a href="/faq" class="p-8 border border-[var(--rule)] flex items-center justify-between hover:bg-black hover:text-white transition-all font-bold text-xl tracking-tighter"><span>LICENSE FAQ</span><span>&rarr;</span></a><div class="border border-[var(--rule)] bg-[#f9f9f9] p-8 flex items-center"><p class="text-xs normal-case italic opacity-60">Typical response time: Within 24-48 hours.</p></div></div>');
+            const c2 = getItem('CT02', 'Quick Resources', '<p class="text-lg md:text-xl text-[var(--ink-secondary)] normal-case mb-4">Before sending a message, you might find an instant answer in our dedicated documentation pages.</p><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><a href="/faq" class="p-8 border border-[var(--rule)] flex items-center justify-between hover:bg-[var(--accent)] hover:text-white transition-all font-bold text-xl tracking-tighter"><span>LICENSE FAQ</span><span>&rarr;</span></a><div class="border border-[var(--rule)] bg-[var(--surface)] p-8 flex items-center"><p class="text-xs normal-case italic opacity-60">Typical response time: Within 24-48 hours.</p></div></div>');
             return (
               <InContextCardWrapper item={c2} category="contact" pagePath="/contact" onRefresh={fetchContactContent}>
                 <ContactCard 

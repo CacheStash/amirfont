@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useReducer } from 'react';
+import React, { useState, useEffect, useReducer } from 'react';
 import { supabase } from '../../lib/supabase';
 import { Search, ChevronLeft, ChevronRight, Download, FileText, ShieldCheck, Mail } from 'lucide-react';
 import { downloadMachineReducer, initialDownloadMachineState } from '../../lib/machines/downloadMachine';
@@ -552,14 +552,14 @@ const fetchOrders = async () => {
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
         <div>
           <h2 className="text-4xl font-normal tracking-tight italic">Sales_History</h2>
-          <p className="text-xs font-bold text-gray-400 mt-1 tracking-wider">Monitor transactions & licenses</p>
+          <p className="text-xs font-bold text-[var(--ink-muted)] mt-1 tracking-wider">Monitor transactions & licenses</p>
         </div>
         
         <div className="flex items-center gap-4 w-full md:w-auto">
           <button 
             onClick={handleExportCSV}
             disabled={isExporting || loading}
-            className="flex items-center gap-2 bg-black text-white px-6 py-3 text-[10px] font-black hover:bg-gray-800 disabled:opacity-50 transition-all uppercase cursor-pointer"
+            className="flex items-center gap-2 bg-[var(--ink)] text-[var(--canvas)] px-6 py-3 text-[10px] font-semibold hover:bg-[var(--accent)] disabled:opacity-50 transition-all uppercase cursor-pointer"
           >
             <Download size={14} />
             {isExporting ? 'EXPORTING...' : 'EXPORT_CSV'}
@@ -568,7 +568,7 @@ const fetchOrders = async () => {
           <button 
             onClick={handleExportEmails}
             disabled={isExportingEmails || loading}
-            className="flex items-center gap-2 bg-black text-white px-6 py-3 text-[10px] font-black hover:bg-gray-800 disabled:opacity-50 transition-all uppercase cursor-pointer"
+            className="flex items-center gap-2 bg-[var(--ink)] text-[var(--canvas)] px-6 py-3 text-[10px] font-semibold hover:bg-[var(--accent)] disabled:opacity-50 transition-all uppercase cursor-pointer"
           >
             <Mail size={14} />
             {isExportingEmails ? 'EXPORTING...' : 'EXPORT_EMAILS'}
@@ -580,27 +580,27 @@ const fetchOrders = async () => {
               placeholder="SEARCH ID/EMAIL/FONT/LICENSE..." 
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              className="bg-white border-2 border-black px-10 py-3 text-xs font-bold outline-none focus:border-[var(--accent)] w-full md:w-80 uppercase"
+              className="bg-[var(--surface)] border border-[var(--rule)] px-10 py-3 text-xs font-bold outline-none focus:border-[var(--accent)] w-full md:w-80 uppercase"
             />
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ink-muted)]" size={16} />
             {searchInput && (
-              <button type="button" onClick={() => { setSearchInput(''); setSearchTerm(''); }} className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-black hover:underline">CLEAR</button>
+              <button type="button" onClick={() => { setSearchInput(''); setSearchTerm(''); }} className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-semibold hover:underline">CLEAR</button>
             )}
           </form>
         </div>
       </div>
 
       {searchTerm && searchTerm.toUpperCase().includes('SPEC-W01') && (
-        <div className="mb-6 p-4 border-2 border-black bg-amber-100 text-xs font-bold text-black flex items-center justify-between uppercase">
+        <div className="mb-6 p-4 border border-[var(--rule)] bg-amber-500/10 text-xs font-bold text-[var(--ink)] flex items-center justify-between uppercase">
           <span>⚠️ {searchTerm.toUpperCase()}: Web Specimen Tag (TypeTester Engine Asset). This build tag is generated for live online testing and is not associated with any commercial purchase order.</span>
         </div>
       )}
 
       {/* TABLE */}
-      <div className="border-2 border-black bg-white overflow-x-auto">
+      <div className="border border-[var(--rule)] bg-[var(--surface)] overflow-x-auto">
         <table className="w-full text-left border-collapse min-w-[1000px]">
           <thead>
-            <tr className="border-b-2 border-black bg-gray-50 text-[10px] font-black tracking-widest text-gray-500">
+            <tr className="border-b border-[var(--rule)] bg-[var(--surface-subtle)] text-[10px] font-semibold tracking-widest text-[var(--ink-muted)]">
               <th className="p-4">Date</th>
               <th className="p-4">Order_&_License_Ref</th>
               <th className="p-4">Buyer_Email</th>
@@ -619,21 +619,21 @@ const fetchOrders = async () => {
             ) : orders.length === 0 ? (
               <tr><td colSpan={10} className="p-20 text-center opacity-30 font-bold">NO_RESULTS_FOUND_FOR: "{searchTerm}"</td></tr>
             ) : orders.map((order) => (
-              <tr key={order.id} className="border-b border-black hover:bg-[var(--accent-tint)] transition-colors">
+              <tr key={order.id} className="border-b border-[var(--rule)] hover:bg-[var(--accent-tint)] transition-colors">
                 <td className="p-4 text-[11px] font-bold">{new Date(order.download_date).toLocaleDateString()}</td>
                 <td className="p-4">
                   <div className="flex flex-col gap-1">
-                    <span className="bg-black text-white px-2 py-0.5 text-[10px] font-bold w-fit">{order.transaction_id}</span>
-                    <span className="text-[9px] font-bold text-[#4d88ff] tracking-tight" title="Stealth Font License Key">
+                    <span className="bg-[var(--ink)] text-[var(--canvas)] px-2 py-0.5 text-[10px] font-bold w-fit">{order.transaction_id}</span>
+                    <span className="text-[9px] font-bold text-[var(--accent)] tracking-tight" title="Stealth Font License Key">
                       {deriveLicenseKey(order.transaction_id)}
                     </span>
                   </div>
                 </td>
                 <td className="p-4 text-[10px] font-bold lowercase">{order.fontbuyer?.email || 'N/A'}</td>
-                <td className="p-4 font-black text-sm italic">{order.fonts?.name || 'UNKNOWN'}</td>
-                <td className="p-4 text-center font-black text-sm">${order.metadata?.price_at_purchase ?? (order.download_type === 'trial' ? '0' : 'N/A')}</td>
+                <td className="p-4 font-semibold text-sm italic">{order.fonts?.name || 'UNKNOWN'}</td>
+                <td className="p-4 text-center font-semibold text-sm">${order.metadata?.price_at_purchase ?? (order.download_type === 'trial' ? '0' : 'N/A')}</td>
                 <td className="p-4 text-center">
-                  <span className={`px-2 py-1 text-[9px] font-black border border-black ${order.download_type === 'trial' ? 'bg-[#0044ff] text-white text-black' : 'bg-green-500 text-white'}`}>
+                  <span className={`px-2 py-1 text-[9px] font-semibold border border-[var(--rule)] ${order.download_type === 'trial' ? 'bg-[var(--accent)] !text-[var(--on-accent)] !text-[var(--on-accent)]' : 'bg-emerald-500/100 text-white'}`}>
                     {order.download_type?.toUpperCase() || 'N/A'}
                   </span>
                 </td>
@@ -643,7 +643,7 @@ const fetchOrders = async () => {
                       onClick={() => handleDownloadPackageZip(order)}
                       disabled={downloadingZipTx === order.transaction_id}
                       title="Download Buyer Package (.zip)"
-                      className="px-2.5 py-1 border border-black bg-black text-white hover:bg-[#4d88ff] hover:text-black text-[9px] font-black tracking-wider transition-all flex items-center gap-1 group disabled:opacity-40"
+                      className="px-2.5 py-1 border border-[var(--rule)] bg-[var(--ink)] text-[var(--canvas)] hover:bg-[var(--accent)] hover:text-[var(--ink)] text-[9px] font-semibold tracking-wider transition-all flex items-center gap-1 group disabled:opacity-40"
                     >
                       <Download size={12} />
                       <span>{downloadingZipTx === order.transaction_id ? '...' : '.ZIP'}</span>
@@ -652,7 +652,7 @@ const fetchOrders = async () => {
                       onClick={() => handleDownloadLicenseTxt(order)}
                       disabled={downloadingTx === order.transaction_id}
                       title="Download License (.txt)"
-                      className="px-2.5 py-1 border border-black bg-white hover:bg-black hover:text-white text-[9px] font-black tracking-wider transition-all flex items-center gap-1 group disabled:opacity-40"
+                      className="px-2.5 py-1 border border-[var(--rule)] bg-[var(--surface)] hover:bg-[var(--accent)] hover:text-white text-[9px] font-semibold tracking-wider transition-all flex items-center gap-1 group disabled:opacity-40"
                     >
                       <FileText size={12} />
                       <span>{downloadingTx === order.transaction_id ? '...' : '.TXT'}</span>
@@ -662,7 +662,7 @@ const fetchOrders = async () => {
                       target="_blank"
                       rel="noopener noreferrer"
                       title="View Web License Certificate"
-                      className="px-2.5 py-1 border border-black bg-white hover:bg-[#0044ff] text-white text-black text-[9px] font-black tracking-wider transition-all flex items-center gap-1 group"
+                      className="px-2.5 py-1 border border-[var(--rule)] bg-[var(--surface)] hover:bg-[var(--accent)] text-white text-[var(--ink)] text-[9px] font-semibold tracking-wider transition-all flex items-center gap-1 group"
                     >
                       <ShieldCheck size={12} />
                       <span>VIEW</span>
@@ -671,14 +671,14 @@ const fetchOrders = async () => {
                 </td>
                 <td className="p-4 text-center">
                   <div className="flex flex-col items-center justify-center gap-1">
-                    <span className={`px-2 py-0.5 text-[9px] font-black border border-black ${ order.metadata?.email_sent ? 'bg-emerald-500 text-white' : 'bg-gray-200 text-gray-700' }`}>
+                    <span className={`px-2 py-0.5 text-[9px] font-semibold border border-[var(--rule)] ${ order.metadata?.email_sent ? 'bg-emerald-500/100 text-white' : 'bg-[var(--surface-subtle)] text-[var(--ink-secondary)]' }`}>
                       {order.metadata?.email_sent ? 'SENT' : 'PENDING'}
                     </span>
                     {order.metadata?.email_sent_by && (() => {
                       const cleanSender = formatGasSender(order.metadata.email_sent_by);
                       return (
                         <span 
-                          className="text-[8px] font-mono lowercase text-gray-500 max-w-[130px] truncate"
+                          className="text-[8px] font-mono lowercase text-[var(--ink-muted)] max-w-[130px] truncate"
                           title={cleanSender}
                         >
                           {cleanSender}
@@ -689,7 +689,7 @@ const fetchOrders = async () => {
                       onClick={() => handleResendOrderEmail(order)}
                       disabled={resendingTx === order.transaction_id}
                       title="Dispatch / Resend order email"
-                      className="mt-0.5 px-2 py-0.5 border border-black bg-white hover:bg-black hover:text-white text-[8px] font-black tracking-wider transition-all flex items-center gap-1 group disabled:opacity-40"
+                      className="mt-0.5 px-2 py-0.5 border border-[var(--rule)] bg-[var(--surface)] hover:bg-[var(--accent)] hover:text-white text-[8px] font-semibold tracking-wider transition-all flex items-center gap-1 group disabled:opacity-40"
                     >
                       <Mail size={10} />
                       <span>{resendingTx === order.transaction_id ? 'SENDING...' : (order.metadata?.email_sent ? 'RESEND' : 'SEND')}</span>
@@ -698,14 +698,14 @@ const fetchOrders = async () => {
                 </td>
                 <td className="p-4">
                   <div className="flex flex-col gap-1">
-                    <span className="text-[11px] font-black">{order.tier || 'SOLO'}</span>
-                    {order.metadata?.mpv && <span className="text-[9px] bg-black text-white px-1 w-fit font-bold italic">{order.metadata.mpv} MPV_REACH</span>}
+                    <span className="text-[11px] font-semibold">{order.tier || 'SOLO'}</span>
+                    {order.metadata?.mpv && <span className="text-[9px] bg-[var(--ink)] text-[var(--canvas)] px-1 w-fit font-bold italic">{order.metadata.mpv} MPV_REACH</span>}
                   </div>
                 </td>
                 <td className="p-4">
                   <div className="flex flex-wrap gap-1">
                     {order.usages?.map((u: string) => (
-                      <span key={u} className="text-[9px] bg-gray-100 border border-black px-1 font-bold uppercase">{u.replace('_', ' ')}</span>
+                      <span key={u} className="text-[9px] bg-[var(--surface-subtle)] border border-[var(--rule)] px-1 font-bold uppercase">{u.replace('_', ' ')}</span>
                     )) || <span className="text-[9px] opacity-30 italic">NO_DATA</span>}
                   </div>
                 </td>
@@ -718,9 +718,9 @@ const fetchOrders = async () => {
       {/* PAGINATION */}
       {totalPages > 1 && !loading && (
         <div className="flex justify-center items-center gap-4 mt-8">
-          <button disabled={currentPage === 1} onClick={() => setCurrentPage(prev => prev - 1)} className="p-2 border-2 border-black bg-white hover:bg-black hover:text-white disabled:opacity-20"><ChevronLeft size={20} /></button>
-          <span className="font-black text-xs tracking-widest">Page {currentPage} of {totalPages}</span>
-          <button disabled={currentPage === totalPages} onClick={() => setCurrentPage(prev => prev + 1)} className="p-2 border-2 border-black bg-white hover:bg-black hover:text-white disabled:opacity-20"><ChevronRight size={20} /></button>
+          <button disabled={currentPage === 1} onClick={() => setCurrentPage(prev => prev - 1)} className="p-2 border border-[var(--rule)] bg-[var(--surface)] hover:bg-[var(--accent)] hover:text-white disabled:opacity-20"><ChevronLeft size={20} /></button>
+          <span className="font-semibold text-xs tracking-widest">Page {currentPage} of {totalPages}</span>
+          <button disabled={currentPage === totalPages} onClick={() => setCurrentPage(prev => prev + 1)} className="p-2 border border-[var(--rule)] bg-[var(--surface)] hover:bg-[var(--accent)] hover:text-white disabled:opacity-20"><ChevronRight size={20} /></button>
         </div>
       )}
     </div>

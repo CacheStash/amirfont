@@ -157,18 +157,18 @@ const WebAnalytics: React.FC = () => {
   return (
     <div className="space-y-8">
       {/* HEADER CONTROLS */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-black gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-[var(--rule)] gap-4">
         <div>
-          <h2 className="text-2xl font-black uppercase tracking-tight">Cloudflare Web Analytics</h2>
-          <p className="text-xs text-gray-500 font-mono mt-1">Domain: subqi.com &amp; Worker: font.subqi.workers.dev</p>
+          <h2 className="text-2xl font-semibold uppercase tracking-tight">Cloudflare Web Analytics</h2>
+          <p className="text-xs text-[var(--ink-muted)] font-mono mt-1">Domain: subqi.com &amp; Worker: font.subqi.workers.dev</p>
         </div>
         <div className="flex items-center gap-3">
-          <div className="flex border border-black bg-white">
+          <div className="flex border border-[var(--rule)] bg-[var(--surface)]">
             {(['7', '14', '30'] as const).map(range => (
               <button
                 key={range}
                 onClick={() => setTimeRange(range)}
-                className={`px-3 py-1.5 text-xs font-bold font-mono transition-colors ${ timeRange === range ? 'bg-black text-white' : 'hover:bg-gray-100 text-black' }`}
+                className={`px-3 py-1.5 text-xs font-bold font-mono transition-colors ${ timeRange === range ? 'bg-[var(--ink)] text-[var(--canvas)]' : 'hover:bg-[var(--surface-subtle)] text-[var(--ink)]' }`}
               >
                 {range}D
               </button>
@@ -177,7 +177,7 @@ const WebAnalytics: React.FC = () => {
           <button
             onClick={() => fetchAnalytics()}
             disabled={loading}
-            className="flex items-center gap-2 px-4 py-1.5 text-xs font-bold uppercase border border-black bg-white hover:bg-gray-50 transition-all disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-1.5 text-xs font-bold uppercase border border-[var(--rule)] bg-[var(--surface)] hover:bg-[var(--surface-subtle)] transition-all disabled:opacity-50"
           >
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
             Refresh
@@ -186,10 +186,10 @@ const WebAnalytics: React.FC = () => {
       </div>
 
       {error && (
-        <div className="p-4 border border-red-600 bg-red-50 flex items-start gap-3 text-red-900 text-sm">
+        <div className="p-4 border border-red-600 bg-red-500/10 flex items-start gap-3 text-red-500 text-sm">
           <AlertCircle size={20} className="text-red-600 shrink-0 mt-0.5" />
           <div>
-            <div className="font-bold uppercase tracking-wider text-xs text-red-700 mb-1">Gagal Sinkronisasi API</div>
+            <div className="font-bold uppercase tracking-wider text-xs text-red-500 mb-1">Gagal Sinkronisasi API</div>
             <div>{error}</div>
           </div>
         </div>
@@ -197,80 +197,80 @@ const WebAnalytics: React.FC = () => {
 
       {/* METRIC CARDS */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-5 border border-black bg-white">
-          <div className="flex items-center justify-between text-gray-500 mb-2">
-            <span className="text-[10px] font-black uppercase tracking-wider">Unique Visitors</span>
-            <Users size={16} className="text-black" />
+        <div className="p-5 border border-[var(--rule)] bg-[var(--surface)]">
+          <div className="flex items-center justify-between text-[var(--ink-muted)] mb-2">
+            <span className="text-[10px] font-semibold uppercase tracking-wider">Unique Visitors</span>
+            <Users size={16} className="text-[var(--ink)]" />
           </div>
-          <div className="text-3xl font-black font-mono">
+          <div className="text-3xl font-semibold font-mono">
             {loading ? '...' : (data?.summary.uniqueVisitors.toLocaleString() || '0')}
           </div>
-          <div className="text-[10px] text-gray-500 mt-2 font-mono">Zone subqi.com</div>
+          <div className="text-[10px] text-[var(--ink-muted)] mt-2 font-mono">Zone subqi.com</div>
         </div>
 
-        <div className="p-5 border border-black bg-white">
-          <div className="flex items-center justify-between text-gray-500 mb-2">
-            <span className="text-[10px] font-black uppercase tracking-wider">Total Requests</span>
-            <Activity size={16} className="text-black" />
+        <div className="p-5 border border-[var(--rule)] bg-[var(--surface)]">
+          <div className="flex items-center justify-between text-[var(--ink-muted)] mb-2">
+            <span className="text-[10px] font-semibold uppercase tracking-wider">Total Requests</span>
+            <Activity size={16} className="text-[var(--ink)]" />
           </div>
-          <div className="text-3xl font-black font-mono">
+          <div className="text-3xl font-semibold font-mono">
             {loading ? '...' : (data?.summary.totalRequests.toLocaleString() || '0')}
           </div>
-          <div className="text-[10px] text-gray-500 mt-2 font-mono">{data?.summary.totalPageViews.toLocaleString() || '0'} Pageviews</div>
+          <div className="text-[10px] text-[var(--ink-muted)] mt-2 font-mono">{data?.summary.totalPageViews.toLocaleString() || '0'} Pageviews</div>
         </div>
 
-        <div className="p-5 border border-black bg-white">
-          <div className="flex items-center justify-between text-gray-500 mb-2">
-            <span className="text-[10px] font-black uppercase tracking-wider">Bandwidth</span>
-            <HardDrive size={16} className="text-black" />
+        <div className="p-5 border border-[var(--rule)] bg-[var(--surface)]">
+          <div className="flex items-center justify-between text-[var(--ink-muted)] mb-2">
+            <span className="text-[10px] font-semibold uppercase tracking-wider">Bandwidth</span>
+            <HardDrive size={16} className="text-[var(--ink)]" />
           </div>
-          <div className="text-3xl font-black font-mono">
+          <div className="text-3xl font-semibold font-mono">
             {loading ? '...' : (data?.summary.totalBytes || '0 B')}
           </div>
-          <div className="text-[10px] text-gray-500 mt-2 font-mono">Egress Edge Cloudflare</div>
+          <div className="text-[10px] text-[var(--ink-muted)] mt-2 font-mono">Egress Edge Cloudflare</div>
         </div>
 
-        <div className="p-5 border border-black bg-white">
-          <div className="flex items-center justify-between text-gray-500 mb-2">
-            <span className="text-[10px] font-black uppercase tracking-wider">Worker Invocations</span>
-            <Globe size={16} className="text-black" />
+        <div className="p-5 border border-[var(--rule)] bg-[var(--surface)]">
+          <div className="flex items-center justify-between text-[var(--ink-muted)] mb-2">
+            <span className="text-[10px] font-semibold uppercase tracking-wider">Worker Invocations</span>
+            <Globe size={16} className="text-[var(--ink)]" />
           </div>
-          <div className="text-3xl font-black font-mono">
+          <div className="text-3xl font-semibold font-mono">
             {loading ? '...' : (data?.workerStats.totalInvocations.toLocaleString() || '0')}
           </div>
-          <div className="text-[10px] text-gray-500 mt-2 font-mono">{data?.workerStats.errors || 0} Error Executions</div>
+          <div className="text-[10px] text-[var(--ink-muted)] mt-2 font-mono">{data?.workerStats.errors || 0} Error Executions</div>
         </div>
       </div>
 
       {/* DETAIL BREAKDOWNS */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* DAILY LOG TABLE */}
-        <div className="border border-black bg-white p-5">
-          <h3 className="font-black text-sm uppercase tracking-wider mb-4 pb-2 border-b border-gray-200">
+        <div className="border border-[var(--rule)] bg-[var(--surface)] p-5">
+          <h3 className="font-semibold text-sm uppercase tracking-wider mb-4 pb-2 border-b border-[var(--rule)]">
             Daily Activity
           </h3>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs font-mono">
               <thead>
-                <tr className="border-b border-black text-gray-500">
+                <tr className="border-b border-[var(--rule)] text-[var(--ink-muted)]">
                   <th className="pb-2 font-bold">DATE</th>
                   <th className="pb-2 font-bold text-right">UNIQUES</th>
                   <th className="pb-2 font-bold text-right">REQUESTS</th>
                   <th className="pb-2 font-bold text-right">PAGEVIEWS</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-[var(--rule)]">
                 {loading ? (
                   <tr>
-                    <td colSpan={4} className="py-6 text-center text-gray-400">Loading activity logs...</td>
+                    <td colSpan={4} className="py-6 text-center text-[var(--ink-muted)]">Loading activity logs...</td>
                   </tr>
                 ) : data?.dailyTrend.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="py-6 text-center text-gray-400">No traffic data available</td>
+                    <td colSpan={4} className="py-6 text-center text-[var(--ink-muted)]">No traffic data available</td>
                   </tr>
                 ) : (
                   data?.dailyTrend.map((row, idx) => (
-                    <tr key={idx} className="hover:bg-gray-50">
+                    <tr key={idx} className="hover:bg-[var(--surface-subtle)]">
                       <td className="py-2.5 font-bold">{row.date}</td>
                       <td className="py-2.5 text-right font-medium">{row.uniques.toLocaleString()}</td>
                       <td className="py-2.5 text-right font-medium">{row.requests.toLocaleString()}</td>
@@ -284,15 +284,15 @@ const WebAnalytics: React.FC = () => {
         </div>
 
         {/* TOP COUNTRIES */}
-        <div className="border border-black bg-white p-5">
-          <h3 className="font-black text-sm uppercase tracking-wider mb-4 pb-2 border-b border-gray-200">
+        <div className="border border-[var(--rule)] bg-[var(--surface)] p-5">
+          <h3 className="font-semibold text-sm uppercase tracking-wider mb-4 pb-2 border-b border-[var(--rule)]">
             Top Visitors by Country
           </h3>
           <div className="space-y-3">
             {loading ? (
-              <div className="py-6 text-center text-gray-400 text-xs font-mono">Loading country breakdown...</div>
+              <div className="py-6 text-center text-[var(--ink-muted)] text-xs font-mono">Loading country breakdown...</div>
             ) : data?.topCountries.length === 0 ? (
-              <div className="py-6 text-center text-gray-400 text-xs font-mono">No requests recorded yet</div>
+              <div className="py-6 text-center text-[var(--ink-muted)] text-xs font-mono">No requests recorded yet</div>
             ) : (
               data?.topCountries.map((c, idx) => {
                 const maxVal = data.topCountries[0]?.requests || 1;
@@ -301,10 +301,10 @@ const WebAnalytics: React.FC = () => {
                   <div key={idx} className="space-y-1">
                     <div className="flex justify-between text-xs font-mono">
                       <span className="font-bold">{c.country}</span>
-                      <span className="text-gray-500">{c.requests.toLocaleString()} req</span>
+                      <span className="text-[var(--ink-muted)]">{c.requests.toLocaleString()} req</span>
                     </div>
-                    <div className="w-full bg-gray-100 h-2 border border-black/20">
-                      <div className="bg-black h-full" style={{ width: `${pct}%` }} />
+                    <div className="w-full bg-[var(--surface-subtle)] h-2 border border-[var(--rule)]">
+                      <div className="bg-[var(--ink)] h-full" style={{ width: `${pct}%` }} />
                     </div>
                   </div>
                 );
@@ -315,19 +315,19 @@ const WebAnalytics: React.FC = () => {
       </div>
 
       {/* VISITOR TRAFFIC SOURCES (GOOGLE, DAFONT, SOCIAL, DIRECT) */}
-      <div className="border border-black bg-white p-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5 pb-2 border-b border-gray-200">
-          <h3 className="font-black text-sm uppercase tracking-wider">
+      <div className="border border-[var(--rule)] bg-[var(--surface)] p-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5 pb-2 border-b border-[var(--rule)]">
+          <h3 className="font-semibold text-sm uppercase tracking-wider">
             Top Visitor Sources (Google, DaFont, Social, Direct)
           </h3>
-          <span className="text-[10px] font-mono text-gray-500">
+          <span className="text-[10px] font-mono text-[var(--ink-muted)]">
             First-party session tracker · Last {timeRange}D
           </span>
         </div>
         {loading ? (
-          <div className="py-6 text-center text-gray-400 text-xs font-mono">Loading traffic sources...</div>
+          <div className="py-6 text-center text-[var(--ink-muted)] text-xs font-mono">Loading traffic sources...</div>
         ) : !data?.visitorSources || data.visitorSources.length === 0 ? (
-          <div className="py-6 text-center text-gray-400 text-xs font-mono">
+          <div className="py-6 text-center text-[var(--ink-muted)] text-xs font-mono">
             No visitor source sessions recorded yet in this range (tracking starts automatically for new visits).
           </div>
         ) : (
@@ -341,10 +341,10 @@ const WebAnalytics: React.FC = () => {
                   <div key={idx} className="space-y-1">
                     <div className="flex justify-between text-xs font-mono">
                       <span className="font-bold">{s.source}</span>
-                      <span className="text-gray-500">{s.visits.toLocaleString()} visits</span>
+                      <span className="text-[var(--ink-muted)]">{s.visits.toLocaleString()} visits</span>
                     </div>
-                    <div className="w-full bg-gray-100 h-2 border border-black/20">
-                      <div className="bg-black h-full" style={{ width: `${pct}%` }} />
+                    <div className="w-full bg-[var(--surface-subtle)] h-2 border border-[var(--rule)]">
+                      <div className="bg-[var(--ink)] h-full" style={{ width: `${pct}%` }} />
                     </div>
                   </div>
                 );
@@ -355,20 +355,20 @@ const WebAnalytics: React.FC = () => {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs font-mono">
                 <thead>
-                  <tr className="border-b border-black text-gray-500">
+                  <tr className="border-b border-[var(--rule)] text-[var(--ink-muted)]">
                     <th className="pb-2 font-bold">SOURCE / REFERRER</th>
                     <th className="pb-2 font-bold text-right">SESSIONS</th>
                     <th className="pb-2 font-bold text-right">SHARE</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-[var(--rule)]">
                   {(() => {
                     const totalVisits = data.visitorSources.reduce((acc, x) => acc + x.visits, 0) || 1;
                     return data.visitorSources.map((s, idx) => (
-                      <tr key={idx} className="hover:bg-gray-50">
+                      <tr key={idx} className="hover:bg-[var(--surface-subtle)]">
                         <td className="py-2 font-bold">{s.source}</td>
                         <td className="py-2 text-right">{s.visits.toLocaleString()}</td>
-                        <td className="py-2 text-right text-gray-500">{((s.visits / totalVisits) * 100).toFixed(1)}%</td>
+                        <td className="py-2 text-right text-[var(--ink-muted)]">{((s.visits / totalVisits) * 100).toFixed(1)}%</td>
                       </tr>
                     ));
                   })()}

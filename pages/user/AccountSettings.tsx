@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @license
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -317,47 +317,47 @@ const AccountSettings = () => {
     <div className="max-w-2xl font-mono space-y-10 uppercase pb-20">
       
       {/* 1. PURCHASER & BILLING PROFILE CARD */}
-      <div className="p-6 border-2 border-black bg-white space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-black pb-4">
+      <div className="p-6 border border-[var(--rule)] bg-[var(--surface)] space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--rule)] pb-4">
           <div className="flex items-center gap-2">
-            <UserCheck size={18} className="text-[#4d88ff]" />
-            <h3 className="text-sm font-black tracking-wider text-black">
+            <UserCheck size={18} className="text-[var(--accent)]" />
+            <h3 className="text-sm font-semibold tracking-wider text-[var(--ink)]">
               PURCHASER & BILLING PROFILE
             </h3>
           </div>
           {isAffiliate && (
-            <span className="text-[9px] font-black tracking-widest px-2 py-0.5 bg-[#4d88ff] text-black border border-black self-start sm:self-auto">
+            <span className="text-[9px] font-semibold tracking-widest px-2 py-0.5 bg-[var(--accent)] !text-[var(--on-accent)] border border-[var(--rule)] self-start sm:self-auto">
               AFFILIATE_SYNCED
             </span>
           )}
         </div>
 
         {/* Informative Guidance Banner */}
-        <div className="p-4 bg-gray-50 border-2 border-black text-xs font-mono normal-case space-y-2">
+        <div className="p-4 bg-[var(--surface-subtle)] border border-[var(--rule)] text-xs font-mono normal-case space-y-2">
           <div className="flex items-start gap-2">
-            <FileText size={16} className="text-[#4d88ff] shrink-0 mt-0.5" />
+            <FileText size={16} className="text-[var(--accent)] shrink-0 mt-0.5" />
             <p className="leading-relaxed">
-              <strong className="text-black uppercase font-mono">License Updates:</strong> Any changes to your Full Name or Billing Address will automatically apply to future licenses. You can also re-download past font packages and updated license certificates anytime from <Link to="/dashboard" onClick={() => window.location.hash = 'library'} className="underline font-bold text-[#4d88ff]">Purchase History</Link>.
+              <strong className="text-[var(--ink)] uppercase font-mono">License Updates:</strong> Any changes to your Full Name or Billing Address will automatically apply to future licenses. You can also re-download past font packages and updated license certificates anytime from <Link to="/dashboard" onClick={() => window.location.hash = 'library'} className="underline font-bold text-[var(--accent)]">Purchase History</Link>.
             </p>
           </div>
-          <div className="flex items-start gap-2 pt-2 border-t border-black/10">
-            <Mail size={16} className="text-[#4d88ff] shrink-0 mt-0.5" />
+          <div className="flex items-start gap-2 pt-2 border-t border-[var(--rule)]">
+            <Mail size={16} className="text-[var(--accent)] shrink-0 mt-0.5" />
             <p className="leading-relaxed">
-              <strong className="text-black uppercase font-mono">Login Username:</strong> Your email address serves as your account login username. If changed, your old email will immediately become invalid for signing in.
+              <strong className="text-[var(--ink)] uppercase font-mono">Login Username:</strong> Your email address serves as your account login username. If changed, your old email will immediately become invalid for signing in.
             </p>
           </div>
         </div>
 
         {profileSuccess && (
-          <div className="p-4 bg-emerald-50 border-2 border-black text-emerald-900 text-xs font-black flex items-center gap-2">
-            <CheckCircle size={16} className="text-emerald-700 shrink-0" />
+          <div className="p-4 bg-emerald-500/10 border border-[var(--rule)] text-emerald-500 text-xs font-semibold flex items-center gap-2">
+            <CheckCircle size={16} className="text-emerald-500 shrink-0" />
             <span>{profileSuccess}</span>
           </div>
         )}
 
         {profileError && (
-          <div className="p-4 bg-red-50 border-2 border-black text-red-900 text-xs font-black flex items-center gap-2">
-            <AlertCircle size={16} className="text-red-700 shrink-0" />
+          <div className="p-4 bg-red-500/10 border border-[var(--rule)] text-red-500 text-xs font-semibold flex items-center gap-2">
+            <AlertCircle size={16} className="text-red-500 shrink-0" />
             <span>{profileError}</span>
           </div>
         )}
@@ -366,7 +366,7 @@ const AccountSettings = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Full Name */}
             <div className="space-y-1">
-              <label className="text-[10px] font-black text-black block tracking-wider">
+              <label className="text-[10px] font-semibold text-[var(--ink)] block tracking-wider">
                 LEGAL FULL NAME *
               </label>
               <input 
@@ -375,16 +375,16 @@ const AccountSettings = () => {
                 onChange={e => setFullName(e.target.value.replace(/\b\w/g, l => l.toUpperCase()))} 
                 placeholder="JOHNATHAN DOE" 
                 required 
-                className="w-full border-2 border-black p-3 bg-white outline-none font-bold text-xs focus:border-[var(--accent)] text-black"
+                className="w-full border border-[var(--rule)] p-3 bg-[var(--surface)] outline-none font-bold text-xs focus:border-[var(--accent)] text-[var(--ink)]"
               />
-              <span className="text-[9px] text-gray-500 normal-case block">
+              <span className="text-[9px] text-[var(--ink-muted)] normal-case block">
                 Printed on commercial license certificates.
               </span>
             </div>
 
             {/* Email / Username */}
             <div className="space-y-1">
-              <label className="text-[10px] font-black text-black block tracking-wider">
+              <label className="text-[10px] font-semibold text-[var(--ink)] block tracking-wider">
                 ACCOUNT EMAIL / USERNAME *
               </label>
               <input 
@@ -393,23 +393,23 @@ const AccountSettings = () => {
                 onChange={e => setEditEmail(e.target.value.toLowerCase())} 
                 placeholder="NAME@DOMAIN.COM" 
                 required 
-                className="w-full border-2 border-black p-3 bg-white outline-none font-bold text-xs focus:border-[var(--accent)] text-black lowercase"
+                className="w-full border border-[var(--rule)] p-3 bg-[var(--surface)] outline-none font-bold text-xs focus:border-[var(--accent)] text-[var(--ink)] lowercase"
               />
-              <span className="text-[9px] text-gray-500 normal-case block">
+              <span className="text-[9px] text-[var(--ink-muted)] normal-case block">
                 Used to log in. Anti-dummy email verification active.
               </span>
             </div>
           </div>
 
           {/* Structured Address */}
-          <div className="p-4 border-2 border-black bg-gray-50 space-y-3">
-            <span className="text-[10px] font-black text-[#4d88ff] block flex items-center gap-1.5 tracking-wider">
+          <div className="p-4 border border-[var(--rule)] bg-[var(--surface-subtle)] space-y-3">
+            <span className="text-[10px] font-semibold text-[var(--accent)] block flex items-center gap-1.5 tracking-wider">
               <MapPin size={12} /> COMMERCIAL BILLING ADDRESS
             </span>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
-                <label className="text-[9px] font-black text-black block">COUNTRY</label>
+                <label className="text-[9px] font-semibold text-[var(--ink)] block">COUNTRY</label>
                 <CountryCombobox 
                   value={country} 
                   onChange={(c) => handleCountryChange(c)}
@@ -418,12 +418,12 @@ const AccountSettings = () => {
               </div>
 
               <div className="space-y-1">
-                <label className="text-[9px] font-black text-black block">STATE / PROVINCE</label>
+                <label className="text-[9px] font-semibold text-[var(--ink)] block">STATE / PROVINCE</label>
                 {provinceOptions.length > 0 ? (
                   <select
                     value={stateProvince}
                     onChange={(e) => setStateProvince(e.target.value)}
-                    className="w-full p-2.5 border-2 border-black bg-white font-mono text-xs font-bold outline-none cursor-pointer text-black"
+                    className="w-full p-2.5 border border-[var(--rule)] bg-[var(--surface)] font-mono text-xs font-bold outline-none cursor-pointer text-[var(--ink)]"
                   >
                     {provinceOptions.map((p) => (
                       <option key={p} value={p}>{p}</option>
@@ -435,7 +435,7 @@ const AccountSettings = () => {
                     value={stateProvince}
                     onChange={(e) => setStateProvince(e.target.value)}
                     placeholder="STATE / PROVINCE" 
-                    className="w-full p-2.5 border-2 border-black bg-white font-mono text-xs font-bold outline-none text-black"
+                    className="w-full p-2.5 border border-[var(--rule)] bg-[var(--surface)] font-mono text-xs font-bold outline-none text-[var(--ink)]"
                   />
                 )}
               </div>
@@ -443,14 +443,14 @@ const AccountSettings = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
-                <label className="text-[9px] font-black text-black block">CITY</label>
+                <label className="text-[9px] font-semibold text-[var(--ink)] block">CITY</label>
                 <input 
                   type="text" 
                   list="subqi-account-city-list"
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
                   placeholder="e.g. San Francisco" 
-                  className="w-full p-2.5 border-2 border-black bg-white font-mono text-xs font-bold outline-none text-black"
+                  className="w-full p-2.5 border border-[var(--rule)] bg-[var(--surface)] font-mono text-xs font-bold outline-none text-[var(--ink)]"
                 />
                 {cityOptions.length > 0 && (
                   <datalist id="subqi-account-city-list">
@@ -462,25 +462,25 @@ const AccountSettings = () => {
               </div>
 
               <div className="space-y-1">
-                <label className="text-[9px] font-black text-black block">POSTAL / ZIP</label>
+                <label className="text-[9px] font-semibold text-[var(--ink)] block">POSTAL / ZIP</label>
                 <input 
                   type="text" 
                   value={postalCode}
                   onChange={(e) => setPostalCode(e.target.value)}
                   placeholder="e.g. 94105" 
-                  className="w-full p-2.5 border-2 border-black bg-white font-mono text-xs font-bold outline-none text-black"
+                  className="w-full p-2.5 border border-[var(--rule)] bg-[var(--surface)] font-mono text-xs font-bold outline-none text-[var(--ink)]"
                 />
               </div>
             </div>
 
             <div className="space-y-1">
-              <label className="text-[9px] font-black text-black block">STREET ADDRESS</label>
+              <label className="text-[9px] font-semibold text-[var(--ink)] block">STREET ADDRESS</label>
               <input 
                 type="text" 
                 value={streetAddress}
                 onChange={(e) => setStreetAddress(e.target.value)}
                 placeholder="e.g. 525 Market St, Suite 3200" 
-                className="w-full p-2.5 border-2 border-black bg-white font-mono text-xs font-bold outline-none text-black"
+                className="w-full p-2.5 border border-[var(--rule)] bg-[var(--surface)] font-mono text-xs font-bold outline-none text-[var(--ink)]"
               />
             </div>
           </div>
@@ -488,7 +488,7 @@ const AccountSettings = () => {
           <button 
             type="submit"
             disabled={profileLoading} 
-            className="w-full p-3.5 bg-black text-white border-2 border-black font-black text-xs hover:bg-[#4d88ff] hover:text-black transition-colors flex items-center justify-center gap-2"
+            className="w-full p-3.5 bg-[var(--ink)] text-[var(--canvas)] border border-[var(--rule)] font-semibold text-xs hover:bg-[var(--accent)] hover:text-[var(--ink)] transition-colors flex items-center justify-center gap-2"
           >
             {profileLoading ? (
               <RefreshCcw className="animate-spin" size={16} />
@@ -502,8 +502,8 @@ const AccountSettings = () => {
       </div>
 
       {/* 2. TRANSACTION KEYS */}
-      <div className="p-6 border-2 border-black bg-[var(--surface-subtle)]">
-        <label className="block text-[10px] font-black tracking-widest mb-2 opacity-50 flex items-center gap-2">
+      <div className="p-6 border border-[var(--rule)] bg-[var(--surface-subtle)]">
+        <label className="block text-[10px] font-semibold tracking-widest mb-2 opacity-50 flex items-center gap-2">
           <Key size={12} /> YOUR_CHECKOUT_CODES & RESETTER_KEYS
         </label>
         {checkoutCodes.length > 0 ? (
@@ -513,13 +513,13 @@ const AccountSettings = () => {
                 <select 
                   value={selectedCode}
                   onChange={(e) => setSelectedCode(e.target.value)}
-                  className="w-full text-base font-black tracking-tighter bg-white border border-black p-3 outline-none appearance-none cursor-pointer focus:bg-white"
+                  className="w-full text-base font-semibold tracking-tighter bg-[var(--surface)] border border-[var(--rule)] p-3 outline-none appearance-none cursor-pointer focus:bg-[var(--surface)]"
                 >
                   {checkoutCodes.map((code: string, idx: number) => (
                     <option key={idx} value={code}>{code}</option>
                   ))}
                 </select>
-                <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none font-black text-xs">
+                <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none font-semibold text-xs">
                   ▼
                 </div>
               </div>
@@ -527,7 +527,7 @@ const AccountSettings = () => {
               <button 
                 type="button"
                 onClick={handleCopy}
-                className="bg-black text-white px-4 border-2 border-black font-black text-[10px] hover:bg-white hover:text-black transition-colors"
+                className="bg-[var(--ink)] text-[var(--canvas)] px-4 border border-[var(--rule)] font-semibold text-[10px] hover:bg-[var(--surface)] hover:text-[var(--ink)] transition-colors"
               >
                 COPY
               </button>
@@ -540,15 +540,15 @@ const AccountSettings = () => {
             </p>
           </>
         ) : (
-          <div className="p-4 border-2 border-dashed border-black bg-white text-center space-y-3">
-            <p className="text-xs font-black text-black">NO PURCHASE KEYS RECORDED</p>
-            <p className="text-[10px] text-gray-600 font-sans normal-case font-bold leading-relaxed">
+          <div className="p-4 border border-dashed border-[var(--rule)] bg-[var(--surface)] text-center space-y-3">
+            <p className="text-xs font-semibold text-[var(--ink)]">NO PURCHASE KEYS RECORDED</p>
+            <p className="text-[10px] text-[var(--ink-secondary)] font-sans normal-case font-bold leading-relaxed">
               You haven't bought any fonts on this account yet. License typefaces to unlock permanent direct downloads and license accession keys.
             </p>
             <div>
               <Link 
                 to="/fonts" 
-                className="inline-flex items-center gap-2 px-4 py-2 bg-black text-white border-2 border-black font-black text-xs hover:bg-[#4d88ff] hover:text-black transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-[var(--ink)] text-[var(--canvas)] border border-[var(--rule)] font-semibold text-xs hover:bg-[var(--accent)] hover:text-[var(--ink)] transition-colors"
               >
                 <ShoppingBag size={14} /> BUY FONTS NOW
               </Link>
@@ -558,52 +558,52 @@ const AccountSettings = () => {
       </div>
 
       {/* 3. CHANGE PASSWORD */}
-      <div className="p-6 border-2 border-black bg-white space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-black pb-3">
-          <label className="text-xs font-black tracking-widest text-black flex items-center gap-2">
-            <ShieldCheck size={14} className="text-[#4d88ff]" /> UPDATE_PASSWORD
+      <div className="p-6 border border-[var(--rule)] bg-[var(--surface)] space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--rule)] pb-3">
+          <label className="text-xs font-semibold tracking-widest text-[var(--ink)] flex items-center gap-2">
+            <ShieldCheck size={14} className="text-[var(--accent)]" /> UPDATE_PASSWORD
           </label>
           {userEmail && (
-            <span className="text-[10px] font-mono text-black font-bold bg-gray-100 px-2 py-0.5 border border-black self-start sm:self-auto lowercase">
+            <span className="text-[10px] font-mono text-[var(--ink)] font-bold bg-[var(--surface-subtle)] px-2 py-0.5 border border-[var(--rule)] self-start sm:self-auto lowercase">
               {userEmail}
             </span>
           )}
         </div>
 
         {passwordSuccess && (
-          <div className="p-3 bg-emerald-50 border-2 border-black text-emerald-900 text-xs font-black flex items-center gap-2">
-            <CheckCircle size={14} className="text-emerald-700 shrink-0" />
+          <div className="p-3 bg-emerald-500/10 border border-[var(--rule)] text-emerald-500 text-xs font-semibold flex items-center gap-2">
+            <CheckCircle size={14} className="text-emerald-500 shrink-0" />
             <span>{passwordSuccess}</span>
           </div>
         )}
 
         {passwordError && (
-          <div className="p-3 bg-red-50 border-2 border-black text-red-900 text-xs font-black flex items-center gap-2">
-            <AlertCircle size={14} className="text-red-700 shrink-0" />
+          <div className="p-3 bg-red-500/10 border border-[var(--rule)] text-red-500 text-xs font-semibold flex items-center gap-2">
+            <AlertCircle size={14} className="text-red-500 shrink-0" />
             <span>{passwordError}</span>
           </div>
         )}
 
         <form onSubmit={handleUpdatePassword} className="space-y-4">
           <div>
-            <label className="block text-[9px] font-black mb-1 opacity-60">NEW_PASSWORD</label>
+            <label className="block text-[9px] font-semibold mb-1 opacity-60">NEW_PASSWORD</label>
             <input 
               type="password" 
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              className="w-full p-3 font-bold border-2 border-black text-sm outline-none focus:border-[var(--accent)]"
+              className="w-full p-3 font-bold border border-[var(--rule)] text-sm outline-none focus:border-[var(--accent)]"
               placeholder="••••••••••••"
               required
             />
           </div>
 
           <div>
-            <label className="block text-[9px] font-black mb-1 opacity-60">CONFIRM_NEW_PASSWORD</label>
+            <label className="block text-[9px] font-semibold mb-1 opacity-60">CONFIRM_NEW_PASSWORD</label>
             <input 
               type="password" 
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              className="w-full p-3 font-bold border-2 border-black text-sm outline-none focus:border-[var(--accent)]"
+              className="w-full p-3 font-bold border border-[var(--rule)] text-sm outline-none focus:border-[var(--accent)]"
               placeholder="••••••••••••"
               required
             />
@@ -612,7 +612,7 @@ const AccountSettings = () => {
           <button 
             type="submit" 
             disabled={passwordLoading}
-            className="w-full p-3.5 bg-black text-white border-2 border-black font-black text-xs hover:bg-[#4d88ff] hover:text-black transition-colors flex items-center justify-center gap-2"
+            className="w-full p-3.5 bg-[var(--ink)] text-[var(--canvas)] border border-[var(--rule)] font-semibold text-xs hover:bg-[var(--accent)] hover:text-[var(--ink)] transition-colors flex items-center justify-center gap-2"
           >
             {passwordLoading ? (
               <RefreshCcw className="animate-spin" size={16} />

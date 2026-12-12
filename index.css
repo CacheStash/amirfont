@@ -615,3 +615,33 @@ body {
   color: var(--on-accent) !important;
 }
 
+/* ==========================================================
+   Native <select> sync dengan DNA (admin, buyer, publik)
+   ========================================================== */
+.editorial-dashboard select,
+.editorial-cms select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  font-family: var(--font-mono-tech, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 0.55rem 2rem 0.55rem 0.75rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2376736b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.65rem center;
+  transition: border-color 0.15s, color 0.15s;
+  cursor: pointer;
+}
+.editorial-dashboard select:hover, .editorial-dashboard select:focus,
+.editorial-cms select:hover, .editorial-cms select:focus { border-color: var(--accent); outline: none; }
+.editorial-dashboard select:disabled,
+.editorial-cms select:disabled { opacity: 0.4; cursor: not-allowed; }
+.editorial-dashboard select option,
+.editorial-cms select option { background-color: var(--surface); color: var(--ink); }
+.dark select { color-scheme: dark; }

@@ -65,7 +65,7 @@ export const PhoneDialCombobox: React.FC<PhoneDialComboboxProps> = ({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className={`flex items-center justify-between gap-1 px-3 py-3 font-mono text-xs font-bold outline-none cursor-pointer h-full border-r-2 ${ isVintage ? 'bg-vintage-ink/5 border-vintage-ink text-vintage-ink hover:bg-vintage-ink/10' : 'bg-gray-100 border-black text-black hover:bg-gray-200' } min-w-[105px]`}
+        className={`flex items-center justify-between gap-1 px-3 py-3 font-mono text-xs font-bold outline-none cursor-pointer h-full border-r-2 ${ isVintage ? 'bg-vintage-ink/5 border-vintage-ink text-vintage-ink hover:bg-vintage-ink/10' : 'bg-[var(--surface-subtle)] border-[var(--rule)] text-[var(--ink)] hover:bg-[var(--surface-subtle)]' } min-w-[105px]`}
       >
         <span className="truncate">{value || '+Code'}</span>
         <ChevronDown size={13} className={`opacity-60 transform transition-transform ${isOpen ? 'rotate-180' : ''}`} />
@@ -73,10 +73,10 @@ export const PhoneDialCombobox: React.FC<PhoneDialComboboxProps> = ({
 
       {isOpen && (
         <div 
-          className={`absolute left-0 top-full mt-1 z-50 w-72 max-h-64 overflow-hidden border-2 shadow-xl flex flex-col ${ isVintage ? 'border-vintage-ink bg-vintage-paper text-vintage-ink' : 'border-black bg-white text-black' }`}
+          className={`absolute left-0 top-full mt-1 z-50 w-72 max-h-64 overflow-hidden border-2 shadow-xl flex flex-col ${ isVintage ? 'border-vintage-ink bg-vintage-paper text-vintage-ink' : 'border-[var(--rule)] bg-[var(--surface)] text-[var(--ink)]' }`}
         >
           {/* SEARCH BOX IN POPOVER */}
-          <div className="p-2 border-b-2 border-current/20 flex items-center gap-1.5 bg-black/5">
+          <div className="p-2 border-b-2 border-current/20 flex items-center gap-1.5 bg-[var(--surface-subtle)]">
             <Search size={13} className="opacity-50 shrink-0" />
             <input 
               ref={searchInputRef}
@@ -105,7 +105,7 @@ export const PhoneDialCombobox: React.FC<PhoneDialComboboxProps> = ({
                           onChange(c.dial);
                           setIsOpen(false);
                         }}
-                        className={`w-full px-3 py-2 flex items-center justify-between text-left hover:bg-black/5 transition-colors cursor-pointer ${ isSelected ? (isVintage ? 'bg-vintage-ink text-vintage-paper font-bold' : 'bg-black text-white font-bold') : '' }`}
+                        className={`w-full px-3 py-2 flex items-center justify-between text-left hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer ${ isSelected ? (isVintage ? 'bg-vintage-ink text-vintage-paper font-bold' : 'bg-[var(--ink)] text-[var(--canvas)] font-bold') : '' }`}
                       >
                         <div className="flex items-center gap-2 truncate">
                           <span className="font-bold w-14 shrink-0">{c.dial}</span>

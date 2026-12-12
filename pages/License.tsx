@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { InContextCardWrapper, InContextAddSectionButton } from '../components/admin/InContextCardWrapper';
@@ -15,12 +15,12 @@ interface ContentItem {
   updated_at?: string;
 }
 const PlusBullet = () => (
-  <Plus size={14} className="shrink-0 mt-[0.4em] text-black" strokeWidth={3} />
+  <Plus size={14} className="shrink-0 mt-[0.4em] text-[var(--ink)]" strokeWidth={3} />
 );
 
 // Shared Box Style - Brutalist Box standar (Border hitam tegas)
 const BrutalBox: React.FC<{ children: React.ReactNode, className?: string }> = ({ children, className = "" }) => (
-  <div className={`border border-black p-8 md:p-10 bg-white ${className}`}>
+  <div className={`border border-[var(--rule)] p-8 md:p-10 bg-[var(--surface)] ${className}`}>
     {children}
   </div>
 );
@@ -64,7 +64,7 @@ const License: React.FC = () => {
         id={number}
         className={`mb-10 w-full border relative z-10 scroll-mt-24 transition-colors ${
           accent
-            ? 'border-[#0044ff] bg-[#0044ff] text-white'
+            ? 'border-[var(--accent)] bg-[var(--accent)] !text-[var(--on-accent)]'
             : 'border-[var(--rule)] bg-[var(--surface-opaque)] backdrop-blur-sm text-[var(--ink)]'
         }`}
       >

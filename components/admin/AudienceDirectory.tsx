@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { supabase } from '../../lib/supabase';
 import { 
   Users, 
@@ -397,15 +397,15 @@ export const AudienceDirectory: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* HEADER SECTION */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b-2 border-black pb-4">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[var(--rule)] pb-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-black uppercase tracking-tight">Audience Directory</h1>
-            <span className="bg-black text-white text-[10px] font-black uppercase px-2 py-0.5 border border-black">
+            <h1 className="text-2xl font-semibold uppercase tracking-tight">Audience Directory</h1>
+            <span className="bg-[var(--ink)] text-[var(--canvas)] text-[10px] font-semibold uppercase px-2 py-0.5 border border-[var(--rule)]">
               Unified Contacts
             </span>
           </div>
-          <p className="text-xs text-gray-600 font-bold uppercase mt-1">
+          <p className="text-xs text-[var(--ink-secondary)] font-bold uppercase mt-1">
             Comprehensive registry of paid buyers, trial downloaders, newsletter subscribers & affiliates.
           </p>
         </div>
@@ -414,7 +414,7 @@ export const AudienceDirectory: React.FC = () => {
           <button
             onClick={fetchAudienceData}
             disabled={loading}
-            className="flex items-center gap-1.5 px-3 py-2 text-xs font-black uppercase bg-white hover:bg-black hover:text-white border-2 border-black transition-all cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold uppercase bg-[var(--surface)] hover:bg-[var(--accent)] hover:text-white border border-[var(--rule)] transition-all cursor-pointer"
           >
             <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
             <span>Refresh</span>
@@ -422,16 +422,16 @@ export const AudienceDirectory: React.FC = () => {
           <button
             onClick={handleCopyAllEmails}
             disabled={filteredMembers.length === 0}
-            className="flex items-center gap-1.5 px-3 py-2 text-xs font-mono-tech font-bold uppercase bg-[#4d88ff] !text-[#0a0a0a] hover:bg-[#6c9eff] border border-[#4d88ff] transition-all cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-2 text-xs font-mono-tech font-bold uppercase bg-[var(--accent)] !!text-[var(--on-accent)] hover:bg-[var(--accent-hover)] border border-[var(--accent)] transition-all cursor-pointer"
             title="Copy all filtered email addresses to clipboard"
           >
-            {copiedAll ? <Check size={13} className="text-[#0a0a0a]" /> : <Copy size={13} />}
+            {copiedAll ? <Check size={13} className="text-[var(--on-accent)]" /> : <Copy size={13} />}
             <span>{copiedAll ? 'Copied All!' : 'Copy Emails'}</span>
           </button>
           <button
             onClick={handleExportCSV}
             disabled={filteredMembers.length === 0}
-            className="flex items-center gap-1.5 px-3 py-2 text-xs font-mono-tech font-bold uppercase bg-[#93c5fd] !text-[#0a0a0a] hover:bg-[#bfdbfe] border border-[#93c5fd] transition-all cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-2 text-xs font-mono-tech font-bold uppercase bg-[#93c5fd] !text-[var(--on-accent)] hover:bg-[#bfdbfe] border border-[#93c5fd] transition-all cursor-pointer"
           >
             <Download size={13} />
             <span>Export CSV</span>
@@ -441,13 +441,13 @@ export const AudienceDirectory: React.FC = () => {
 
       {/* METRICS SUMMARY CARDS */}
       <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
-        <div className="p-4 bg-white border-2 border-black">
-          <span className="text-[10px] font-black uppercase text-gray-500 block">Total Audience</span>
-          <div className="text-2xl font-black mt-0.5">{metrics.total}</div>
-          <p className="text-[10px] font-bold text-gray-500 uppercase mt-0.5">Deduplicated Contacts</p>
+        <div className="p-4 bg-[var(--surface)] border border-[var(--rule)]">
+          <span className="text-[10px] font-semibold uppercase text-[var(--ink-muted)] block">Total Audience</span>
+          <div className="text-2xl font-semibold mt-0.5">{metrics.total}</div>
+          <p className="text-[10px] font-bold text-[var(--ink-muted)] uppercase mt-0.5">Deduplicated Contacts</p>
         </div>
 
-        <div className="p-4 bg-emerald-50 border border-[var(--rule)]">
+        <div className="p-4 bg-emerald-500/10 border border-[var(--rule)]">
           <span className="text-[10px] font-mono-tech font-semibold uppercase text-emerald-300 block">Paid Buyers</span>
           <div className="text-2xl font-semibold text-emerald-300 mt-0.5">{metrics.paidCount}</div>
           <p className="text-[10px] font-mono-tech font-medium text-emerald-400/90 uppercase mt-0.5">${metrics.totalRevenue.toFixed(0)} Revenue</p>
@@ -465,31 +465,31 @@ export const AudienceDirectory: React.FC = () => {
           <p className="text-[10px] font-mono-tech font-medium text-sky-400/90 uppercase mt-0.5">Newsletter Readers</p>
         </div>
 
-        <div className="p-4 bg-amber-50 border border-[var(--rule)]">
+        <div className="p-4 bg-amber-500/10 border border-[var(--rule)]">
           <span className="text-[10px] font-mono-tech font-semibold uppercase text-amber-300 block">Partners</span>
           <div className="text-2xl font-semibold text-amber-300 mt-0.5">{metrics.partnerCount}</div>
           <p className="text-[10px] font-mono-tech font-medium text-amber-400/90 uppercase mt-0.5">Affiliate Advocates</p>
         </div>
 
-        <div className="p-4 bg-[#4d88ff] border border-[#4d88ff]">
-          <span className="text-[10px] font-mono-tech font-bold uppercase !text-[#0a0a0a] block">Multi-Role</span>
-          <div className="text-2xl font-bold !text-[#0a0a0a] mt-0.5">{metrics.multiRoleCount}</div>
-          <p className="text-[10px] font-mono-tech font-semibold !text-[#0a0a0a]/80 uppercase mt-0.5">2+ Active Labels</p>
+        <div className="p-4 bg-[var(--accent)] border border-[var(--accent)]">
+          <span className="text-[10px] font-mono-tech font-bold uppercase !text-[var(--on-accent)] block">Multi-Role</span>
+          <div className="text-2xl font-bold !text-[var(--on-accent)] mt-0.5">{metrics.multiRoleCount}</div>
+          <p className="text-[10px] font-mono-tech font-semibold !text-[var(--on-accent)]/80 uppercase mt-0.5">2+ Active Labels</p>
         </div>
       </div>
 
       {/* FILTER TABS */}
-      <div className="flex flex-wrap gap-2 border-b-2 border-black pb-3">
+      <div className="flex flex-wrap gap-2 border-b border-[var(--rule)] pb-3">
         <button
           onClick={() => { setActiveTab('all'); setCurrentPage(1); }}
-          className={`px-3 py-1.5 text-xs font-black uppercase border-2 border-black transition-all cursor-pointer ${ activeTab === 'all' ? 'bg-black text-white' : 'bg-white hover:bg-gray-100' }`}
+          className={`px-3 py-1.5 text-xs font-semibold uppercase border border-[var(--rule)] transition-all cursor-pointer ${ activeTab === 'all' ? 'bg-[var(--ink)] text-[var(--canvas)]' : 'bg-[var(--surface)] hover:bg-[var(--surface-subtle)]' }`}
         >
           All Contacts ({metrics.total})
         </button>
 
         <button
           onClick={() => { setActiveTab('buyer_paid'); setCurrentPage(1); }}
-          className={`px-3 py-1.5 text-xs font-black uppercase border-2 border-black transition-all cursor-pointer flex items-center gap-1.5 ${ activeTab === 'buyer_paid' ? 'bg-emerald-400 text-black' : 'bg-white hover:bg-emerald-50' }`}
+          className={`px-3 py-1.5 text-xs font-semibold uppercase border border-[var(--rule)] transition-all cursor-pointer flex items-center gap-1.5 ${ activeTab === 'buyer_paid' ? 'bg-emerald-400 text-[var(--ink)]' : 'bg-[var(--surface)] hover:bg-emerald-500/10' }`}
         >
           <span className="w-2 h-2 rounded-full bg-emerald-600"></span>
           Paid Buyers ({metrics.paidCount})
@@ -497,7 +497,7 @@ export const AudienceDirectory: React.FC = () => {
 
         <button
           onClick={() => { setActiveTab('buyer_trial'); setCurrentPage(1); }}
-          className={`px-3 py-1.5 text-xs font-black uppercase border-2 border-black transition-all cursor-pointer flex items-center gap-1.5 ${ activeTab === 'buyer_trial' ? 'bg-purple-300 text-black' : 'bg-white hover:bg-purple-50' }`}
+          className={`px-3 py-1.5 text-xs font-semibold uppercase border border-[var(--rule)] transition-all cursor-pointer flex items-center gap-1.5 ${ activeTab === 'buyer_trial' ? 'bg-purple-300 text-[var(--ink)]' : 'bg-[var(--surface)] hover:bg-purple-50' }`}
         >
           <span className="w-2 h-2 rounded-full bg-purple-600"></span>
           Trial Users ({metrics.trialCount})
@@ -505,7 +505,7 @@ export const AudienceDirectory: React.FC = () => {
 
         <button
           onClick={() => { setActiveTab('subscriber'); setCurrentPage(1); }}
-          className={`px-3 py-1.5 text-xs font-black uppercase border-2 border-black transition-all cursor-pointer flex items-center gap-1.5 ${ activeTab === 'subscriber' ? 'bg-sky-300 text-black' : 'bg-white hover:bg-sky-50' }`}
+          className={`px-3 py-1.5 text-xs font-semibold uppercase border border-[var(--rule)] transition-all cursor-pointer flex items-center gap-1.5 ${ activeTab === 'subscriber' ? 'bg-sky-300 text-[var(--ink)]' : 'bg-[var(--surface)] hover:bg-sky-50' }`}
         >
           <span className="w-2 h-2 rounded-full bg-sky-600"></span>
           Subscribers ({metrics.subCount})
@@ -513,7 +513,7 @@ export const AudienceDirectory: React.FC = () => {
 
         <button
           onClick={() => { setActiveTab('partner'); setCurrentPage(1); }}
-          className={`px-3 py-1.5 text-xs font-black uppercase border-2 border-black transition-all cursor-pointer flex items-center gap-1.5 ${ activeTab === 'partner' ? 'bg-amber-300 text-black' : 'bg-white hover:bg-amber-50' }`}
+          className={`px-3 py-1.5 text-xs font-semibold uppercase border border-[var(--rule)] transition-all cursor-pointer flex items-center gap-1.5 ${ activeTab === 'partner' ? 'bg-amber-300 text-[var(--ink)]' : 'bg-[var(--surface)] hover:bg-amber-500/10' }`}
         >
           <span className="w-2 h-2 rounded-full bg-amber-600"></span>
           Partners ({metrics.partnerCount})
@@ -521,7 +521,7 @@ export const AudienceDirectory: React.FC = () => {
 
         <button
           onClick={() => { setActiveTab('payment'); setCurrentPage(1); }}
-          className={`px-3 py-1.5 text-xs font-black uppercase border-2 border-black transition-all cursor-pointer flex items-center gap-1.5 ${ activeTab === 'payment' ? 'bg-blue-300 text-black' : 'bg-white hover:bg-blue-50' }`}
+          className={`px-3 py-1.5 text-xs font-semibold uppercase border border-[var(--rule)] transition-all cursor-pointer flex items-center gap-1.5 ${ activeTab === 'payment' ? 'bg-blue-300 text-[var(--ink)]' : 'bg-[var(--surface)] hover:bg-[var(--accent-tint)]' }`}
         >
           <span className="w-2 h-2 rounded-full bg-blue-600"></span>
           Payment ({metrics.paymentCount})
@@ -529,7 +529,7 @@ export const AudienceDirectory: React.FC = () => {
 
         <button
           onClick={() => { setActiveTab('multi_role'); setCurrentPage(1); }}
-          className={`px-3 py-1.5 text-xs font-black uppercase border-2 border-black transition-all cursor-pointer flex items-center gap-1.5 ${ activeTab === 'multi_role' ? 'bg-[#0044ff] text-white text-black' : 'bg-white hover:bg-[var(--accent-tint)]' }`}
+          className={`px-3 py-1.5 text-xs font-semibold uppercase border border-[var(--rule)] transition-all cursor-pointer flex items-center gap-1.5 ${ activeTab === 'multi_role' ? 'bg-[var(--accent)] !text-[var(--on-accent)] !text-[var(--on-accent)]' : 'bg-[var(--surface)] hover:bg-[var(--accent-tint)]' }`}
         >
           <Layers size={12} />
           Multi-Role ({metrics.multiRoleCount})
@@ -537,20 +537,20 @@ export const AudienceDirectory: React.FC = () => {
       </div>
 
       {/* SEARCH AND CONTROLS BAR */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-white p-3 border-2 border-black">
+      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-[var(--surface)] p-3 border border-[var(--rule)]">
         <div className="relative flex-grow max-w-md">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ink-muted)]" />
           <input
             type="text"
             placeholder="Search email, name, or partner code..."
             value={searchQuery}
             onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
-            className="w-full pl-9 pr-3 py-1.5 text-xs border-2 border-black font-bold focus:outline-hidden focus:border-[var(--accent)]"
+            className="w-full pl-9 pr-3 py-1.5 text-xs border border-[var(--rule)] font-bold focus:outline-hidden focus:border-[var(--accent)]"
           />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-black uppercase text-gray-500 hover:text-black"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-semibold uppercase text-[var(--ink-muted)] hover:text-[var(--ink)]"
             >
               CLEAR
             </button>
@@ -559,11 +559,11 @@ export const AudienceDirectory: React.FC = () => {
 
         <div className="flex items-center gap-3 text-xs font-bold">
           <div className="flex items-center gap-1.5">
-            <span className="text-[10px] font-black uppercase text-gray-500">Sort:</span>
+            <span className="text-[10px] font-semibold uppercase text-[var(--ink-muted)]">Sort:</span>
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="border-2 border-black px-2 py-1 bg-white font-black uppercase text-xs cursor-pointer focus:outline-hidden"
+              className="border border-[var(--rule)] px-2 py-1 bg-[var(--surface)] font-semibold uppercase text-xs cursor-pointer focus:outline-hidden"
             >
               <option value="recent">Recent Activity</option>
               <option value="spent">Highest Spent ($)</option>
@@ -573,7 +573,7 @@ export const AudienceDirectory: React.FC = () => {
             </select>
             <button
               onClick={() => setSortOrder(prev => prev === 'desc' ? 'asc' : 'desc')}
-              className="p-1 border-2 border-black bg-white hover:bg-black hover:text-white transition-all cursor-pointer"
+              className="p-1 border border-[var(--rule)] bg-[var(--surface)] hover:bg-[var(--accent)] hover:text-white transition-all cursor-pointer"
               title="Toggle Sort Direction"
             >
               <ArrowUpDown size={14} />
@@ -581,11 +581,11 @@ export const AudienceDirectory: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-1.5">
-            <span className="text-[10px] font-black uppercase text-gray-500">Show:</span>
+            <span className="text-[10px] font-semibold uppercase text-[var(--ink-muted)]">Show:</span>
             <select
               value={pageSize}
               onChange={(e) => { setPageSize(Number(e.target.value)); setCurrentPage(1); }}
-              className="border-2 border-black px-2 py-1 bg-white font-black uppercase text-xs cursor-pointer focus:outline-hidden"
+              className="border border-[var(--rule)] px-2 py-1 bg-[var(--surface)] font-semibold uppercase text-xs cursor-pointer focus:outline-hidden"
             >
               <option value={15}>15</option>
               <option value={25}>25</option>
@@ -597,10 +597,10 @@ export const AudienceDirectory: React.FC = () => {
       </div>
 
       {/* TABLE SECTION */}
-      <div className="border-2 border-black bg-white overflow-x-auto">
+      <div className="border border-[var(--rule)] bg-[var(--surface)] overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="bg-black text-white text-[10px] font-black uppercase tracking-wider border-b-2 border-black">
+            <tr className="bg-[var(--ink)] text-[var(--canvas)] text-[10px] font-semibold uppercase tracking-wider border-b border-[var(--rule)]">
               <th className="p-3 w-12 text-center">#</th>
               <th className="p-3">Audience Member</th>
               <th className="p-3">Active Labels / Roles</th>
@@ -611,17 +611,17 @@ export const AudienceDirectory: React.FC = () => {
               <th className="p-3 text-center">Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y-2 divide-black text-xs font-bold">
+          <tbody className="divide-y-2 divide-[var(--rule)] text-xs font-bold">
             {loading ? (
               <tr>
-                <td colSpan={8} className="p-12 text-center text-gray-500">
-                  <RefreshCw size={24} className="animate-spin mx-auto mb-2 text-black" />
-                  <span className="font-black uppercase tracking-wider text-xs">Aggregating Audience Ledger...</span>
+                <td colSpan={8} className="p-12 text-center text-[var(--ink-muted)]">
+                  <RefreshCw size={24} className="animate-spin mx-auto mb-2 text-[var(--ink)]" />
+                  <span className="font-semibold uppercase tracking-wider text-xs">Aggregating Audience Ledger...</span>
                 </td>
               </tr>
             ) : paginatedMembers.length === 0 ? (
               <tr>
-                <td colSpan={8} className="p-12 text-center text-gray-500 font-bold uppercase text-xs">
+                <td colSpan={8} className="p-12 text-center text-[var(--ink-muted)] font-bold uppercase text-xs">
                   No audience members found matching your filters.
                 </td>
               </tr>
@@ -630,15 +630,15 @@ export const AudienceDirectory: React.FC = () => {
                 const globalIndex = (currentPage - 1) * pageSize + idx + 1;
                 return (
                   <tr key={member.email} className="hover:bg-[var(--accent-tint)] transition-colors">
-                    <td className="p-3 text-center font-mono text-[11px] text-gray-400">
+                    <td className="p-3 text-center font-mono text-[11px] text-[var(--ink-muted)]">
                       {globalIndex}
                     </td>
 
                     <td className="p-3">
-                      <div className="font-black text-sm text-black flex items-center gap-1.5">
+                      <div className="font-semibold text-sm text-[var(--ink)] flex items-center gap-1.5">
                         <span>{member.name}</span>
                       </div>
-                      <div className="text-gray-600 font-mono text-[11px] flex items-center gap-1 mt-0.5">
+                      <div className="text-[var(--ink-secondary)] font-mono text-[11px] flex items-center gap-1 mt-0.5">
                         <span>{member.email}</span>
                       </div>
                     </td>
@@ -646,27 +646,27 @@ export const AudienceDirectory: React.FC = () => {
                     <td className="p-3">
                       <div className="flex flex-wrap items-center gap-1.5">
                         {member.roles.includes('buyer_paid') && (
-                          <span className="text-[9px] font-black uppercase px-2 py-0.5 bg-emerald-300 text-black border border-black">
+                          <span className="text-[9px] font-semibold uppercase px-2 py-0.5 bg-emerald-300 text-[var(--ink)] border border-[var(--rule)]">
                             BUYER: PAID
                           </span>
                         )}
                         {member.roles.includes('buyer_trial') && (
-                          <span className="text-[9px] font-black uppercase px-2 py-0.5 bg-purple-300 text-black border border-black">
+                          <span className="text-[9px] font-semibold uppercase px-2 py-0.5 bg-purple-300 text-[var(--ink)] border border-[var(--rule)]">
                             BUYER: TRIAL
                           </span>
                         )}
                         {member.roles.includes('subscriber') && (
-                          <span className="text-[9px] font-black uppercase px-2 py-0.5 bg-sky-300 text-black border border-black">
+                          <span className="text-[9px] font-semibold uppercase px-2 py-0.5 bg-sky-300 text-[var(--ink)] border border-[var(--rule)]">
                             SUBSCRIBER
                           </span>
                         )}
                         {member.roles.includes('partner') && (
-                          <span className="text-[9px] font-black uppercase px-2 py-0.5 bg-amber-300 text-black border border-black">
+                          <span className="text-[9px] font-semibold uppercase px-2 py-0.5 bg-amber-300 text-[var(--ink)] border border-[var(--rule)]">
                             PARTNER
                           </span>
                         )}
                         {member.roles.includes('payment') && (
-                          <span className="text-[9px] font-black uppercase px-2 py-0.5 bg-blue-300 text-black border border-black">
+                          <span className="text-[9px] font-semibold uppercase px-2 py-0.5 bg-blue-300 text-[var(--ink)] border border-[var(--rule)]">
                             PAYMENT
                           </span>
                         )}
@@ -674,19 +674,19 @@ export const AudienceDirectory: React.FC = () => {
                     </td>
 
                     <td className="p-3 text-right">
-                      <div className="font-mono font-black text-black">
+                      <div className="font-mono font-semibold text-[var(--ink)]">
                         {member.paidOrdersCount + member.trialOrdersCount} total
                       </div>
-                      <div className="text-[10px] text-gray-500 font-bold uppercase mt-0.5">
+                      <div className="text-[10px] text-[var(--ink-muted)] font-bold uppercase mt-0.5">
                         {member.paidOrdersCount} paid / {member.trialOrdersCount} demo
                       </div>
                     </td>
 
                     <td className="p-3 text-right">
-                      <div className={`font-mono font-black text-sm ${member.totalSpent > 0 ? 'text-emerald-700' : 'text-gray-400'}`}>
+                      <div className={`font-mono font-semibold text-sm ${member.totalSpent > 0 ? 'text-emerald-500' : 'text-[var(--ink-muted)]'}`}>
                         ${member.totalSpent.toFixed(2)}
                       </div>
-                      <div className="text-[9px] text-gray-400 uppercase">
+                      <div className="text-[9px] text-[var(--ink-muted)] uppercase">
                         {member.totalSpent > 0 ? 'Net Store Value' : 'Zero Commercial'}
                       </div>
                     </td>
@@ -694,11 +694,11 @@ export const AudienceDirectory: React.FC = () => {
                     <td className="p-3">
                       <div className="space-y-0.5 text-[11px]">
                         {member.partnerCode && (
-                          <div className="flex items-center gap-1 text-amber-900 font-bold">
+                          <div className="flex items-center gap-1 text-amber-500 font-bold">
                             <Share2 size={11} className="text-amber-600" />
                             <span>
                               {member.roles.includes('payment') && !member.roles.includes('partner') ? 'Payout: ' : 'Code: '}
-                              <code className="bg-amber-100 px-1 py-0.2 border border-black font-mono text-[10px]">{member.partnerCode}</code>
+                              <code className="bg-amber-500/10 px-1 py-0.2 border border-[var(--rule)] font-mono text-[10px]">{member.partnerCode}</code>
                             </span>
                           </div>
                         )}
@@ -709,16 +709,16 @@ export const AudienceDirectory: React.FC = () => {
                           </div>
                         )}
                         {!member.partnerCode && !member.subscriberStatus && (
-                          <span className="text-gray-400 text-[10px] uppercase font-bold">—</span>
+                          <span className="text-[var(--ink-muted)] text-[10px] uppercase font-bold">—</span>
                         )}
                       </div>
                     </td>
 
-                    <td className="p-3 text-right font-mono text-[11px] text-gray-600">
+                    <td className="p-3 text-right font-mono text-[11px] text-[var(--ink-secondary)]">
                       {member.lastActive && member.lastActive !== new Date(0).toISOString() ? (
                         <div>
                           <div>{new Date(member.lastActive).toLocaleDateString()}</div>
-                          <div className="text-[9px] text-gray-400">
+                          <div className="text-[9px] text-[var(--ink-muted)]">
                             First: {new Date(member.firstSeen).toLocaleDateString()}
                           </div>
                         </div>
@@ -730,7 +730,7 @@ export const AudienceDirectory: React.FC = () => {
                     <td className="p-3 text-center">
                       <button
                         onClick={() => handleCopyEmail(member.email)}
-                        className="px-2 py-1 text-[10px] font-black uppercase bg-white hover:bg-black hover:text-white border border-black transition-all cursor-pointer inline-flex items-center gap-1"
+                        className="px-2 py-1 text-[10px] font-semibold uppercase bg-[var(--surface)] hover:bg-[var(--accent)] hover:text-white border border-[var(--rule)] transition-all cursor-pointer inline-flex items-center gap-1"
                         title="Copy email to clipboard"
                       >
                         {copiedEmail === member.email ? (
@@ -757,10 +757,10 @@ export const AudienceDirectory: React.FC = () => {
       {/* PAGINATION CONTROLS */}
       {!loading && sortedMembers.length > 0 && (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-bold pt-2">
-          <div className="text-gray-600 uppercase text-[11px]">
-            Showing <span className="font-black text-black">{(currentPage - 1) * pageSize + 1}</span> to{' '}
-            <span className="font-black text-black">{Math.min(currentPage * pageSize, sortedMembers.length)}</span> of{' '}
-            <span className="font-black text-black">{sortedMembers.length}</span> contacts
+          <div className="text-[var(--ink-secondary)] uppercase text-[11px]">
+            Showing <span className="font-semibold text-[var(--ink)]">{(currentPage - 1) * pageSize + 1}</span> to{' '}
+            <span className="font-semibold text-[var(--ink)]">{Math.min(currentPage * pageSize, sortedMembers.length)}</span> of{' '}
+            <span className="font-semibold text-[var(--ink)]">{sortedMembers.length}</span> contacts
             {filteredMembers.length !== members.length && ` (filtered from ${members.length})`}
           </div>
 
@@ -768,33 +768,33 @@ export const AudienceDirectory: React.FC = () => {
             <button
               onClick={() => setCurrentPage(1)}
               disabled={currentPage === 1}
-              className="px-2 py-1 border-2 border-black bg-white hover:bg-black hover:text-white disabled:opacity-30 disabled:pointer-events-none uppercase text-[10px] font-black transition-all cursor-pointer"
+              className="px-2 py-1 border border-[var(--rule)] bg-[var(--surface)] hover:bg-[var(--accent)] hover:text-white disabled:opacity-30 disabled:pointer-events-none uppercase text-[10px] font-semibold transition-all cursor-pointer"
             >
               First
             </button>
             <button
               onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
               disabled={currentPage === 1}
-              className="p-1 border-2 border-black bg-white hover:bg-black hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer"
+              className="p-1 border border-[var(--rule)] bg-[var(--surface)] hover:bg-[var(--accent)] hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer"
             >
               <ChevronLeft size={16} />
             </button>
 
-            <span className="px-3 py-1 bg-black text-white font-mono text-xs border-2 border-black">
+            <span className="px-3 py-1 bg-[var(--ink)] text-[var(--canvas)] font-mono text-xs border border-[var(--rule)]">
               {currentPage} / {totalPages}
             </span>
 
             <button
               onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
               disabled={currentPage === totalPages}
-              className="p-1 border-2 border-black bg-white hover:bg-black hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer"
+              className="p-1 border border-[var(--rule)] bg-[var(--surface)] hover:bg-[var(--accent)] hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-all cursor-pointer"
             >
               <ChevronRight size={16} />
             </button>
             <button
               onClick={() => setCurrentPage(totalPages)}
               disabled={currentPage === totalPages}
-              className="px-2 py-1 border-2 border-black bg-white hover:bg-black hover:text-white disabled:opacity-30 disabled:pointer-events-none uppercase text-[10px] font-black transition-all cursor-pointer"
+              className="px-2 py-1 border border-[var(--rule)] bg-[var(--surface)] hover:bg-[var(--accent)] hover:text-white disabled:opacity-30 disabled:pointer-events-none uppercase text-[10px] font-semibold transition-all cursor-pointer"
             >
               Last
             </button>

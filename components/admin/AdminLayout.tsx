@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -265,7 +265,7 @@ const AdminDashboard = () => {
             disabled={updatingMaintenance}
             className={`w-full flex items-center justify-between px-3 py-2 text-[10px] font-mono-tech uppercase tracking-wider transition-colors border cursor-pointer ${
               isMaintenance
-                ? 'border-amber-500/60 bg-amber-500/15 text-amber-400'
+                ? 'border-amber-500/60 bg-amber-500/100/15 text-amber-400'
                 : 'border-[var(--rule)] bg-[var(--canvas)] text-[var(--ink-secondary)] hover:border-[var(--ink)]/40'
             }`}
           >
@@ -280,7 +280,7 @@ const AdminDashboard = () => {
             <span
               className={`px-1.5 py-0.5 text-[9px] font-semibold ${
                 isMaintenance
-                  ? 'bg-amber-500 text-black'
+                  ? 'bg-amber-500/100 text-[var(--ink)]'
                   : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)]'
               }`}
             >
@@ -320,7 +320,7 @@ const AdminDashboard = () => {
           <button
             type="button"
             onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-3.5 py-2.5 font-mono-tech text-xs hover:bg-red-500/10 text-red-400 transition-colors cursor-pointer"
+            className="w-full flex items-center gap-3 px-3.5 py-2.5 font-mono-tech text-xs hover:bg-red-500/100/10 text-red-400 transition-colors cursor-pointer"
           >
             <LogOut size={15} /> Sign Out
           </button>

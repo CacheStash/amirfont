@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ShieldCheck, Lock, Mail, X, Loader2, AlertCircle } from 'lucide-react';
@@ -93,20 +93,20 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({ isOpen, onClos
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 10 }}
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-            className="relative w-full max-w-md bg-white border-2 border-black p-0 z-10 font-sans"
+            className="relative w-full max-w-md bg-[var(--surface)] border border-[var(--rule)] p-0 z-10 font-sans"
           >
             {/* Header */}
-            <div className="px-6 py-4 border-b-2 border-black bg-gray-50 flex items-center justify-between">
+            <div className="px-6 py-4 border-b border-[var(--rule)] bg-[var(--surface-subtle)] flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <ShieldCheck size={18} className="text-black" />
-                <span className="text-xs font-bold tracking-widest uppercase text-black">
+                <ShieldCheck size={18} className="text-[var(--ink)]" />
+                <span className="text-xs font-bold tracking-widest uppercase text-[var(--ink)]">
                   Staff Command
                 </span>
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                className="p-1 text-black/60 hover:text-black transition-colors"
+                className="p-1 text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors"
                 title="Close"
               >
                 <X size={18} />
@@ -116,16 +116,16 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({ isOpen, onClos
             {/* Body */}
             <div className="p-8 sm:p-10 space-y-6">
               <div className="text-center space-y-1">
-                <h3 className="text-3xl font-normal uppercase tracking-tight text-black">
+                <h3 className="text-3xl font-normal uppercase tracking-tight text-[var(--ink)]">
                   Studio Gate
                 </h3>
-                <p className="text-[10px] font-bold tracking-widest text-gray-500 uppercase">
+                <p className="text-[10px] font-bold tracking-widest text-[var(--ink-muted)] uppercase">
                   Restricted Operator Verification
                 </p>
               </div>
 
               {errorMessage && (
-                <div className="p-3 border border-red-600 bg-red-50 text-red-700 text-xs flex items-center gap-2">
+                <div className="p-3 border border-red-600 bg-red-500/10 text-red-500 text-xs flex items-center gap-2">
                   <AlertCircle size={14} className="shrink-0" />
                   <span>{errorMessage}</span>
                 </div>
@@ -135,7 +135,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({ isOpen, onClos
                 <div className="space-y-4">
                   {/* Email */}
                   <div className="space-y-1.5">
-                    <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gray-500">
+                    <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
                       <Mail size={12} /> Email Address
                     </label>
                     <input
@@ -144,14 +144,14 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({ isOpen, onClos
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="OPERATOR@SUBQI.STUDIO"
-                      className="w-full border border-black p-3 outline-none font-bold focus:border-[var(--accent)] transition-colors uppercase text-xs"
+                      className="w-full border border-[var(--rule)] p-3 outline-none font-bold focus:border-[var(--accent)] transition-colors uppercase text-xs"
                       required
                     />
                   </div>
 
                   {/* Password */}
                   <div className="space-y-1.5">
-                    <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gray-500">
+                    <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
                       <Lock size={12} /> Security Key
                     </label>
                     <input
@@ -159,7 +159,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({ isOpen, onClos
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••••••"
-                      className="w-full border border-black p-3 outline-none font-bold focus:border-[var(--accent)] transition-colors text-xs"
+                      className="w-full border border-[var(--rule)] p-3 outline-none font-bold focus:border-[var(--accent)] transition-colors text-xs"
                       required
                     />
                   </div>
@@ -168,7 +168,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({ isOpen, onClos
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full bg-black text-white p-4 font-bold uppercase tracking-wider hover:bg-gray-800 transition-all flex justify-center items-center gap-2"
+                  className="w-full bg-[var(--ink)] text-[var(--canvas)] p-4 font-bold uppercase tracking-wider hover:bg-[var(--accent)] transition-all flex justify-center items-center gap-2"
                 >
                   {loading ? (
                     <>

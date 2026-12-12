@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { 
   Mail, 
   Save, 
@@ -587,8 +587,8 @@ export default function EmailStudio() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <div className="flex items-center gap-3 text-black font-mono text-xs font-bold">
-          <RefreshCw className="w-5 h-5 animate-spin text-[#0044ff]" />
+        <div className="flex items-center gap-3 text-[var(--ink)] font-mono text-xs font-bold">
+          <RefreshCw className="w-5 h-5 animate-spin text-[var(--accent)]" />
           LOADING SUBQI EMAIL STUDIO CONFIG...
         </div>
       </div>
@@ -596,23 +596,23 @@ export default function EmailStudio() {
   }
 
   return (
-    <div className="space-y-6 font-sans text-black pb-20">
+    <div className="space-y-6 font-sans text-[var(--ink)] pb-20">
       
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b-2 border-black">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-[var(--rule)]">
         <div>
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-black text-white">
+            <div className="p-2 bg-[var(--ink)] text-[var(--canvas)]">
               <Mail className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-2xl font-black uppercase tracking-tight flex items-center gap-2">
+              <h1 className="text-2xl font-semibold uppercase tracking-tight flex items-center gap-2">
                 Email Studio
-                <span className="text-[10px] font-mono font-black px-2 py-0.5 border border-black bg-[var(--accent-tint)] text-[var(--accent)] text-black">
+                <span className="text-[10px] font-mono font-semibold px-2 py-0.5 border border-[var(--rule)] bg-[var(--accent-tint)] text-[var(--accent)] text-[var(--ink)]">
                   GAS RELAY ACTIVE
                 </span>
               </h1>
-              <p className="text-xs text-gray-600 font-bold mt-0.5">
+              <p className="text-xs text-[var(--ink-secondary)] font-bold mt-0.5">
                 Customize transactional buyer receipts and inspect dispatched order email outbox.
               </p>
             </div>
@@ -624,7 +624,7 @@ export default function EmailStudio() {
             <button
               onClick={handleSave}
               disabled={saving}
-              className={`bg-black text-white hover:bg-zinc-800 border-2 border-black px-6 py-2.5 text-xs font-black uppercase flex items-center gap-2 transition-all cursor-pointer ${ saveSuccess ? 'bg-green-600 border-green-600 text-white' : '' }`}
+              className={`bg-[var(--ink)] text-[var(--canvas)] hover:bg-zinc-800 border border-[var(--rule)] px-6 py-2.5 text-xs font-semibold uppercase flex items-center gap-2 transition-all cursor-pointer ${ saveSuccess ? 'bg-green-600 border-green-600 text-white' : '' }`}
             >
               {saving ? <RefreshCw className="w-4 h-4 animate-spin" /> : saveSuccess ? <Check className="w-4 h-4" /> : <Save className="w-4 h-4" />}
               <span>{saving ? 'SAVING...' : saveSuccess ? 'SAVED TO DB!' : 'SAVE TEMPLATE'}</span>
@@ -634,10 +634,10 @@ export default function EmailStudio() {
       </div>
 
       {/* Tabs Navigation: Order Fulfillment Receipt | Sent Emails */}
-      <div className="flex items-center border-b-2 border-black gap-2">
+      <div className="flex items-center border-b border-[var(--rule)] gap-2">
         <button
           onClick={() => setActiveTab('order')}
-          className={`flex items-center gap-2 px-5 py-3 text-xs font-black uppercase tracking-wider transition-all border-b-2 cursor-pointer ${ activeTab === 'order' ? 'border-black text-black bg-black/5' : 'border-transparent text-gray-500 hover:text-black hover:border-black/30' }`}
+          className={`flex items-center gap-2 px-5 py-3 text-xs font-semibold uppercase tracking-wider transition-all border-b-2 cursor-pointer ${ activeTab === 'order' ? 'border-[var(--rule)] text-[var(--ink)] bg-[var(--surface-subtle)]' : 'border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)] hover:border-[var(--rule)]' }`}
         >
           <FileText className="w-4 h-4" />
           <span>Order Fulfillment Receipt</span>
@@ -648,31 +648,31 @@ export default function EmailStudio() {
             setActiveTab('sent');
             fetchSentOrders();
           }}
-          className={`flex items-center gap-2 px-5 py-3 text-xs font-black uppercase tracking-wider transition-all border-b-2 cursor-pointer ${ activeTab === 'sent' ? 'border-black text-black bg-black/5' : 'border-transparent text-gray-500 hover:text-black hover:border-black/30' }`}
+          className={`flex items-center gap-2 px-5 py-3 text-xs font-semibold uppercase tracking-wider transition-all border-b-2 cursor-pointer ${ activeTab === 'sent' ? 'border-[var(--rule)] text-[var(--ink)] bg-[var(--surface-subtle)]' : 'border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)] hover:border-[var(--rule)]' }`}
         >
           <Inbox className="w-4 h-4" />
           <span>Sent Emails (Outbox)</span>
-          <span className="text-[10px] font-mono font-black px-1.5 py-0.2 bg-[#0044ff] text-black border border-black">
+          <span className="text-[10px] font-mono font-semibold px-1.5 py-0.2 bg-[var(--accent)] !text-[var(--on-accent)] border border-[var(--rule)]">
             {filteredSentOrders.length}
           </span>
         </button>
       </div>
 
       {/* GAS RELAY POOL & DAILY QUOTA STATUS */}
-      <div className="border-2 border-black bg-white p-4">
-        <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 border-b-2 border-black pb-3 mb-3">
+      <div className="border border-[var(--rule)] bg-[var(--surface)] p-4">
+        <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 border-b border-[var(--rule)] pb-3 mb-3">
           <div className="flex items-center gap-2">
-            <span className="bg-black text-white px-2 py-0.5 text-[10px] font-black tracking-wider uppercase">
+            <span className="bg-[var(--ink)] text-[var(--canvas)] px-2 py-0.5 text-[10px] font-semibold tracking-wider uppercase">
               GAS RELAY POOL
             </span>
-            <span className="text-xs font-black uppercase tracking-tight">
+            <span className="text-xs font-semibold uppercase tracking-tight">
               3 Google Accounts • Auto Load-Balanced
             </span>
           </div>
           <div className="flex items-center gap-3">
-            <div className="text-[11px] font-bold text-gray-700">
+            <div className="text-[11px] font-bold text-[var(--ink-secondary)]">
               Total Pool Capacity:{' '}
-              <strong className="text-black bg-[var(--accent-tint)] text-[var(--accent)] px-1.5 py-0.5 border border-black font-black">
+              <strong className="text-[var(--ink)] bg-[var(--accent-tint)] text-[var(--accent)] px-1.5 py-0.5 border border-[var(--rule)] font-semibold">
                 {gasPool ? `${gasPool.totalRemaining} / ${gasPool.totalLimit}` : '300 / 300'} Left Today
               </strong>
             </div>
@@ -680,7 +680,7 @@ export default function EmailStudio() {
               onClick={() => fetchGasPool(true)}
               disabled={checkingGas}
               title="Query remaining quotas"
-              className="px-2.5 py-1 text-[10px] font-black uppercase border border-black bg-gray-100 hover:bg-black hover:text-white flex items-center gap-1 transition-all disabled:opacity-40 cursor-pointer"
+              className="px-2.5 py-1 text-[10px] font-semibold uppercase border border-[var(--rule)] bg-[var(--surface-subtle)] hover:bg-[var(--accent)] hover:text-white flex items-center gap-1 transition-all disabled:opacity-40 cursor-pointer"
             >
               <RefreshCw className={`w-3 h-3 ${checkingGas ? 'animate-spin' : ''}`} />
               <span>{checkingGas ? 'CHECKING...' : 'REFRESH QUOTAS'}</span>
@@ -694,23 +694,23 @@ export default function EmailStudio() {
             { email: "amirsubqisetiaji@gmail.com", remaining: 100, limit: 100, status: "READY" },
             { email: "ameervg@gmail.com", remaining: 100, limit: 100, status: "READY" }
           ]).map((acc) => (
-            <div key={acc.email} className="border border-black p-3 bg-gray-50 flex flex-col justify-between gap-2">
+            <div key={acc.email} className="border border-[var(--rule)] p-3 bg-[var(--surface-subtle)] flex flex-col justify-between gap-2">
               <div className="flex items-start justify-between gap-1">
-                <span className="text-[11px] font-black lowercase text-black truncate" title={acc.email}>
+                <span className="text-[11px] font-semibold lowercase text-[var(--ink)] truncate" title={acc.email}>
                   {acc.email}
                 </span>
-                <span className={`text-[8px] font-black px-1.5 py-0.5 border border-black uppercase ${ acc.status === 'ONLINE' ? 'bg-[#00F59B] text-black' : acc.status === 'NEEDS_AUTH' ? 'bg-[#FFE600] text-black' : 'bg-gray-200 text-gray-700' }`}>
+                <span className={`text-[8px] font-semibold px-1.5 py-0.5 border border-[var(--rule)] uppercase ${ acc.status === 'ONLINE' ? 'bg-[#00F59B] text-[var(--ink)]' : acc.status === 'NEEDS_AUTH' ? 'bg-[#FFE600] text-[var(--ink)]' : 'bg-[var(--surface-subtle)] text-[var(--ink-secondary)]' }`}>
                   {acc.status === 'NEEDS_AUTH' ? 'AUTHORIZE IN GAS' : acc.status}
                 </span>
               </div>
               <div>
                 <div className="flex justify-between items-center text-[10px] font-bold mb-1">
-                  <span className="text-gray-500 uppercase">DAILY QUOTA:</span>
-                  <span className="font-black text-black">{acc.remaining} / {acc.limit}</span>
+                  <span className="text-[var(--ink-muted)] uppercase">DAILY QUOTA:</span>
+                  <span className="font-semibold text-[var(--ink)]">{acc.remaining} / {acc.limit}</span>
                 </div>
-                <div className="w-full bg-gray-200 border border-black h-2 overflow-hidden">
+                <div className="w-full bg-[var(--surface-subtle)] border border-[var(--rule)] h-2 overflow-hidden">
                   <div 
-                    className="bg-black h-full transition-all duration-300"
+                    className="bg-[var(--ink)] h-full transition-all duration-300"
                     style={{ width: `${Math.min(100, Math.max(0, (acc.remaining / acc.limit) * 100))}%` }}
                   />
                 </div>
@@ -727,16 +727,16 @@ export default function EmailStudio() {
         <div className="space-y-6">
           
           {/* 1. LIVE BUYER PREVIEW (TOP - PROMINENT STACKED PREVIEW CONTAINER) */}
-          <div className="bg-white border-2 border-black p-5 space-y-4">
+          <div className="bg-[var(--surface)] border border-[var(--rule)] p-5 space-y-4">
             
             {/* Preview Toolbar */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b-2 border-black pb-3">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-[var(--rule)] pb-3">
               <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-red-500 border border-black"></span>
-                <span className="w-2.5 h-2.5 rounded-full bg-[#0044ff] text-white border border-black"></span>
-                <span className="w-2.5 h-2.5 rounded-full bg-green-500 border border-black"></span>
-                <span className="text-xs font-black uppercase ml-2 text-black flex items-center gap-1.5">
-                  <Eye size={14} className="text-[#0044ff]" />
+                <span className="w-2.5 h-2.5 rounded-full bg-red-500/100 border border-[var(--rule)]"></span>
+                <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent)] !text-[var(--on-accent)] border border-[var(--rule)]"></span>
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/100 border border-[var(--rule)]"></span>
+                <span className="text-xs font-semibold uppercase ml-2 text-[var(--ink)] flex items-center gap-1.5">
+                  <Eye size={14} className="text-[var(--accent)]" />
                   LIVE BUYER PREVIEW (ORDER RECEIPT)
                 </span>
               </div>
@@ -762,7 +762,7 @@ export default function EmailStudio() {
             </div>
 
             {/* Centered Realistic Preview Container */}
-            <div className="flex justify-center bg-zinc-900 p-3 sm:p-6 border-2 border-black overflow-hidden min-h-[640px]">
+            <div className="flex justify-center bg-zinc-900 p-3 sm:p-6 border border-[var(--rule)] overflow-hidden min-h-[640px]">
               <div 
                 className={`transition-all duration-300 bg-[#09090b] ${ previewDevice === 'mobile' ? 'w-[375px] border-4 border-zinc-700 rounded-3xl overflow-hidden shadow-2xl' : 'w-full max-w-[620px]' }`}
               >
@@ -775,7 +775,7 @@ export default function EmailStudio() {
               </div>
             </div>
 
-            <div className="text-[10px] text-gray-500 font-bold text-center">
+            <div className="text-[10px] text-[var(--ink-muted)] font-bold text-center">
               Real-time HTML render • Updates automatically as you edit the settings below
             </div>
           </div>
@@ -784,113 +784,113 @@ export default function EmailStudio() {
           <div className="space-y-5">
             
             {/* Card 1: Email Header & Intro */}
-            <div className="bg-white border-2 border-black p-5">
-              <h3 className="text-xs font-black uppercase bg-black text-white px-2 py-1 mb-4 inline-block">
+            <div className="bg-[var(--surface)] border border-[var(--rule)] p-5">
+              <h3 className="text-xs font-semibold uppercase bg-[var(--ink)] text-[var(--canvas)] px-2 py-1 mb-4 inline-block">
                 1. Email Header & Intro
               </h3>
 
               <div className="space-y-4 text-xs">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block font-bold text-gray-700 mb-1 uppercase text-[11px]">
+                    <label className="block font-bold text-[var(--ink-secondary)] mb-1 uppercase text-[11px]">
                       Subject Line:
                     </label>
                     <input
                       type="text"
                       value={config.subject}
                       onChange={(e) => setConfig(prev => ({ ...prev, subject: e.target.value }))}
-                      className="w-full border-2 border-black p-2 text-xs font-mono font-bold focus:outline-none focus:border-[var(--accent)]"
+                      className="w-full border border-[var(--rule)] p-2 text-xs font-mono font-bold focus:outline-none focus:border-[var(--accent)]"
                       placeholder="e.g. Your Font Order #[ORDER_ID] is Ready!"
                     />
-                    <span className="text-[10px] text-gray-400 font-bold">Use [ORDER_ID] and [BUYER_NAME] as placeholders</span>
+                    <span className="text-[10px] text-[var(--ink-muted)] font-bold">Use [ORDER_ID] and [BUYER_NAME] as placeholders</span>
                   </div>
 
                   <div>
-                    <label className="block font-bold text-gray-700 mb-1 uppercase text-[11px]">
+                    <label className="block font-bold text-[var(--ink-secondary)] mb-1 uppercase text-[11px]">
                       Greeting / Heading:
                     </label>
                     <input
                       type="text"
                       value={config.heading}
                       onChange={(e) => setConfig(prev => ({ ...prev, heading: e.target.value }))}
-                      className="w-full border-2 border-black p-2 text-xs font-mono font-bold focus:outline-none focus:border-[var(--accent)]"
+                      className="w-full border border-[var(--rule)] p-2 text-xs font-mono font-bold focus:outline-none focus:border-[var(--accent)]"
                       placeholder="e.g. Thank you for your purchase, [BUYER_NAME]!"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block font-bold text-gray-700 mb-1 uppercase text-[11px]">
+                  <label className="block font-bold text-[var(--ink-secondary)] mb-1 uppercase text-[11px]">
                     Intro Message:
                   </label>
                   <textarea
                     rows={2}
                     value={config.intro_text}
                     onChange={(e) => setConfig(prev => ({ ...prev, intro_text: e.target.value }))}
-                    className="w-full border-2 border-black p-2 text-xs font-mono focus:outline-none focus:border-[var(--accent)]"
+                    className="w-full border border-[var(--rule)] p-2 text-xs font-mono focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
               </div>
             </div>
 
             {/* Card 2: Security Notice */}
-            <div className="bg-white border-2 border-black p-5">
+            <div className="bg-[var(--surface)] border border-[var(--rule)] p-5">
               <div className="flex items-center gap-2 mb-4">
-                <span className="text-xs font-black uppercase bg-[#0044ff] text-black px-2 py-1 inline-block border border-black">
+                <span className="text-xs font-semibold uppercase bg-[var(--accent)] !text-[var(--on-accent)] px-2 py-1 inline-block border border-[var(--rule)]">
                   2. Security Notice (7D / 7x Limit)
                 </span>
-                <ShieldAlert className="w-4 h-4 text-[#0044ff]" />
+                <ShieldAlert className="w-4 h-4 text-[var(--accent)]" />
               </div>
 
               <div className="space-y-4 text-xs">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block font-bold text-gray-700 mb-1 uppercase text-[11px]">
+                    <label className="block font-bold text-[var(--ink-secondary)] mb-1 uppercase text-[11px]">
                       Notice Title:
                     </label>
                     <input
                       type="text"
                       value={config.warning_title}
                       onChange={(e) => setConfig(prev => ({ ...prev, warning_title: e.target.value }))}
-                      className="w-full border-2 border-black p-2 text-xs font-mono font-bold focus:outline-none focus:border-[var(--accent)]"
+                      className="w-full border border-[var(--rule)] p-2 text-xs font-mono font-bold focus:outline-none focus:border-[var(--accent)]"
                     />
                   </div>
 
                   <div>
-                    <label className="block font-bold text-gray-700 mb-1 uppercase text-[11px]">
+                    <label className="block font-bold text-[var(--ink-secondary)] mb-1 uppercase text-[11px]">
                       User Vault URL:
                     </label>
                     <input
                       type="text"
                       value={config.vault_url}
                       onChange={(e) => setConfig(prev => ({ ...prev, vault_url: e.target.value }))}
-                      className="w-full border-2 border-black p-2 text-xs font-mono font-bold focus:outline-none focus:border-[var(--accent)]"
+                      className="w-full border border-[var(--rule)] p-2 text-xs font-mono font-bold focus:outline-none focus:border-[var(--accent)]"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block font-bold text-gray-700 mb-1 uppercase text-[11px]">
+                  <label className="block font-bold text-[var(--ink-secondary)] mb-1 uppercase text-[11px]">
                     Notice Description:
                   </label>
                   <textarea
                     rows={2}
                     value={config.warning_text}
                     onChange={(e) => setConfig(prev => ({ ...prev, warning_text: e.target.value }))}
-                    className="w-full border-2 border-black p-2 text-xs font-mono focus:outline-none focus:border-[var(--accent)]"
+                    className="w-full border border-[var(--rule)] p-2 text-xs font-mono focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
               </div>
             </div>
 
             {/* Card 3: Font Canvas VIP Bonus */}
-            <div className="bg-white border-2 border-black p-5">
+            <div className="bg-[var(--surface)] border border-[var(--rule)] p-5">
               <div className="flex items-center justify-between mb-4">
-                <span className="text-xs font-black uppercase bg-blue-600 text-white px-2 py-1 inline-block">
+                <span className="text-xs font-semibold uppercase bg-blue-600 text-white px-2 py-1 inline-block">
                   3. Font Canvas VIP Bonus
                 </span>
                 
-                <label className="flex items-center gap-1.5 cursor-pointer text-xs font-black">
+                <label className="flex items-center gap-1.5 cursor-pointer text-xs font-semibold">
                   <input
                     type="checkbox"
                     checked={config.canvas_vip_enabled}
@@ -905,26 +905,26 @@ export default function EmailStudio() {
                 <div className="space-y-4 text-xs">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="block font-bold text-gray-700 mb-1 uppercase text-[11px]">
+                      <label className="block font-bold text-[var(--ink-secondary)] mb-1 uppercase text-[11px]">
                         Bonus Title:
                       </label>
                       <input
                         type="text"
                         value={config.canvas_heading}
                         onChange={(e) => setConfig(prev => ({ ...prev, canvas_heading: e.target.value }))}
-                        className="w-full border-2 border-black p-2 text-xs font-mono font-bold focus:outline-none focus:border-[var(--accent)]"
+                        className="w-full border border-[var(--rule)] p-2 text-xs font-mono font-bold focus:outline-none focus:border-[var(--accent)]"
                       />
                     </div>
 
                     <div>
-                      <label className="block font-bold text-gray-700 mb-1 uppercase text-[11px]">
+                      <label className="block font-bold text-[var(--ink-secondary)] mb-1 uppercase text-[11px]">
                         Bonus Description:
                       </label>
                       <input
                         type="text"
                         value={config.canvas_text}
                         onChange={(e) => setConfig(prev => ({ ...prev, canvas_text: e.target.value }))}
-                        className="w-full border-2 border-black p-2 text-xs font-mono focus:outline-none focus:border-[var(--accent)]"
+                        className="w-full border border-[var(--rule)] p-2 text-xs font-mono focus:outline-none focus:border-[var(--accent)]"
                       />
                     </div>
                   </div>
@@ -933,12 +933,12 @@ export default function EmailStudio() {
             </div>
 
             {/* Card 4: Test Email Dispatch */}
-            <div className="bg-[#FFE600] border-2 border-black p-5">
-              <h3 className="text-xs font-black uppercase text-black mb-1 flex items-center gap-1.5">
+            <div className="bg-[#FFE600] border border-[var(--rule)] p-5">
+              <h3 className="text-xs font-semibold uppercase text-[var(--ink)] mb-1 flex items-center gap-1.5">
                 <Send className="w-3.5 h-3.5" />
                 <span>Send Live Test to Your Inbox</span>
               </h3>
-              <p className="text-[11px] font-bold text-black/80 mb-3">
+              <p className="text-[11px] font-bold text-[var(--ink-muted)] mb-3">
                 Dispatches a test letter via one of the 3 active GAS accounts to check deliverability
               </p>
 
@@ -950,12 +950,12 @@ export default function EmailStudio() {
                     value={testEmail}
                     onChange={(e) => setTestEmail(e.target.value)}
                     placeholder="your.email@gmail.com"
-                    className="flex-1 bg-white border-2 border-black p-2 text-xs font-mono font-bold text-black focus:outline-none"
+                    className="flex-1 bg-[var(--surface)] border border-[var(--rule)] p-2 text-xs font-mono font-bold text-[var(--ink)] focus:outline-none"
                   />
                   <button
                     type="submit"
                     disabled={sendingTest}
-                    className="bg-black text-white hover:bg-zinc-800 border-2 border-black px-6 py-2 text-xs font-black uppercase flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                    className="bg-[var(--ink)] text-[var(--canvas)] hover:bg-zinc-800 border border-[var(--rule)] px-6 py-2 text-xs font-semibold uppercase flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
                   >
                     {sendingTest ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
                     <span>{sendingTest ? 'SENDING...' : 'DISPATCH TEST'}</span>
@@ -963,7 +963,7 @@ export default function EmailStudio() {
                 </div>
 
                 {testStatus && (
-                  <div className={`p-2.5 border-2 border-black text-xs font-bold mt-2 ${testStatus.success ? 'bg-white text-green-900' : 'bg-red-100 text-red-900'}`}>
+                  <div className={`p-2.5 border border-[var(--rule)] text-xs font-bold mt-2 ${testStatus.success ? 'bg-[var(--surface)] text-emerald-500' : 'bg-red-500/10 text-red-500'}`}>
                     {testStatus.success ? (
                       <div className="flex items-center gap-1.5">
                         <CheckCircle2 className="w-4 h-4 text-green-600 flex-shrink-0" />
@@ -992,7 +992,7 @@ export default function EmailStudio() {
         <div className="space-y-6">
           
           {/* Top Bar: Search, Filters, Refresh */}
-          <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 bg-white border-2 border-black p-4">
+          <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 bg-[var(--surface)] border border-[var(--rule)] p-4">
             
             {/* Search Input */}
             <div className="relative flex-1">
@@ -1004,13 +1004,13 @@ export default function EmailStudio() {
                   setSentSearchTerm(e.target.value);
                   setSentPage(1);
                 }}
-                className="w-full bg-transparent border-2 border-black pl-8 pr-4 py-2 text-xs font-mono font-bold text-black outline-none focus:border-[var(--accent)] placeholder:text-gray-400"
+                className="w-full bg-transparent border border-[var(--rule)] pl-8 pr-4 py-2 text-xs font-mono font-bold text-[var(--ink)] outline-none focus:border-[var(--accent)] placeholder:text-[var(--ink-muted)]"
               />
-              <Search className="w-4 h-4 text-gray-400 absolute left-2 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[var(--ink-muted)] absolute left-2 top-1/2 -translate-y-1/2" />
               {sentSearchTerm && (
                 <button
                   onClick={() => setSentSearchTerm('')}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-[9px] uppercase font-black text-gray-500 hover:text-black cursor-pointer"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-[9px] uppercase font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer"
                 >
                   CLEAR
                 </button>
@@ -1020,7 +1020,7 @@ export default function EmailStudio() {
             {/* Filter by Sender Gmail */}
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-black uppercase tracking-wider text-gray-600 whitespace-nowrap">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-secondary)] whitespace-nowrap">
                   Admin Sender:
                 </span>
                 <select
@@ -1029,7 +1029,7 @@ export default function EmailStudio() {
                     setSentSenderFilter(e.target.value);
                     setSentPage(1);
                   }}
-                  className="border-2 border-black bg-white px-2.5 py-1.5 text-xs font-mono font-black text-black outline-none cursor-pointer"
+                  className="border border-[var(--rule)] bg-[var(--surface)] px-2.5 py-1.5 text-xs font-mono font-semibold text-[var(--ink)] outline-none cursor-pointer"
                 >
                   <option value="ALL">ALL SENDERS ({sentOrders.length})</option>
                   {allSendersList.map(s => (
@@ -1041,7 +1041,7 @@ export default function EmailStudio() {
               <button
                 onClick={fetchSentOrders}
                 disabled={loadingSent}
-                className="bg-black text-white hover:bg-zinc-800 border-2 border-black px-4 py-2 text-xs font-black uppercase flex items-center gap-1.5 cursor-pointer transition-all"
+                className="bg-[var(--ink)] text-[var(--canvas)] hover:bg-zinc-800 border border-[var(--rule)] px-4 py-2 text-xs font-semibold uppercase flex items-center gap-1.5 cursor-pointer transition-all"
                 title="Reload sent orders ledger"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${loadingSent ? 'animate-spin' : ''}`} />
@@ -1051,10 +1051,10 @@ export default function EmailStudio() {
           </div>
 
           {/* Table Container */}
-          <div className="overflow-x-auto border-2 border-black bg-white">
+          <div className="overflow-x-auto border border-[var(--rule)] bg-[var(--surface)]">
             <table className="w-full text-left border-collapse min-w-[840px]">
               <thead>
-                <tr className="bg-black text-white text-[10px] font-black tracking-widest uppercase">
+                <tr className="bg-[var(--ink)] text-[var(--canvas)] text-[10px] font-semibold tracking-widest uppercase">
                   <th className="p-4">Sent Date</th>
                   <th className="p-4">Order ID</th>
                   <th className="p-4">Buyer / Client</th>
@@ -1093,26 +1093,26 @@ export default function EmailStudio() {
                       >
                         {/* Sent Date */}
                         <td className="p-4 whitespace-nowrap">
-                          <div className="font-black text-black">
+                          <div className="font-semibold text-[var(--ink)]">
                             {new Date(sentAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                           </div>
-                          <div className="text-[10px] font-mono text-gray-500 font-bold">
+                          <div className="text-[10px] font-mono text-[var(--ink-muted)] font-bold">
                             {new Date(sentAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
                           </div>
                         </td>
 
                         {/* Order ID */}
-                        <td className="p-4 font-mono font-black text-[#0044ff] text-xs">
+                        <td className="p-4 font-mono font-semibold text-[var(--accent)] text-xs">
                           #{order.transaction_id ? order.transaction_id.slice(0, 14) : 'N/A'}
                         </td>
 
                         {/* Buyer */}
                         <td className="p-4">
-                          <div className="font-black text-black lowercase truncate max-w-[200px]" title={buyerEmail}>
+                          <div className="font-semibold text-[var(--ink)] lowercase truncate max-w-[200px]" title={buyerEmail}>
                             {buyerEmail}
                           </div>
                           {buyerName && (
-                            <div className="text-[10px] text-gray-500 font-bold truncate max-w-[200px]">
+                            <div className="text-[10px] text-[var(--ink-muted)] font-bold truncate max-w-[200px]">
                               {buyerName}
                             </div>
                           )}
@@ -1120,23 +1120,23 @@ export default function EmailStudio() {
 
                         {/* Font & Tier */}
                         <td className="p-4">
-                          <div className="font-black text-sm uppercase">
+                          <div className="font-semibold text-sm uppercase">
                             {order.fonts?.name || order.font_name || 'Typeface Asset'}
                           </div>
-                          <div className="text-[9px] font-mono uppercase font-bold text-gray-600">
+                          <div className="text-[9px] font-mono uppercase font-bold text-[var(--ink-secondary)]">
                             {order.tier ? (MASTER_TIER_LABELS[order.tier.toLowerCase()]?.solo || order.tier) : 'Commercial License'}
                           </div>
                         </td>
 
                         {/* Amount */}
-                        <td className="p-4 text-center font-mono font-black text-black">
+                        <td className="p-4 text-center font-mono font-semibold text-[var(--ink)]">
                           ${order.metadata?.price_at_purchase ?? (order.download_type === 'trial' ? '0' : '—')}
                         </td>
 
                         {/* Sender Account */}
                         <td className="p-4 text-center">
                           <span 
-                            className="inline-block px-2.5 py-1 text-[10px] font-mono font-black border border-black bg-white text-black max-w-[170px] truncate"
+                            className="inline-block px-2.5 py-1 text-[10px] font-mono font-semibold border border-[var(--rule)] bg-[var(--surface)] text-[var(--ink)] max-w-[170px] truncate"
                             title={cleanSender}
                           >
                             {cleanSender}
@@ -1145,7 +1145,7 @@ export default function EmailStudio() {
 
                         {/* Status */}
                         <td className="p-4 text-center">
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 text-[8px] font-black border border-black bg-[#00F59B] text-black uppercase tracking-widest">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 text-[8px] font-semibold border border-[var(--rule)] bg-[#00F59B] text-[var(--ink)] uppercase tracking-widest">
                             <Check size={10} /> SENT
                           </span>
                         </td>
@@ -1156,7 +1156,7 @@ export default function EmailStudio() {
                             <button
                               onClick={() => setSelectedSentOrder(order)}
                               title="View full personalized live email layout"
-                              className="px-2.5 py-1 border-2 border-black bg-white hover:bg-black hover:text-white text-[9px] font-black uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer"
+                              className="px-2.5 py-1 border border-[var(--rule)] bg-[var(--surface)] hover:bg-[var(--accent)] hover:text-white text-[9px] font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer"
                             >
                               <Eye size={12} />
                               <span>VIEW EMAIL</span>
@@ -1166,7 +1166,7 @@ export default function EmailStudio() {
                               onClick={(e) => handleResendSentEmail(order, e)}
                               disabled={resendingOrderId === order.transaction_id}
                               title="Resend this delivery email to buyer"
-                              className="px-2 py-1 border border-black bg-[var(--accent-tint)] text-[var(--accent)] hover:bg-[#0044ff] text-white text-black text-[9px] font-black uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer disabled:opacity-40"
+                              className="px-2 py-1 border border-[var(--rule)] bg-[var(--accent-tint)] text-[var(--accent)] hover:bg-[var(--accent)] text-white text-[var(--ink)] text-[9px] font-semibold uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer disabled:opacity-40"
                             >
                               <Mail size={11} className={resendingOrderId === order.transaction_id ? 'animate-spin' : ''} />
                               <span>{resendingOrderId === order.transaction_id ? '...' : 'RESEND'}</span>
@@ -1184,10 +1184,10 @@ export default function EmailStudio() {
           {/* Pagination Bar */}
           {filteredSentOrders.length > 0 && (
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono font-bold pt-2">
-              <div className="text-gray-600">
-                SHOWING <strong className="text-black">{(sentPage - 1) * sentItemsPerPage + 1}</strong> TO{' '}
-                <strong className="text-black">{Math.min(sentPage * sentItemsPerPage, filteredSentOrders.length)}</strong> OF{' '}
-                <strong className="text-black">{filteredSentOrders.length}</strong> SENT EMAILS
+              <div className="text-[var(--ink-secondary)]">
+                SHOWING <strong className="text-[var(--ink)]">{(sentPage - 1) * sentItemsPerPage + 1}</strong> TO{' '}
+                <strong className="text-[var(--ink)]">{Math.min(sentPage * sentItemsPerPage, filteredSentOrders.length)}</strong> OF{' '}
+                <strong className="text-[var(--ink)]">{filteredSentOrders.length}</strong> SENT EMAILS
               </div>
 
               {totalSentPages > 1 && (
@@ -1195,7 +1195,7 @@ export default function EmailStudio() {
                   <button
                     onClick={() => setSentPage(p => Math.max(1, p - 1))}
                     disabled={sentPage === 1}
-                    className="p-1.5 border-2 border-black bg-white hover:bg-black hover:text-white disabled:opacity-30 cursor-pointer transition-all"
+                    className="p-1.5 border border-[var(--rule)] bg-[var(--surface)] hover:bg-[var(--accent)] hover:text-white disabled:opacity-30 cursor-pointer transition-all"
                   >
                     <ChevronLeft size={14} />
                   </button>
@@ -1209,7 +1209,7 @@ export default function EmailStudio() {
                       <button
                         key={pg}
                         onClick={() => setSentPage(pg)}
-                        className={`w-7 h-7 text-xs font-black border-2 border-black transition-all cursor-pointer ${ sentPage === pg ? 'bg-black text-white' : 'bg-white text-black hover:bg-[#4d88ff] text-[#0a0a0a]' }`}
+                        className={`w-7 h-7 text-xs font-semibold border border-[var(--rule)] transition-all cursor-pointer ${ sentPage === pg ? 'bg-[var(--ink)] text-[var(--canvas)]' : 'bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--accent)] text-[var(--on-accent)]' }`}
                       >
                         {pg}
                       </button>
@@ -1219,7 +1219,7 @@ export default function EmailStudio() {
                   <button
                     onClick={() => setSentPage(p => Math.min(totalSentPages, p + 1))}
                     disabled={sentPage === totalSentPages}
-                    className="p-1.5 border-2 border-black bg-white hover:bg-black hover:text-white disabled:opacity-30 cursor-pointer transition-all"
+                    className="p-1.5 border border-[var(--rule)] bg-[var(--surface)] hover:bg-[var(--accent)] hover:text-white disabled:opacity-30 cursor-pointer transition-all"
                   >
                     <ChevronRight size={14} />
                   </button>
@@ -1236,16 +1236,16 @@ export default function EmailStudio() {
       {/* ========================================================================= */}
       {selectedSentOrder && (
         <div className="fixed inset-0 z-[99999] bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-hidden">
-          <div className="bg-white border-3 border-black w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in duration-200">
+          <div className="bg-[var(--surface)] border-3 border-[var(--rule)] w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in duration-200">
             
             {/* Modal Header */}
-            <div className="p-4 sm:p-5 border-b-3 border-black bg-black text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div className="p-4 sm:p-5 border-b-3 border-[var(--rule)] bg-[var(--ink)] text-[var(--canvas)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-mono uppercase px-2 py-0.5 bg-[#0044ff] text-black font-black">
+                  <span className="text-[10px] font-mono uppercase px-2 py-0.5 bg-[var(--accent)] !text-[var(--on-accent)] font-semibold">
                     DISPATCHED EMAIL
                   </span>
-                  <span className="font-mono text-xs font-black tracking-wider text-white">
+                  <span className="font-mono text-xs font-semibold tracking-wider text-white">
                     #{selectedSentOrder.transaction_id}
                   </span>
                 </div>
@@ -1265,14 +1265,14 @@ export default function EmailStudio() {
                   <button
                     type="button"
                     onClick={() => setModalPreviewDevice('desktop')}
-                    className={`px-2.5 py-1 text-[10px] uppercase font-black transition-all cursor-pointer ${ modalPreviewDevice === 'desktop' ? 'bg-white text-black' : 'text-gray-400 hover:text-white' }`}
+                    className={`px-2.5 py-1 text-[10px] uppercase font-semibold transition-all cursor-pointer ${ modalPreviewDevice === 'desktop' ? 'bg-[var(--surface)] text-[var(--ink)]' : 'text-[var(--ink-muted)] hover:text-white' }`}
                   >
                     Desktop
                   </button>
                   <button
                     type="button"
                     onClick={() => setModalPreviewDevice('mobile')}
-                    className={`px-2.5 py-1 text-[10px] uppercase font-black transition-all cursor-pointer ${ modalPreviewDevice === 'mobile' ? 'bg-white text-black' : 'text-gray-400 hover:text-white' }`}
+                    className={`px-2.5 py-1 text-[10px] uppercase font-semibold transition-all cursor-pointer ${ modalPreviewDevice === 'mobile' ? 'bg-[var(--surface)] text-[var(--ink)]' : 'text-[var(--ink-muted)] hover:text-white' }`}
                   >
                     Mobile
                   </button>
@@ -1281,7 +1281,7 @@ export default function EmailStudio() {
                 <button
                   onClick={() => handleResendSentEmail(selectedSentOrder)}
                   disabled={resendingOrderId === selectedSentOrder.transaction_id}
-                  className="px-3 py-1.5 bg-[#0044ff] hover:bg-[#4d88ff] text-black text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50 border border-black"
+                  className="px-3 py-1.5 bg-[var(--accent)] hover:bg-[var(--accent)] !text-[var(--on-accent)] text-[10px] font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50 border border-[var(--rule)]"
                   title="Resend this exact email to buyer"
                 >
                   <Send size={12} className={resendingOrderId === selectedSentOrder.transaction_id ? 'animate-spin' : ''} />
@@ -1313,15 +1313,15 @@ export default function EmailStudio() {
             </div>
 
             {/* Modal Footer info */}
-            <div className="p-3 border-t-2 border-black bg-gray-100 text-[10px] font-mono font-bold text-gray-700 flex items-center justify-between">
+            <div className="p-3 border-t border-[var(--rule)] bg-[var(--surface-subtle)] text-[10px] font-mono font-bold text-[var(--ink-secondary)] flex items-center justify-between">
               <div>
-                Typeface: <strong className="text-black">{selectedSentOrder.fonts?.name || selectedSentOrder.font_name}</strong> •{' '}
-                Tier: <strong className="text-black">{selectedSentOrder.tier || 'Commercial'}</strong> •{' '}
-                Price: <strong className="text-black">${selectedSentOrder.metadata?.price_at_purchase || 0}</strong>
+                Typeface: <strong className="text-[var(--ink)]">{selectedSentOrder.fonts?.name || selectedSentOrder.font_name}</strong> •{' '}
+                Tier: <strong className="text-[var(--ink)]">{selectedSentOrder.tier || 'Commercial'}</strong> •{' '}
+                Price: <strong className="text-[var(--ink)]">${selectedSentOrder.metadata?.price_at_purchase || 0}</strong>
               </div>
               <button
                 onClick={() => setSelectedSentOrder(null)}
-                className="text-black font-black hover:underline cursor-pointer uppercase tracking-wider"
+                className="text-[var(--ink)] font-semibold hover:underline cursor-pointer uppercase tracking-wider"
               >
                 CLOSE VIEWER ✕
               </button>

@@ -1,4 +1,4 @@
-﻿import React, { useState, useReducer } from 'react';
+import React, { useState, useReducer } from 'react';
 import { Plus, Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { uploadMachineReducer, initialUploadMachineState } from '../../lib/machines/uploadMachine';
@@ -456,12 +456,12 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
     <form className="space-y-6" onSubmit={handleSaveProduct}>
       <div className="grid grid-cols-2 gap-6">
         <div className="space-y-2">
-          <label className="block font-bold text-xs uppercase tracking-wider text-gray-500">Font Name</label>
+          <label className="block font-bold text-xs uppercase tracking-wider text-[var(--ink-muted)]">Font Name</label>
           <input 
             type="text" 
             value={fontName}
             onChange={(e) => setFontName(e.target.value.toUpperCase())}
-            className="w-full border border-black p-3 outline-none font-normal uppercase text-xl focus:border-[var(--accent)] transition-colors" 
+            className="w-full border border-[var(--rule)] p-3 outline-none font-normal uppercase text-xl focus:border-[var(--accent)] transition-colors" 
             placeholder="E.G. ROYAL GRANDE"
             required
           />
@@ -475,7 +475,7 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
           </button>
         </div>
         <div className="space-y-2">
-          <label className="block font-bold text-xs uppercase tracking-wider text-gray-500">Basic Price ($)</label>
+          <label className="block font-bold text-xs uppercase tracking-wider text-[var(--ink-muted)]">Basic Price ($)</label>
           <input 
             type="number" 
             required
@@ -496,7 +496,7 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
                 corporate_full_suite: base > 0 ? Math.round((base * 114.3) / 50) * 50 : 0
               });
             }}
-            className="w-full border border-black p-3 outline-none focus:border-[var(--accent)]" 
+            className="w-full border border-[var(--rule)] p-3 outline-none focus:border-[var(--accent)]" 
             placeholder="25" 
           />
         </div>
@@ -504,9 +504,9 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
 
       {/* PRICING PREVIEW & TAGS INPUT */}
       <div className="grid grid-cols-2 gap-6">
-        <div className="p-4 bg-gray-50 border border-black text-[10px] space-y-1 leading-tight">
-          <p className="font-bold uppercase border-b border-black mb-2 text-black tracking-widest">License Preview (Solo/Base)</p>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-1 font-bold uppercase text-gray-600">
+        <div className="p-4 bg-[var(--surface-subtle)] border border-[var(--rule)] text-[10px] space-y-1 leading-tight">
+          <p className="font-bold uppercase border-b border-[var(--rule)] mb-2 text-[var(--ink)] tracking-widest">License Preview (Solo/Base)</p>
+          <div className="grid grid-cols-2 gap-x-4 gap-y-1 font-bold uppercase text-[var(--ink-secondary)]">
             <div className="flex items-center gap-1">
               <span>Desktop: $</span>
               <input 
@@ -562,7 +562,7 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
               />
             </div>
           </div>
-          <div className="mt-1 pt-1 border-t border-black border-dotted flex items-center gap-1">
+          <div className="mt-1 pt-1 border-t border-[var(--rule)] border-dotted flex items-center gap-1">
             <span>Corporate (All-in): $</span>
             <input 
               type="number" 
@@ -577,23 +577,23 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
         <div className="space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
             <div>
-              <label className="block font-bold text-xs uppercase tracking-wider text-black">
+              <label className="block font-bold text-xs uppercase tracking-wider text-[var(--ink)]">
                 Tags (Separated by Comma)
               </label>
-              <p className="text-[11px] text-gray-500 italic">
+              <p className="text-[11px] text-[var(--ink-muted)] italic">
                 Type individual tags with auto-suggest, or click a Theme Preset below to auto-generate tag bundles.
               </p>
             </div>
             {activeSuggestion && (
-              <span className="text-[9px] uppercase font-mono font-bold text-black bg-[#0044ff] text-white px-1.5 py-0.5 border border-black animate-pulse">
+              <span className="text-[9px] uppercase font-mono font-bold !text-[var(--on-accent)] bg-[var(--accent)] !text-[var(--on-accent)] px-1.5 py-0.5 border border-[var(--rule)] animate-pulse">
                 [TAB]/[ENTER]: "{activeSuggestion}"
               </span>
             )}
           </div>
 
           {/* Quick Theme Presets Bar (1-Click Tag Generator) */}
-          <div className="p-3 border border-black bg-neutral-100">
-            <span className="block text-[9px] font-mono uppercase tracking-widest text-black/60 mb-2 font-bold">
+          <div className="p-3 border border-[var(--rule)] bg-neutral-100">
+            <span className="block text-[9px] font-mono uppercase tracking-widest text-[var(--ink-muted)] mb-2 font-bold">
               ⚡ 1-Click Theme Preset Bundles:
             </span>
             <div className="flex flex-wrap gap-1.5">
@@ -606,8 +606,8 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
                     onClick={() => handleApplyThemePreset(preset.tags)}
                     className={`text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 border transition-all cursor-pointer flex items-center gap-1 ${
                       isFullyApplied
-                        ? 'border-black bg-black text-white'
-                        : 'border-black bg-white hover:bg-[#0044ff] text-white text-black'
+                        ? 'border-[var(--rule)] bg-[var(--ink)] text-[var(--canvas)]'
+                        : 'border-[var(--rule)] bg-[var(--surface)] hover:bg-[var(--accent)] text-white text-[var(--ink)]'
                     }`}
                     title={`Click to add tags: ${preset.tags.join(', ')}`}
                   >
@@ -625,7 +625,7 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
               {activeTagList.map(tag => (
                 <span
                   key={tag}
-                  className="inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 border border-black bg-white text-black"
+                  className="inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 border border-[var(--rule)] bg-[var(--surface)] text-[var(--ink)]"
                 >
                   <span>#{tag}</span>
                   <button
@@ -648,7 +648,7 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
             </div>
           )}
 
-          <div className="relative w-full border border-black focus-within:bg-[var(--surface-subtle)] transition-colors bg-white">
+          <div className="relative w-full border border-[var(--rule)] focus-within:bg-[var(--surface-subtle)] transition-colors bg-[var(--surface)]">
             {/* Ghost text background overlay */}
             <div 
               className="absolute inset-0 p-3 font-normal text-base pointer-events-none select-none overflow-hidden whitespace-pre flex items-center"
@@ -664,7 +664,7 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
               value={tags}
               onChange={(e) => setTags(e.target.value)}
               onKeyDown={handleTagKeyDown}
-              className="relative z-10 w-full p-3 bg-transparent outline-none font-normal text-base placeholder:text-gray-400 text-black" 
+              className="relative z-10 w-full p-3 bg-transparent outline-none font-normal text-base placeholder:text-[var(--ink-muted)] text-[var(--ink)]" 
               placeholder="Type tag (e.g. Victorian, Horror, Display, Holiday)..." 
             />
           </div>
@@ -672,13 +672,13 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
           {/* Interactive Suggestions Matching Currently Typed Query */}
           {matchingSuggestions.length > 0 && currentTagQuery.length >= 1 && (
             <div className="flex items-center gap-1.5 flex-wrap pt-1">
-              <span className="text-[9px] font-mono uppercase tracking-widest text-gray-500">Suggestions:</span>
+              <span className="text-[9px] font-mono uppercase tracking-widest text-[var(--ink-muted)]">Suggestions:</span>
               {matchingSuggestions.map(s => (
                 <button
                   key={s}
                   type="button"
                   onClick={() => handleAddSingleTag(s)}
-                  className="text-[10px] font-mono px-2 py-0.5 border border-black bg-white hover:bg-[#0044ff] text-white text-black cursor-pointer transition-colors"
+                  className="text-[10px] font-mono px-2 py-0.5 border border-[var(--rule)] bg-[var(--surface)] hover:bg-[var(--accent)] text-white text-[var(--ink)] cursor-pointer transition-colors"
                 >
                   +{s}
                 </button>
@@ -689,12 +689,12 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
       </div>
 
       {/* LAYERED FONT SYSTEM CHECKBOX */}
-      <div className="p-4 border border-black bg-gray-50 flex items-center justify-between">
+      <div className="p-4 border border-[var(--rule)] bg-[var(--surface-subtle)] flex items-center justify-between">
         <div>
-          <label className="font-bold text-xs uppercase tracking-wider text-black block cursor-pointer" htmlFor="isLayeredCheckboxSubqi">
+          <label className="font-bold text-xs uppercase tracking-wider text-[var(--ink)] block cursor-pointer" htmlFor="isLayeredCheckboxSubqi">
             Layered Font System
           </label>
-          <p className="text-[10px] text-gray-500 mt-0.5">
+          <p className="text-[10px] text-[var(--ink-muted)] mt-0.5">
             Enable chromatic/multi-layer artifact composite stacking in TypeTester.
           </p>
         </div>
@@ -708,11 +708,11 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
       </div>
 
       <div className="space-y-2">
-        <label className="block font-bold text-xs uppercase tracking-wider text-gray-500">Font Binaries (Multiples .ttf, .otf)</label>
+        <label className="block font-bold text-xs uppercase tracking-wider text-[var(--ink-muted)]">Font Binaries (Multiples .ttf, .otf)</label>
         <div 
           onDragOver={handleDragOver}
           onDrop={(e) => handleDropFiles(e, 'fonts')}
-          className="border-2 border-dashed border-black p-6 text-center hover:bg-gray-50 transition-colors cursor-pointer group bg-white"
+          className="border border-dashed border-[var(--rule)] p-6 text-center hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer group bg-[var(--surface)]"
         >
           <input
             type="file" multiple accept=".ttf,.otf,.woff2" className="hidden" id="fontFiles" 
@@ -720,7 +720,7 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
           />
           <label htmlFor="fontFiles" className="cursor-pointer">
             <Plus className="mx-auto mb-2" />
-            <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400">Drag & Drop or Click to Add Fonts</p>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--ink-muted)]">Drag & Drop or Click to Add Fonts</p>
           </label>
 
           {(existingFontFiles.length > 0 || fontFiles.length > 0) && (
@@ -730,7 +730,7 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
                 return (
                   <span 
                     key={`ex-f-${i}`} 
-                    className={`border text-[9px] px-2.5 py-1.5 uppercase flex items-center gap-2 transition-all select-none ${primaryFontIndex === i ? 'bg-black text-white border-black' : 'bg-gray-100 text-black border-black'}`}
+                    className={`border text-[9px] px-2.5 py-1.5 uppercase flex items-center gap-2 transition-all select-none ${primaryFontIndex === i ? 'bg-[var(--ink)] text-[var(--canvas)] border-[var(--rule)]' : 'bg-[var(--surface-subtle)] text-[var(--ink)] border-[var(--rule)]'}`}
                   >
                     <button
                       type="button"
@@ -748,7 +748,7 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
                       <button
                         type="button"
                         onClick={(e) => { e.stopPropagation(); toggleLayerIndex(i); }}
-                        className={`px-2 py-0.5 text-[8px] font-mono font-bold uppercase transition-all border ${ isPartOfLayer ? (primaryFontIndex === i ? 'bg-white text-black border-white' : 'bg-black text-white border-black') : (primaryFontIndex === i ? 'bg-transparent text-white/70 border-white/40 hover:text-white' : 'bg-white text-gray-700 border-gray-400 hover:text-black hover:border-black') }`}
+                        className={`px-2 py-0.5 text-[8px] font-mono font-bold uppercase transition-all border ${ isPartOfLayer ? (primaryFontIndex === i ? 'bg-[var(--surface)] text-[var(--ink)] border-white' : 'bg-[var(--ink)] text-[var(--canvas)] border-[var(--rule)]') : (primaryFontIndex === i ? 'bg-transparent text-white/70 border-white/40 hover:text-white' : 'bg-[var(--surface)] text-[var(--ink-secondary)] border-[var(--rule)] hover:text-[var(--ink)] hover:border-[var(--rule)]') }`}
                         title={isPartOfLayer ? "Click to set as Pairing" : "Click to include in Layered Stack"}
                       >
                         {isPartOfLayer ? '● LAYER' : '○ PAIRING'}
@@ -766,7 +766,7 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
                 return (
                   <span 
                     key={`new-f-${i}`} 
-                    className={`text-[9px] px-2.5 py-1.5 uppercase flex items-center gap-2 transition-all select-none ${primaryFontIndex === combinedIdx ? 'bg-black text-white border border-black' : 'bg-gray-800 text-gray-300 border border-transparent'}`}
+                    className={`text-[9px] px-2.5 py-1.5 uppercase flex items-center gap-2 transition-all select-none ${primaryFontIndex === combinedIdx ? 'bg-[var(--ink)] text-[var(--canvas)] border border-[var(--rule)]' : 'bg-[var(--ink)] text-gray-300 border border-transparent'}`}
                   >
                     <button
                       type="button"
@@ -783,7 +783,7 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
                       <button
                         type="button"
                         onClick={(e) => { e.stopPropagation(); toggleLayerIndex(combinedIdx); }}
-                        className={`px-2 py-0.5 text-[8px] font-mono font-bold uppercase transition-all border ${ isPartOfLayer ? 'bg-white text-black border-white' : 'bg-black text-gray-300 border-gray-600 hover:text-white hover:border-white' }`}
+                        className={`px-2 py-0.5 text-[8px] font-mono font-bold uppercase transition-all border ${ isPartOfLayer ? 'bg-[var(--surface)] text-[var(--ink)] border-white' : 'bg-[var(--ink)] text-gray-300 border-gray-600 hover:text-white hover:border-white' }`}
                         title={isPartOfLayer ? "Click to set as Pairing" : "Click to include in Layered Stack"}
                       >
                         {isPartOfLayer ? '● LAYER' : '○ PAIRING'}
@@ -807,10 +807,10 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
 
       {/* TRIAL FILE */}
       <div className="space-y-2">
-        <label className="block font-bold text-xs uppercase tracking-wider text-gray-500">
+        <label className="block font-bold text-xs uppercase tracking-wider text-[var(--ink-muted)]">
           Trial / Demo Version (.zip / .ttf)
         </label>
-        <div className="border-2 border-black p-4 bg-[var(--surface-subtle)] relative">
+        <div className="border border-[var(--rule)] p-4 bg-[var(--surface-subtle)] relative">
           <input 
             type="file" 
             accept=".zip,.ttf,.otf"
@@ -819,7 +819,7 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
           />
           {(existingTrialFile || trialFile) && (
             <div className="flex justify-between items-center mt-2">
-              <p className="text-[9px] font-bold uppercase text-black">
+              <p className="text-[9px] font-bold uppercase text-[var(--ink)]">
                 STATUS: {trialFile ? `NEW: ${trialFile.name}` : `EXISTING: ${existingTrialFile}`}
               </p>
               {trialFile && (
@@ -850,21 +850,21 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
 
       {/* PREVIEW IMAGES */}
       <div className="space-y-2">
-        <label className="block font-bold text-xs uppercase tracking-wider text-gray-500">Preview Images (Max 20)</label>
+        <label className="block font-bold text-xs uppercase tracking-wider text-[var(--ink-muted)]">Preview Images (Max 20)</label>
         <div 
           onDragOver={handleDragOver}
           onDrop={(e) => handleDropFiles(e, 'previews')}
-          className="grid grid-cols-4 md:grid-cols-6 gap-2 border-2 border-black p-4 bg-gray-100"
+          className="grid grid-cols-4 md:grid-cols-6 gap-2 border border-[var(--rule)] p-4 bg-[var(--surface-subtle)]"
         >
           {Array.isArray(driveResults?.images) && driveResults.images.filter(img => !existingPreviewImages.includes(img.id)).length > 0 && (
-             <div className="col-span-full flex justify-between items-center bg-blue-100 p-1 px-2 border border-blue-300">
-               <span className="text-[8px] font-bold text-blue-700 uppercase">Drive Images</span>
-               <button type="button" onClick={() => handleSelectAllDrive('previews')} className="text-[7px] bg-blue-600 text-white px-2 py-0.5 font-bold uppercase hover:bg-black transition-colors">Select All</button>
+             <div className="col-span-full flex justify-between items-center bg-[var(--accent-tint)] p-1 px-2 border border-blue-300">
+               <span className="text-[8px] font-bold text-[var(--accent)] uppercase">Drive Images</span>
+               <button type="button" onClick={() => handleSelectAllDrive('previews')} className="text-[7px] bg-blue-600 text-white px-2 py-0.5 font-bold uppercase hover:bg-[var(--accent)] transition-colors">Select All</button>
              </div>
           )}
 
           {Array.isArray(driveResults?.images) && driveResults.images.filter(img => !existingPreviewImages.includes(img.id)).map((img, i) => (
-            <div key={`dr-p-${i}`} className="aspect-square bg-blue-50 border border-blue-200 relative group overflow-hidden">
+            <div key={`dr-p-${i}`} className="aspect-square bg-[var(--accent-tint)] border border-blue-200 relative group overflow-hidden">
               <img src={img.url} className="w-full h-full object-cover" alt="drive" />
               <button
                 type="button"
@@ -884,7 +884,7 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
               onDragStart={() => handleDragStart(i)}
               onDragOver={handleDragOver}
               onDrop={() => handleDrop(i)}
-              className={`aspect-square bg-white border border-black relative group overflow-hidden cursor-move transition-opacity ${draggedImgIndex === i ? 'opacity-30' : 'opacity-100'}`}
+              className={`aspect-square bg-[var(--surface)] border border-[var(--rule)] relative group overflow-hidden cursor-move transition-opacity ${draggedImgIndex === i ? 'opacity-30' : 'opacity-100'}`}
             >
               <img src={`/api/images/${url}`} className="w-full h-full object-cover" alt="preview" />
               <button 
@@ -898,7 +898,7 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
           ))}
           
           {previewImages.map((file, i) => (
-            <div key={`new-p-${i}`} className="aspect-square bg-white border border-black relative group overflow-hidden">
+            <div key={`new-p-${i}`} className="aspect-square bg-[var(--surface)] border border-[var(--rule)] relative group overflow-hidden">
               <img src={URL.createObjectURL(file)} className="w-full h-full object-cover" alt="preview" />
               <button 
                 type="button" 
@@ -911,7 +911,7 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
           ))}
 
           {previewImages.length + existingPreviewImages.length < 20 && (
-            <label className="aspect-square border border-dashed border-black flex items-center justify-center cursor-pointer hover:bg-white transition-colors">
+            <label className="aspect-square border border-dashed border-[var(--rule)] flex items-center justify-center cursor-pointer hover:bg-[var(--surface)] transition-colors">
               <input 
                 type="file" multiple accept="image/*" className="hidden" 
                 onChange={(e) => {
@@ -930,11 +930,11 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
       </div>
 
       <div className="space-y-2">
-        <label className="block font-bold text-xs uppercase tracking-wider text-gray-500">Description</label>
+        <label className="block font-bold text-xs uppercase tracking-wider text-[var(--ink-muted)]">Description</label>
         <textarea 
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          className="w-full border border-black p-4 outline-none h-32 font-normal text-sm focus:border-[var(--accent)]" 
+          className="w-full border border-[var(--rule)] p-4 outline-none h-32 font-normal text-sm focus:border-[var(--accent)]" 
           placeholder="Tell the story of this font..."
         />
       </div>
@@ -942,7 +942,7 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
       <button 
         type="submit"
         disabled={isUploading}
-        className="w-full bg-black text-white p-5 font-bold uppercase tracking-[0.2em] text-xs hover:translate-x-[2px] hover:translate-y-[2px] transition-all disabled:bg-gray-400 disabled:cursor-not-allowed flex justify-center items-center gap-2"
+        className="w-full bg-[var(--ink)] text-[var(--canvas)] p-5 font-bold uppercase tracking-[0.2em] text-xs hover:translate-x-[2px] hover:translate-y-[2px] transition-all disabled:bg-gray-400 disabled:cursor-not-allowed flex justify-center items-center gap-2"
       >
         {isUploading ? (
           <><Loader2 className="animate-spin" /> Processing...</>

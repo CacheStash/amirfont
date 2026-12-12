@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { supabase } from '../../lib/supabase';
 import { 
   Plus, 
@@ -42,15 +42,15 @@ interface SpecialFooterData {
 
 // Subqi Brutal Table Component for Live Simulation
 const SubqiBrutalTable: React.FC<{ headers: string[]; rows: string[][] }> = ({ headers, rows }) => (
-  <div className="w-full border-2 border-black mb-6 overflow-hidden bg-white">
+  <div className="w-full border border-[var(--rule)] mb-6 overflow-hidden bg-[var(--surface)]">
     <div className="overflow-x-auto">
       <table className="w-full text-left border-collapse">
         <thead>
-          <tr className="border-b-2 border-black bg-black text-white">
+          <tr className="border-b border-[var(--rule)] bg-[var(--ink)] text-[var(--canvas)]">
             {headers.map((h, i) => (
               <th
                 key={i}
-                className="p-3 border-r border-white/40 last:border-0 font-black text-xs uppercase tracking-wider whitespace-nowrap"
+                className="p-3 border-r border-white/40 last:border-0 font-semibold text-xs uppercase tracking-wider whitespace-nowrap"
               >
                 {h || `COL_${i + 1}`}
               </th>
@@ -59,11 +59,11 @@ const SubqiBrutalTable: React.FC<{ headers: string[]; rows: string[][] }> = ({ h
         </thead>
         <tbody>
           {rows.map((row, i) => (
-            <tr key={i} className="border-b border-black last:border-0 hover:bg-[var(--surface-subtle)] transition-colors">
+            <tr key={i} className="border-b border-[var(--rule)] last:border-0 hover:bg-[var(--surface-subtle)] transition-colors">
               {headers.map((_, j) => (
                 <td
                   key={j}
-                  className="p-3 border-r border-black last:border-0 text-xs font-mono text-black leading-relaxed"
+                  className="p-3 border-r border-[var(--rule)] last:border-0 text-xs font-mono text-[var(--ink)] leading-relaxed"
                 >
                   {row[j] !== undefined && row[j] !== '' ? row[j] : <span className="opacity-20 italic">NULL</span>}
                 </td>
@@ -72,7 +72,7 @@ const SubqiBrutalTable: React.FC<{ headers: string[]; rows: string[][] }> = ({ h
           ))}
           {rows.length === 0 && (
             <tr>
-              <td colSpan={Math.max(1, headers.length)} className="p-6 text-center text-xs font-mono text-gray-400">
+              <td colSpan={Math.max(1, headers.length)} className="p-6 text-center text-xs font-mono text-[var(--ink-muted)]">
                 // EMPTY_TABLE: ADD ROWS OR PASTE SPREADSHEET CELLS ABOVE
               </td>
             </tr>
@@ -528,9 +528,9 @@ const ContentManager = () => {
   return (
     <div className="space-y-8 animate-in fade-in duration-500 pb-20">
       {/* HEADER SECTION */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b-4 border-black pb-6">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b-4 border-[var(--rule)] pb-6">
         <div>
-          <h2 className="text-4xl font-black uppercase italic tracking-tighter">Content_Vault</h2>
+          <h2 className="text-4xl font-semibold uppercase italic tracking-tighter">Content_Vault</h2>
           <p className="text-xs font-bold opacity-50 uppercase">Manage static pages, legal policies &amp; documentation</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -541,7 +541,7 @@ const ContentManager = () => {
                 setCurrentCategory(cat);
                 setFormData(prev => ({ ...prev, category: cat, page_path: `/${cat}` }));
               }}
-              className={`px-5 py-2.5 border-2 border-black font-black text-[10px] uppercase tracking-widest transition-all ${ currentCategory === cat ? 'bg-black text-white' : 'bg-white hover:bg-[var(--surface-subtle)]' }`}
+              className={`px-5 py-2.5 border border-[var(--rule)] font-semibold text-[10px] uppercase tracking-widest transition-all ${ currentCategory === cat ? 'bg-[var(--ink)] text-[var(--canvas)]' : 'bg-[var(--surface)] hover:bg-[var(--surface-subtle)]' }`}
             >
               {cat}
             </button>
@@ -550,17 +550,17 @@ const ContentManager = () => {
       </div>
 
       {/* 1. FORM SECTION & VISUAL BUILDER (ATAS) */}
-      <form onSubmit={handleSubmit} className="border-2 border-black p-6 bg-white space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-black pb-4">
+      <form onSubmit={handleSubmit} className="border border-[var(--rule)] p-6 bg-[var(--surface)] space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--rule)] pb-4">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-black text-white">
+            <div className="p-2 bg-[var(--ink)] text-[var(--canvas)]">
               <FileText size={16} />
             </div>
             <div>
-              <h3 className="font-black uppercase text-sm tracking-tight">
+              <h3 className="font-semibold uppercase text-sm tracking-tight">
                 {isEditing ? 'EDIT_CONTENT_RECORD' : 'CREATE_NEW_RECORD'}
               </h3>
-              <p className="text-[10px] font-mono text-gray-500 uppercase">
+              <p className="text-[10px] font-mono text-[var(--ink-muted)] uppercase">
                 TARGET_CATEGORY: {currentCategory} &bull; ROUTE: {formData.page_path}
               </p>
             </div>
@@ -568,18 +568,18 @@ const ContentManager = () => {
 
           {/* Visual ↔ Raw Code Toggle */}
           {(formData.type === 'table' || formData.type === 'auto' || formData.type === 'special_footer') && (
-            <div className="flex items-center gap-1 border border-black p-1 bg-gray-50">
+            <div className="flex items-center gap-1 border border-[var(--rule)] p-1 bg-[var(--surface-subtle)]">
               <button
                 type="button"
                 onClick={() => toggleEditorMode('visual')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 text-[9px] font-black uppercase tracking-wider transition-all ${ editorMode === 'visual' ? 'bg-black text-white' : 'hover:bg-gray-200' }`}
+                className={`flex items-center gap-1.5 px-3 py-1.5 text-[9px] font-semibold uppercase tracking-wider transition-all ${ editorMode === 'visual' ? 'bg-[var(--ink)] text-[var(--canvas)]' : 'hover:bg-[var(--surface-subtle)]' }`}
               >
                 <TableIcon size={12} /> VISUAL_BUILDER
               </button>
               <button
                 type="button"
                 onClick={() => toggleEditorMode('raw')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 text-[9px] font-black uppercase tracking-wider transition-all ${ editorMode === 'raw' ? 'bg-black text-white' : 'hover:bg-gray-200' }`}
+                className={`flex items-center gap-1.5 px-3 py-1.5 text-[9px] font-semibold uppercase tracking-wider transition-all ${ editorMode === 'raw' ? 'bg-[var(--ink)] text-[var(--canvas)]' : 'hover:bg-[var(--surface-subtle)]' }`}
               >
                 <Code size={12} /> RAW_JSON
               </button>
@@ -590,13 +590,13 @@ const ContentManager = () => {
         {/* Inputs */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-1">
-            <label className="text-[9px] font-black uppercase tracking-wider text-gray-500">
+            <label className="text-[9px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
               ENTRY_TITLE
             </label>
             <input 
               type="text" 
               placeholder="TITLE (e.g. Standard Commercial License...)" 
-              className="w-full p-3 border-2 border-black font-bold uppercase text-xs outline-none focus:bg-[var(--surface-subtle)] transition-colors"
+              className="w-full p-3 border border-[var(--rule)] font-bold uppercase text-xs outline-none focus:bg-[var(--surface-subtle)] transition-colors"
               value={formData.title} 
               onChange={e => setFormData({ ...formData, title: e.target.value })}
               required
@@ -605,9 +605,9 @@ const ContentManager = () => {
 
           <div className="grid grid-cols-3 gap-2">
             <div className="space-y-1">
-              <label className="text-[9px] font-black uppercase tracking-wider text-gray-500">TYPE</label>
+              <label className="text-[9px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">TYPE</label>
               <select 
-                className="w-full p-3 border-2 border-black font-black uppercase text-[10px] outline-none bg-white cursor-pointer"
+                className="w-full p-3 border border-[var(--rule)] font-semibold uppercase text-[10px] outline-none bg-[var(--surface)] cursor-pointer"
                 value={formData.type}
                 onChange={e => handleTypeChange(e.target.value)}
               >
@@ -620,11 +620,11 @@ const ContentManager = () => {
             </div>
 
             <div className="space-y-1">
-              <label className="text-[9px] font-black uppercase tracking-wider text-gray-500">SECTION_ID</label>
+              <label className="text-[9px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">SECTION_ID</label>
               <input 
                 type="text" 
                 placeholder="ID (e.g. 01, Q01)" 
-                className="w-full p-3 border-2 border-black font-mono font-bold uppercase text-[10px] outline-none"
+                className="w-full p-3 border border-[var(--rule)] font-mono font-bold uppercase text-[10px] outline-none"
                 value={formData.section_id} 
                 onChange={e => setFormData({ ...formData, section_id: e.target.value })}
                 required
@@ -632,11 +632,11 @@ const ContentManager = () => {
             </div>
 
             <div className="space-y-1">
-              <label className="text-[9px] font-black uppercase tracking-wider text-gray-500">ORDER</label>
+              <label className="text-[9px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">ORDER</label>
               <input 
                 type="number" 
                 placeholder="ORDER" 
-                className="w-full p-3 border-2 border-black font-mono font-bold uppercase text-[10px] outline-none"
+                className="w-full p-3 border border-[var(--rule)] font-mono font-bold uppercase text-[10px] outline-none"
                 value={formData.sort_order} 
                 onChange={e => setFormData({ ...formData, sort_order: parseInt(e.target.value) || 0 })}
               />
@@ -649,13 +649,13 @@ const ContentManager = () => {
           <div className="space-y-4 pt-2">
             {formData.type === 'auto' && (
               <div className="space-y-1">
-                <label className="text-[9px] font-black uppercase tracking-wider text-gray-500">
+                <label className="text-[9px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
                   INTRODUCTORY NARRATIVE (HTML / TEXT ALLOWED)
                 </label>
                 <textarea 
                   rows={3}
                   placeholder="Context narrative that appears directly before the table..." 
-                  className="w-full p-3 border-2 border-black font-mono text-xs outline-none focus:bg-[var(--surface-subtle)]"
+                  className="w-full p-3 border border-[var(--rule)] font-mono text-xs outline-none focus:bg-[var(--surface-subtle)]"
                   value={narrativeText} 
                   onChange={e => handleNarrativeChange(e.target.value)}
                 />
@@ -663,15 +663,15 @@ const ContentManager = () => {
             )}
 
             {/* Table Builder Box */}
-            <div className="border-2 border-black bg-gray-50 p-4 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black pb-3">
+            <div className="border border-[var(--rule)] bg-[var(--surface-subtle)] p-4 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--rule)] pb-3">
                 <div className="flex items-center gap-2">
-                  <div className="p-1 bg-black text-white">
+                  <div className="p-1 bg-[var(--ink)] text-[var(--canvas)]">
                     <TableIcon size={14} />
                   </div>
                   <div>
-                    <h4 className="text-xs font-black uppercase">VISUAL_GRID_BUILDER</h4>
-                    <span className="text-[9px] font-mono text-gray-500">
+                    <h4 className="text-xs font-semibold uppercase">VISUAL_GRID_BUILDER</h4>
+                    <span className="text-[9px] font-mono text-[var(--ink-muted)]">
                       {tableHeaders.length} COLUMNS &bull; {tableRows.length} ROWS
                     </span>
                   </div>
@@ -681,21 +681,21 @@ const ContentManager = () => {
                   <button
                     type="button"
                     onClick={() => setPasteModalOpen(true)}
-                    className="px-3 py-1.5 border border-black bg-white hover:bg-black hover:text-white text-[9px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5"
+                    className="px-3 py-1.5 border border-[var(--rule)] bg-[var(--surface)] hover:bg-[var(--accent)] hover:text-white text-[9px] font-semibold uppercase tracking-wider transition-all flex items-center gap-1.5"
                   >
                     <FileSpreadsheet size={12} /> IMPORT_SPREADSHEET
                   </button>
                   <button
                     type="button"
                     onClick={handleAddColumn}
-                    className="px-3 py-1.5 border border-black bg-white hover:bg-black hover:text-white text-[9px] font-black uppercase tracking-wider transition-all flex items-center gap-1"
+                    className="px-3 py-1.5 border border-[var(--rule)] bg-[var(--surface)] hover:bg-[var(--accent)] hover:text-white text-[9px] font-semibold uppercase tracking-wider transition-all flex items-center gap-1"
                   >
                     <Plus size={12} /> ADD_COL
                   </button>
                   <button
                     type="button"
                     onClick={handleAddRow}
-                    className="px-3 py-1.5 border border-black bg-black text-white hover:bg-[var(--accent)] text-[9px] font-black uppercase tracking-wider transition-all flex items-center gap-1"
+                    className="px-3 py-1.5 border border-[var(--rule)] bg-[var(--ink)] text-[var(--canvas)] hover:bg-[var(--accent)] text-[9px] font-semibold uppercase tracking-wider transition-all flex items-center gap-1"
                   >
                     <Plus size={12} /> ADD_ROW
                   </button>
@@ -703,10 +703,10 @@ const ContentManager = () => {
               </div>
 
               {/* Table Matrix */}
-              <div className="overflow-x-auto border-2 border-black bg-white">
+              <div className="overflow-x-auto border border-[var(--rule)] bg-[var(--surface)]">
                 <table className="w-full text-left border-collapse min-w-[550px]">
                   <thead>
-                    <tr className="bg-black text-white border-b-2 border-black">
+                    <tr className="bg-[var(--ink)] text-[var(--canvas)] border-b border-[var(--rule)]">
                       <th className="p-2 w-10 text-center text-[9px] font-mono border-r border-white/30">#</th>
                       {tableHeaders.map((header, colIdx) => (
                         <th key={colIdx} className="p-2 border-r border-white/30 last:border-r-0">
@@ -716,7 +716,7 @@ const ContentManager = () => {
                               value={header}
                               onChange={e => handleHeaderChange(colIdx, e.target.value)}
                               placeholder={`HEADER_${colIdx + 1}`}
-                              className="w-full bg-white text-black border border-black px-2 py-1 text-[10px] font-black uppercase outline-none focus:bg-[var(--accent-tint)]"
+                              className="w-full bg-[var(--surface)] text-[var(--ink)] border border-[var(--rule)] px-2 py-1 text-[10px] font-semibold uppercase outline-none focus:bg-[var(--accent-tint)]"
                             />
                             {tableHeaders.length > 1 && (
                               <button
@@ -731,23 +731,23 @@ const ContentManager = () => {
                           </div>
                         </th>
                       ))}
-                      <th className="p-2 w-12 text-center text-[9px] font-black text-white/60">ACT</th>
+                      <th className="p-2 w-12 text-center text-[9px] font-semibold text-white/60">ACT</th>
                     </tr>
                   </thead>
                   <tbody>
                     {tableRows.map((row, rowIdx) => (
-                      <tr key={rowIdx} className="border-b border-black last:border-b-0 hover:bg-[var(--surface-subtle-opaque)]">
-                        <td className="p-2 text-center text-[10px] font-mono font-black border-r border-black bg-gray-100">
+                      <tr key={rowIdx} className="border-b border-[var(--rule)] last:border-b-0 hover:bg-[var(--surface-subtle-opaque)]">
+                        <td className="p-2 text-center text-[10px] font-mono font-semibold border-r border-[var(--rule)] bg-[var(--surface-subtle)]">
                           {rowIdx + 1}
                         </td>
                         {tableHeaders.map((_, colIdx) => (
-                          <td key={colIdx} className="p-2 border-r border-black last:border-r-0">
+                          <td key={colIdx} className="p-2 border-r border-[var(--rule)] last:border-r-0">
                             <textarea
                               rows={1}
                               value={row[colIdx] || ''}
                               onChange={e => handleCellChange(rowIdx, colIdx, e.target.value)}
                               placeholder="Value..."
-                              className="w-full bg-transparent border border-gray-300 focus:border-black focus:bg-white p-1.5 text-xs font-mono outline-none resize-y min-h-[32px]"
+                              className="w-full bg-transparent border border-[var(--rule)] focus:border-[var(--rule)] focus:bg-[var(--surface)] p-1.5 text-xs font-mono outline-none resize-y min-h-[32px]"
                             />
                           </td>
                         ))}
@@ -755,7 +755,7 @@ const ContentManager = () => {
                           <button
                             type="button"
                             onClick={() => handleRemoveRow(rowIdx)}
-                            className="text-gray-400 hover:text-red-600 p-1"
+                            className="text-[var(--ink-muted)] hover:text-red-600 p-1"
                             title="Delete row"
                           >
                             <Trash2 size={13} />
@@ -772,39 +772,39 @@ const ContentManager = () => {
 
         {/* VISUAL SPECIAL FOOTER */}
         {editorMode === 'visual' && formData.type === 'special_footer' && (
-          <div className="border-2 border-black p-6 bg-gray-50 space-y-4">
-            <h4 className="text-xs font-black uppercase border-b border-black pb-2">
+          <div className="border border-[var(--rule)] p-6 bg-[var(--surface-subtle)] space-y-4">
+            <h4 className="text-xs font-semibold uppercase border-b border-[var(--rule)] pb-2">
               SPECIAL_CLOSING_BUILDER
             </h4>
             <div className="space-y-3">
               <div>
-                <label className="text-[9px] font-black uppercase text-gray-500">ITALIC_HEADLINE</label>
+                <label className="text-[9px] font-semibold uppercase text-[var(--ink-muted)]">ITALIC_HEADLINE</label>
                 <input
                   type="text"
                   value={footerData.italic_text}
                   onChange={e => handleFooterChange('italic_text', e.target.value)}
                   placeholder="Born in silence, crafted in stone..."
-                  className="w-full p-2.5 border-2 border-black font-bold uppercase text-xs outline-none focus:bg-[var(--surface-subtle)]"
+                  className="w-full p-2.5 border border-[var(--rule)] font-bold uppercase text-xs outline-none focus:bg-[var(--surface-subtle)]"
                 />
               </div>
               <div>
-                <label className="text-[9px] font-black uppercase text-gray-500">BODY_TEXT</label>
+                <label className="text-[9px] font-semibold uppercase text-[var(--ink-muted)]">BODY_TEXT</label>
                 <textarea
                   rows={3}
                   value={footerData.body_text}
                   onChange={e => handleFooterChange('body_text', e.target.value)}
                   placeholder="Full closing statement or philosophy..."
-                  className="w-full p-3 border-2 border-black font-mono text-xs outline-none focus:bg-[var(--surface-subtle)]"
+                  className="w-full p-3 border border-[var(--rule)] font-mono text-xs outline-none focus:bg-[var(--surface-subtle)]"
                 />
               </div>
               <div>
-                <label className="text-[9px] font-black uppercase text-gray-500">LOCATION_AND_YEAR</label>
+                <label className="text-[9px] font-semibold uppercase text-[var(--ink-muted)]">LOCATION_AND_YEAR</label>
                 <input
                   type="text"
                   value={footerData.location}
                   onChange={e => handleFooterChange('location', e.target.value)}
                   placeholder="Sleman, Yogyakarta — 2026"
-                  className="w-full p-2.5 border-2 border-black font-mono font-bold uppercase text-xs outline-none focus:bg-[var(--surface-subtle)]"
+                  className="w-full p-2.5 border border-[var(--rule)] font-mono font-bold uppercase text-xs outline-none focus:bg-[var(--surface-subtle)]"
                 />
               </div>
             </div>
@@ -814,12 +814,12 @@ const ContentManager = () => {
         {/* RAW / STANDARD TEXTAREA */}
         {(editorMode === 'raw' || (formData.type !== 'table' && formData.type !== 'auto' && formData.type !== 'special_footer')) && (
           <div className="space-y-1">
-            <label className="text-[9px] font-black uppercase tracking-wider text-gray-500">
+            <label className="text-[9px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
               {editorMode === 'raw' ? 'RAW_JSON_PAYLOAD' : 'CONTENT (HTML ALLOWED: <b>, <br>, <ul>, etc)'}
             </label>
             <textarea 
               placeholder={editorMode === 'raw' ? '{"headers": [...], "rows": [...]}' : 'CONTENT (HTML ALLOWED: <b>, <br>, <ul>, etc)'} 
-              className={`w-full h-36 p-4 border-2 border-black font-mono text-xs outline-none focus:bg-[var(--surface-subtle)] ${ editorMode === 'raw' ? 'bg-gray-50' : 'bg-white' }`}
+              className={`w-full h-36 p-4 border border-[var(--rule)] font-mono text-xs outline-none focus:bg-[var(--surface-subtle)] ${ editorMode === 'raw' ? 'bg-[var(--surface-subtle)]' : 'bg-[var(--surface)]' }`}
               value={formData.content} 
               onChange={e => setFormData({ ...formData, content: e.target.value })}
               required
@@ -829,11 +829,11 @@ const ContentManager = () => {
 
         {/* Buttons */}
         <div className="flex gap-3 pt-2">
-          <button type="submit" className="flex items-center gap-2 bg-black text-white px-8 py-3.5 font-black text-xs uppercase hover:bg-[var(--accent)] transition-all">
+          <button type="submit" className="flex items-center gap-2 bg-[var(--ink)] text-[var(--canvas)] px-8 py-3.5 font-semibold text-xs uppercase hover:bg-[var(--accent)] transition-all">
             <Save size={16} /> {isEditing ? 'COMMIT_RECORD_UPDATE' : 'PUBLISH_CONTENT_RECORD'}
           </button>
           {isEditing && (
-            <button type="button" onClick={resetForm} className="flex items-center gap-2 border-2 border-black px-6 py-3.5 font-black text-xs uppercase hover:bg-gray-100 transition-all">
+            <button type="button" onClick={resetForm} className="flex items-center gap-2 border border-[var(--rule)] px-6 py-3.5 font-semibold text-xs uppercase hover:bg-[var(--surface-subtle)] transition-all">
               <X size={16} /> CANCEL
             </button>
           )}
@@ -841,13 +841,13 @@ const ContentManager = () => {
       </form>
 
       {/* 2. REAL-TIME LIVE PREVIEW (STACKED VERTICALLY: ATAS-BAWAH) */}
-      <div className="border-2 border-black bg-white overflow-hidden">
+      <div className="border border-[var(--rule)] bg-[var(--surface)] overflow-hidden">
         {/* Preview Control Toolbar */}
-        <div className="bg-black text-white px-6 py-3 flex flex-wrap items-center justify-between gap-4">
+        <div className="bg-[var(--ink)] text-[var(--canvas)] px-6 py-3 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Eye size={16} className="text-[var(--accent)]" />
             <div>
-              <h4 className="text-xs font-black uppercase tracking-wider flex items-center gap-2">
+              <h4 className="text-xs font-semibold uppercase tracking-wider flex items-center gap-2">
                 LIVE_SITE_SIMULATION
                 <span className="text-[9px] bg-[var(--accent)] px-2 py-0.5 font-mono">
                   {currentCategory.toUpperCase()}
@@ -856,18 +856,18 @@ const ContentManager = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-1 bg-white p-1 border border-black">
+          <div className="flex items-center gap-1 bg-[var(--surface)] p-1 border border-[var(--rule)]">
             <button
               type="button"
               onClick={() => setPreviewDevice('desktop')}
-              className={`flex items-center gap-1.5 px-3 py-1 text-[9px] font-black uppercase transition-all ${ previewDevice === 'desktop' ? 'bg-black text-white' : 'text-black hover:bg-gray-200' }`}
+              className={`flex items-center gap-1.5 px-3 py-1 text-[9px] font-semibold uppercase transition-all ${ previewDevice === 'desktop' ? 'bg-[var(--ink)] text-[var(--canvas)]' : 'text-[var(--ink)] hover:bg-[var(--surface-subtle)]' }`}
             >
               <Monitor size={12} /> DESKTOP
             </button>
             <button
               type="button"
               onClick={() => setPreviewDevice('mobile')}
-              className={`flex items-center gap-1.5 px-3 py-1 text-[9px] font-black uppercase transition-all ${ previewDevice === 'mobile' ? 'bg-black text-white' : 'text-black hover:bg-gray-200' }`}
+              className={`flex items-center gap-1.5 px-3 py-1 text-[9px] font-semibold uppercase transition-all ${ previewDevice === 'mobile' ? 'bg-[var(--ink)] text-[var(--canvas)]' : 'text-[var(--ink)] hover:bg-[var(--surface-subtle)]' }`}
             >
               <Smartphone size={12} /> MOBILE
             </button>
@@ -875,19 +875,19 @@ const ContentManager = () => {
         </div>
 
         {/* Live Simulation Surface */}
-        <div className="p-6 md:p-10 bg-[#F5F5F0] flex justify-center min-h-[240px] overflow-x-auto">
-          <div className={`transition-all duration-300 w-full ${previewDevice === 'mobile' ? 'max-w-md border-2 border-black p-4 bg-[#F5F5F0] shadow-2xl' : 'max-w-4xl'}`}>
-            <div className="w-full border border-black bg-white">
+        <div className="p-6 md:p-10 bg-[var(--canvas)] flex justify-center min-h-[240px] overflow-x-auto">
+          <div className={`transition-all duration-300 w-full ${previewDevice === 'mobile' ? 'max-w-md border border-[var(--rule)] p-4 bg-[var(--canvas)] shadow-2xl' : 'max-w-4xl'}`}>
+            <div className="w-full border border-[var(--rule)] bg-[var(--surface)]">
               {/* Header */}
-              <div className="border-b border-black p-6 md:p-8 bg-white">
-                <h3 className="text-2xl md:text-5xl font-black uppercase tracking-tighter leading-none">
+              <div className="border-b border-[var(--rule)] p-6 md:p-8 bg-[var(--surface)]">
+                <h3 className="text-2xl md:text-5xl font-semibold uppercase tracking-tighter leading-none">
                   <span className="opacity-20 mr-4 md:mr-6">{formData.section_id || '01'}</span>
                   {formData.title || 'DRAFT_TITLE'}
                 </h3>
               </div>
 
               {/* Body */}
-              <div className="p-6 md:p-8 space-y-6 text-gray-800 leading-relaxed text-sm md:text-base">
+              <div className="p-6 md:p-8 space-y-6 text-[var(--ink)] leading-relaxed text-sm md:text-base">
                 {livePreviewData.type === 'table' && livePreviewData.table && (
                   <SubqiBrutalTable 
                     headers={livePreviewData.table.headers || []} 
@@ -899,7 +899,7 @@ const ContentManager = () => {
                   <div className="space-y-6">
                     {livePreviewData.text && (
                       <div 
-                        className="prose max-w-none text-black"
+                        className="prose max-w-none text-[var(--ink)]"
                         dangerouslySetInnerHTML={{ __html: livePreviewData.text }} 
                       />
                     )}
@@ -913,9 +913,9 @@ const ContentManager = () => {
                 )}
 
                 {livePreviewData.type === 'special_footer' && livePreviewData.footer && (
-                  <div className="border-2 border-black bg-black text-white p-6 md:p-10 space-y-4">
+                  <div className="border border-[var(--rule)] bg-[var(--ink)] text-[var(--canvas)] p-6 md:p-10 space-y-4">
                     {livePreviewData.footer.italic_text && (
-                      <h4 className="text-2xl md:text-4xl font-black uppercase italic tracking-tighter text-white">
+                      <h4 className="text-2xl md:text-4xl font-semibold uppercase italic tracking-tighter text-white">
                         {livePreviewData.footer.italic_text}
                       </h4>
                     )}
@@ -925,7 +925,7 @@ const ContentManager = () => {
                       </p>
                     )}
                     {livePreviewData.footer.location && (
-                      <p className="text-[10px] font-black uppercase tracking-widest text-[var(--accent)] pt-2 border-t border-white/20">
+                      <p className="text-[10px] font-semibold uppercase tracking-widest text-[var(--accent)] pt-2 border-t border-white/20">
                         {livePreviewData.footer.location}
                       </p>
                     )}
@@ -934,7 +934,7 @@ const ContentManager = () => {
 
                 {(livePreviewData.type === 'page' || livePreviewData.type === 'insight_summary') && (
                   <div 
-                    className="prose max-w-none text-black"
+                    className="prose max-w-none text-[var(--ink)]"
                     dangerouslySetInnerHTML={{ __html: livePreviewData.content || 'Content text will render here...' }} 
                   />
                 )}
@@ -946,15 +946,15 @@ const ContentManager = () => {
 
       {/* 3. ARCHIVE LIST WITH DRAG AND DROP SEQUENCING (PRESERVED) */}
       <div className="space-y-4 pb-12">
-        <div className="flex justify-between items-center border-b-2 border-black pb-2">
-          <h3 className="font-black uppercase text-xs tracking-wider">
+        <div className="flex justify-between items-center border-b border-[var(--rule)] pb-2">
+          <h3 className="font-semibold uppercase text-xs tracking-wider">
             REORDER_HIERARCHY [{currentCategory.toUpperCase()}] &mdash; {items.length} ENTRIES
           </h3>
-          <span className="text-[10px] font-mono text-gray-500">DRAG TO REORDER</span>
+          <span className="text-[10px] font-mono text-[var(--ink-muted)]">DRAG TO REORDER</span>
         </div>
 
         {loading ? (
-          <div className="font-black animate-pulse">SYNCING_DATA...</div>
+          <div className="font-semibold animate-pulse">SYNCING_DATA...</div>
         ) : (
           items.map((item, index) => (
             <div 
@@ -963,12 +963,12 @@ const ContentManager = () => {
               onDragStart={() => handleDragStart(index)}
               onDragOver={handleDragOver}
               onDrop={() => handleDrop(index)}
-              className={`border-2 border-black p-4 bg-white flex justify-between items-center group cursor-move transition-all ${ draggedItemIndex === index ? 'opacity-30 border-dashed bg-gray-100' : 'hover:border-[var(--accent)] hover:' }`}
+              className={`border border-[var(--rule)] p-4 bg-[var(--surface)] flex justify-between items-center group cursor-move transition-all ${ draggedItemIndex === index ? 'opacity-30 border-dashed bg-[var(--surface-subtle)]' : 'hover:border-[var(--accent)] hover:' }`}
             >
               <div className="flex items-center gap-6">
-                <span className="font-black text-2xl opacity-20 italic">#{item.sort_order}</span>
+                <span className="font-semibold text-2xl opacity-20 italic">#{item.sort_order}</span>
                 <div>
-                  <h4 className="font-black uppercase text-sm leading-none">{item.title}</h4>
+                  <h4 className="font-semibold uppercase text-sm leading-none">{item.title}</h4>
                   <p className="text-[10px] font-bold opacity-50 mt-1 uppercase">
                     ID: {item.section_id} &bull; PATH: {item.page_path} &bull; TYPE: {item.type}
                   </p>
@@ -977,14 +977,14 @@ const ContentManager = () => {
               <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                 <button 
                   onClick={() => loadItemIntoForm(item)} 
-                  className="p-2 border border-black hover:bg-black hover:text-white transition-colors"
+                  className="p-2 border border-[var(--rule)] hover:bg-[var(--accent)] hover:text-white transition-colors"
                   title="Edit entry"
                 >
                   <Edit3 size={16} />
                 </button>
                 <button 
                   onClick={() => handleDelete(item.id!)} 
-                  className="p-2 border border-black hover:bg-red-600 hover:text-white transition-colors"
+                  className="p-2 border border-[var(--rule)] hover:bg-red-600 hover:text-white transition-colors"
                   title="Delete entry"
                 >
                   <Trash2 size={16} />
@@ -998,25 +998,25 @@ const ContentManager = () => {
       {/* SPREADSHEET PASTE MODAL */}
       {pasteModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4">
-          <div className="border-4 border-black bg-white max-w-xl w-full p-6 space-y-4">
-            <div className="flex items-center justify-between border-b-2 border-black pb-3">
+          <div className="border-4 border-[var(--rule)] bg-[var(--surface)] max-w-xl w-full p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-[var(--rule)] pb-3">
               <div className="flex items-center gap-2">
                 <FileSpreadsheet size={20} className="text-[var(--accent)]" />
-                <h4 className="text-sm font-black uppercase">
+                <h4 className="text-sm font-semibold uppercase">
                   IMPORT_SPREADSHEET_CELLS (TSV)
                 </h4>
               </div>
               <button 
                 type="button" 
                 onClick={() => setPasteModalOpen(false)}
-                className="p-1 hover:bg-black hover:text-white"
+                className="p-1 hover:bg-[var(--accent)] hover:text-white"
               >
                 <X size={18} />
               </button>
             </div>
 
-            <p className="text-xs font-mono text-gray-600">
-              Copy cells from Google Sheets / Excel (<kbd className="bg-gray-100 px-1 border border-black">Ctrl+C</kbd>) and paste below. The grid will auto-parse columns and rows.
+            <p className="text-xs font-mono text-[var(--ink-secondary)]">
+              Copy cells from Google Sheets / Excel (<kbd className="bg-[var(--surface-subtle)] px-1 border border-[var(--rule)]">Ctrl+C</kbd>) and paste below. The grid will auto-parse columns and rows.
             </p>
 
             <textarea
@@ -1024,7 +1024,7 @@ const ContentManager = () => {
               value={tsvInput}
               onChange={e => setTsvInput(e.target.value)}
               placeholder="Paste cells here...&#10;TIER	USERS	SCOPE&#10;Standard	1-5	Web & Print"
-              className="w-full border-2 border-black p-3 font-mono text-xs outline-none focus:bg-[var(--surface-subtle)]"
+              className="w-full border border-[var(--rule)] p-3 font-mono text-xs outline-none focus:bg-[var(--surface-subtle)]"
             />
 
             <div className="flex items-center gap-2">
@@ -1035,23 +1035,23 @@ const ContentManager = () => {
                 onChange={e => setFirstRowIsHeader(e.target.checked)}
                 className="cursor-pointer accent-black w-4 h-4"
               />
-              <label htmlFor="subqiFirstRowIsHeader" className="text-xs font-black uppercase cursor-pointer">
+              <label htmlFor="subqiFirstRowIsHeader" className="text-xs font-semibold uppercase cursor-pointer">
                 FIRST ROW CONTAINS HEADERS
               </label>
             </div>
 
-            <div className="flex justify-end gap-3 pt-3 border-t-2 border-black">
+            <div className="flex justify-end gap-3 pt-3 border-t border-[var(--rule)]">
               <button
                 type="button"
                 onClick={() => setPasteModalOpen(false)}
-                className="px-6 py-2.5 border-2 border-black font-black text-xs uppercase hover:bg-gray-100"
+                className="px-6 py-2.5 border border-[var(--rule)] font-semibold text-xs uppercase hover:bg-[var(--surface-subtle)]"
               >
                 CANCEL
               </button>
               <button
                 type="button"
                 onClick={handleImportTSV}
-                className="px-6 py-2.5 bg-black text-white font-black text-xs uppercase hover:bg-[var(--accent)]"
+                className="px-6 py-2.5 bg-[var(--ink)] text-[var(--canvas)] font-semibold text-xs uppercase hover:bg-[var(--accent)]"
               >
                 PARSE_&amp;_POPULATE
               </button>

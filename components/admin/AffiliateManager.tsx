@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @license
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -653,15 +653,15 @@ const AffiliateManager: React.FC = () => {
   const paginatedSettledPayouts = filteredPayouts.slice((settledPage - 1) * SETTLED_PER_PAGE, settledPage * SETTLED_PER_PAGE);
 
   return (
-    <div className="space-y-8 font-sans text-black">
+    <div className="space-y-8 font-sans text-[var(--ink)]">
       
       {/* HEADER SECTION (SUBQI NEO-BRUTALIST) */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-black pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--rule)] pb-6">
         <div>
-          <span className="text-[10px] font-black uppercase tracking-[0.25em] text-[#4d88ff] block">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.25em] text-[var(--accent)] block">
             Partner Treasury & Financial Hub
           </span>
-          <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tight">
+          <h2 className="text-3xl md:text-4xl font-semibold uppercase tracking-tight">
             Affiliate Command Center
           </h2>
         </div>
@@ -669,13 +669,13 @@ const AffiliateManager: React.FC = () => {
           <button 
             onClick={fetchData} 
             disabled={loading}
-            className="border-2 border-black bg-white px-4 py-2.5 font-bold uppercase text-xs flex items-center gap-2 hover:bg-gray-100 transition-all cursor-pointer"
+            className="border border-[var(--rule)] bg-[var(--surface)] px-4 py-2.5 font-bold uppercase text-xs flex items-center gap-2 hover:bg-[var(--surface-subtle)] transition-all cursor-pointer"
           >
             <RefreshCw size={12} className={loading ? 'animate-spin' : ''} /> Refresh
           </button>
           <button 
             onClick={handleExportPayPalCSV}
-            className="border-2 border-black bg-white text-black px-4 py-2.5 font-bold uppercase text-xs flex items-center gap-2 hover:bg-gray-100 transition-all cursor-pointer"
+            className="border border-[var(--rule)] bg-[var(--surface)] text-[var(--ink)] px-4 py-2.5 font-bold uppercase text-xs flex items-center gap-2 hover:bg-[var(--surface-subtle)] transition-all cursor-pointer"
             title="Download CSV for PayPal Mass Payments"
           >
             <Download size={14} /> Export CSV
@@ -683,7 +683,7 @@ const AffiliateManager: React.FC = () => {
           <button 
             onClick={handleBatchLivePayPalPayout}
             disabled={loading || isSubmittingPayout || qualifiedPayouts.length === 0}
-            className={`border-2 border-black px-5 py-2.5 font-black uppercase text-xs flex items-center gap-2 transition-all cursor-pointer ${ qualifiedPayouts.length > 0 ? 'bg-[#4d88ff] text-black hover:bg-black hover:text-white' : 'bg-gray-200 text-gray-400 border-gray-400 cursor-not-allowed shadow-none' }`}
+            className={`border border-[var(--rule)] px-5 py-2.5 font-semibold uppercase text-xs flex items-center gap-2 transition-all cursor-pointer ${ qualifiedPayouts.length > 0 ? 'bg-[var(--accent)] !text-[var(--on-accent)] hover:bg-[var(--accent)] hover:text-white' : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)] border-[var(--rule)] cursor-not-allowed shadow-none' }`}
           >
             <Zap size={14} className={isSubmittingPayout ? 'animate-spin' : ''} /> Auto-Disburse via PayPal ({qualifiedPayouts.length})
           </button>
@@ -692,41 +692,41 @@ const AffiliateManager: React.FC = () => {
 
       {/* 4 CORE FINANCIAL CARDS (SUBQI NEO-BRUTALIST) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-5 border-2 border-black bg-white space-y-1">
-          <span className="text-[10px] font-black uppercase tracking-wider text-gray-500 block">Gross Sales Inbound</span>
-          <div className="text-3xl font-black tracking-tight font-mono">
+        <div className="p-5 border border-[var(--rule)] bg-[var(--surface)] space-y-1">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-muted)] block">Gross Sales Inbound</span>
+          <div className="text-3xl font-semibold tracking-tight font-mono">
             ${totalGrossSales.toFixed(2)}
           </div>
-          <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wide">Paid by buyers via PayPal</p>
+          <p className="text-[11px] font-bold text-[var(--ink-muted)] uppercase tracking-wide">Paid by buyers via PayPal</p>
         </div>
 
-        <div className="p-5 border-2 border-black bg-white space-y-1">
-          <span className="text-[10px] font-black uppercase tracking-wider text-gray-500 block">PayPal Gateway Fees</span>
-          <div className="text-3xl font-black tracking-tight font-mono text-red-600">
+        <div className="p-5 border border-[var(--rule)] bg-[var(--surface)] space-y-1">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-muted)] block">PayPal Gateway Fees</span>
+          <div className="text-3xl font-semibold tracking-tight font-mono text-red-600">
             -${totalPayPalFees.toFixed(2)}
           </div>
-          <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wide">Inbound transaction costs</p>
+          <p className="text-[11px] font-bold text-[var(--ink-muted)] uppercase tracking-wide">Inbound transaction costs</p>
         </div>
 
-        <div className="p-5 border-2 border-black bg-white space-y-1">
-          <span className="text-[10px] font-black uppercase tracking-wider text-gray-500 block">Affiliate Reserved Pool</span>
-          <div className="text-3xl font-black tracking-tight font-mono text-amber-600">
+        <div className="p-5 border border-[var(--rule)] bg-[var(--surface)] space-y-1">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-muted)] block">Affiliate Reserved Pool</span>
+          <div className="text-3xl font-semibold tracking-tight font-mono text-amber-600">
             ${affiliateReservedPool.toFixed(2)}
           </div>
-          <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wide">Due + in-warranty hold balance</p>
+          <p className="text-[11px] font-bold text-[var(--ink-muted)] uppercase tracking-wide">Due + in-warranty hold balance</p>
         </div>
 
-        <div className="p-5 border-2 border-black bg-[#0044ff] text-white space-y-1 relative">
+        <div className="p-5 border border-[var(--rule)] bg-[var(--accent)] !text-[var(--on-accent)] space-y-1 relative">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
-              <span className="text-[10px] font-black uppercase tracking-wider text-black block">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--ink)] block">
                 SAFE TO WITHDRAW (PROFIT)
               </span>
-              <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 border border-black ${ isSandboxMode ? 'bg-amber-400 text-black' : 'bg-emerald-400 text-black' }`}>
+              <span className={`text-[8px] font-semibold uppercase px-1.5 py-0.5 border border-[var(--rule)] ${ isSandboxMode ? 'bg-amber-400 text-[var(--ink)]' : 'bg-emerald-400 text-[var(--ink)]' }`}>
                 {isSandboxMode ? 'SANDBOX' : 'LIVE'}
               </span>
               {paypalLiveBalance?.isCached && (
-                <span className="text-[8px] font-black uppercase px-1.5 py-0.5 border border-black bg-white/70 text-black" title="Loaded from Supabase cache without consuming PayPal API invocation">
+                <span className="text-[8px] font-semibold uppercase px-1.5 py-0.5 border border-[var(--rule)] bg-[var(--surface-opaque)] text-[var(--ink)]" title="Loaded from Supabase cache without consuming PayPal API invocation">
                   CACHED
                 </span>
               )}
@@ -735,16 +735,16 @@ const AffiliateManager: React.FC = () => {
               onClick={() => fetchPayPalBalance(true)}
               disabled={isFetchingBalance}
               title="Sync live PayPal balance from PayPal API"
-              className="text-[9px] font-black uppercase flex items-center gap-1 px-1.5 py-0.5 border border-black bg-white hover:bg-black hover:text-white transition-all cursor-pointer"
+              className="text-[9px] font-semibold uppercase flex items-center gap-1 px-1.5 py-0.5 border border-[var(--rule)] bg-[var(--surface)] hover:bg-[var(--accent)] hover:text-white transition-all cursor-pointer"
             >
               <RefreshCw size={9} className={isFetchingBalance ? 'animate-spin' : ''} /> {isFetchingBalance ? 'Syncing...' : 'Sync PP'}
             </button>
           </div>
-          <div className="text-3xl font-black tracking-tight font-mono text-black">
+          <div className="text-3xl font-semibold tracking-tight font-mono text-[var(--ink)]">
             ${safeToWithdraw.toFixed(2)}
           </div>
           <div className="flex flex-col gap-0.5">
-            <p className="text-[11px] font-bold text-black/70 uppercase tracking-wide">
+            <p className="text-[11px] font-bold text-[var(--ink-muted)] uppercase tracking-wide">
               {paypalLiveBalance !== null
                 ? `${paypalLiveBalance.isSandbox ? 'Sandbox' : 'Live'} PayPal ($${paypalLiveBalance.available.toFixed(2)}) - Pool ($${affiliateReservedPool.toFixed(2)})`
                 : isSandboxMode
@@ -752,7 +752,7 @@ const AffiliateManager: React.FC = () => {
                   : 'Live Account Balance: $0.00 (Click Sync PP)'}
             </p>
             {paypalLiveBalance?.cachedAt && (
-              <span className="text-[9px] font-mono text-black/60">
+              <span className="text-[9px] font-mono text-[var(--ink-muted)]">
                 {paypalLiveBalance.isCached ? 'Cache time' : 'Synced'}: {new Date(paypalLiveBalance.cachedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} ({new Date(paypalLiveBalance.cachedAt).toLocaleDateString()})
               </span>
             )}
@@ -761,14 +761,14 @@ const AffiliateManager: React.FC = () => {
       </div>
 
       {/* NAVIGATION TABS (SUBQI NEO-BRUTALIST) */}
-      <div className="flex flex-wrap border-b-2 border-black gap-2 pb-0">
+      <div className="flex flex-wrap border-b border-[var(--rule)] gap-2 pb-0">
         <button
           onClick={() => setActiveTab('due_payouts')}
-          className={`py-3 px-5 text-xs font-black uppercase tracking-wider border-2 border-b-0 border-black transition-all flex items-center gap-2 cursor-pointer ${ activeTab === 'due_payouts' ? 'bg-black text-white' : 'bg-white text-black hover:bg-gray-100' }`}
+          className={`py-3 px-5 text-xs font-semibold uppercase tracking-wider border border-b-0 border-[var(--rule)] transition-all flex items-center gap-2 cursor-pointer ${ activeTab === 'due_payouts' ? 'bg-[var(--ink)] text-[var(--canvas)]' : 'bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-subtle)]' }`}
         >
           <Clock size={14} /> Due & Scheduled Payouts
           {qualifiedPayouts.length > 0 && (
-            <span className="px-1.5 py-0.2 text-[9px] bg-[#4d88ff] text-black font-black font-mono">
+            <span className="px-1.5 py-0.2 text-[9px] bg-[var(--accent)] !text-[var(--on-accent)] font-semibold font-mono">
               {qualifiedPayouts.length}
             </span>
           )}
@@ -776,21 +776,21 @@ const AffiliateManager: React.FC = () => {
 
         <button
           onClick={() => setActiveTab('partners')}
-          className={`py-3 px-5 text-xs font-black uppercase tracking-wider border-2 border-b-0 border-black transition-all flex items-center gap-2 cursor-pointer ${ activeTab === 'partners' ? 'bg-black text-white' : 'bg-white text-black hover:bg-gray-100' }`}
+          className={`py-3 px-5 text-xs font-semibold uppercase tracking-wider border border-b-0 border-[var(--rule)] transition-all flex items-center gap-2 cursor-pointer ${ activeTab === 'partners' ? 'bg-[var(--ink)] text-[var(--canvas)]' : 'bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-subtle)]' }`}
         >
           <Users size={14} /> Partner Accounts ({affiliates.length})
         </button>
 
         <button
           onClick={() => setActiveTab('history')}
-          className={`py-3 px-5 text-xs font-black uppercase tracking-wider border-2 border-b-0 border-black transition-all flex items-center gap-2 cursor-pointer ${ activeTab === 'history' ? 'bg-black text-white' : 'bg-white text-black hover:bg-gray-100' }`}
+          className={`py-3 px-5 text-xs font-semibold uppercase tracking-wider border border-b-0 border-[var(--rule)] transition-all flex items-center gap-2 cursor-pointer ${ activeTab === 'history' ? 'bg-[var(--ink)] text-[var(--canvas)]' : 'bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-subtle)]' }`}
         >
           <CheckCircle2 size={14} /> Settled Payouts ({payouts.length})
         </button>
 
         <button
           onClick={() => setActiveTab('commissions')}
-          className={`py-3 px-5 text-xs font-black uppercase tracking-wider border-2 border-b-0 border-black transition-all flex items-center gap-2 cursor-pointer ${ activeTab === 'commissions' ? 'bg-black text-white' : 'bg-white text-black hover:bg-gray-100' }`}
+          className={`py-3 px-5 text-xs font-semibold uppercase tracking-wider border border-b-0 border-[var(--rule)] transition-all flex items-center gap-2 cursor-pointer ${ activeTab === 'commissions' ? 'bg-[var(--ink)] text-[var(--canvas)]' : 'bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-subtle)]' }`}
         >
           <FileText size={14} /> All Attribution Orders ({commissions.length})
         </button>
@@ -800,20 +800,20 @@ const AffiliateManager: React.FC = () => {
       {activeTab === 'due_payouts' && (
         <div className="space-y-6">
           {/* Policy Banner */}
-          <div className="p-5 border-2 border-black bg-white flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="p-5 border border-[var(--rule)] bg-[var(--surface)] flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-start gap-3">
-              <Calendar size={22} className="text-[#4d88ff] shrink-0 mt-0.5" />
+              <Calendar size={22} className="text-[var(--accent)] shrink-0 mt-0.5" />
               <div>
-                <h4 className="text-xs font-black uppercase tracking-wider">
+                <h4 className="text-xs font-semibold uppercase tracking-wider">
                   Monthly Payout Schedule: 1st of Every Month
                 </h4>
-                <p className="text-xs text-gray-600 mt-0.5">
-                  Next scheduled payout run on <span className="font-black text-black underline">{nextPayoutInfo.dateString}</span> ({nextPayoutInfo.daysLeft} days remaining). Minimum threshold is <span className="font-black text-black">${AFFILIATE_MIN_PAYOUT_USD.toFixed(2)} USD</span> with 14-day warranty hold. Balances under $50 roll over automatically.
+                <p className="text-xs text-[var(--ink-secondary)] mt-0.5">
+                  Next scheduled payout run on <span className="font-semibold text-[var(--ink)] underline">{nextPayoutInfo.dateString}</span> ({nextPayoutInfo.daysLeft} days remaining). Minimum threshold is <span className="font-semibold text-[var(--ink)]">${AFFILIATE_MIN_PAYOUT_USD.toFixed(2)} USD</span> with 14-day warranty hold. Balances under $50 roll over automatically.
                 </p>
               </div>
             </div>
             <div className="shrink-0">
-              <span className="text-xs font-black px-3 py-1.5 bg-black text-white border border-black uppercase font-mono">
+              <span className="text-xs font-semibold px-3 py-1.5 bg-[var(--ink)] text-[var(--canvas)] border border-[var(--rule)] uppercase font-mono">
                 Threshold: $50.00 USD
               </span>
             </div>
@@ -823,55 +823,55 @@ const AffiliateManager: React.FC = () => {
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="w-3 h-3 bg-green-500 border border-black"></span>
-                <h3 className="text-lg font-black uppercase tracking-tight">
+                <span className="w-3 h-3 bg-emerald-500/100 border border-[var(--rule)]"></span>
+                <h3 className="text-lg font-semibold uppercase tracking-tight">
                   Qualified for Upcoming Monthly Settlement (Balance &ge; ${AFFILIATE_MIN_PAYOUT_USD.toFixed(2)})
                 </h3>
               </div>
-              <span className="text-xs font-mono font-bold text-gray-500">{qualifiedPayouts.length} creator(s) ready</span>
+              <span className="text-xs font-mono font-bold text-[var(--ink-muted)]">{qualifiedPayouts.length} creator(s) ready</span>
             </div>
 
             {qualifiedPayouts.length === 0 ? (
-              <div className="p-8 border-2 border-dashed border-gray-300 text-center text-gray-400 font-bold text-xs uppercase tracking-widest bg-white">
+              <div className="p-8 border-2 border-dashed border-[var(--rule)] text-center text-[var(--ink-muted)] font-bold text-xs uppercase tracking-widest bg-[var(--surface)]">
                 No affiliates currently have cleared balances &ge; ${AFFILIATE_MIN_PAYOUT_USD.toFixed(2)} USD. All qualifying earnings roll over until threshold is met.
               </div>
             ) : (
-              <div className="border-2 border-black bg-white overflow-x-auto">
+              <div className="border border-[var(--rule)] bg-[var(--surface)] overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="border-b-2 border-black bg-[var(--accent-tint)] text-xs font-black uppercase tracking-wider">
-                      <th className="p-3 border-r border-black">Partner Code</th>
-                      <th className="p-3 border-r border-black">PayPal Account</th>
-                      <th className="p-3 border-r border-black text-right">Cleared Balance (Due)</th>
-                      <th className="p-3 border-r border-black text-right">In-Warranty Hold</th>
-                      <th className="p-3 border-r border-black text-center">Orders</th>
-                      <th className="p-3 border-r border-black text-center">Status</th>
+                    <tr className="border-b border-[var(--rule)] bg-[var(--accent-tint)] text-xs font-semibold uppercase tracking-wider">
+                      <th className="p-3 border-r border-[var(--rule)]">Partner Code</th>
+                      <th className="p-3 border-r border-[var(--rule)]">PayPal Account</th>
+                      <th className="p-3 border-r border-[var(--rule)] text-right">Cleared Balance (Due)</th>
+                      <th className="p-3 border-r border-[var(--rule)] text-right">In-Warranty Hold</th>
+                      <th className="p-3 border-r border-[var(--rule)] text-center">Orders</th>
+                      <th className="p-3 border-r border-[var(--rule)] text-center">Status</th>
                       <th className="p-3 text-center">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-black/20 font-mono text-xs">
                     {qualifiedPayouts.map(item => (
                       <tr key={item.affiliate.id} className="hover:bg-[var(--accent-tint)]">
-                        <td className="p-3 border-r border-black/20 font-bold font-sans uppercase">
+                        <td className="p-3 border-r border-[var(--rule)] font-bold font-sans uppercase">
                           {item.affiliate.affiliate_code}
-                          <span className="block font-mono text-[10px] font-normal text-black/60 lowercase">
+                          <span className="block font-mono text-[10px] font-normal text-[var(--ink-muted)] lowercase">
                             {userEmailsMap[item.affiliate.user_id] || item.affiliate.paypal_email}
                           </span>
                         </td>
-                        <td className="p-3 border-r border-black/20 font-bold truncate max-w-[200px]">
+                        <td className="p-3 border-r border-[var(--rule)] font-bold truncate max-w-[200px]">
                           {item.affiliate.paypal_email}
                         </td>
-                        <td className="p-3 border-r border-black/20 text-right font-black text-green-700 text-sm">
+                        <td className="p-3 border-r border-[var(--rule)] text-right font-semibold text-emerald-500 text-sm">
                           ${item.dueAmount.toFixed(2)}
                         </td>
-                        <td className="p-3 border-r border-black/20 text-right text-gray-500">
+                        <td className="p-3 border-r border-[var(--rule)] text-right text-[var(--ink-muted)]">
                           ${item.holdingAmount.toFixed(2)}
                         </td>
-                        <td className="p-3 border-r border-black/20 text-center">
+                        <td className="p-3 border-r border-[var(--rule)] text-center">
                           {item.dueCommissions.length}
                         </td>
-                        <td className="p-3 border-r border-black/20 text-center">
-                          <span className="px-2 py-0.5 bg-green-200 text-green-900 border border-black text-[10px] font-black uppercase inline-flex items-center gap-1">
+                        <td className="p-3 border-r border-[var(--rule)] text-center">
+                          <span className="px-2 py-0.5 bg-green-200 text-emerald-500 border border-[var(--rule)] text-[10px] font-semibold uppercase inline-flex items-center gap-1">
                             <CheckCircle2 size={11} /> Qualified
                           </span>
                         </td>
@@ -880,21 +880,21 @@ const AffiliateManager: React.FC = () => {
                             <button
                               onClick={() => handleDirectPayPalPayout(item)}
                               disabled={isSubmittingPayout}
-                              className="bg-[#0044ff] text-white text-black border border-black py-1 px-2.5 text-[10px] font-black uppercase hover:bg-[#0044ff] text-white transition-all cursor-pointer flex items-center gap-1"
+                              className="bg-[var(--accent)] !text-[var(--on-accent)] !text-[var(--on-accent)] border border-[var(--rule)] py-1 px-2.5 text-[10px] font-semibold uppercase hover:bg-[var(--accent)] !text-[var(--on-accent)] transition-all cursor-pointer flex items-center gap-1"
                               title="Send funds directly to partner PayPal account via REST API"
                             >
                               <Zap size={10} className={isSubmittingPayout ? 'animate-spin' : ''} /> Send PayPal
                             </button>
                             <button
                               onClick={() => handleOpenPayoutModal(item)}
-                              className="bg-white text-black border border-black py-1 px-2 text-[10px] font-black uppercase hover:bg-gray-100 transition-all cursor-pointer"
+                              className="bg-[var(--surface)] text-[var(--ink)] border border-[var(--rule)] py-1 px-2 text-[10px] font-semibold uppercase hover:bg-[var(--surface-subtle)] transition-all cursor-pointer"
                               title="Record offline / manual payment"
                             >
                               Record Manual
                             </button>
                             <button
                               onClick={() => setInspectedPartner(item.affiliate)}
-                              className="p-1 border border-black hover:bg-gray-100 cursor-pointer"
+                              className="p-1 border border-[var(--rule)] hover:bg-[var(--surface-subtle)] cursor-pointer"
                               title="Inspect Financial Ledger"
                             >
                               <Eye size={12} />
@@ -910,31 +910,31 @@ const AffiliateManager: React.FC = () => {
           </div>
 
           {/* SECTION B: ACCUMULATING BALANCES (< $50) */}
-          <div className="space-y-3 pt-4 border-t-2 border-black/20">
+          <div className="space-y-3 pt-4 border-t border-[var(--rule)]">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="w-3 h-3 bg-amber-500 border border-black"></span>
-                <h3 className="text-lg font-black uppercase tracking-tight">
+                <span className="w-3 h-3 bg-amber-500/100 border border-[var(--rule)]"></span>
+                <h3 className="text-lg font-semibold uppercase tracking-tight">
                   Accumulating & Rolling Over (Cleared Balance &lt; ${AFFILIATE_MIN_PAYOUT_USD.toFixed(2)})
                 </h3>
               </div>
-              <span className="text-xs font-mono font-bold text-gray-500">{accumulatingPayouts.length} creator(s) rolling</span>
+              <span className="text-xs font-mono font-bold text-[var(--ink-muted)]">{accumulatingPayouts.length} creator(s) rolling</span>
             </div>
 
             {accumulatingPayouts.length === 0 ? (
-              <div className="p-8 border-2 border-dashed border-gray-300 text-center text-gray-400 font-bold text-xs uppercase tracking-widest bg-white">
+              <div className="p-8 border-2 border-dashed border-[var(--rule)] text-center text-[var(--ink-muted)] font-bold text-xs uppercase tracking-widest bg-[var(--surface)]">
                 No affiliates currently in accumulating status.
               </div>
             ) : (
-              <div className="border-2 border-black bg-white overflow-x-auto">
+              <div className="border border-[var(--rule)] bg-[var(--surface)] overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="border-b-2 border-black bg-gray-100 text-xs font-black uppercase tracking-wider">
-                      <th className="p-3 border-r border-black">Partner Code</th>
-                      <th className="p-3 border-r border-black">PayPal Account</th>
-                      <th className="p-3 border-r border-black text-right">Cleared Balance</th>
-                      <th className="p-3 border-r border-black">Threshold Progress ($50)</th>
-                      <th className="p-3 border-r border-black text-right">Amount Remaining</th>
+                    <tr className="border-b border-[var(--rule)] bg-[var(--surface-subtle)] text-xs font-semibold uppercase tracking-wider">
+                      <th className="p-3 border-r border-[var(--rule)]">Partner Code</th>
+                      <th className="p-3 border-r border-[var(--rule)]">PayPal Account</th>
+                      <th className="p-3 border-r border-[var(--rule)] text-right">Cleared Balance</th>
+                      <th className="p-3 border-r border-[var(--rule)]">Threshold Progress ($50)</th>
+                      <th className="p-3 border-r border-[var(--rule)] text-right">Amount Remaining</th>
                       <th className="p-3 text-center">Inspect</th>
                     </tr>
                   </thead>
@@ -945,36 +945,36 @@ const AffiliateManager: React.FC = () => {
 
                       return (
                         <tr key={item.affiliate.id} className="hover:bg-[var(--accent-tint)]">
-                          <td className="p-3 border-r border-black/20 font-bold font-sans uppercase">
+                          <td className="p-3 border-r border-[var(--rule)] font-bold font-sans uppercase">
                             {item.affiliate.affiliate_code}
-                            <span className="block font-mono text-[10px] font-normal text-black/60 lowercase">
+                            <span className="block font-mono text-[10px] font-normal text-[var(--ink-muted)] lowercase">
                               {userEmailsMap[item.affiliate.user_id] || item.affiliate.paypal_email}
                             </span>
                           </td>
-                          <td className="p-3 border-r border-black/20 font-bold truncate max-w-[200px]">
+                          <td className="p-3 border-r border-[var(--rule)] font-bold truncate max-w-[200px]">
                             {item.affiliate.paypal_email}
                           </td>
-                          <td className="p-3 border-r border-black/20 text-right font-black text-amber-700">
+                          <td className="p-3 border-r border-[var(--rule)] text-right font-semibold text-amber-500">
                             ${item.dueAmount.toFixed(2)}
                           </td>
-                          <td className="p-3 border-r border-black/20">
-                            <div className="w-full bg-gray-100 border border-black h-3 overflow-hidden relative">
+                          <td className="p-3 border-r border-[var(--rule)]">
+                            <div className="w-full bg-[var(--surface-subtle)] border border-[var(--rule)] h-3 overflow-hidden relative">
                               <div 
-                                className="bg-[#4d88ff] h-full transition-all duration-500"
+                                className="bg-[var(--accent)] h-full transition-all duration-500"
                                 style={{ width: `${percent}%` }}
                               />
                             </div>
-                            <span className="text-[10px] text-gray-500 font-bold uppercase block mt-0.5">
+                            <span className="text-[10px] text-[var(--ink-muted)] font-bold uppercase block mt-0.5">
                               {percent.toFixed(0)}% reached
                             </span>
                           </td>
-                          <td className="p-3 border-r border-black/20 text-right text-xs font-bold text-gray-600">
+                          <td className="p-3 border-r border-[var(--rule)] text-right text-xs font-bold text-[var(--ink-secondary)]">
                             ${remaining.toFixed(2)} to qualify
                           </td>
                           <td className="p-3 text-center">
                             <button
                               onClick={() => setInspectedPartner(item.affiliate)}
-                              className="border border-black bg-white px-2.5 py-1 text-[10px] font-black uppercase hover:bg-black hover:text-white transition-all cursor-pointer inline-flex items-center gap-1"
+                              className="border border-[var(--rule)] bg-[var(--surface)] px-2.5 py-1 text-[10px] font-semibold uppercase hover:bg-[var(--accent)] hover:text-white transition-all cursor-pointer inline-flex items-center gap-1"
                             >
                               <Eye size={10} /> Inspect
                             </button>
@@ -994,26 +994,26 @@ const AffiliateManager: React.FC = () => {
       {activeTab === 'partners' && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-xl font-black uppercase tracking-tight">Registered Partners ({affiliates.length})</h3>
-            <span className="text-xs font-mono font-bold text-gray-500">Vanity Slugs Active</span>
+            <h3 className="text-xl font-semibold uppercase tracking-tight">Registered Partners ({affiliates.length})</h3>
+            <span className="text-xs font-mono font-bold text-[var(--ink-muted)]">Vanity Slugs Active</span>
           </div>
 
           {affiliates.length === 0 ? (
-            <div className="p-12 border-2 border-dashed border-gray-300 text-center text-gray-400 font-bold text-xs uppercase tracking-widest bg-white">
+            <div className="p-12 border-2 border-dashed border-[var(--rule)] text-center text-[var(--ink-muted)] font-bold text-xs uppercase tracking-widest bg-[var(--surface)]">
               No affiliates registered yet. Activate a partner code from /affiliate landing page.
             </div>
           ) : (
-            <div className="border-2 border-black bg-white overflow-x-auto">
+            <div className="border border-[var(--rule)] bg-[var(--surface)] overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b-2 border-black bg-gray-100 text-xs font-black uppercase tracking-wider">
-                    <th className="p-3 border-r border-black">Partner Code</th>
-                    <th className="p-3 border-r border-black">Vanity Route</th>
-                    <th className="p-3 border-r border-black">Country / Phone</th>
-                    <th className="p-3 border-r border-black">PayPal Account</th>
-                    <th className="p-3 border-r border-black text-right">Cleared (Due)</th>
-                    <th className="p-3 border-r border-black text-right">Holding</th>
-                    <th className="p-3 border-r border-black text-center">Status</th>
+                  <tr className="border-b border-[var(--rule)] bg-[var(--surface-subtle)] text-xs font-semibold uppercase tracking-wider">
+                    <th className="p-3 border-r border-[var(--rule)]">Partner Code</th>
+                    <th className="p-3 border-r border-[var(--rule)]">Vanity Route</th>
+                    <th className="p-3 border-r border-[var(--rule)]">Country / Phone</th>
+                    <th className="p-3 border-r border-[var(--rule)]">PayPal Account</th>
+                    <th className="p-3 border-r border-[var(--rule)] text-right">Cleared (Due)</th>
+                    <th className="p-3 border-r border-[var(--rule)] text-right">Holding</th>
+                    <th className="p-3 border-r border-[var(--rule)] text-center">Status</th>
                     <th className="p-3 text-center">Audit Statement</th>
                   </tr>
                 </thead>
@@ -1022,45 +1022,45 @@ const AffiliateManager: React.FC = () => {
                     const balance = affiliateDueBalances.find(b => b.affiliate.id === a.id);
                     return (
                       <tr key={a.id} className="hover:bg-[var(--accent-tint)]">
-                        <td className="p-3 border-r border-black/20 font-bold font-sans uppercase">
+                        <td className="p-3 border-r border-[var(--rule)] font-bold font-sans uppercase">
                           {a.affiliate_code}
-                          <span className="block font-mono text-[10px] font-normal text-black/60 lowercase">
+                          <span className="block font-mono text-[10px] font-normal text-[var(--ink-muted)] lowercase">
                             {userEmailsMap[a.user_id] || a.paypal_email}
                           </span>
                         </td>
-                        <td className="p-3 border-r border-black/20">
+                        <td className="p-3 border-r border-[var(--rule)]">
                           <a 
                             href={`/c/${a.affiliate_code}`} 
                             target="_blank" 
                             rel="noopener noreferrer" 
-                            className="hover:underline flex items-center gap-1 font-bold text-black"
+                            className="hover:underline flex items-center gap-1 font-bold text-[var(--ink)]"
                           >
                             /c/{a.affiliate_code} <ExternalLink size={10} className="opacity-50" />
                           </a>
                         </td>
-                        <td className="p-3 border-r border-black/20 font-sans">
+                        <td className="p-3 border-r border-[var(--rule)] font-sans">
                           <span className="block font-bold truncate max-w-[150px]">
                             {a.country || 'Not provided'}
                           </span>
-                          <span className="text-[10px] text-gray-500 font-mono block">
+                          <span className="text-[10px] text-[var(--ink-muted)] font-mono block">
                             {a.phone_code} {a.phone_number || ''}
                           </span>
                         </td>
-                        <td className="p-3 border-r border-black/20 font-bold truncate max-w-[180px]">
+                        <td className="p-3 border-r border-[var(--rule)] font-bold truncate max-w-[180px]">
                           {a.paypal_email}
                         </td>
-                        <td className="p-3 border-r border-black/20 text-right font-black text-green-700">
+                        <td className="p-3 border-r border-[var(--rule)] text-right font-semibold text-emerald-500">
                           ${(balance?.dueAmount || 0).toFixed(2)}
                         </td>
-                        <td className="p-3 border-r border-black/20 text-right text-gray-500">
+                        <td className="p-3 border-r border-[var(--rule)] text-right text-[var(--ink-muted)]">
                           ${(balance?.holdingAmount || 0).toFixed(2)}
                         </td>
-                        <td className="p-3 border-r border-black/20 text-center">
+                        <td className="p-3 border-r border-[var(--rule)] text-center">
                           <div className="flex flex-col items-center gap-1">
-                            <span className="px-2 py-0.5 border border-black text-[9px] font-black uppercase bg-gray-100">
+                            <span className="px-2 py-0.5 border border-[var(--rule)] text-[9px] font-semibold uppercase bg-[var(--surface-subtle)]">
                               {a.status}
                             </span>
-                            <span className={`px-1.5 py-0.2 border border-black text-[8px] font-black uppercase ${ a.auto_payout_enabled === false ? 'bg-amber-100 text-amber-950' : 'bg-green-100 text-green-950' }`}>
+                            <span className={`px-1.5 py-0.2 border border-[var(--rule)] text-[8px] font-semibold uppercase ${ a.auto_payout_enabled === false ? 'bg-amber-500/10 text-amber-950' : 'bg-emerald-500/10 text-green-950' }`}>
                               {a.auto_payout_enabled === false ? 'Manual Only' : 'Auto 1st'}
                             </span>
                           </div>
@@ -1071,7 +1071,7 @@ const AffiliateManager: React.FC = () => {
                               <button
                                 onClick={() => handleDirectPayPalPayout(balance)}
                                 disabled={isSubmittingPayout}
-                                className="border border-black bg-[#0044ff] text-white hover:bg-[#0044ff] text-white text-black px-2 py-1 text-[10px] font-black uppercase transition-all cursor-pointer inline-flex items-center gap-1"
+                                className="border border-[var(--rule)] bg-[var(--accent)] !text-[var(--on-accent)] hover:bg-[var(--accent)] !text-[var(--on-accent)] !text-[var(--on-accent)] px-2 py-1 text-[10px] font-semibold uppercase transition-all cursor-pointer inline-flex items-center gap-1"
                                 title="Send live PayPal transfer now"
                               >
                                 <Zap size={10} className={isSubmittingPayout ? 'animate-spin' : ''} /> Pay Now (${balance.dueAmount.toFixed(2)})
@@ -1079,7 +1079,7 @@ const AffiliateManager: React.FC = () => {
                             )}
                             <button
                               onClick={() => setInspectedPartner(a)}
-                              className="border border-black bg-white px-2.5 py-1 text-[10px] font-black uppercase hover:bg-black hover:text-white transition-all cursor-pointer inline-flex items-center gap-1"
+                              className="border border-[var(--rule)] bg-[var(--surface)] px-2.5 py-1 text-[10px] font-semibold uppercase hover:bg-[var(--accent)] hover:text-white transition-all cursor-pointer inline-flex items-center gap-1"
                             >
                               <Eye size={10} /> View Ledger
                             </button>
@@ -1100,11 +1100,11 @@ const AffiliateManager: React.FC = () => {
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h3 className="text-xl font-black uppercase tracking-tight">Settled Payouts History ({filteredPayouts.length})</h3>
-              <span className="text-xs font-mono font-bold text-gray-500">Official PayPal disbursement records across all partner accounts</span>
+              <h3 className="text-xl font-semibold uppercase tracking-tight">Settled Payouts History ({filteredPayouts.length})</h3>
+              <span className="text-xs font-mono font-bold text-[var(--ink-muted)]">Official PayPal disbursement records across all partner accounts</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-mono font-black px-2.5 py-1.5 bg-black text-white border-2 border-black">
+              <span className="text-xs font-mono font-semibold px-2.5 py-1.5 bg-[var(--ink)] text-[var(--canvas)] border border-[var(--rule)]">
                 ${totalSettledNet.toFixed(2)} Net Disbursed
               </span>
             </div>
@@ -1112,7 +1112,7 @@ const AffiliateManager: React.FC = () => {
 
           {/* Search Input */}
           <div className="relative">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ink-muted)]" />
             <input
               type="text"
               value={settledSearchQuery}
@@ -1121,28 +1121,28 @@ const AffiliateManager: React.FC = () => {
                 setSettledPage(1);
               }}
               placeholder="Search by user email, partner code, legal name, or PayPal email..."
-              className="w-full pl-9 pr-3 py-2 text-xs font-bold border-2 border-black bg-white focus:outline-none placeholder:text-gray-400 uppercase"
+              className="w-full pl-9 pr-3 py-2 text-xs font-bold border border-[var(--rule)] bg-[var(--surface)] focus:outline-none placeholder:text-[var(--ink-muted)] uppercase"
             />
           </div>
 
           {filteredPayouts.length === 0 ? (
-            <div className="p-12 border-2 border-dashed border-gray-300 text-center text-gray-400 font-bold text-xs uppercase tracking-widest bg-white">
+            <div className="p-12 border-2 border-dashed border-[var(--rule)] text-center text-[var(--ink-muted)] font-bold text-xs uppercase tracking-widest bg-[var(--surface)]">
               {settledSearchQuery ? 'No disbursements matching your search query.' : 'No completed payouts recorded yet. Payouts recorded via batch execution will appear here.'}
             </div>
           ) : (
-            <div className="border-2 border-black bg-white overflow-x-auto">
+            <div className="border border-[var(--rule)] bg-[var(--surface)] overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b-2 border-black bg-gray-100 text-xs font-black uppercase tracking-wider">
-                    <th className="p-3 border-r border-black">Payout Date</th>
-                    <th className="p-3 border-r border-black">Partner / Username</th>
-                    <th className="p-3 border-r border-black">User Email</th>
-                    <th className="p-3 border-r border-black">PayPal Destination</th>
-                    <th className="p-3 border-r border-black">Reference / Batch ID</th>
-                    <th className="p-3 border-r border-black text-right">Gross Sent</th>
-                    <th className="p-3 border-r border-black text-right">PayPal Fee (2% max $20)</th>
-                    <th className="p-3 border-r border-black text-right">Net Received</th>
-                    <th className="p-3 border-r border-black text-center">Orders Settled</th>
+                  <tr className="border-b border-[var(--rule)] bg-[var(--surface-subtle)] text-xs font-semibold uppercase tracking-wider">
+                    <th className="p-3 border-r border-[var(--rule)]">Payout Date</th>
+                    <th className="p-3 border-r border-[var(--rule)]">Partner / Username</th>
+                    <th className="p-3 border-r border-[var(--rule)]">User Email</th>
+                    <th className="p-3 border-r border-[var(--rule)]">PayPal Destination</th>
+                    <th className="p-3 border-r border-[var(--rule)]">Reference / Batch ID</th>
+                    <th className="p-3 border-r border-[var(--rule)] text-right">Gross Sent</th>
+                    <th className="p-3 border-r border-[var(--rule)] text-right">PayPal Fee (2% max $20)</th>
+                    <th className="p-3 border-r border-[var(--rule)] text-right">Net Received</th>
+                    <th className="p-3 border-r border-[var(--rule)] text-center">Orders Settled</th>
                     <th className="p-3 text-center">Status</th>
                   </tr>
                 </thead>
@@ -1157,49 +1157,49 @@ const AffiliateManager: React.FC = () => {
 
                     return (
                       <tr key={p.id} className="hover:bg-[var(--accent-tint)]">
-                        <td className="p-3 border-r border-black/20 whitespace-nowrap text-gray-600">
+                        <td className="p-3 border-r border-[var(--rule)] whitespace-nowrap text-[var(--ink-secondary)]">
                           {new Date(p.paid_at).toLocaleDateString(undefined, {
                             year: 'numeric',
                             month: 'short',
                             day: 'numeric'
                           })}
                         </td>
-                        <td className="p-3 border-r border-black/20 font-bold font-sans">
-                          <span className="block uppercase font-black text-black">{partnerCode}</span>
+                        <td className="p-3 border-r border-[var(--rule)] font-bold font-sans">
+                          <span className="block uppercase font-semibold text-[var(--ink)]">{partnerCode}</span>
                           {legalName && (
-                            <span className="text-[10px] text-gray-500 font-medium block truncate max-w-[140px]">
+                            <span className="text-[10px] text-[var(--ink-muted)] font-medium block truncate max-w-[140px]">
                               {legalName}
                             </span>
                           )}
                         </td>
-                        <td className="p-3 border-r border-black/20 font-sans font-bold text-gray-700 truncate max-w-[180px]">
+                        <td className="p-3 border-r border-[var(--rule)] font-sans font-bold text-[var(--ink-secondary)] truncate max-w-[180px]">
                           {userEmail}
                         </td>
-                        <td className="p-3 border-r border-black/20 font-bold truncate max-w-[180px] text-black">
+                        <td className="p-3 border-r border-[var(--rule)] font-bold truncate max-w-[180px] text-[var(--ink)]">
                           {p.paypal_email}
                         </td>
-                        <td className="p-3 border-r border-black/20 truncate max-w-[180px] text-gray-600 font-mono text-[11px]">
+                        <td className="p-3 border-r border-[var(--rule)] truncate max-w-[180px] text-[var(--ink-secondary)] font-mono text-[11px]">
                           {p.payout_batch_id}
                         </td>
-                        <td className="p-3 border-r border-black/20 text-right font-bold text-gray-800">
+                        <td className="p-3 border-r border-[var(--rule)] text-right font-bold text-[var(--ink)]">
                           ${p.amount.toFixed(2)}
                         </td>
-                        <td className="p-3 border-r border-black/20 text-right font-mono font-bold text-red-600">
+                        <td className="p-3 border-r border-[var(--rule)] text-right font-mono font-bold text-red-600">
                           -${fee.toFixed(2)}
                         </td>
-                        <td className="p-3 border-r border-black/20 text-right">
-                          <span className="font-black text-green-700 text-sm font-mono block">
+                        <td className="p-3 border-r border-[var(--rule)] text-right">
+                          <span className="font-semibold text-emerald-500 text-sm font-mono block">
                             ${netReceived.toFixed(2)}
                           </span>
-                          <span className="text-[9px] text-gray-500 font-bold block">
+                          <span className="text-[9px] text-[var(--ink-muted)] font-bold block">
                             {p.currency}
                           </span>
                         </td>
-                        <td className="p-3 border-r border-black/20 text-center font-bold">
+                        <td className="p-3 border-r border-[var(--rule)] text-center font-bold">
                           {p.commission_count}
                         </td>
                         <td className="p-3 text-center">
-                          <span className="px-2 py-0.5 bg-green-200 text-green-900 border border-black text-[10px] font-black uppercase inline-flex items-center gap-1">
+                          <span className="px-2 py-0.5 bg-green-200 text-emerald-500 border border-[var(--rule)] text-[10px] font-semibold uppercase inline-flex items-center gap-1">
                             <Check size={10} /> Completed
                           </span>
                         </td>
@@ -1211,27 +1211,27 @@ const AffiliateManager: React.FC = () => {
 
               {/* AUTO PAGINATION CONTROLS */}
               {filteredPayouts.length > SETTLED_PER_PAGE && (
-                <div className="p-3 border-t-2 border-black bg-gray-50 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-sans">
-                  <span className="text-gray-600 font-bold uppercase">
-                    Showing <strong className="text-black font-black">{(settledPage - 1) * SETTLED_PER_PAGE + 1}</strong> to <strong className="text-black font-black">{Math.min(settledPage * SETTLED_PER_PAGE, filteredPayouts.length)}</strong> of <strong className="text-black font-black">{filteredPayouts.length}</strong> disbursements
+                <div className="p-3 border-t border-[var(--rule)] bg-[var(--surface-subtle)] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-sans">
+                  <span className="text-[var(--ink-secondary)] font-bold uppercase">
+                    Showing <strong className="text-[var(--ink)] font-semibold">{(settledPage - 1) * SETTLED_PER_PAGE + 1}</strong> to <strong className="text-[var(--ink)] font-semibold">{Math.min(settledPage * SETTLED_PER_PAGE, filteredPayouts.length)}</strong> of <strong className="text-[var(--ink)] font-semibold">{filteredPayouts.length}</strong> disbursements
                   </span>
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => setSettledPage(p => Math.max(1, p - 1))}
                       disabled={settledPage === 1}
-                      className="px-3 py-1 border border-black bg-white hover:bg-black hover:text-white transition-all disabled:opacity-30 disabled:pointer-events-none cursor-pointer uppercase font-black text-[10px]"
+                      className="px-3 py-1 border border-[var(--rule)] bg-[var(--surface)] hover:bg-[var(--accent)] hover:text-white transition-all disabled:opacity-30 disabled:pointer-events-none cursor-pointer uppercase font-semibold text-[10px]"
                     >
                       Prev
                     </button>
-                    <span className="px-2 font-mono font-black text-black text-[11px]">
+                    <span className="px-2 font-mono font-semibold text-[var(--ink)] text-[11px]">
                       Page {settledPage} of {totalSettledPages}
                     </span>
                     <button
                       type="button"
                       onClick={() => setSettledPage(p => Math.min(totalSettledPages, p + 1))}
                       disabled={settledPage >= totalSettledPages}
-                      className="px-3 py-1 border border-black bg-white hover:bg-black hover:text-white transition-all disabled:opacity-30 disabled:pointer-events-none cursor-pointer uppercase font-black text-[10px]"
+                      className="px-3 py-1 border border-[var(--rule)] bg-[var(--surface)] hover:bg-[var(--accent)] hover:text-white transition-all disabled:opacity-30 disabled:pointer-events-none cursor-pointer uppercase font-semibold text-[10px]"
                     >
                       Next
                     </button>
@@ -1248,13 +1248,13 @@ const AffiliateManager: React.FC = () => {
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <h3 className="text-xl font-black uppercase tracking-tight">Attribution Orders ({filteredCommissions.length})</h3>
+              <h3 className="text-xl font-semibold uppercase tracking-tight">Attribution Orders ({filteredCommissions.length})</h3>
               <input
                 type="text"
                 placeholder="Search order, font, partner..."
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                className="border-2 border-black px-3 py-1.5 text-xs font-bold uppercase w-48 sm:w-64 outline-none focus:border-[var(--accent)]"
+                className="border border-[var(--rule)] px-3 py-1.5 text-xs font-bold uppercase w-48 sm:w-64 outline-none focus:border-[var(--accent)]"
               />
             </div>
             
@@ -1263,7 +1263,7 @@ const AffiliateManager: React.FC = () => {
                 <button
                   key={f}
                   onClick={() => setStatusFilter(f)}
-                  className={`px-3 py-1 text-[10px] font-black uppercase tracking-wider border-2 border-black transition-all cursor-pointer ${ statusFilter === f ? 'bg-black text-white' : 'bg-white text-black hover:bg-gray-100' }`}
+                  className={`px-3 py-1 text-[10px] font-semibold uppercase tracking-wider border border-[var(--rule)] transition-all cursor-pointer ${ statusFilter === f ? 'bg-[var(--ink)] text-[var(--canvas)]' : 'bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-subtle)]' }`}
                 >
                   {f.replace('_', ' ')}
                 </button>
@@ -1272,24 +1272,24 @@ const AffiliateManager: React.FC = () => {
           </div>
 
           {filteredCommissions.length === 0 ? (
-            <div className="p-12 border-2 border-dashed border-gray-300 text-center text-gray-400 font-bold text-xs uppercase tracking-widest bg-white">
+            <div className="p-12 border-2 border-dashed border-[var(--rule)] text-center text-[var(--ink-muted)] font-bold text-xs uppercase tracking-widest bg-[var(--surface)]">
               No commissions matching the selected filter or query.
             </div>
           ) : (
-            <div className="border-2 border-black bg-white overflow-x-auto">
+            <div className="border border-[var(--rule)] bg-[var(--surface)] overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b-2 border-black bg-gray-100 text-xs font-black uppercase tracking-wider">
-                    <th className="p-3 border-r border-black">Order ID</th>
-                    <th className="p-3 border-r border-black">Partner</th>
-                    <th className="p-3 border-r border-black">Typeface</th>
-                    <th className="p-3 border-r border-black">Attribution</th>
-                    <th className="p-3 border-r border-black text-right">Gross</th>
-                    <th className="p-3 border-r border-black text-right">PayPal Fee</th>
-                    <th className="p-3 border-r border-black text-right">Net Store</th>
-                    <th className="p-3 border-r border-black text-right">Commission</th>
-                    <th className="p-3 border-r border-black">Clearance</th>
-                    <th className="p-3 border-r border-black text-center">Status</th>
+                  <tr className="border-b border-[var(--rule)] bg-[var(--surface-subtle)] text-xs font-semibold uppercase tracking-wider">
+                    <th className="p-3 border-r border-[var(--rule)]">Order ID</th>
+                    <th className="p-3 border-r border-[var(--rule)]">Partner</th>
+                    <th className="p-3 border-r border-[var(--rule)]">Typeface</th>
+                    <th className="p-3 border-r border-[var(--rule)]">Attribution</th>
+                    <th className="p-3 border-r border-[var(--rule)] text-right">Gross</th>
+                    <th className="p-3 border-r border-[var(--rule)] text-right">PayPal Fee</th>
+                    <th className="p-3 border-r border-[var(--rule)] text-right">Net Store</th>
+                    <th className="p-3 border-r border-[var(--rule)] text-right">Commission</th>
+                    <th className="p-3 border-r border-[var(--rule)]">Clearance</th>
+                    <th className="p-3 border-r border-[var(--rule)] text-center">Status</th>
                     <th className="p-3 text-center">Action</th>
                   </tr>
                 </thead>
@@ -1299,43 +1299,43 @@ const AffiliateManager: React.FC = () => {
 
                     return (
                       <tr key={c.id} className="hover:bg-[var(--accent-tint)]">
-                        <td className="p-3 border-r border-black/20 font-bold truncate max-w-[120px]">
+                        <td className="p-3 border-r border-[var(--rule)] font-bold truncate max-w-[120px]">
                           {c.order_id}
                         </td>
-                        <td className="p-3 border-r border-black/20 font-sans font-black uppercase">
+                        <td className="p-3 border-r border-[var(--rule)] font-sans font-semibold uppercase">
                           {aff?.affiliate_code || 'Unknown'}
                         </td>
-                        <td className="p-3 border-r border-black/20 font-sans font-bold">
+                        <td className="p-3 border-r border-[var(--rule)] font-sans font-bold">
                           {c.font_name || 'Specimen License'}
                         </td>
-                        <td className="p-3 border-r border-black/20 whitespace-nowrap">
+                        <td className="p-3 border-r border-[var(--rule)] whitespace-nowrap">
                           {c.coupon_code || c.attribution_type === 'coupon' ? (
-                            <span className="inline-flex items-center gap-1 text-[9px] uppercase font-black px-2 py-0.5 border border-black bg-purple-100 text-purple-950 font-sans">
-                              <Tag size={10} className="text-[#4d88ff]" /> Coupon ({c.coupon_code || 'CODE'})
+                            <span className="inline-flex items-center gap-1 text-[9px] uppercase font-semibold px-2 py-0.5 border border-[var(--rule)] bg-purple-100 text-purple-950 font-sans">
+                              <Tag size={10} className="text-[var(--accent)]" /> Coupon ({c.coupon_code || 'CODE'})
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 text-[9px] uppercase font-black px-2 py-0.5 border border-black bg-gray-100 text-gray-700 font-sans">
-                              <Share2 size={10} className="text-gray-400" /> Vanity Link
+                            <span className="inline-flex items-center gap-1 text-[9px] uppercase font-semibold px-2 py-0.5 border border-[var(--rule)] bg-[var(--surface-subtle)] text-[var(--ink-secondary)] font-sans">
+                              <Share2 size={10} className="text-[var(--ink-muted)]" /> Vanity Link
                             </span>
                           )}
                         </td>
-                        <td className="p-3 border-r border-black/20 text-right">
+                        <td className="p-3 border-r border-[var(--rule)] text-right">
                           ${Number(c.gross_amount || 0).toFixed(2)}
                         </td>
-                        <td className="p-3 border-r border-black/20 text-right text-red-600">
+                        <td className="p-3 border-r border-[var(--rule)] text-right text-red-600">
                           -${Number(c.paypal_inbound_fee || 0).toFixed(2)}
                         </td>
-                        <td className="p-3 border-r border-black/20 text-right">
+                        <td className="p-3 border-r border-[var(--rule)] text-right">
                           ${Number(c.net_store_amount || 0).toFixed(2)}
                         </td>
-                        <td className="p-3 border-r border-black/20 text-right font-black text-green-700">
+                        <td className="p-3 border-r border-[var(--rule)] text-right font-semibold text-emerald-500">
                           +${Number(c.commission_amount || 0).toFixed(2)}
                         </td>
-                        <td className="p-3 border-r border-black/20 text-gray-500">
+                        <td className="p-3 border-r border-[var(--rule)] text-[var(--ink-muted)]">
                           {new Date(c.cleared_at).toLocaleDateString()}
                         </td>
-                        <td className="p-3 border-r border-black/20 text-center">
-                          <span className={`px-2 py-0.5 text-[9px] uppercase font-black border border-black ${ c.status === 'paid' ? 'bg-green-200 text-green-950' : c.status === 'approved' ? 'bg-blue-200 text-blue-950' : c.status === 'pending_clearance' ? 'bg-amber-200 text-amber-950' : 'bg-red-200 text-red-950' }`}>
+                        <td className="p-3 border-r border-[var(--rule)] text-center">
+                          <span className={`px-2 py-0.5 text-[9px] uppercase font-semibold border border-[var(--rule)] ${ c.status === 'paid' ? 'bg-green-200 text-green-950' : c.status === 'approved' ? 'bg-blue-200 text-blue-950' : c.status === 'pending_clearance' ? 'bg-amber-200 text-amber-950' : 'bg-red-200 text-red-950' }`}>
                             {c.status.replace('_', ' ')}
                           </span>
                         </td>
@@ -1346,13 +1346,13 @@ const AffiliateManager: React.FC = () => {
                                 const balance = affiliateDueBalances.find(b => b.affiliate.id === aff.id);
                                 if (balance) handleOpenPayoutModal(balance);
                               }}
-                              className="border border-black bg-black text-white py-1 px-2.5 text-[10px] font-black uppercase hover:bg-[#4d88ff] hover:text-black transition-all cursor-pointer"
+                              className="border border-[var(--rule)] bg-[var(--ink)] text-[var(--canvas)] py-1 px-2.5 text-[10px] font-semibold uppercase hover:bg-[var(--accent)] hover:text-[var(--ink)] transition-all cursor-pointer"
                             >
                               Pay Partner
                             </button>
                           )}
                           {c.status === 'paid' && (
-                            <span className="text-xs text-green-700 font-bold uppercase inline-flex items-center gap-1">
+                            <span className="text-xs text-emerald-500 font-bold uppercase inline-flex items-center gap-1">
                               <Check size={12} /> Settled
                             </span>
                           )}
@@ -1370,40 +1370,40 @@ const AffiliateManager: React.FC = () => {
       {/* INDIVIDUAL PARTNER AUDIT MODAL (SUBQI NEO-BRUTALIST) */}
       {inspectedPartner && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white border-2 border-black max-w-4xl w-full p-6 sm:p-8 space-y-6 my-8">
-            <div className="flex items-start justify-between border-b-2 border-black pb-4">
+          <div className="bg-[var(--surface)] border border-[var(--rule)] max-w-4xl w-full p-6 sm:p-8 space-y-6 my-8">
+            <div className="flex items-start justify-between border-b border-[var(--rule)] pb-4">
               <div>
-                <span className="text-[10px] font-black uppercase tracking-widest text-[#4d88ff] block">
+                <span className="text-[10px] font-semibold uppercase tracking-widest text-[var(--accent)] block">
                   Partner Financial Audit Ledger
                 </span>
-                <h3 className="text-2xl font-black uppercase tracking-tight">
+                <h3 className="text-2xl font-semibold uppercase tracking-tight">
                   {inspectedPartner.affiliate_code}
                 </h3>
-                <p className="text-xs text-gray-600 mt-0.5">
+                <p className="text-xs text-[var(--ink-secondary)] mt-0.5">
                   Registered: {new Date(inspectedPartner.created_at).toLocaleDateString()} &bull; Slug: <span className="font-mono font-bold">/c/{inspectedPartner.affiliate_code}</span> &bull; Promo Code: <span className="font-mono font-bold">{inspectedPartner.affiliate_code}10</span>
                 </p>
               </div>
               <button 
                 onClick={() => setInspectedPartner(null)}
-                className="p-1 hover:bg-black hover:text-white border border-black cursor-pointer transition-colors"
+                className="p-1 hover:bg-[var(--accent)] hover:text-white border border-[var(--rule)] cursor-pointer transition-colors"
               >
                 <X size={18} />
               </button>
             </div>
 
             {/* Profile & Address Details */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 border-2 border-black bg-gray-50 text-xs">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 border border-[var(--rule)] bg-[var(--surface-subtle)] text-xs">
               <div>
-                <h4 className="text-[10px] font-black uppercase tracking-wider text-gray-500 mb-1">Disbursement Details</h4>
+                <h4 className="text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-muted)] mb-1">Disbursement Details</h4>
                 <div className="space-y-1">
-                  <p><span className="font-bold">User Account:</span> <span className="font-mono font-bold text-black">{userEmailsMap[inspectedPartner.user_id] || inspectedPartner.paypal_email}</span></p>
-                  <p><span className="font-bold">PayPal Account:</span> <span className="font-mono font-bold text-black">{inspectedPartner.paypal_email}</span></p>
+                  <p><span className="font-bold">User Account:</span> <span className="font-mono font-bold text-[var(--ink)]">{userEmailsMap[inspectedPartner.user_id] || inspectedPartner.paypal_email}</span></p>
+                  <p><span className="font-bold">PayPal Account:</span> <span className="font-mono font-bold text-[var(--ink)]">{inspectedPartner.paypal_email}</span></p>
                   <p><span className="font-bold">Telephone:</span> {inspectedPartner.phone_code} {inspectedPartner.phone_number || '—'}</p>
                   <p><span className="font-bold">Commission Rate:</span> {(Number(inspectedPartner.commission_rate || 0.20) * 100).toFixed(0)}% Net</p>
                 </div>
               </div>
               <div>
-                <h4 className="text-[10px] font-black uppercase tracking-wider text-gray-500 mb-1">Verified Location</h4>
+                <h4 className="text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-muted)] mb-1">Verified Location</h4>
                 <div className="space-y-1">
                   <p><span className="font-bold">Street:</span> {inspectedPartner.street_address || '—'}</p>
                   <p><span className="font-bold">City / State:</span> {inspectedPartner.city || '—'}, {inspectedPartner.state_province || '—'} {inspectedPartner.postal_code || ''}</p>
@@ -1429,62 +1429,62 @@ const AffiliateManager: React.FC = () => {
               return (
                 <>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-left">
-                    <div className="p-3 border-2 border-black bg-white">
-                      <span className="text-[9px] font-black uppercase text-gray-500 block">Ready / Due</span>
-                      <div className="text-xl font-mono font-black text-green-700">${readyDue.toFixed(2)}</div>
-                      <span className="text-[10px] font-bold text-gray-400 uppercase">{readyDue >= 50 ? 'Qualified' : 'Under $50'}</span>
+                    <div className="p-3 border border-[var(--rule)] bg-[var(--surface)]">
+                      <span className="text-[9px] font-semibold uppercase text-[var(--ink-muted)] block">Ready / Due</span>
+                      <div className="text-xl font-mono font-semibold text-emerald-500">${readyDue.toFixed(2)}</div>
+                      <span className="text-[10px] font-bold text-[var(--ink-muted)] uppercase">{readyDue >= 50 ? 'Qualified' : 'Under $50'}</span>
                     </div>
-                    <div className="p-3 border-2 border-black bg-white">
-                      <span className="text-[9px] font-black uppercase text-gray-500 block">In Warranty</span>
-                      <div className="text-xl font-mono font-black text-amber-700">${holding.toFixed(2)}</div>
-                      <span className="text-[10px] font-bold text-gray-400 uppercase">14-day hold</span>
+                    <div className="p-3 border border-[var(--rule)] bg-[var(--surface)]">
+                      <span className="text-[9px] font-semibold uppercase text-[var(--ink-muted)] block">In Warranty</span>
+                      <div className="text-xl font-mono font-semibold text-amber-500">${holding.toFixed(2)}</div>
+                      <span className="text-[10px] font-bold text-[var(--ink-muted)] uppercase">14-day hold</span>
                     </div>
-                    <div className="p-3 border-2 border-black bg-white">
-                      <span className="text-[9px] font-black uppercase text-gray-500 block">Lifetime Paid</span>
-                      <div className="text-xl font-mono font-black text-black">${paid.toFixed(2)}</div>
-                      <span className="text-[10px] font-bold text-gray-400 uppercase">Disbursed</span>
+                    <div className="p-3 border border-[var(--rule)] bg-[var(--surface)]">
+                      <span className="text-[9px] font-semibold uppercase text-[var(--ink-muted)] block">Lifetime Paid</span>
+                      <div className="text-xl font-mono font-semibold text-[var(--ink)]">${paid.toFixed(2)}</div>
+                      <span className="text-[10px] font-bold text-[var(--ink-muted)] uppercase">Disbursed</span>
                     </div>
-                    <div className="p-3 border-2 border-black bg-white">
-                      <span className="text-[9px] font-black uppercase text-gray-500 block">Gross Sales</span>
-                      <div className="text-xl font-mono font-black text-black">${grossSales.toFixed(2)}</div>
-                      <span className="text-[10px] font-bold text-gray-400 uppercase">{partnerComms.length} order(s)</span>
+                    <div className="p-3 border border-[var(--rule)] bg-[var(--surface)]">
+                      <span className="text-[9px] font-semibold uppercase text-[var(--ink-muted)] block">Gross Sales</span>
+                      <div className="text-xl font-mono font-semibold text-[var(--ink)]">${grossSales.toFixed(2)}</div>
+                      <span className="text-[10px] font-bold text-[var(--ink-muted)] uppercase">{partnerComms.length} order(s)</span>
                     </div>
                   </div>
 
                   <div className="space-y-2">
-                    <h4 className="text-xs font-black uppercase tracking-wider">
+                    <h4 className="text-xs font-semibold uppercase tracking-wider">
                       Referred Orders & Statement ({partnerComms.length})
                     </h4>
 
                     {partnerComms.length === 0 ? (
-                      <div className="p-8 border-2 border-dashed border-gray-300 text-center text-gray-400 font-bold text-xs uppercase tracking-widest bg-gray-50">
+                      <div className="p-8 border-2 border-dashed border-[var(--rule)] text-center text-[var(--ink-muted)] font-bold text-xs uppercase tracking-widest bg-[var(--surface-subtle)]">
                         No orders recorded yet through this partner slug or coupon.
                       </div>
                     ) : (
-                      <div className="border-2 border-black max-h-60 overflow-y-auto">
+                      <div className="border border-[var(--rule)] max-h-60 overflow-y-auto">
                         <table className="w-full text-left border-collapse text-xs font-mono">
                           <thead>
-                            <tr className="border-b-2 border-black bg-gray-100 text-[10px] font-black uppercase">
-                              <th className="p-2 border-r border-black">Order ID</th>
-                              <th className="p-2 border-r border-black">Typeface</th>
-                              <th className="p-2 border-r border-black text-right">Gross</th>
-                              <th className="p-2 border-r border-black text-right">Net Store</th>
-                              <th className="p-2 border-r border-black text-right">Commission</th>
-                              <th className="p-2 border-r border-black">Clearance</th>
+                            <tr className="border-b border-[var(--rule)] bg-[var(--surface-subtle)] text-[10px] font-semibold uppercase">
+                              <th className="p-2 border-r border-[var(--rule)]">Order ID</th>
+                              <th className="p-2 border-r border-[var(--rule)]">Typeface</th>
+                              <th className="p-2 border-r border-[var(--rule)] text-right">Gross</th>
+                              <th className="p-2 border-r border-[var(--rule)] text-right">Net Store</th>
+                              <th className="p-2 border-r border-[var(--rule)] text-right">Commission</th>
+                              <th className="p-2 border-r border-[var(--rule)]">Clearance</th>
                               <th className="p-2 text-center">Status</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-black/20 text-xs">
                             {partnerComms.map(c => (
                               <tr key={c.id} className="hover:bg-[var(--accent-tint)]">
-                                <td className="p-2 border-r border-black/20 truncate max-w-[120px]">{c.order_id}</td>
-                                <td className="p-2 border-r border-black/20 font-sans font-bold uppercase">{c.font_name || 'Specimen'}</td>
-                                <td className="p-2 border-r border-black/20 text-right">${Number(c.gross_amount || 0).toFixed(2)}</td>
-                                <td className="p-2 border-r border-black/20 text-right">${Number(c.net_store_amount || 0).toFixed(2)}</td>
-                                <td className="p-2 border-r border-black/20 text-right font-black text-green-700">+${Number(c.commission_amount || 0).toFixed(2)}</td>
-                                <td className="p-2 border-r border-black/20 text-gray-500">{new Date(c.cleared_at).toLocaleDateString()}</td>
+                                <td className="p-2 border-r border-[var(--rule)] truncate max-w-[120px]">{c.order_id}</td>
+                                <td className="p-2 border-r border-[var(--rule)] font-sans font-bold uppercase">{c.font_name || 'Specimen'}</td>
+                                <td className="p-2 border-r border-[var(--rule)] text-right">${Number(c.gross_amount || 0).toFixed(2)}</td>
+                                <td className="p-2 border-r border-[var(--rule)] text-right">${Number(c.net_store_amount || 0).toFixed(2)}</td>
+                                <td className="p-2 border-r border-[var(--rule)] text-right font-semibold text-emerald-500">+${Number(c.commission_amount || 0).toFixed(2)}</td>
+                                <td className="p-2 border-r border-[var(--rule)] text-[var(--ink-muted)]">{new Date(c.cleared_at).toLocaleDateString()}</td>
                                 <td className="p-2 text-center">
-                                  <span className={`px-1.5 py-0.2 text-[8px] uppercase font-black border border-black ${ c.status === 'paid' ? 'bg-green-200 text-green-950' : c.status === 'approved' ? 'bg-blue-200 text-blue-950' : 'bg-amber-200 text-amber-950' }`}>
+                                  <span className={`px-1.5 py-0.2 text-[8px] uppercase font-semibold border border-[var(--rule)] ${ c.status === 'paid' ? 'bg-green-200 text-green-950' : c.status === 'approved' ? 'bg-blue-200 text-blue-950' : 'bg-amber-200 text-amber-950' }`}>
                                     {c.status.replace('_', ' ')}
                                   </span>
                                 </td>
@@ -1499,10 +1499,10 @@ const AffiliateManager: React.FC = () => {
               );
             })()}
 
-            <div className="flex justify-end pt-2 border-t-2 border-black">
+            <div className="flex justify-end pt-2 border-t border-[var(--rule)]">
               <button
                 onClick={() => setInspectedPartner(null)}
-                className="border-2 border-black px-6 py-2.5 font-bold uppercase text-xs hover:bg-black hover:text-white transition-all cursor-pointer"
+                className="border border-[var(--rule)] px-6 py-2.5 font-bold uppercase text-xs hover:bg-[var(--accent)] hover:text-white transition-all cursor-pointer"
               >
                 Close Audit
               </button>
@@ -1514,30 +1514,30 @@ const AffiliateManager: React.FC = () => {
       {/* PROCESS PAYOUT DIALOG (SUBQI NEO-BRUTALIST) */}
       {payoutModalAffiliate && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white border-2 border-black max-w-lg w-full p-6 sm:p-8 space-y-6">
-            <div className="border-b-2 border-black pb-4">
-              <span className="text-[10px] font-black text-[#4d88ff] uppercase tracking-widest block">
+          <div className="bg-[var(--surface)] border border-[var(--rule)] max-w-lg w-full p-6 sm:p-8 space-y-6">
+            <div className="border-b border-[var(--rule)] pb-4">
+              <span className="text-[10px] font-semibold text-[var(--accent)] uppercase tracking-widest block">
                 Official Payout Disbursement
               </span>
-              <h3 className="text-2xl font-black uppercase tracking-tight">Record PayPal Settlement</h3>
+              <h3 className="text-2xl font-semibold uppercase tracking-tight">Record PayPal Settlement</h3>
             </div>
 
-            <div className="p-4 border-2 border-black bg-[var(--accent-tint)] space-y-2 text-xs">
+            <div className="p-4 border border-[var(--rule)] bg-[var(--accent-tint)] space-y-2 text-xs">
               <div className="flex justify-between">
-                <span className="font-bold text-gray-600 uppercase">Partner:</span>
-                <span className="font-black font-mono uppercase">{payoutModalAffiliate.affiliate.affiliate_code}</span>
+                <span className="font-bold text-[var(--ink-secondary)] uppercase">Partner:</span>
+                <span className="font-semibold font-mono uppercase">{payoutModalAffiliate.affiliate.affiliate_code}</span>
               </div>
               <div className="flex justify-between">
-                <span className="font-bold text-gray-600 uppercase">PayPal Email:</span>
+                <span className="font-bold text-[var(--ink-secondary)] uppercase">PayPal Email:</span>
                 <span className="font-bold font-mono">{payoutModalAffiliate.affiliate.paypal_email}</span>
               </div>
               <div className="flex justify-between">
-                <span className="font-bold text-gray-600 uppercase">Orders Settled:</span>
+                <span className="font-bold text-[var(--ink-secondary)] uppercase">Orders Settled:</span>
                 <span className="font-bold font-mono">{payoutModalAffiliate.dueCommissions.length} order(s)</span>
               </div>
-              <div className="flex justify-between border-t border-black/20 pt-2 text-sm">
-                <span className="font-black uppercase tracking-wider">Total Settlement:</span>
-                <span className="font-mono font-black text-black text-xl">
+              <div className="flex justify-between border-t border-[var(--rule)] pt-2 text-sm">
+                <span className="font-semibold uppercase tracking-wider">Total Settlement:</span>
+                <span className="font-mono font-semibold text-[var(--ink)] text-xl">
                   ${payoutModalAffiliate.totalAmount.toFixed(2)} USD
                 </span>
               </div>
@@ -1552,7 +1552,7 @@ const AffiliateManager: React.FC = () => {
                   type="text"
                   value={payoutBatchId}
                   onChange={e => setPayoutBatchId(e.target.value)}
-                  className="border-2 border-black p-2.5 font-mono text-xs font-bold w-full outline-none focus:border-[var(--accent)]"
+                  className="border border-[var(--rule)] p-2.5 font-mono text-xs font-bold w-full outline-none focus:border-[var(--accent)]"
                   placeholder="e.g. 5TY89123849120"
                 />
               </div>
@@ -1565,18 +1565,18 @@ const AffiliateManager: React.FC = () => {
                   type="text"
                   value={payoutNotes}
                   onChange={e => setPayoutNotes(e.target.value)}
-                  className="border-2 border-black p-2.5 text-xs w-full outline-none focus:border-[var(--accent)]"
+                  className="border border-[var(--rule)] p-2.5 text-xs w-full outline-none focus:border-[var(--accent)]"
                   placeholder="Sent via PayPal Mass Payment"
                 />
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t-2 border-black">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[var(--rule)]">
               <button
                 type="button"
                 onClick={() => setPayoutModalAffiliate(null)}
                 disabled={isSubmittingPayout}
-                className="border-2 border-black px-4 py-2 text-xs font-bold uppercase hover:bg-gray-100 transition-colors cursor-pointer"
+                className="border border-[var(--rule)] px-4 py-2 text-xs font-bold uppercase hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
               >
                 Cancel
               </button>
@@ -1586,7 +1586,7 @@ const AffiliateManager: React.FC = () => {
                   type="button"
                   onClick={handleExecutePayout}
                   disabled={isSubmittingPayout}
-                  className="border-2 border-black bg-white text-black px-4 py-2 text-xs font-bold uppercase hover:bg-gray-100 transition-all cursor-pointer"
+                  className="border border-[var(--rule)] bg-[var(--surface)] text-[var(--ink)] px-4 py-2 text-xs font-bold uppercase hover:bg-[var(--surface-subtle)] transition-all cursor-pointer"
                   title="Record manual payout without triggering PayPal API"
                 >
                   Manual Record
@@ -1595,7 +1595,7 @@ const AffiliateManager: React.FC = () => {
                   type="button"
                   onClick={handleLivePayPalPayout}
                   disabled={isSubmittingPayout}
-                  className="bg-[#4d88ff] text-black border-2 border-black px-6 py-2 text-xs font-black uppercase tracking-wider flex items-center gap-2 hover:bg-black hover:text-white transition-all cursor-pointer"
+                  className="bg-[var(--accent)] !text-[var(--on-accent)] border border-[var(--rule)] px-6 py-2 text-xs font-semibold uppercase tracking-wider flex items-center gap-2 hover:bg-[var(--accent)] hover:text-white transition-all cursor-pointer"
                 >
                   {isSubmittingPayout ? (
                     <>

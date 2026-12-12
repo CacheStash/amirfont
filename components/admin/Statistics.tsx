@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { supabase } from '../../lib/supabase';
 import { 
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
@@ -330,10 +330,10 @@ const Statistics: React.FC = () => {
   return (
     <div className="space-y-10 font-mono uppercase">
       {/* HEADER & FILTERS */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 border-b-2 border-black pb-6">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 border-b border-[var(--rule)] pb-6">
         <div>
-          <h2 className="text-4xl font-black italic">ANALYTICS_CORE</h2>
-          <p className="text-xs font-bold text-gray-400 mt-1">Total Revenue: <span className="text-black">${stats.totalRevenue}</span></p>
+          <h2 className="text-4xl font-semibold italic">ANALYTICS_CORE</h2>
+          <p className="text-xs font-bold text-[var(--ink-muted)] mt-1">Total Revenue: <span className="text-[var(--ink)]">${stats.totalRevenue}</span></p>
         </div>
         
         <div className="flex flex-wrap gap-4">
@@ -343,7 +343,7 @@ const Statistics: React.FC = () => {
             <select 
               value={dateRange} 
               onChange={(e) => setDateRange(e.target.value)} 
-              className="border-2 border-black p-2 text-[10px] font-black outline-none bg-white"
+              className="border border-[var(--rule)] p-2 text-[10px] font-semibold outline-none bg-[var(--surface)]"
             >
               <option value="weekly">LAST_7_DAYS</option>
               <option value="monthly">LAST_30_DAYS</option>
@@ -357,29 +357,29 @@ const Statistics: React.FC = () => {
                   type="date" 
                   value={customStart} 
                   onChange={(e) => setCustomStart(e.target.value)}
-                  className="border-2 border-black p-1 text-[10px] font-black outline-none"
+                  className="border border-[var(--rule)] p-1 text-[10px] font-semibold outline-none"
                 />
                 <input 
                   type="date" 
                   value={customEnd} 
                   onChange={(e) => setCustomEnd(e.target.value)}
-                  className="border-2 border-black p-1 text-[10px] font-black outline-none"
+                  className="border border-[var(--rule)] p-1 text-[10px] font-semibold outline-none"
                 />
               </div>
             )}
           </div>
 
-          <select value={fontFilter} onChange={(e) => setFontFilter(e.target.value)} className="border-2 border-black p-2 text-[10px] font-black outline-none bg-white">
+          <select value={fontFilter} onChange={(e) => setFontFilter(e.target.value)} className="border border-[var(--rule)] p-2 text-[10px] font-semibold outline-none bg-[var(--surface)]">
             <option value="all">ALL_FONTS</option>
             {Array.from(new Set(salesData.map(d => d.font_name))).map(f => <option key={f} value={f}>{f}</option>)}
           </select>
-          <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="border-2 border-black p-2 text-[10px] font-black outline-none bg-white">
+          <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="border border-[var(--rule)] p-2 text-[10px] font-semibold outline-none bg-[var(--surface)]">
             <option value="all">ALL_TYPES</option>
             <option value="full">FULL_LICENSE</option>
             <option value="trial">DEMO_TRIAL</option>
           </select>
 
-          <label className="flex items-center gap-2 border-2 border-black px-3 py-2 text-[10px] font-black bg-white cursor-pointer select-none">
+          <label className="flex items-center gap-2 border border-[var(--rule)] px-3 py-2 text-[10px] font-semibold bg-[var(--surface)] cursor-pointer select-none">
             <input
               type="checkbox"
               checked={excludeSandbox}
@@ -392,43 +392,43 @@ const Statistics: React.FC = () => {
       </div>
 
       {excludeSandbox && (
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 text-[10px] font-mono text-gray-600 -mt-6">
-          <span className="font-black shrink-0">EXCLUDE_TEST_EMAILS:</span>
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 text-[10px] font-mono text-[var(--ink-secondary)] -mt-6">
+          <span className="font-semibold shrink-0">EXCLUDE_TEST_EMAILS:</span>
           <input
             type="text"
             value={excludedEmailsInput}
             onChange={(e) => handleExcludedEmailsChange(e.target.value)}
             placeholder="e.g. yourtest@gmail.com, dev@subqi.com"
-            className="flex-1 max-w-md border-2 border-black bg-white px-2.5 py-1 text-[10px] outline-none normal-case"
+            className="flex-1 max-w-md border border-[var(--rule)] bg-[var(--surface)] px-2.5 py-1 text-[10px] outline-none normal-case"
           />
         </div>
       )}
 
       {/* KPI SUMMARY STRIP */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-        <div className="border-2 border-black p-4 bg-white">
-          <span className="text-[9px] font-black text-gray-400 block">PAID_ORDERS</span>
-          <span className="text-2xl font-black mt-1 block">{stats.paidCount}</span>
+        <div className="border border-[var(--rule)] p-4 bg-[var(--surface)]">
+          <span className="text-[9px] font-semibold text-[var(--ink-muted)] block">PAID_ORDERS</span>
+          <span className="text-2xl font-semibold mt-1 block">{stats.paidCount}</span>
         </div>
-        <div className="border-2 border-black p-4 bg-white">
-          <span className="text-[9px] font-black text-gray-400 block">AVG_ORDER_VALUE</span>
-          <span className="text-2xl font-black mt-1 block">${stats.aov}</span>
+        <div className="border border-[var(--rule)] p-4 bg-[var(--surface)]">
+          <span className="text-[9px] font-semibold text-[var(--ink-muted)] block">AVG_ORDER_VALUE</span>
+          <span className="text-2xl font-semibold mt-1 block">${stats.aov}</span>
         </div>
-        <div className="border-2 border-black p-4 bg-white">
-          <span className="text-[9px] font-black text-gray-400 block">TRIAL_DOWNLOADS</span>
-          <span className="text-2xl font-black mt-1 block">{stats.trialCount}</span>
+        <div className="border border-[var(--rule)] p-4 bg-[var(--surface)]">
+          <span className="text-[9px] font-semibold text-[var(--ink-muted)] block">TRIAL_DOWNLOADS</span>
+          <span className="text-2xl font-semibold mt-1 block">{stats.trialCount}</span>
         </div>
-        <div className="border-2 border-black p-4 bg-white">
-          <span className="text-[9px] font-black text-gray-400 block">TRIAL_TO_PAID</span>
-          <span className="text-2xl font-black mt-1 block">{stats.conversionRate}%</span>
+        <div className="border border-[var(--rule)] p-4 bg-[var(--surface)]">
+          <span className="text-[9px] font-semibold text-[var(--ink-muted)] block">TRIAL_TO_PAID</span>
+          <span className="text-2xl font-semibold mt-1 block">{stats.conversionRate}%</span>
         </div>
-        <div className="border-2 border-black p-4 bg-white col-span-2 md:col-span-1 flex flex-col justify-between">
+        <div className="border border-[var(--rule)] p-4 bg-[var(--surface)] col-span-2 md:col-span-1 flex flex-col justify-between">
           <div>
-            <span className="text-[9px] font-black text-gray-400 block">REPEAT / LEADS</span>
-            <span className="text-lg font-black mt-1 block">{stats.repeatBuyerRate}% · {stats.warmLeads.length}</span>
+            <span className="text-[9px] font-semibold text-[var(--ink-muted)] block">REPEAT / LEADS</span>
+            <span className="text-lg font-semibold mt-1 block">{stats.repeatBuyerRate}% · {stats.warmLeads.length}</span>
           </div>
           {stats.warmLeads.length > 0 && (
-            <button onClick={exportWarmLeadsCSV} className="mt-2 text-[9px] font-black text-[var(--accent)] hover:underline flex items-center gap-1 cursor-pointer">
+            <button onClick={exportWarmLeadsCSV} className="mt-2 text-[9px] font-semibold text-[var(--accent)] hover:underline flex items-center gap-1 cursor-pointer">
               <Download size={11}/> EXPORT_LEADS
             </button>
           )}
@@ -437,8 +437,8 @@ const Statistics: React.FC = () => {
 
       {/* CHARTS GRID */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div className="border-2 border-black p-6 bg-white">
-          <h3 className="text-sm font-black mb-6 flex items-center gap-2"><Calendar size={14}/> REVENUE_STREAM</h3>
+        <div className="border border-[var(--rule)] p-6 bg-[var(--surface)]">
+          <h3 className="text-sm font-semibold mb-6 flex items-center gap-2"><Calendar size={14}/> REVENUE_STREAM</h3>
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={stats.lineData}>
@@ -459,8 +459,8 @@ const Statistics: React.FC = () => {
           </div>
         </div>
 
-        <div className="border-2 border-black p-6 bg-white">
-          <h3 className="text-sm font-black mb-6 flex items-center gap-2"><Filter size={14}/> USAGE_DYNAMICS</h3>
+        <div className="border border-[var(--rule)] p-6 bg-[var(--surface)]">
+          <h3 className="text-sm font-semibold mb-6 flex items-center gap-2"><Filter size={14}/> USAGE_DYNAMICS</h3>
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
@@ -479,8 +479,8 @@ const Statistics: React.FC = () => {
 
       {/* TOP FONTS & TRAFFIC ATTRIBUTION */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div className="border-2 border-black p-6 bg-white">
-          <h3 className="text-sm font-black mb-6 flex items-center gap-2"><Calendar size={14}/> TOP_FONTS_PERFORMANCE</h3>
+        <div className="border border-[var(--rule)] p-6 bg-[var(--surface)]">
+          <h3 className="text-sm font-semibold mb-6 flex items-center gap-2"><Calendar size={14}/> TOP_FONTS_PERFORMANCE</h3>
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={stats.barData}>
@@ -495,10 +495,10 @@ const Statistics: React.FC = () => {
           </div>
         </div>
 
-        <div className="border-2 border-black p-6 bg-white">
-          <h3 className="text-sm font-black mb-5 flex items-center gap-2"><Filter size={14}/> BUYER_ATTRIBUTION (GOOGLE, DAFONT, DIRECT)</h3>
+        <div className="border border-[var(--rule)] p-6 bg-[var(--surface)]">
+          <h3 className="text-sm font-semibold mb-5 flex items-center gap-2"><Filter size={14}/> BUYER_ATTRIBUTION (GOOGLE, DAFONT, DIRECT)</h3>
           {stats.sourceData.length === 0 ? (
-            <p className="text-xs text-gray-400">NO_ATTRIBUTION_DATA</p>
+            <p className="text-xs text-[var(--ink-muted)]">NO_ATTRIBUTION_DATA</p>
           ) : (
             <div className="space-y-5">
               <div className="space-y-2.5">
@@ -509,33 +509,33 @@ const Statistics: React.FC = () => {
                     <div key={idx} className="space-y-1">
                       <div className="flex justify-between text-xs font-bold">
                         <span className="lowercase">{s.name}</span>
-                        <span className="text-gray-600">${s.revenue.toLocaleString()} · {s.paid}P / {s.trial}T</span>
+                        <span className="text-[var(--ink-secondary)]">${s.revenue.toLocaleString()} · {s.paid}P / {s.trial}T</span>
                       </div>
-                      <div className="w-full bg-gray-100 h-2 border border-black/20">
-                        <div className="bg-black h-full" style={{ width: `${pct}%` }} />
+                      <div className="w-full bg-[var(--surface-subtle)] h-2 border border-[var(--rule)]">
+                        <div className="bg-[var(--ink)] h-full" style={{ width: `${pct}%` }} />
                       </div>
                     </div>
                   );
                 })}
               </div>
 
-              <div className="overflow-x-auto border-t-2 border-black pt-4">
+              <div className="overflow-x-auto border-t border-[var(--rule)] pt-4">
                 <table className="w-full text-left text-[11px] font-mono">
                   <thead>
-                    <tr className="border-b border-black text-gray-500">
+                    <tr className="border-b border-[var(--rule)] text-[var(--ink-muted)]">
                       <th className="pb-2">SOURCE</th>
                       <th className="pb-2 text-right">PAID</th>
                       <th className="pb-2 text-right">TRIAL</th>
                       <th className="pb-2 text-right">REVENUE</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100">
+                  <tbody className="divide-y divide-[var(--rule)]">
                     {stats.sourceData.map((s, idx) => (
                       <tr key={idx}>
                         <td className="py-1.5 font-bold lowercase">{s.name}</td>
                         <td className="py-1.5 text-right">{s.paid}</td>
                         <td className="py-1.5 text-right">{s.trial}</td>
-                        <td className="py-1.5 text-right font-black">${s.revenue.toLocaleString()}</td>
+                        <td className="py-1.5 text-right font-semibold">${s.revenue.toLocaleString()}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -549,15 +549,15 @@ const Statistics: React.FC = () => {
       {/* SUBSCRIBERS TABLE */}
       <div className="space-y-4 pt-10">
         <div className="flex justify-between items-center">
-          <h3 className="text-2xl font-black italic flex items-center gap-3"><Users size={24}/> EMAIL_SUBSCRIBERS</h3>
-          <button onClick={exportSubscribersCSV} className="bg-black text-white px-4 py-2 text-[10px] font-black flex items-center gap-2 hover:bg-gray-800">
+          <h3 className="text-2xl font-semibold italic flex items-center gap-3"><Users size={24}/> EMAIL_SUBSCRIBERS</h3>
+          <button onClick={exportSubscribersCSV} className="bg-[var(--ink)] text-[var(--canvas)] px-4 py-2 text-[10px] font-semibold flex items-center gap-2 hover:bg-[var(--accent)]">
             <Download size={14}/> EXPORT_LIST
           </button>
         </div>
-        <div className="border-2 border-black bg-white overflow-x-auto">
+        <div className="border border-[var(--rule)] bg-[var(--surface)] overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-gray-50 border-b-2 border-black text-[10px] font-black text-gray-400">
+              <tr className="bg-[var(--surface-subtle)] border-b border-[var(--rule)] text-[10px] font-semibold text-[var(--ink-muted)]">
                 <th className="p-4">EMAIL_ADDRESS</th>
                 <th className="p-4">ENTRY_SOURCE</th>
                 <th className="p-4">STATUS</th>
@@ -565,10 +565,10 @@ const Statistics: React.FC = () => {
             </thead>
             <tbody className="text-[11px] font-bold">
               {subscribers.map((s, i) => (
-                <tr key={i} className="border-b border-black hover:bg-[var(--accent-tint)]">
+                <tr key={i} className="border-b border-[var(--rule)] hover:bg-[var(--accent-tint)]">
                   <td className="p-4 lowercase">{s.email}</td>
                   <td className="p-4 uppercase">{s.source}</td>
-                  <td className="p-4"><span className="px-2 py-0.5 border border-black bg-green-400 text-black">{s.status}</span></td>
+                  <td className="p-4"><span className="px-2 py-0.5 border border-[var(--rule)] bg-green-400 text-[var(--ink)]">{s.status}</span></td>
                 </tr>
               ))}
             </tbody>
@@ -576,9 +576,9 @@ const Statistics: React.FC = () => {
         </div>
         
         <div className="flex justify-center items-center gap-4 pt-4">
-          <button onClick={() => setSubPage(p => Math.max(1, p - 1))} className="p-2 border-2 border-black disabled:opacity-20"><ChevronLeft size={16}/></button>
-          <span className="text-[10px] font-black">PAGE {subPage} OF {Math.ceil(subCount/itemsPerPage)}</span>
-          <button onClick={() => setSubPage(p => p + 1)} disabled={subPage >= Math.ceil(subCount/itemsPerPage)} className="p-2 border-2 border-black disabled:opacity-20"><ChevronRight size={16}/></button>
+          <button onClick={() => setSubPage(p => Math.max(1, p - 1))} className="p-2 border border-[var(--rule)] disabled:opacity-20"><ChevronLeft size={16}/></button>
+          <span className="text-[10px] font-semibold">PAGE {subPage} OF {Math.ceil(subCount/itemsPerPage)}</span>
+          <button onClick={() => setSubPage(p => p + 1)} disabled={subPage >= Math.ceil(subCount/itemsPerPage)} className="p-2 border border-[var(--rule)] disabled:opacity-20"><ChevronRight size={16}/></button>
         </div>
       </div>
     </div>

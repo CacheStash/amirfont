@@ -1,4 +1,4 @@
-﻿/**
+/**
  * PANDUAN PENGEMBANG (INTERNAL GUIDE):
  * - `RasterMetricTile`: Komponen render piksel kanvas (HTML5 Canvas 2D) untuk menggantikan
  *   eksposur kurva vektor SVG <path> pada tab Glyph Map & Alternate Popover.
@@ -7,7 +7,7 @@
 
 import React, { useState, useEffect, useRef, useLayoutEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { AlignLeft, AlignCenter, AlignRight, Grid, Keyboard, ChevronDown, ChevronLeft, ChevronRight, Layers, Plus, Trash2, ArrowUp, ArrowDown, Eye, EyeOff, GripVertical } from 'lucide-react';
+import { AlignLeft, AlignCenter, AlignRight, Grid, ChevronDown, ChevronLeft, ChevronRight, Layers, Plus, Trash2, ArrowUp, ArrowDown, Eye, EyeOff, GripVertical } from 'lucide-react';
 import { FontConfig } from '../types';
 import opentype from 'opentype.js';
 import { loadProtectedFontFace, loadProtectedOpenType, appendMetricProjectionParam, projectGlyphChar } from '../utils/secureFontLoader';
@@ -74,6 +74,72 @@ const RasterMetricTile: React.FC<RasterMetricTileProps> = React.memo(({
   );
 });
 
+interface DnaDropdownOption { value: number; label: string }
+interface DnaDropdownProps {
+  options: DnaDropdownOption[];
+  value?: number | null;
+  onSelect: (v: number) => void;
+  header?: string;
+  align?: 'left' | 'right';
+  renderTrigger: (p: { open: boolean; toggle: () => void }) => React.ReactNode;
+}
+
+/** Dropdown bergaya DNA toolbar. Otomatis membuka ke atas/bawah sesuai ruang & tidak pernah menutupi toolbar. */
+const DnaDropdown: React.FC<DnaDropdownProps> = ({ options, value, onSelect, header, align = 'left', renderTrigger }) => {
+  const [open, setOpen] = useState(false);
+  const [dir, setDir] = useState<{ up: boolean; maxH: number }>({ up: false, maxH: 260 });
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+
+  const toggle = () => {
+    if (!open && wrapRef.current) {
+      const r = wrapRef.current.getBoundingClientRect();
+      const root = wrapRef.current.closest('[data-tt-root]');
+      const bar = root?.querySelector('[data-tt-toolbar]') as HTMLElement | null;
+      const barBottom = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
+      const below = window.innerHeight - r.bottom - 12;
+      const above = r.top - barBottom - 8;
+      const up = below < 220 && above > below;
+      setDir({ up, maxH: Math.max(120, Math.min(300, up ? above : below)) });
+    }
+    setOpen(o => !o);
+  };
+
+  return (
+    <div className="relative inline-block" ref={wrapRef}>
+      {renderTrigger({ open, toggle })}
+      {open && (
+        <>
+          <div className="fixed inset-0 z-[110]" onClick={() => setOpen(false)} />
+          <div
+            className={`absolute ${dir.up ? 'bottom-full mb-1' : 'top-full mt-1'} ${align === 'right' ? 'right-0' : 'left-0'} z-[120] min-w-[11rem] overflow-y-auto custom-scrollbar bg-[var(--surface-opaque)] backdrop-blur-xl border border-[var(--rule)] shadow-2xl divide-y divide-[var(--rule)]`}
+            style={{ maxHeight: dir.maxH }}
+          >
+            {header && (
+              <div className="sticky top-0 px-4 py-2 font-mono-tech text-[10px] font-semibold uppercase tracking-widest text-[var(--ink-muted)] bg-[var(--surface-subtle-opaque)] border-b border-[var(--rule)]">
+                {header}
+              </div>
+            )}
+            {options.map(o => (
+              <button
+                key={o.value}
+                type="button"
+                onClick={() => { onSelect(o.value); setOpen(false); }}
+                className={`w-full text-left px-4 py-2.5 font-mono-tech text-[11px] font-semibold uppercase tracking-wider transition-colors block cursor-pointer ${
+                  value === o.value
+                    ? 'bg-[var(--accent)] !text-[var(--on-accent)]'
+                    : 'text-[var(--ink)] hover:bg-[var(--surface-subtle)] hover:text-[var(--accent)]'
+                }`}
+              >
+                {o.label}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+};
+
 interface TypeTesterProps {
   config: FontConfig & { 
     metadata?: { 
@@ -110,7 +176,6 @@ const TypeTester: React.FC<TypeTesterProps> = ({
   const [glyphOverrides, setGlyphOverrides] = useState<Record<number, number>>({});
   const [fontSize, setFontSize] = useState(64);
   const [align, setAlign] = useState<'left' | 'center' | 'right'>('left');
-  const [viewMode, setViewMode] = useState<'type' | 'glyphs'>('type');
   
   // Fitur Layered
   const isLayeredSupported = !!config.metadata?.is_layered && Array.isArray(config.font_files) && config.font_files.length > 1;
@@ -151,6 +216,28 @@ const TypeTester: React.FC<TypeTesterProps> = ({
   const [mapGridSize, setMapGridSize] = useState(() => 
     typeof window !== 'undefined' && window.innerWidth < 640 ? 8 : 10
   );
+  const [hoveredGlyphIdx, setHoveredGlyphIdx] = useState<number | null>(null);
+  const [themeTick, setThemeTick] = useState(0);
+
+  // Glyph map selalu mengikuti style yang aktif di textarea (layer teratas saat Layer Mode)
+  const glyphSourceIndex = isLayeredMode
+    ? (layers[0]?.fontIndex ?? config.metadata?.primary_font_index ?? 0)
+    : activeStyleIndex;
+
+  // Warna kanvas glyph harus nilai konkret: baca dari CSS variable tema aktif
+  useEffect(() => {
+    if (typeof MutationObserver === 'undefined' || typeof document === 'undefined') return;
+    const mo = new MutationObserver(() => setThemeTick(t => t + 1));
+    const opts = { attributes: true, attributeFilter: ['class', 'data-theme', 'style'] };
+    mo.observe(document.documentElement, opts);
+    mo.observe(document.body, opts);
+    return () => mo.disconnect();
+  }, []);
+  void themeTick;
+  const cssVar = (name: string, fallback: string) => {
+    if (typeof document === 'undefined') return fallback;
+    return getComputedStyle(document.body).getPropertyValue(name).trim() || fallback;
+  };
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isSizeDropdownOpen, setIsSizeDropdownOpen] = useState(false);
@@ -342,14 +429,16 @@ const TypeTester: React.FC<TypeTesterProps> = ({
     return () => clearTimeout(idleTimer);
   }, [config.font_files, activeStyleIndex, isLayeredMode]);
 
+  useEffect(() => { setMapPage(0); setSelectedMapGlyphIndex(null); setHoveredGlyphIdx(null); }, [glyphSourceIndex]);
+
   useEffect(() => {
     let targetFile = '';
     const files = Array.isArray(config.font_files) && config.font_files.length > 0 
       ? config.font_files 
       : (config.file_url ? [config.file_url] : (config.file ? [config.file] : []));
 
-    if (files[activeStyleIndex]) {
-      const f = files[activeStyleIndex];
+    if (files[glyphSourceIndex]) {
+      const f = files[glyphSourceIndex];
       const configAny = config as any;
       const version = new Date(configAny.updated_at || configAny.created_at || Date.now()).getTime();
       const baseTargetFile = f.startsWith('http') || f.startsWith('/') ? f : `/api/fonts/${f}?v=s4_${version}`;
@@ -370,7 +459,7 @@ const TypeTester: React.FC<TypeTesterProps> = ({
       const rawStyleName = isVariable ? "Variable" : detectedName;
       
       if (rawStyleName) {
-        setDetectedStyleNames(prev => ({ ...prev, [activeStyleIndex]: rawStyleName }));
+        setDetectedStyleNames(prev => ({ ...prev, [glyphSourceIndex]: rawStyleName }));
       }
 
       const glyphs = [];
@@ -421,7 +510,7 @@ const TypeTester: React.FC<TypeTesterProps> = ({
       setIsLoadingGlyphs(false);
       console.error("Failed to load active font glyphs/axes:", err);
     });
-  }, [config, activeStyleIndex]);
+  }, [config, glyphSourceIndex]);
 
   useEffect(() => {
     setFilteredGlyphs(detectedGlyphs); 
@@ -1008,23 +1097,16 @@ const TypeTester: React.FC<TypeTesterProps> = ({
   };
 
   return (
-    <div className="w-full h-full relative bg-transparent selection:bg-black selection:text-white">
+    <div data-tt-root className="w-full h-full relative bg-transparent selection:bg-black selection:text-white">
       <div className="relative z-10 h-full flex flex-col">
         <div
+          data-tt-toolbar
           className="grid grid-cols-2 lg:flex lg:flex-nowrap items-stretch justify-between border-b border-[var(--rule)] bg-[var(--surface-opaque)] backdrop-blur-xl text-[var(--ink)] relative z-50"
         >
 
           <div className="col-span-2 lg:col-span-1 flex flex-wrap items-center justify-between sm:justify-start gap-2.5 px-4 lg:px-7 py-3.5 lg:py-5 border-b lg:border-b-0 lg:border-r border-[var(--rule)]">
-            <button
-              type="button"
-              onClick={() => setViewMode(viewMode === 'type' ? 'glyphs' : 'type')}
-              className="group h-9 px-4 inline-flex items-center gap-2 font-mono-tech text-[11px] font-semibold uppercase tracking-wider transition-colors bg-[var(--accent)] !text-[var(--on-accent)] hover:bg-[var(--accent-hover)] shrink-0 cursor-pointer"
-            >
-              {viewMode === 'type' ? <Grid size={14}/> : <Keyboard size={14}/>}
-              <SlotRollText text={viewMode === 'type' ? 'Map View' : 'Type View'} />
-            </button>
 
-            {isLayeredSupported && viewMode === 'type' && (
+            {isLayeredSupported && (
               <button
                 type="button"
                 onClick={() => setIsLayeredMode(!isLayeredMode)}
@@ -1117,7 +1199,7 @@ const TypeTester: React.FC<TypeTesterProps> = ({
           </div>
 
           <div className="flex items-center gap-2 px-4 lg:px-7 py-3.5 lg:py-5 border-r border-[var(--rule)] justify-center lg:justify-start">
-            {viewMode === 'type' ? (
+            {(
               <>
                 <div className="flex items-center gap-2">
                   <span className="font-mono-tech text-[11px] text-[var(--ink-muted)] uppercase lg:hidden">Size</span>
@@ -1159,26 +1241,11 @@ const TypeTester: React.FC<TypeTesterProps> = ({
                   </div>
                 </div>
               </>
-            ) : (
-              gridOptions.map(size => (
-                <button
-                  key={size}
-                  type="button"
-                  onClick={() => { setMapGridSize(size); setMapPage(0); }}
-                  className={`h-9 px-3 font-mono-tech text-[11px] font-semibold uppercase border transition-colors cursor-pointer ${
-                    mapGridSize === size
-                      ? 'bg-[var(--accent)] !text-[var(--on-accent)] border-[var(--accent)]'
-                      : 'bg-[var(--surface)] text-[var(--ink)] border-[var(--rule)] hover:border-[var(--accent)] hover:text-[var(--accent)]'
-                  }`}
-                >
-                  {size}
-                </button>
-              ))
             )}
           </div>
 
           <div className="flex items-center gap-1.5 px-4 lg:px-7 py-3.5 lg:py-5 justify-center xl:border-r xl:border-[var(--rule)] lg:justify-start">
-            {viewMode === 'type' ? (
+            {(
               <>
                 <button
                   type="button"
@@ -1217,28 +1284,6 @@ const TypeTester: React.FC<TypeTesterProps> = ({
                   <AlignRight size={15}/>
                 </button>
               </>
-            ) : (
-              <div className="flex gap-1.5 sm:gap-2 items-center">
-                <span className="text-[10px] font-mono-tech font-semibold text-[var(--ink-muted)] mr-1 select-none">
-                  {mapPage + 1}/{totalPages}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setMapPage(Math.max(0, mapPage - 1))}
-                  disabled={mapPage === 0}
-                  className="w-9 h-9 border border-[var(--rule)] bg-[var(--surface)] text-[var(--ink)] inline-flex items-center justify-center disabled:opacity-25 hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer"
-                >
-                  <ChevronLeft size={14} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMapPage(mapPage + 1)}
-                  disabled={(mapPage + 1) * glyphsPerPage >= filteredGlyphs.length}
-                  className="w-9 h-9 border border-[var(--rule)] bg-[var(--surface)] text-[var(--ink)] inline-flex items-center justify-center disabled:opacity-25 hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer"
-                >
-                  <ChevronRight size={14} />
-                </button>
-              </div>
             )}
           </div>
 
@@ -1248,7 +1293,7 @@ const TypeTester: React.FC<TypeTesterProps> = ({
           style={{ backgroundColor: 'var(--navbar-bg)' }}
           className="min-h-[300px] pt-6 sm:pt-8 mb-8 relative"
         >
-          {viewMode === 'type' ? (
+          {(
             <div className="relative w-full min-h-[300px]">
               
               {/* RENDER LAYER/SINGLE OVERLAYS (Visual Interactive Area) */}
@@ -1489,100 +1534,40 @@ const TypeTester: React.FC<TypeTesterProps> = ({
                 </div>
               )}
             </div>
-          ) : (
-            <div 
-              className="w-full grid content-start border-t border-l border-black/10" 
-              style={{ gridTemplateColumns: `repeat(${mapGridSize}, minmax(0, 1fr))` }}
-            >
-              {filteredGlyphs.slice(mapPage * glyphsPerPage, (mapPage + 1) * glyphsPerPage).map((item, idx) => {
-                const isSelected = selectedMapGlyphIndex === item.index;
-                return (
-                  <div 
-                    key={item.index ?? idx} 
-                    onClick={() => setSelectedMapGlyphIndex(isSelected ? null : item.index)}
-                    className={`aspect-square flex items-center justify-center p-1 border-b border-r border-black/10 transition-colors cursor-pointer group/cell relative ${
-                      isSelected ? 'bg-black' : 'hover:bg-black'
-                    }`} 
-                    title={item.name ? `${item.name} (#${item.index})` : `Glyph #${item.index}`}
-                  >
-                    <div className={`w-full h-full flex items-center justify-center pointer-events-none transition-all ${
-                      isSelected ? 'invert' : 'group-hover/cell:invert'
-                    }`}>
-                      {renderGlyphSvg(item.index, currentGlyphSize) || (
-                        item.char ? (
-                          <span 
-                            className={`leading-none transition-colors ${
-                              isSelected ? 'text-white' : 'text-black group-hover/cell:text-white'
-                            }`}
-                            style={{ 
-                              ...commonFontStyle,
-                              fontSize: `${currentGlyphSize}px` 
-                            }}
-                          >
-                            {item.char}
-                          </span>
-                        ) : (
-                          <span className={`text-[9px] font-mono opacity-30 transition-colors ${
-                            isSelected ? 'text-white' : 'text-black group-hover/cell:text-white'
-                          }`}>#{item.index}</span>
-                        )
-                      )}
-                    </div>
-
-                    {/* Quick Badge info on hover or select */}
-                    <div className={`${isSelected ? 'flex' : 'hidden group-hover/cell:flex'} absolute -bottom-5 left-1/2 -translate-x-1/2 z-50 bg-black text-white text-[8px] font-mono px-1.5 py-0.5 whitespace-nowrap border border-white/20 shadow-md pointer-events-none`}>
-                      {item.char ? `${item.char} (#${item.index})` : `#${item.index}`}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
           )}
         </div>
 
         {/* SETTINGS PANEL */}
-        <div className="bg-transparent border-t border-black relative z-40">
+        <div className="bg-transparent border-t border-[var(--rule)] relative">
           
-          {isLayeredMode && viewMode === 'type' && (
-            <div className="px-4 md:px-8 py-6 border-b border-black bg-gray-50/50">
+          {isLayeredMode && (
+            <div className="px-4 md:px-8 py-6 border-b border-[var(--rule)] bg-[var(--surface-opaque)]">
               <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2.5 text-[var(--ink-muted)]">
                   <Layers size={14} />
-                  <span className="text-xs font-bold uppercase tracking-widest text-gray-500">Layer Settings</span>
+                  <span className="font-mono-tech text-[11px] font-semibold uppercase tracking-widest">Layer Settings</span>
                 </div>
 
-                <div className="relative">
-                  <button
-                    onClick={() => setIsAddLayerOpen(!isAddLayerOpen)}
-                    className="px-3 py-1 text-[10px] font-bold uppercase border border-black hover:bg-black hover:text-white transition-all flex items-center gap-1.5 relative z-10"
-                  >
-                    <Plus size={12} /> ADD LAYER
-                  </button>
-                  {isAddLayerOpen && (
-                    <>
-                      <div className="fixed inset-0 z-40" onClick={() => setIsAddLayerOpen(false)} />
-                      <div className="absolute right-0 bottom-full mb-1 w-48 bg-white border border-black z-50 shadow-xl overflow-hidden">
-                        <div className="px-3 py-2 text-[9px] font-bold uppercase text-gray-500 border-b border-gray-200 bg-gray-100">
-                          Select Font
-                        </div>
-                        {availableLayerIndices.map((fIdx) => (
-                          <button
-                            key={fIdx}
-                            onClick={() => addSpecificLayer(fIdx)}
-                            className="w-full text-left px-4 py-2.5 text-xs font-bold uppercase border-b border-gray-100 hover:bg-black hover:text-white transition-colors"
-                          >
-                            {detectedStyleNames[fIdx] || `Style ${fIdx + 1}`}
-                          </button>
-                        ))}
-                      </div>
-                    </>
+                <DnaDropdown
+                  align="right"
+                  header="Select Font"
+                  options={availableLayerIndices.map(fIdx => ({ value: fIdx, label: detectedStyleNames[fIdx] || `Style ${fIdx + 1}` }))}
+                  onSelect={addSpecificLayer}
+                  renderTrigger={({ toggle }) => (
+                    <button
+                      type="button"
+                      onClick={toggle}
+                      className="h-9 px-4 inline-flex items-center gap-2 font-mono-tech text-[11px] font-semibold uppercase tracking-wider border border-[var(--rule)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer"
+                    >
+                      <Plus size={13} /> Add Layer
+                    </button>
                   )}
-                </div>
+                />
               </div>
 
               <div className="flex flex-col gap-2">
                 {layers.map((layer, idx) => (
-                  <div 
+                  <div
                     key={layer.id}
                     onDragOver={(e) => e.preventDefault()}
                     onDrop={() => {
@@ -1593,78 +1578,76 @@ const TypeTester: React.FC<TypeTesterProps> = ({
                       setLayers(updated);
                       setDraggedLayerIdx(null);
                     }}
-                    className={`flex flex-col sm:flex-row sm:items-center justify-between p-3 border transition-all gap-3 ${
-                      !layer.isVisible ? 'opacity-50 border-gray-200 bg-transparent' : 'border-black bg-white'
-                    } ${draggedLayerIdx === idx ? 'border-dashed opacity-30' : ''}`}
+                    className={`flex flex-col sm:flex-row sm:items-center justify-between p-2.5 border bg-[var(--surface)] transition-colors gap-3 ${
+                      draggedLayerIdx === idx ? 'border-dashed border-[var(--accent)] opacity-40' : 'border-[var(--rule)] hover:border-[var(--accent)]'
+                    } ${!layer.isVisible ? 'opacity-50' : ''}`}
                   >
                     <div className="flex items-center gap-3">
                       <div
                         draggable
                         onDragStart={() => setDraggedLayerIdx(idx)}
                         onDragEnd={() => setDraggedLayerIdx(null)}
-                        className="cursor-grab text-gray-400 hover:text-black p-1 -m-1"
+                        className="cursor-grab text-[var(--ink-muted)] hover:text-[var(--accent)] p-1 -m-1 transition-colors"
                       >
                         <GripVertical size={14} />
                       </div>
-                      <span className="text-[10px] font-mono font-bold opacity-40 w-4">#{idx + 1}</span>
-                      
-                      <select 
+                      <span className="font-mono-tech text-[10px] font-semibold text-[var(--ink-muted)] w-5">#{idx + 1}</span>
+
+                      <DnaDropdown
                         value={layer.fontIndex}
-                        onChange={(e) => changeLayerFont(layer.id, parseInt(e.target.value))}
-                        className="bg-transparent border border-gray-300 px-2 py-1 text-xs font-bold uppercase outline-none cursor-pointer"
-                      >
-                        {availableLayerIndices.map((fIdx) => (
-                          <option key={fIdx} value={fIdx}>
-                            {detectedStyleNames[fIdx] || `Style ${fIdx + 1}`}
-                          </option>
-                        ))}
-                      </select>
+                        options={availableLayerIndices.map(fIdx => ({ value: fIdx, label: detectedStyleNames[fIdx] || `Style ${fIdx + 1}` }))}
+                        onSelect={(v) => changeLayerFont(layer.id, v)}
+                        renderTrigger={({ open, toggle }) => (
+                          <button
+                            type="button"
+                            onClick={toggle}
+                            className="h-9 px-3 min-w-[170px] flex items-center justify-between gap-3 border border-[var(--rule)] bg-[var(--surface)] font-mono-tech text-[11px] font-semibold uppercase tracking-wider text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer"
+                          >
+                            <span className="truncate">{detectedStyleNames[layer.fontIndex] || `Style ${layer.fontIndex + 1}`}</span>
+                            <ChevronDown size={14} className={`shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+                          </button>
+                        )}
+                      />
                     </div>
 
-                    <div className="flex items-center gap-2 self-end sm:self-auto">
-                      <div className="flex items-center gap-1.5 border border-gray-300 px-2 py-1 relative cursor-pointer hover:border-black transition-colors">
-                        <input 
+                    <div className="flex items-center gap-1.5 self-end sm:self-auto">
+                      <div className="h-9 px-3 flex items-center gap-2 border border-[var(--rule)] bg-[var(--surface)] relative cursor-pointer hover:border-[var(--accent)] transition-colors">
+                        <input
                           type="color"
                           value={layer.color || '#000000'}
                           onChange={(e) => changeLayerColor(layer.id, e.target.value)}
                           className="absolute inset-0 opacity-0 w-full h-full cursor-pointer z-10"
                         />
-                        <div className="w-3 h-3 border border-gray-400" style={{ backgroundColor: layer.color || '#000000' }} />
-                        <span className="text-[9px] font-mono font-bold uppercase text-black">
-                          {layer.color || '#000000'}
-                        </span>
+                        <div className="w-3.5 h-3.5 border border-[var(--rule)]" style={{ backgroundColor: layer.color || '#000000' }} />
+                        <span className="font-mono-tech text-[11px] font-semibold uppercase text-[var(--ink)]">{layer.color || '#000000'}</span>
                       </div>
 
-                      <div className="flex items-center gap-1">
+                      {[
+                        { key: 'vis', icon: layer.isVisible ? <Eye size={14} /> : <EyeOff size={14} />, onClick: () => toggleLayerVisibility(layer.id), disabled: false, label: 'Toggle visibility' },
+                        { key: 'up', icon: <ArrowUp size={14} />, onClick: () => moveLayer(idx, 'up'), disabled: idx === 0, label: 'Move up' },
+                        { key: 'down', icon: <ArrowDown size={14} />, onClick: () => moveLayer(idx, 'down'), disabled: idx === layers.length - 1, label: 'Move down' },
+                      ].map(b => (
                         <button
-                          onClick={() => toggleLayerVisibility(layer.id)}
-                          className="p-1.5 border border-gray-300 text-gray-600 hover:border-black hover:text-black transition-colors"
+                          key={b.key}
+                          type="button"
+                          aria-label={b.label}
+                          disabled={b.disabled}
+                          onClick={b.onClick}
+                          className="w-9 h-9 border border-[var(--rule)] bg-[var(--surface)] text-[var(--ink-secondary)] inline-flex items-center justify-center disabled:opacity-25 disabled:pointer-events-none hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer"
                         >
-                          {layer.isVisible ? <Eye size={13} /> : <EyeOff size={13} />}
+                          {b.icon}
                         </button>
+                      ))}
+                      {layers.length > 1 && (
                         <button
-                          disabled={idx === 0}
-                          onClick={() => moveLayer(idx, 'up')}
-                          className="p-1.5 border border-gray-300 text-gray-600 hover:border-black hover:text-black disabled:opacity-20 transition-colors"
+                          type="button"
+                          aria-label="Remove layer"
+                          onClick={() => removeLayer(layer.id)}
+                          className="w-9 h-9 border border-red-500/40 bg-[var(--surface)] text-red-500 inline-flex items-center justify-center hover:bg-red-500 hover:border-red-500 hover:text-white transition-colors cursor-pointer"
                         >
-                          <ArrowUp size={13} />
+                          <Trash2 size={14} />
                         </button>
-                        <button
-                          disabled={idx === layers.length - 1}
-                          onClick={() => moveLayer(idx, 'down')}
-                          className="p-1.5 border border-gray-300 text-gray-600 hover:border-black hover:text-black disabled:opacity-20 transition-colors"
-                        >
-                          <ArrowDown size={13} />
-                        </button>
-                        {layers.length > 1 && (
-                          <button
-                            onClick={() => removeLayer(layer.id)}
-                            className="p-1.5 border border-red-300 text-red-600 hover:bg-red-600 hover:text-white transition-colors"
-                          >
-                            <Trash2 size={13} />
-                          </button>
-                        )}
-                      </div>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -1672,46 +1655,49 @@ const TypeTester: React.FC<TypeTesterProps> = ({
             </div>
           )}
 
-          <div className={`grid grid-cols-1 md:grid-cols-2 ${(hasAxes || hasFeatures) ? 'border-b border-black' : ''}`}>
-            <div className="flex items-center gap-4 px-4 md:px-8 py-6 md:py-8 border-b md:border-b-0 md:border-r border-black">
-              <label className="w-24 font-bold text-xs uppercase">Leading</label>
-              <input type="range" min="0.8" max="2.0" step="0.1" value={lineHeight} onChange={(e) => setLineHeight(parseFloat(e.target.value))} className="flex-grow h-px bg-black appearance-none cursor-pointer accent-black"/>
-              <span className="w-12 text-right font-bold text-xs">{lineHeight.toFixed(1)}</span>
+          <div className={`grid grid-cols-1 md:grid-cols-2 ${(hasAxes || hasFeatures) ? 'border-b border-[var(--rule)]' : ''}`}>
+            <div className="flex items-center gap-4 px-4 md:px-8 py-6 md:py-8 border-b md:border-b-0 md:border-r border-[var(--rule)]">
+              <label className="w-24 font-mono-tech font-semibold text-[11px] uppercase tracking-wider text-[var(--ink)]">Leading</label>
+              <input type="range" min="0.8" max="2.0" step="0.1" value={lineHeight} onChange={(e) => setLineHeight(parseFloat(e.target.value))} className="flex-grow h-px bg-[var(--ink-muted)] appearance-none cursor-pointer accent-[var(--accent)]"/>
+              <span className="w-12 text-right font-mono-tech font-semibold text-[11px] text-[var(--ink)]">{lineHeight.toFixed(1)}</span>
             </div>
             <div className="flex items-center gap-4 px-4 md:px-8 py-6 md:py-8">
-              <label className="w-24 font-bold text-xs uppercase">Tracking</label>
-              <input type="range" min="-0.1" max="0.5" step="0.01" value={letterSpacing} onChange={(e) => setLetterSpacing(parseFloat(e.target.value))} className="flex-grow h-px bg-black appearance-none cursor-pointer accent-black"/>
-              <span className="w-12 text-right font-bold text-xs">{letterSpacing.toFixed(2)}</span>
+              <label className="w-24 font-mono-tech font-semibold text-[11px] uppercase tracking-wider text-[var(--ink)]">Tracking</label>
+              <input type="range" min="-0.1" max="0.5" step="0.01" value={letterSpacing} onChange={(e) => setLetterSpacing(parseFloat(e.target.value))} className="flex-grow h-px bg-[var(--ink-muted)] appearance-none cursor-pointer accent-[var(--accent)]"/>
+              <span className="w-12 text-right font-mono-tech font-semibold text-[11px] text-[var(--ink)]">{letterSpacing.toFixed(2)}</span>
             </div>
           </div>
 
           {(hasAxes || hasFeatures) && (
             <div className={`grid grid-cols-1 ${hasAxes && hasFeatures ? 'md:grid-cols-3' : 'md:grid-cols-1'}`}>
               {hasAxes && (
-                <div className={`${hasFeatures ? 'md:col-span-2 border-b md:border-b-0' : 'md:col-span-1'} space-y-4 px-4 md:px-8 py-6 md:py-8 border-black`}>
-                  <h4 className="font-bold text-xs uppercase text-gray-400 mb-4 tracking-widest">Variable Axes</h4>
+                <div className={`${hasFeatures ? 'md:col-span-2 border-b md:border-b-0' : 'md:col-span-1'} space-y-4 px-4 md:px-8 py-6 md:py-8 border-[var(--rule)]`}>
+                  <h4 className="font-mono-tech font-semibold text-[11px] uppercase text-[var(--ink-muted)] mb-4 tracking-widest">Variable Axes</h4>
                   {activeAxes.map((axis: any) => (
                     <div key={axis.tag} className="flex items-center gap-4">
-                      <label className="w-16 font-bold text-xs uppercase truncate">{axis.name}</label>
-                      <input type="range" min={axis.min} max={axis.max} step={1} value={axesValues[axis.tag] ?? axis.default} onChange={(e) => setAxesValues(p => ({...p, [axis.tag]: parseFloat(e.target.value)}))} className="flex-grow h-px bg-black appearance-none cursor-pointer accent-black"/>
-                      <span className="w-12 text-right font-bold text-xs">{Math.round(axesValues[axis.tag] ?? axis.default)}</span>
+                      <label className="w-16 font-mono-tech font-semibold text-[11px] uppercase tracking-wider text-[var(--ink)] truncate">{axis.name}</label>
+                      <input type="range" min={axis.min} max={axis.max} step={1} value={axesValues[axis.tag] ?? axis.default} onChange={(e) => setAxesValues(p => ({...p, [axis.tag]: parseFloat(e.target.value)}))} className="flex-grow h-px bg-[var(--ink-muted)] appearance-none cursor-pointer accent-[var(--accent)]"/>
+                      <span className="w-12 text-right font-mono-tech font-semibold text-[11px] text-[var(--ink)]">{Math.round(axesValues[axis.tag] ?? axis.default)}</span>
                     </div>
                   ))}
                 </div>
               )}
               
               {hasFeatures && (
-                <div className={`${hasAxes ? 'md:col-span-1 md:border-l' : 'md:col-span-1'} border-black px-4 md:px-8 py-6 md:py-8`}>
-                  <h4 className="font-bold text-xs uppercase text-gray-400 mb-4 tracking-widest">Features</h4>
-                  <div className="flex flex-col gap-2 max-h-[200px] overflow-y-auto custom-scrollbar">
+                <div className={`${hasAxes ? 'md:col-span-1 md:border-l' : 'md:col-span-1'} border-[var(--rule)] px-4 md:px-8 py-6 md:py-8`}>
+                  <h4 className="font-mono-tech font-semibold text-[11px] uppercase text-[var(--ink-muted)] mb-4 tracking-widest">Features</h4>
+                  <div className="flex flex-col gap-1 max-h-[200px] overflow-y-auto custom-scrollbar pr-1">
                     {dynamicFeatures.map((feat) => (
-                      <label key={feat.tag} className="flex items-center justify-between cursor-pointer group select-none">
-                        <span className="text-sm font-bold uppercase group-hover:text-gray-600 transition-colors">
-                          {feat.name} <span className="text-gray-400 font-bold text-[10px] ml-2">.{feat.tag}</span>
+                      <label
+                        key={feat.tag}
+                        className="group/feat flex items-center justify-between gap-4 cursor-pointer select-none px-3 py-2 border border-transparent hover:border-[var(--rule)] hover:bg-[var(--surface-subtle)] transition-colors"
+                      >
+                        <span className={`font-mono-tech text-[11px] font-semibold uppercase tracking-wider transition-colors group-hover/feat:text-[var(--accent)] ${activeFeatures[feat.tag] ? 'text-[var(--accent)]' : 'text-[var(--ink)]'}`}>
+                          {feat.name} <span className="text-[var(--ink-muted)] text-[10px] ml-2">.{feat.tag}</span>
                         </span>
-                        <div className="relative inline-flex items-center cursor-pointer">
+                        <div className="relative inline-flex items-center cursor-pointer shrink-0">
                           <input type="checkbox" className="sr-only peer" checked={activeFeatures[feat.tag] || false} onChange={() => toggleFeature(feat.tag)} />
-                          <div className="w-9 h-5 rounded-full bg-transparent border border-black peer-checked:bg-black peer-checked:border-black after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:bg-black after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:after:translate-x-full peer-checked:after:bg-white"></div>
+                          <div className="w-9 h-5 bg-transparent border border-[var(--rule)] group-hover/feat:border-[var(--accent)] peer-checked:bg-[var(--accent)] peer-checked:border-[var(--accent)] transition-colors after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:bg-[var(--ink-muted)] after:h-3.5 after:w-3.5 after:transition-all peer-checked:after:translate-x-full peer-checked:after:bg-[var(--on-accent)]"></div>
                         </div>
                       </label>
                     ))}
@@ -1720,6 +1706,111 @@ const TypeTester: React.FC<TypeTesterProps> = ({
               )}
             </div>
           )}
+
+          {/* GLYPH MAP: section tersendiri, otomatis mengikuti style aktif */}
+          {(() => {
+            const ink = cssVar('--ink', '#111110');
+            const accent = cssVar('--accent', '#0044ff');
+            const onAccent = cssVar('--on-accent', '#ffffff');
+            const infoIdx = hoveredGlyphIdx ?? selectedMapGlyphIndex;
+            const info = infoIdx !== null ? filteredGlyphs.find(g => g.index === infoIdx) : null;
+            const pageItems = filteredGlyphs.slice(mapPage * glyphsPerPage, (mapPage + 1) * glyphsPerPage);
+            return (
+              <div className="border-t border-[var(--rule)]">
+                <div className="flex flex-wrap items-center justify-between gap-3 px-4 md:px-8 py-4 border-b border-[var(--rule)]">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <Grid size={14} className="text-[var(--ink-muted)] shrink-0" />
+                    <h4 className="font-mono-tech font-semibold text-[11px] uppercase tracking-widest text-[var(--ink-muted)]">Glyph Map</h4>
+                    <span className="font-mono-tech text-[10px] uppercase text-[var(--ink-muted)]">{filteredGlyphs.length} glyphs</span>
+                    <span className="font-mono-tech text-[11px] font-semibold uppercase text-[var(--accent)] truncate min-w-[8rem]">
+                      {info ? `${info.char ? info.char + ' ' : ''}#${info.index}${info.name ? ' · ' + info.name : ''}` : ''}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {gridOptions.map(size => (
+                      <button
+                        key={size}
+                        type="button"
+                        onClick={() => { setMapGridSize(size); setMapPage(0); }}
+                        className={`h-9 px-3 font-mono-tech text-[11px] font-semibold uppercase border transition-colors cursor-pointer ${
+                          mapGridSize === size
+                            ? 'bg-[var(--accent)] !text-[var(--on-accent)] border-[var(--accent)]'
+                            : 'bg-[var(--surface)] text-[var(--ink)] border-[var(--rule)] hover:border-[var(--accent)] hover:text-[var(--accent)]'
+                        }`}
+                      >
+                        {size}
+                      </button>
+                    ))}
+                    <span className="w-px h-6 bg-[var(--rule)] mx-1.5" />
+                    <span className="text-[10px] font-mono-tech font-semibold text-[var(--ink-muted)] mr-1 select-none">{mapPage + 1}/{totalPages}</span>
+                    <button
+                      type="button"
+                      aria-label="Previous page"
+                      onClick={() => setMapPage(Math.max(0, mapPage - 1))}
+                      disabled={mapPage === 0}
+                      className="w-9 h-9 border border-[var(--rule)] bg-[var(--surface)] text-[var(--ink)] inline-flex items-center justify-center disabled:opacity-25 hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer"
+                    >
+                      <ChevronLeft size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Next page"
+                      onClick={() => setMapPage(mapPage + 1)}
+                      disabled={(mapPage + 1) * glyphsPerPage >= filteredGlyphs.length}
+                      className="w-9 h-9 border border-[var(--rule)] bg-[var(--surface)] text-[var(--ink)] inline-flex items-center justify-center disabled:opacity-25 hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer"
+                    >
+                      <ChevronRight size={14} />
+                    </button>
+                  </div>
+                </div>
+
+                {pageItems.length === 0 ? (
+                  <div className="px-4 md:px-8 py-10 font-mono-tech text-[11px] uppercase tracking-widest text-[var(--ink-muted)]">
+                    {isLoadingGlyphs ? 'Loading glyphs…' : 'No glyphs'}
+                  </div>
+                ) : (
+                  <div
+                    className="w-full grid content-start border-l border-[var(--rule)]"
+                    style={{ gridTemplateColumns: `repeat(${mapGridSize}, minmax(0, 1fr))` }}
+                    onMouseLeave={() => setHoveredGlyphIdx(null)}
+                  >
+                    {pageItems.map((item, idx) => {
+                      const isSelected = selectedMapGlyphIndex === item.index;
+                      const isHovered = !isSelected && hoveredGlyphIdx === item.index;
+                      const glyphColor = isSelected ? onAccent : isHovered ? accent : ink;
+                      const cssColor = isSelected ? 'var(--on-accent)' : isHovered ? 'var(--accent)' : 'var(--ink)';
+                      return (
+                        <div
+                          key={item.index ?? idx}
+                          onClick={() => setSelectedMapGlyphIndex(isSelected ? null : item.index)}
+                          onMouseEnter={() => setHoveredGlyphIdx(item.index)}
+                          className={`aspect-square flex items-center justify-center p-1 border-b border-r border-[var(--rule)] transition-colors cursor-pointer ${
+                            isSelected
+                              ? 'bg-[var(--accent)]'
+                              : isHovered
+                                ? 'bg-[var(--accent-tint)] shadow-[inset_0_0_0_1px_var(--accent)]'
+                                : 'bg-transparent'
+                          }`}
+                        >
+                          <div className="w-full h-full flex items-center justify-center pointer-events-none">
+                            {renderGlyphSvg(item.index, currentGlyphSize, glyphColor) || (
+                              item.char ? (
+                                <span className="leading-none" style={{ ...commonFontStyle, fontSize: `${currentGlyphSize}px`, color: cssColor }}>
+                                  {item.char}
+                                </span>
+                              ) : (
+                                <span className="text-[9px] font-mono-tech" style={{ color: cssColor, opacity: 0.6 }}>#{item.index}</span>
+                              )
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })()}
         </div>
       </div>
     </div>

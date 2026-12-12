@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useReducer, useRef } from 'react';
+import React, { useState, useEffect, useReducer, useRef } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
@@ -224,7 +224,7 @@ const UserAuth = () => {
           {authState.status === 'error' && (
             <div
               role="alert"
-              className="border border-red-500/40 bg-red-500/10 p-3 text-xs font-medium text-red-400"
+              className="border border-red-500/40 bg-red-500/100/10 p-3 text-xs font-medium text-red-400"
             >
               {authState.message}
             </div>

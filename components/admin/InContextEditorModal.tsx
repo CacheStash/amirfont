@@ -1,4 +1,4 @@
-﻿/**
+/**
  * @license
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -191,12 +191,12 @@ export const InContextEditorModal: React.FC = () => {
 
   return (
     <div className="fixed inset-0 z-[2000] overflow-y-auto bg-black/70 backdrop-blur-xs flex items-center justify-center p-4 font-sans">
-      <div className="bg-white border-2 border-black w-full max-w-3xl relative text-black animate-in zoom-in-95 duration-200">
+      <div className="bg-[var(--surface)] border border-[var(--rule)] w-full max-w-3xl relative text-[var(--ink)] animate-in zoom-in-95 duration-200">
         
         {/* Modal Header */}
-        <div className="flex items-center justify-between border-b-2 border-black px-6 py-4 bg-black text-white">
+        <div className="flex items-center justify-between border-b border-[var(--rule)] px-6 py-4 bg-[var(--ink)] text-[var(--canvas)]">
           <div className="flex items-center gap-3">
-            <span className="w-2.5 h-2.5 bg-[#4d88ff] animate-pulse" />
+            <span className="w-2.5 h-2.5 bg-[var(--accent)] animate-pulse" />
             <h3 className="text-base font-bold uppercase tracking-wider">
               {item ? `EDIT SECTION (${sectionId || item.section_id})` : `ADD NEW SECTION TO /${category.toUpperCase()}`}
             </h3>
@@ -212,7 +212,7 @@ export const InContextEditorModal: React.FC = () => {
         {/* Modal Form */}
         <form onSubmit={handleSave} className="p-6 space-y-6">
           {errorMsg && (
-            <div className="p-3 bg-red-100 border border-red-700 text-red-900 text-xs font-bold uppercase">
+            <div className="p-3 bg-red-500/10 border border-red-700 text-red-500 text-xs font-bold uppercase">
               {errorMsg}
             </div>
           )}
@@ -220,7 +220,7 @@ export const InContextEditorModal: React.FC = () => {
           {/* Title & Section ID */}
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
             <div className="sm:col-span-1 space-y-1">
-              <label className="text-[10px] font-bold uppercase tracking-wider text-[#4d88ff] block">
+              <label className="text-[10px] font-bold uppercase tracking-wider text-[var(--accent)] block">
                 SECTION ID
               </label>
               <input
@@ -228,11 +228,11 @@ export const InContextEditorModal: React.FC = () => {
                 value={sectionId}
                 onChange={e => setSectionId(e.target.value)}
                 placeholder="01"
-                className="w-full border border-black p-2 text-sm bg-white outline-none focus:ring-1 focus:ring-black font-mono font-bold"
+                className="w-full border border-[var(--rule)] p-2 text-sm bg-[var(--surface)] outline-none focus:ring-1 focus:ring-black font-mono font-bold"
               />
             </div>
             <div className="sm:col-span-3 space-y-1">
-              <label className="text-[10px] font-bold uppercase tracking-wider text-[#4d88ff] block">
+              <label className="text-[10px] font-bold uppercase tracking-wider text-[var(--accent)] block">
                 SECTION TITLE
               </label>
               <input
@@ -240,7 +240,7 @@ export const InContextEditorModal: React.FC = () => {
                 value={title}
                 onChange={e => setTitle(e.target.value)}
                 placeholder="SECTION HEADLINE"
-                className="w-full border border-black p-2 text-sm bg-white outline-none focus:ring-1 focus:ring-black font-bold uppercase"
+                className="w-full border border-[var(--rule)] p-2 text-sm bg-[var(--surface)] outline-none focus:ring-1 focus:ring-black font-bold uppercase"
                 required
               />
             </div>
@@ -248,28 +248,28 @@ export const InContextEditorModal: React.FC = () => {
 
           {/* Content Type Selector */}
           <div className="space-y-1.5">
-            <label className="text-[10px] font-bold uppercase tracking-wider text-[#4d88ff] block">
+            <label className="text-[10px] font-bold uppercase tracking-wider text-[var(--accent)] block">
               CONTENT LAYOUT TYPE
             </label>
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => setContentType('page')}
-                className={`px-4 py-2 text-xs font-bold uppercase tracking-wider border transition-colors ${ contentType === 'page' ? 'bg-black text-white border-black' : 'bg-white border-black text-black/70 hover:bg-black/5' }`}
+                className={`px-4 py-2 text-xs font-bold uppercase tracking-wider border transition-colors ${ contentType === 'page' ? 'bg-[var(--ink)] text-[var(--canvas)] border-[var(--rule)]' : 'bg-[var(--surface)] border-[var(--rule)] text-[var(--ink-muted)] hover:bg-[var(--surface-subtle)]' }`}
               >
                 STANDARD TEXT / HTML
               </button>
               <button
                 type="button"
                 onClick={() => setContentType('table')}
-                className={`px-4 py-2 text-xs font-bold uppercase tracking-wider border transition-colors ${ contentType === 'table' ? 'bg-black text-white border-black' : 'bg-white border-black text-black/70 hover:bg-black/5' }`}
+                className={`px-4 py-2 text-xs font-bold uppercase tracking-wider border transition-colors ${ contentType === 'table' ? 'bg-[var(--ink)] text-[var(--canvas)] border-[var(--rule)]' : 'bg-[var(--surface)] border-[var(--rule)] text-[var(--ink-muted)] hover:bg-[var(--surface-subtle)]' }`}
               >
                 STRUCTURED TABLE
               </button>
               <button
                 type="button"
                 onClick={() => setContentType('auto')}
-                className={`px-4 py-2 text-xs font-bold uppercase tracking-wider border transition-colors ${ contentType === 'auto' ? 'bg-black text-white border-black' : 'bg-white border-black text-black/70 hover:bg-black/5' }`}
+                className={`px-4 py-2 text-xs font-bold uppercase tracking-wider border transition-colors ${ contentType === 'auto' ? 'bg-[var(--ink)] text-[var(--canvas)] border-[var(--rule)]' : 'bg-[var(--surface)] border-[var(--rule)] text-[var(--ink-muted)] hover:bg-[var(--surface-subtle)]' }`}
               >
                 COMBINED (TEXT + TABLE)
               </button>
@@ -279,7 +279,7 @@ export const InContextEditorModal: React.FC = () => {
           {/* Narrative Editor (for 'page' or 'auto') */}
           {(contentType === 'page' || contentType === 'auto') && (
             <div className="space-y-1.5">
-              <label className="text-[10px] font-bold uppercase tracking-wider text-[#4d88ff] block">
+              <label className="text-[10px] font-bold uppercase tracking-wider text-[var(--accent)] block">
                 NARRATIVE CONTENT (HTML / PARAGRAPHS)
               </label>
               <textarea
@@ -287,37 +287,37 @@ export const InContextEditorModal: React.FC = () => {
                 onChange={e => setNarrativeContent(e.target.value)}
                 rows={6}
                 placeholder="Enter narrative text or HTML markup..."
-                className="w-full border border-black p-3 text-sm bg-white outline-none focus:ring-1 focus:ring-black leading-relaxed font-sans"
+                className="w-full border border-[var(--rule)] p-3 text-sm bg-[var(--surface)] outline-none focus:ring-1 focus:ring-black leading-relaxed font-sans"
               />
             </div>
           )}
 
           {/* Interactive Table Editor (for 'table' or 'auto') */}
           {(contentType === 'table' || contentType === 'auto') && (
-            <div className="space-y-3 border border-black p-4 bg-[#EDEBE6]/40">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black pb-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#4d88ff]">
+            <div className="space-y-3 border border-[var(--rule)] p-4 bg-[#EDEBE6]/40">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--rule)] pb-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-[var(--accent)]">
                   INTERACTIVE TABLE BUILDER
                 </span>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => setPasteModalOpen(true)}
-                    className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-black/10 hover:bg-black hover:text-white transition-colors flex items-center gap-1 border border-black"
+                    className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-[var(--surface-subtle)] hover:bg-[var(--accent)] hover:text-white transition-colors flex items-center gap-1 border border-[var(--rule)]"
                   >
                     <FileSpreadsheet size={12} /> PASTE SPREADSHEET
                   </button>
                   <button
                     type="button"
                     onClick={handleAddColumn}
-                    className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider bg-black/10 hover:bg-black hover:text-white transition-colors flex items-center gap-1 border border-black"
+                    className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider bg-[var(--surface-subtle)] hover:bg-[var(--accent)] hover:text-white transition-colors flex items-center gap-1 border border-[var(--rule)]"
                   >
                     <Plus size={12} /> COL
                   </button>
                   <button
                     type="button"
                     onClick={handleAddRow}
-                    className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider bg-black text-white hover:bg-[#4d88ff] hover:text-black transition-colors flex items-center gap-1"
+                    className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider bg-[var(--ink)] text-[var(--canvas)] hover:bg-[var(--accent)] hover:text-[var(--ink)] transition-colors flex items-center gap-1"
                   >
                     <Plus size={12} /> ROW
                   </button>
@@ -327,7 +327,7 @@ export const InContextEditorModal: React.FC = () => {
               <div className="overflow-x-auto max-h-60 overflow-y-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="bg-black text-white border-b border-black">
+                    <tr className="bg-[var(--ink)] text-[var(--canvas)] border-b border-[var(--rule)]">
                       {tableHeaders.map((header, colIdx) => (
                         <th key={colIdx} className="p-2 border-r border-white/20 last:border-r-0">
                           <div className="flex items-center gap-1">
@@ -339,7 +339,7 @@ export const InContextEditorModal: React.FC = () => {
                                 next[colIdx] = e.target.value.toUpperCase();
                                 setTableHeaders(next);
                               }}
-                              className="w-full bg-black border border-white/40 px-2 py-0.5 text-[11px] font-bold uppercase text-white outline-none"
+                              className="w-full bg-[var(--ink)] border border-white/40 px-2 py-0.5 text-[11px] font-bold uppercase text-[var(--canvas)] outline-none"
                             />
                             {tableHeaders.length > 1 && (
                               <button
@@ -358,14 +358,14 @@ export const InContextEditorModal: React.FC = () => {
                   </thead>
                   <tbody>
                     {tableRows.map((row, rowIdx) => (
-                      <tr key={rowIdx} className="border-b border-black/20 hover:bg-black/5">
+                      <tr key={rowIdx} className="border-b border-[var(--rule)] hover:bg-[var(--surface-subtle)]">
                         {tableHeaders.map((_, colIdx) => (
-                          <td key={colIdx} className="p-1.5 border-r border-black/20 last:border-r-0">
+                          <td key={colIdx} className="p-1.5 border-r border-[var(--rule)] last:border-r-0">
                             <input
                               type="text"
                               value={row[colIdx] || ''}
                               onChange={e => handleCellChange(rowIdx, colIdx, e.target.value)}
-                              className="w-full bg-white border border-transparent hover:border-black/30 focus:border-black px-2 py-1 text-xs"
+                              className="w-full bg-[var(--surface)] border border-transparent hover:border-[var(--rule)] focus:border-[var(--rule)] px-2 py-1 text-xs"
                             />
                           </td>
                         ))}
@@ -373,7 +373,7 @@ export const InContextEditorModal: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => handleRemoveRow(rowIdx)}
-                            className="text-black/30 hover:text-red-600"
+                            className="text-[var(--ink-muted)] hover:text-red-600"
                           >
                             <Trash2 size={12} />
                           </button>
@@ -387,18 +387,18 @@ export const InContextEditorModal: React.FC = () => {
           )}
 
           {/* Action Buttons */}
-          <div className="flex items-center justify-between pt-4 border-t border-black">
+          <div className="flex items-center justify-between pt-4 border-t border-[var(--rule)]">
             <button
               type="button"
               onClick={closeEditorModal}
-              className="px-6 py-2.5 text-xs font-bold uppercase tracking-widest border border-black hover:bg-black/5 transition-colors cursor-pointer"
+              className="px-6 py-2.5 text-xs font-bold uppercase tracking-widest border border-[var(--rule)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
             >
               CANCEL
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-8 py-2.5 text-xs font-bold uppercase tracking-widest bg-black text-white hover:bg-[#4d88ff] hover:text-black transition-colors flex items-center gap-2 cursor-pointer disabled:opacity-50"
+              className="px-8 py-2.5 text-xs font-bold uppercase tracking-widest bg-[var(--ink)] text-[var(--canvas)] hover:bg-[var(--accent)] hover:text-[var(--ink)] transition-colors flex items-center gap-2 cursor-pointer disabled:opacity-50"
             >
               <Save size={14} />
               {loading ? 'SAVING...' : 'SAVE TO WEBSITE'}
@@ -409,16 +409,16 @@ export const InContextEditorModal: React.FC = () => {
         {/* Nested Spreadsheet Paste Modal */}
         {pasteModalOpen && (
           <div className="absolute inset-0 z-30 bg-black/70 backdrop-blur-xs flex items-center justify-center p-6">
-            <div className="bg-white border-2 border-black p-6 max-w-lg w-full space-y-4">
-              <div className="flex items-center justify-between border-b border-black pb-2">
-                <h4 className="text-sm font-bold uppercase tracking-wider text-black flex items-center gap-2">
-                  <FileSpreadsheet size={16} className="text-[#4d88ff]" />
+            <div className="bg-[var(--surface)] border border-[var(--rule)] p-6 max-w-lg w-full space-y-4">
+              <div className="flex items-center justify-between border-b border-[var(--rule)] pb-2">
+                <h4 className="text-sm font-bold uppercase tracking-wider text-[var(--ink)] flex items-center gap-2">
+                  <FileSpreadsheet size={16} className="text-[var(--accent)]" />
                   PASTE FROM GOOGLE SHEETS / EXCEL
                 </h4>
                 <button
                   type="button"
                   onClick={() => setPasteModalOpen(false)}
-                  className="text-black/60 hover:text-black"
+                  className="text-[var(--ink-muted)] hover:text-[var(--ink)]"
                 >
                   <X size={16} />
                 </button>
@@ -428,9 +428,9 @@ export const InContextEditorModal: React.FC = () => {
                 value={tsvInput}
                 onChange={e => setTsvInput(e.target.value)}
                 placeholder="Select cells in Excel / Sheets, copy (Ctrl+C), and paste here..."
-                className="w-full border border-black p-3 text-xs font-mono bg-black/5 outline-none focus:border-black"
+                className="w-full border border-[var(--rule)] p-3 text-xs font-mono bg-[var(--surface-subtle)] outline-none focus:border-[var(--rule)]"
               />
-              <label className="flex items-center gap-2 text-xs text-black cursor-pointer">
+              <label className="flex items-center gap-2 text-xs text-[var(--ink)] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={firstRowIsHeader}
@@ -443,14 +443,14 @@ export const InContextEditorModal: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setPasteModalOpen(false)}
-                  className="px-4 py-1.5 text-xs font-bold uppercase tracking-wider border border-black"
+                  className="px-4 py-1.5 text-xs font-bold uppercase tracking-wider border border-[var(--rule)]"
                 >
                   CANCEL
                 </button>
                 <button
                   type="button"
                   onClick={handleImportTSV}
-                  className="px-5 py-1.5 text-xs font-bold uppercase tracking-wider bg-black text-white hover:bg-[#4d88ff] hover:text-black transition-colors"
+                  className="px-5 py-1.5 text-xs font-bold uppercase tracking-wider bg-[var(--ink)] text-[var(--canvas)] hover:bg-[var(--accent)] hover:text-[var(--ink)] transition-colors"
                 >
                   APPLY TABLE DATA
                 </button>

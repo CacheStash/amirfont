@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Plus, X, Loader2, Search, Send, Calculator, MailCheck, UserCheck, Sparkles, Clock } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
@@ -366,25 +366,25 @@ const PromotionsManager: React.FC<PromotionsManagerProps> = ({ onNavigateTab }) 
   return (
     <div className="space-y-8 font-sans">
       {/* HEADER DAN TAB SWITCHER */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end border-b border-black pb-6 gap-4">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end border-b border-[var(--rule)] pb-6 gap-4">
         <div>
           <h2 className="text-4xl font-normal uppercase tracking-tight">Promotions & Coupons</h2>
           <div className="flex gap-4 mt-2">
             <button 
               onClick={() => setActiveTab('campaigns')}
-              className={`text-xs font-black uppercase tracking-wider pb-1 border-b-2 transition-all ${ activeTab === 'campaigns' ? 'border-black text-black' : 'border-transparent text-gray-400' }`}
+              className={`text-xs font-semibold uppercase tracking-wider pb-1 border-b-2 transition-all ${ activeTab === 'campaigns' ? 'border-[var(--rule)] text-[var(--ink)]' : 'border-transparent text-[var(--ink-muted)]' }`}
             >
               Store Campaigns
             </button>
             <button 
               onClick={() => setActiveTab('coupons')}
-              className={`text-xs font-black uppercase tracking-wider pb-1 border-b-2 transition-all ${ activeTab === 'coupons' ? 'border-black text-black' : 'border-transparent text-gray-400' }`}
+              className={`text-xs font-semibold uppercase tracking-wider pb-1 border-b-2 transition-all ${ activeTab === 'coupons' ? 'border-[var(--rule)] text-[var(--ink)]' : 'border-transparent text-[var(--ink-muted)]' }`}
             >
               Store Coupons ({coupons.filter(c => !c.affiliate_id).length})
             </button>
             <button 
               onClick={() => setActiveTab('affiliate_coupons')}
-              className={`text-xs font-black uppercase tracking-wider pb-1 border-b-2 transition-all ${ activeTab === 'affiliate_coupons' ? 'border-black text-black' : 'border-transparent text-gray-400' }`}
+              className={`text-xs font-semibold uppercase tracking-wider pb-1 border-b-2 transition-all ${ activeTab === 'affiliate_coupons' ? 'border-[var(--rule)] text-[var(--ink)]' : 'border-transparent text-[var(--ink-muted)]' }`}
             >
               Partner Coupons ({affiliateCoupons.length})
             </button>
@@ -396,7 +396,7 @@ const PromotionsManager: React.FC<PromotionsManagerProps> = ({ onNavigateTab }) 
           {activeTab === 'campaigns' ? (
             <button 
               onClick={() => setIsAdding(true)}
-              className="bg-black text-white px-6 py-3 font-bold uppercase text-xs flex items-center gap-2 hover:bg-gray-800 transition-all"
+              className="bg-[var(--ink)] text-[var(--canvas)] px-6 py-3 font-bold uppercase text-xs flex items-center gap-2 hover:bg-[var(--accent)] transition-all"
             >
               <Plus size={16} /> Create Promo
             </button>
@@ -407,13 +407,13 @@ const PromotionsManager: React.FC<PromotionsManagerProps> = ({ onNavigateTab }) 
                   if (onNavigateTab) onNavigateTab('broadcast');
                   else window.dispatchEvent(new CustomEvent('admin-switch-tab', { detail: 'broadcast' }));
                 }}
-                className="bg-[var(--accent)] text-[var(--on-accent)] px-6 py-3 font-black uppercase text-xs flex items-center gap-2 border-2 border-black hover:bg-black hover:text-white transition-all cursor-pointer"
+                className="bg-[var(--accent)] text-[var(--on-accent)] px-6 py-3 font-semibold uppercase text-xs flex items-center gap-2 border border-[var(--rule)] hover:bg-[var(--accent)] hover:text-white transition-all cursor-pointer"
               >
                 <Send size={15} /> Send in Broadcast Studio
               </button>
               <button 
                 onClick={() => setIsAddingCoupon(true)}
-                className="bg-black text-white px-6 py-3 font-bold uppercase text-xs flex items-center gap-2 hover:bg-gray-800 transition-all"
+                className="bg-[var(--ink)] text-[var(--canvas)] px-6 py-3 font-bold uppercase text-xs flex items-center gap-2 hover:bg-[var(--accent)] transition-all"
               >
                 <Plus size={16} /> Generate Coupon
               </button>
@@ -431,49 +431,49 @@ const PromotionsManager: React.FC<PromotionsManagerProps> = ({ onNavigateTab }) 
             const nextAuto = getNextUpcomingPromo();
             const upcomingList = getUpcomingAnnualSchedule();
             return (
-              <div className="border-2 border-black bg-white p-6 space-y-6">
-                <div className="border-b-2 border-black pb-4">
-                  <span className="text-[11px] font-black uppercase tracking-widest text-[var(--accent)] flex items-center gap-1.5">
+              <div className="border border-[var(--rule)] bg-[var(--surface)] p-6 space-y-6">
+                <div className="border-b border-[var(--rule)] pb-4">
+                  <span className="text-[11px] font-semibold uppercase tracking-widest text-[var(--accent)] flex items-center gap-1.5">
                     <Sparkles size={13} /> Auto-Schedule Global Promo Engine (Live)
                   </span>
-                  <p className="text-xs text-gray-700 mt-1">
+                  <p className="text-xs text-[var(--ink-secondary)] mt-1">
                     100% deterministic global calendar (New Year, Ramadan, Eid al-Fitr, St. Patrick&apos;s, Earth Day, Halloween, Black Friday/Cyber Monday, Christmas). Adjacent events (&le; 3 days) auto-merge; gaps default to 15% OFF.
                   </p>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="p-4 border-2 border-black bg-[#4d88ff]">
+                  <div className="p-4 border border-[var(--rule)] bg-[var(--accent)]">
                     <div className="flex items-center justify-between gap-2 mb-2">
-                      <span className="text-[10px] font-black uppercase tracking-widest bg-black text-white px-2 py-0.5">
+                      <span className="text-[10px] font-semibold uppercase tracking-widest bg-[var(--ink)] text-[var(--canvas)] px-2 py-0.5">
                         ACTIVE NOW ON STOREFRONT
                       </span>
-                      <span className="text-xs font-mono font-black">
+                      <span className="text-xs font-mono font-semibold">
                         {activeAuto.discountPercent}% OFF
                       </span>
                     </div>
-                    <h4 className="text-xl font-black uppercase">{activeAuto.title}</h4>
+                    <h4 className="text-xl font-semibold uppercase">{activeAuto.title}</h4>
                     <div className="mt-2 flex flex-wrap items-center gap-3 text-xs font-bold">
                       <span>Code: <strong className="font-mono">{activeAuto.code}</strong></span>
                       <span>· {activeAuto.endsLabel}</span>
-                      <span className="text-[10px] uppercase px-1.5 py-0.5 bg-white border border-black">
+                      <span className="text-[10px] uppercase px-1.5 py-0.5 bg-[var(--surface)] border border-[var(--rule)]">
                         {activeAuto.isDefaultFallback ? 'Default 15% Gap Offer' : activeAuto.isMerged ? 'Auto-Merged Event' : 'Scheduled Event'}
                       </span>
                     </div>
                   </div>
 
                   {nextAuto && (
-                    <div className="p-4 border-2 border-black bg-neutral-50">
+                    <div className="p-4 border border-[var(--rule)] bg-neutral-50">
                       <div className="flex items-center justify-between gap-2 mb-2">
-                        <span className="text-[10px] font-black uppercase tracking-widest text-[var(--accent)] flex items-center gap-1">
+                        <span className="text-[10px] font-semibold uppercase tracking-widest text-[var(--accent)] flex items-center gap-1">
                           <Clock size={11} /> NEXT SCHEDULED EVENT
                         </span>
-                        <span className="text-[10px] font-mono font-black px-2 py-0.5 border border-black bg-white">
+                        <span className="text-[10px] font-mono font-semibold px-2 py-0.5 border border-[var(--rule)] bg-[var(--surface)]">
                           In {nextAuto.daysUntil} day{nextAuto.daysUntil === 1 ? '' : 's'}
                         </span>
                       </div>
-                      <h4 className="text-xl font-black uppercase">{nextAuto.title}</h4>
-                      <div className="mt-2 flex flex-wrap items-center gap-3 text-xs font-medium text-gray-800">
-                        <span>Code: <strong className="font-mono font-black">{nextAuto.code}</strong></span>
+                      <h4 className="text-xl font-semibold uppercase">{nextAuto.title}</h4>
+                      <div className="mt-2 flex flex-wrap items-center gap-3 text-xs font-medium text-[var(--ink)]">
+                        <span>Code: <strong className="font-mono font-semibold">{nextAuto.code}</strong></span>
                         <span>· <strong>{nextAuto.discountPercent}% OFF</strong></span>
                         <span>· {nextAuto.start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – {nextAuto.end.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
                       </div>
@@ -482,13 +482,13 @@ const PromotionsManager: React.FC<PromotionsManagerProps> = ({ onNavigateTab }) 
                 </div>
 
                 <div>
-                  <span className="text-[10px] font-black uppercase tracking-widest text-gray-600 block mb-2.5">
+                  <span className="text-[10px] font-semibold uppercase tracking-widest text-[var(--ink-secondary)] block mb-2.5">
                     Upcoming 12-Month Global Calendar ({upcomingList.length} Events)
                   </span>
-                  <div className="overflow-x-auto border-2 border-black">
+                  <div className="overflow-x-auto border border-[var(--rule)]">
                     <table className="w-full text-left text-xs">
                       <thead>
-                        <tr className="bg-black text-white text-[10px] uppercase tracking-wider">
+                        <tr className="bg-[var(--ink)] text-[var(--canvas)] text-[10px] uppercase tracking-wider">
                           <th className="p-2.5">Event Title</th>
                           <th className="p-2.5">Window</th>
                           <th className="p-2.5">Discount</th>
@@ -498,11 +498,11 @@ const PromotionsManager: React.FC<PromotionsManagerProps> = ({ onNavigateTab }) 
                       </thead>
                       <tbody>
                         {upcomingList.map((ev) => (
-                          <tr key={ev.id} className="border-b border-black/15 last:border-0">
+                          <tr key={ev.id} className="border-b border-[var(--rule)] last:border-0">
                             <td className="p-2.5 font-bold">
                               {ev.title}
                               {ev.isMerged && (
-                                <span className="ml-2 text-[9px] font-mono uppercase px-1.5 py-0.5 bg-[#4d88ff] border border-black">
+                                <span className="ml-2 text-[9px] font-mono uppercase px-1.5 py-0.5 bg-[var(--accent)] border border-[var(--rule)]">
                                   Merged
                                 </span>
                               )}
@@ -510,11 +510,11 @@ const PromotionsManager: React.FC<PromotionsManagerProps> = ({ onNavigateTab }) 
                             <td className="p-2.5 font-mono text-[11px]">
                               {ev.start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – {ev.end.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                             </td>
-                            <td className="p-2.5 font-mono font-black text-[var(--accent)]">{ev.discountPercent}% OFF</td>
-                            <td className="p-2.5 font-mono font-black">{ev.code}</td>
+                            <td className="p-2.5 font-mono font-semibold text-[var(--accent)]">{ev.discountPercent}% OFF</td>
+                            <td className="p-2.5 font-mono font-semibold">{ev.code}</td>
                             <td className="p-2.5">
-                              <span className={`text-[9px] font-black uppercase px-2 py-0.5 border border-black ${
-                                ev.status === 'active' ? 'bg-green-400 text-black' : 'bg-gray-100 text-gray-700'
+                              <span className={`text-[9px] font-semibold uppercase px-2 py-0.5 border border-[var(--rule)] ${
+                                ev.status === 'active' ? 'bg-green-400 text-[var(--ink)]' : 'bg-[var(--surface-subtle)] text-[var(--ink-secondary)]'
                               }`}>
                                 {ev.status}
                               </span>
@@ -530,31 +530,31 @@ const PromotionsManager: React.FC<PromotionsManagerProps> = ({ onNavigateTab }) 
           })()}
 
           <div>
-            <h3 className="text-xs font-black uppercase tracking-widest text-gray-500 mb-4">Manual Override Campaigns (Supabase)</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-widest text-[var(--ink-muted)] mb-4">Manual Override Campaigns (Supabase)</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {loading ? (
-            <div className="col-span-2 p-20 text-center font-bold text-xs uppercase animate-pulse tracking-widest text-gray-400">Loading campaigns...</div>
+            <div className="col-span-2 p-20 text-center font-bold text-xs uppercase animate-pulse tracking-widest text-[var(--ink-muted)]">Loading campaigns...</div>
           ) : promos.length === 0 ? (
-            <div className="col-span-2 p-20 border-2 border-dashed border-gray-300 text-center text-gray-400 font-bold text-xs uppercase tracking-widest">No active promotions.</div>
+            <div className="col-span-2 p-20 border-2 border-dashed border-[var(--rule)] text-center text-[var(--ink-muted)] font-bold text-xs uppercase tracking-widest">No active promotions.</div>
           ) : (
             promos.map(p => (
-              <div key={p.id} className="border-2 border-black p-6 bg-white">
+              <div key={p.id} className="border border-[var(--rule)] p-6 bg-[var(--surface)]">
                 <div className="flex justify-between items-start mb-4">
-                  <span className="bg-[var(--accent-tint)] text-[var(--accent)] px-2 py-1 text-[10px] font-bold uppercase border border-black">
+                  <span className="bg-[var(--accent-tint)] text-[var(--accent)] px-2 py-1 text-[10px] font-bold uppercase border border-[var(--rule)]">
                     {p.discount_percent}% OFF
                   </span>
-                  <span className="text-[10px] font-bold uppercase text-gray-400 tracking-wider">
+                  <span className="text-[10px] font-bold uppercase text-[var(--ink-muted)] tracking-wider">
                     Ends: {p.end_date}
                   </span>
                 </div>
                 <h3 className="text-xl font-bold uppercase mb-1">{p.name}</h3>
-                <p className="text-[10px] font-bold text-gray-500 mb-4 uppercase tracking-wide">
+                <p className="text-[10px] font-bold text-[var(--ink-muted)] mb-4 uppercase tracking-wide">
                   {p.type === 'global' ? 'Store-wide Sale' : `${p.font_ids?.length} Fonts Selected`}
                 </p>
                 <div className="flex gap-4">
                   <button 
                     onClick={() => handleEdit(p)} 
-                    className="text-xs font-bold border-b-2 border-black uppercase"
+                    className="text-xs font-bold border-b border-[var(--rule)] uppercase"
                   >
                     Edit Campaign
                   </button>
@@ -573,12 +573,12 @@ const PromotionsManager: React.FC<PromotionsManagerProps> = ({ onNavigateTab }) 
       {/* TAB 2: COUPONS LIST (BARGAIN DEALS) */}
       {activeTab === 'coupons' && (
         <div className="space-y-6">
-          <div className="border-2 border-black p-5 bg-[var(--surface-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="border border-[var(--rule)] p-5 bg-[var(--surface-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <span className="font-black text-black uppercase tracking-wider block text-xs mb-1">
+              <span className="font-semibold text-[var(--ink)] uppercase tracking-wider block text-xs mb-1">
                 Visual Email Dispatch in Broadcast Studio
               </span>
-              <span className="text-black/70 text-[11px] font-bold leading-relaxed">
+              <span className="text-[var(--ink-muted)] text-[11px] font-bold leading-relaxed">
                 Send personal negotiated discount vouchers to individual clients or customer segments with live email preview and price request calculator.
               </span>
             </div>
@@ -588,7 +588,7 @@ const PromotionsManager: React.FC<PromotionsManagerProps> = ({ onNavigateTab }) 
                 if (onNavigateTab) onNavigateTab('broadcast');
                 else window.dispatchEvent(new CustomEvent('admin-switch-tab', { detail: 'broadcast' }));
               }}
-              className="px-5 py-2.5 bg-black text-white text-[10px] uppercase font-black tracking-wider hover:bg-[#4d88ff] hover:text-black border-2 border-black transition-all whitespace-nowrap cursor-pointer self-start sm:self-auto"
+              className="px-5 py-2.5 bg-[var(--ink)] text-[var(--canvas)] text-[10px] uppercase font-semibold tracking-wider hover:bg-[var(--accent)] hover:text-[var(--ink)] border border-[var(--rule)] transition-all whitespace-nowrap cursor-pointer self-start sm:self-auto"
             >
               Open in Broadcast Studio &rarr;
             </button>
@@ -599,30 +599,30 @@ const PromotionsManager: React.FC<PromotionsManagerProps> = ({ onNavigateTab }) 
             return (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {storeCoupons.length === 0 ? (
-                  <div className="col-span-2 p-20 border-2 border-dashed border-gray-300 text-center text-gray-400 font-bold text-xs uppercase tracking-widest">
+                  <div className="col-span-2 p-20 border-2 border-dashed border-[var(--rule)] text-center text-[var(--ink-muted)] font-bold text-xs uppercase tracking-widest">
                     No store coupons generated yet.
                   </div>
                 ) : (
                   storeCoupons.map(c => (
-                    <div key={c.id} className="border-2 border-black p-6 bg-white flex flex-col justify-between">
+                    <div key={c.id} className="border border-[var(--rule)] p-6 bg-[var(--surface)] flex flex-col justify-between">
                       <div>
                         <div className="flex justify-between items-start mb-4">
-                          <span className="bg-[var(--accent)] text-[var(--on-accent)] px-2 py-1 text-xs font-black uppercase border border-black tracking-widest">
+                          <span className="bg-[var(--accent)] text-[var(--on-accent)] px-2 py-1 text-xs font-semibold uppercase border border-[var(--rule)] tracking-widest">
                             {c.code}
                           </span>
-                          <span className="text-[10px] font-bold uppercase text-gray-400 tracking-wider">
+                          <span className="text-[10px] font-bold uppercase text-[var(--ink-muted)] tracking-wider">
                             Ends: {c.end_date}
                           </span>
                         </div>
-                        <h3 className="text-2xl font-black uppercase mb-1">{c.discount_value}% OFF</h3>
-                        <p className="text-[10px] font-bold text-gray-500 mb-4 uppercase tracking-wide">
+                        <h3 className="text-2xl font-semibold uppercase mb-1">{c.discount_value}% OFF</h3>
+                        <p className="text-[10px] font-bold text-[var(--ink-muted)] mb-4 uppercase tracking-wide">
                           Usage: {c.used_count} / {c.max_uses || '∞'} Redemptions
                         </p>
                       </div>
-                      <div className="flex justify-between items-center pt-4 border-t border-black/10">
+                      <div className="flex justify-between items-center pt-4 border-t border-[var(--rule)]">
                         <button 
                           onClick={() => handleOpenSendModal(c)}
-                          className="text-xs font-black uppercase text-black hover:text-[var(--accent)] flex items-center gap-1.5 transition-colors"
+                          className="text-xs font-semibold uppercase text-[var(--ink)] hover:text-[var(--accent)] flex items-center gap-1.5 transition-colors"
                         >
                           <Send size={13} /> Send to Buyer
                         </button>
@@ -642,24 +642,24 @@ const PromotionsManager: React.FC<PromotionsManagerProps> = ({ onNavigateTab }) 
       {/* TAB 3: AFFILIATE / PARTNER COUPONS */}
       {activeTab === 'affiliate_coupons' && (
         <div className="space-y-6">
-          <div className="border-2 border-black p-5 bg-[var(--surface-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="border border-[var(--rule)] p-5 bg-[var(--surface-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <span className="font-black text-black uppercase tracking-wider block text-xs mb-1">
+              <span className="font-semibold text-[var(--ink)] uppercase tracking-wider block text-xs mb-1">
                 Affiliate Partner Discount Vouchers
               </span>
-              <span className="text-black/70 text-[11px] font-bold leading-relaxed">
+              <span className="text-[var(--ink-muted)] text-[11px] font-bold leading-relaxed">
                 Audience promo coupons generated by affiliate creators. Affiliates can offer 10% to 30% discounts to drive sales volume while earning 20% net commissions.
               </span>
             </div>
-            <span className="px-3 py-1 bg-black text-white text-xs font-black uppercase font-mono border border-black shrink-0">
+            <span className="px-3 py-1 bg-[var(--ink)] text-[var(--canvas)] text-xs font-semibold uppercase font-mono border border-[var(--rule)] shrink-0">
               {affiliateCoupons.length} Active Codes
             </span>
           </div>
 
-          <div className="border-2 border-black bg-white overflow-x-auto">
+          <div className="border border-[var(--rule)] bg-[var(--surface)] overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b-2 border-black bg-gray-100 uppercase text-[10px] font-black text-black tracking-wider">
+                <tr className="border-b border-[var(--rule)] bg-[var(--surface-subtle)] uppercase text-[10px] font-semibold text-[var(--ink)] tracking-wider">
                   <th className="p-3">Coupon Code</th>
                   <th className="p-3">Discount</th>
                   <th className="p-3">Affiliate User / Email</th>
@@ -670,10 +670,10 @@ const PromotionsManager: React.FC<PromotionsManagerProps> = ({ onNavigateTab }) 
                   <th className="p-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y border-black font-mono">
+              <tbody className="divide-y border-[var(--rule)] font-mono">
                 {affiliateCoupons.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="p-8 text-center text-gray-500 font-sans font-bold">
+                    <td colSpan={8} className="p-8 text-center text-[var(--ink-muted)] font-sans font-bold">
                       No affiliate coupons created yet.
                     </td>
                   </tr>
@@ -681,41 +681,41 @@ const PromotionsManager: React.FC<PromotionsManagerProps> = ({ onNavigateTab }) 
                   affiliateCoupons.map((c) => (
                     <tr key={c.id} className="hover:bg-[var(--accent-tint)] transition-colors">
                       <td className="p-3">
-                        <span className="bg-[var(--accent)] text-[var(--on-accent)] px-2 py-0.5 border border-black font-black uppercase tracking-wider">
+                        <span className="bg-[var(--accent)] text-[var(--on-accent)] px-2 py-0.5 border border-[var(--rule)] font-semibold uppercase tracking-wider">
                           {c.code}
                         </span>
                       </td>
-                      <td className="p-3 font-black text-green-700 text-sm">
+                      <td className="p-3 font-semibold text-emerald-500 text-sm">
                         {c.discount_percentage || c.discount_value}% OFF
                       </td>
-                      <td className="p-3 text-black font-sans">
+                      <td className="p-3 text-[var(--ink)] font-sans">
                         <div className="font-bold text-xs truncate max-w-[200px]" title={c.affiliate?.user_email || c.affiliate?.paypal_email}>
                           {c.affiliate?.user_email || c.affiliate?.paypal_email || c.affiliate?.affiliate_code || 'N/A'}
                         </div>
                         {c.affiliate?.affiliate_code && (
-                          <div className="text-[10px] text-gray-500 font-mono font-bold">
+                          <div className="text-[10px] text-[var(--ink-muted)] font-mono font-bold">
                             Code: {c.affiliate.affiliate_code}
                           </div>
                         )}
                       </td>
-                      <td className="p-3 text-gray-700 truncate max-w-[200px]">
+                      <td className="p-3 text-[var(--ink-secondary)] truncate max-w-[200px]">
                         {c.affiliate?.paypal_email || 'No email registered'}
                       </td>
-                      <td className="p-3 text-center font-black">
+                      <td className="p-3 text-center font-semibold">
                         {c.used_count || 0}
                       </td>
-                      <td className="p-3 text-gray-600 text-[11px] whitespace-nowrap">
+                      <td className="p-3 text-[var(--ink-secondary)] text-[11px] whitespace-nowrap">
                         {c.end_date || 'Ongoing'}
                       </td>
                       <td className="p-3 text-center">
-                        <span className={`px-2 py-0.5 border border-black text-[9px] font-black uppercase ${ c.is_active ? 'bg-green-200 text-green-950' : 'bg-gray-200 text-gray-600' }`}>
+                        <span className={`px-2 py-0.5 border border-[var(--rule)] text-[9px] font-semibold uppercase ${ c.is_active ? 'bg-green-200 text-green-950' : 'bg-[var(--surface-subtle)] text-[var(--ink-secondary)]' }`}>
                           {c.is_active ? 'Active' : 'Inactive'}
                         </span>
                       </td>
                       <td className="p-3 text-right">
                         <button
                           onClick={() => handleDeleteCoupon(c.id)}
-                          className="text-red-600 hover:text-black font-black uppercase text-[10px] border-b border-red-600 cursor-pointer"
+                          className="text-red-600 hover:text-[var(--ink)] font-semibold uppercase text-[10px] border-b border-red-600 cursor-pointer"
                         >
                           Revoke
                         </button>
@@ -732,35 +732,35 @@ const PromotionsManager: React.FC<PromotionsManagerProps> = ({ onNavigateTab }) 
       {/* MODAL 1: GENERATOR KUPON & KALKULATOR TAWARAN (PORTAL) */}
       {isAddingCoupon && createPortal(
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[9999] flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white border-2 border-black p-8 max-w-lg w-full animate-in zoom-in-95 my-8">
-            <div className="flex justify-between items-start mb-6 border-b-2 border-black pb-4">
-              <h3 className="text-2xl font-black uppercase">Bargain Coupon Generator</h3>
-              <button onClick={() => setIsAddingCoupon(false)} className="p-1 hover:bg-black hover:text-white transition-colors"><X size={20} /></button>
+          <div className="bg-[var(--surface)] border border-[var(--rule)] p-8 max-w-lg w-full animate-in zoom-in-95 my-8">
+            <div className="flex justify-between items-start mb-6 border-b border-[var(--rule)] pb-4">
+              <h3 className="text-2xl font-semibold uppercase">Bargain Coupon Generator</h3>
+              <button onClick={() => setIsAddingCoupon(false)} className="p-1 hover:bg-[var(--accent)] hover:text-white transition-colors"><X size={20} /></button>
             </div>
 
             {/* KALKULATOR SECTION */}
-            <div className="p-4 bg-[#EDEBE6] border border-black border-dashed mb-6 space-y-3">
-              <span className="text-[10px] font-black tracking-widest uppercase block text-gray-600 flex items-center gap-1.5">
+            <div className="p-4 bg-[#EDEBE6] border border-[var(--rule)] border-dashed mb-6 space-y-3">
+              <span className="text-[10px] font-semibold tracking-widest uppercase block text-[var(--ink-secondary)] flex items-center gap-1.5">
                 <Calculator size={14} /> BARGAIN CALCULATOR (Auto Percentage)
               </span>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-[9px] font-bold uppercase block text-gray-500">Original Price ($)</label>
+                  <label className="text-[9px] font-bold uppercase block text-[var(--ink-muted)]">Original Price ($)</label>
                   <input 
                     type="number" 
                     value={calcOriginalPrice} 
                     onChange={e => setCalcOriginalPrice(e.target.value)} 
-                    className="w-full border border-black p-2 font-mono font-bold text-xs bg-white" 
+                    className="w-full border border-[var(--rule)] p-2 font-mono font-bold text-xs bg-[var(--surface)]" 
                     placeholder="350"
                   />
                 </div>
                 <div>
-                  <label className="text-[9px] font-bold uppercase block text-gray-500">Deal Price ($)</label>
+                  <label className="text-[9px] font-bold uppercase block text-[var(--ink-muted)]">Deal Price ($)</label>
                   <input 
                     type="number" 
                     value={calcTargetPrice} 
                     onChange={e => setCalcTargetPrice(e.target.value)} 
-                    className="w-full border border-black p-2 font-mono font-bold text-xs bg-white" 
+                    className="w-full border border-[var(--rule)] p-2 font-mono font-bold text-xs bg-[var(--surface)]" 
                     placeholder="270"
                   />
                 </div>
@@ -768,7 +768,7 @@ const PromotionsManager: React.FC<PromotionsManagerProps> = ({ onNavigateTab }) 
               <button 
                 type="button" 
                 onClick={handleApplyBargain}
-                className="w-full py-2 bg-black text-white text-[10px] font-black uppercase hover:bg-gray-800 transition-all"
+                className="w-full py-2 bg-[var(--ink)] text-[var(--canvas)] text-[10px] font-semibold uppercase hover:bg-[var(--accent)] transition-all"
               >
                 Calculate & Apply Percentage
               </button>
@@ -778,23 +778,23 @@ const PromotionsManager: React.FC<PromotionsManagerProps> = ({ onNavigateTab }) 
             <form onSubmit={handleSaveCoupon} className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-500">Coupon Code</label>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">Coupon Code</label>
                   <input 
                     type="text" 
                     value={couponCode} 
                     onChange={e => setCouponCode(e.target.value.toUpperCase())} 
-                    className="w-full border border-black p-2 font-mono font-bold uppercase text-sm outline-none focus:bg-[var(--surface-subtle)]" 
+                    className="w-full border border-[var(--rule)] p-2 font-mono font-bold uppercase text-sm outline-none focus:bg-[var(--surface-subtle)]" 
                     placeholder="SAVE23" 
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-500">Discount (%)</label>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">Discount (%)</label>
                   <input 
                     type="number" 
                     step="0.01"
                     value={couponDiscount} 
                     onChange={e => setCouponDiscount(e.target.value)} 
-                    className="w-full border border-black p-2 font-bold text-sm outline-none" 
+                    className="w-full border border-[var(--rule)] p-2 font-bold text-sm outline-none" 
                     placeholder="22.86" 
                   />
                 </div>
@@ -802,22 +802,22 @@ const PromotionsManager: React.FC<PromotionsManagerProps> = ({ onNavigateTab }) 
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-500">Max Usage (Limit)</label>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">Max Usage (Limit)</label>
                   <input 
                     type="number" 
                     value={couponMaxUses} 
                     onChange={e => setCouponMaxUses(e.target.value)} 
-                    className="w-full border border-black p-2 font-bold text-sm outline-none" 
+                    className="w-full border border-[var(--rule)] p-2 font-bold text-sm outline-none" 
                     placeholder="1" 
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-500">Expiry Date</label>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">Expiry Date</label>
                   <input 
                     type="date" 
                     value={couponEndDate} 
                     onChange={e => setCouponEndDate(e.target.value)} 
-                    className="w-full border border-black p-2 font-bold uppercase text-xs outline-none focus:bg-[var(--surface-subtle)]" 
+                    className="w-full border border-[var(--rule)] p-2 font-bold uppercase text-xs outline-none focus:bg-[var(--surface-subtle)]" 
                   />
                 </div>
               </div>
@@ -825,7 +825,7 @@ const PromotionsManager: React.FC<PromotionsManagerProps> = ({ onNavigateTab }) 
               <button 
                 type="submit" 
                 disabled={isSaving}
-                className="w-full bg-black text-white p-4 font-black uppercase text-xs flex justify-center items-center gap-2 mt-4"
+                className="w-full bg-[var(--ink)] text-[var(--canvas)] p-4 font-semibold uppercase text-xs flex justify-center items-center gap-2 mt-4"
               >
                 {isSaving ? <Loader2 className="animate-spin" size={16} /> : "Save & Activate Coupon"}
               </button>
@@ -838,22 +838,22 @@ const PromotionsManager: React.FC<PromotionsManagerProps> = ({ onNavigateTab }) 
       {/* MODAL 2: DISPATCH COUPON TO BUYER (PORTAL - SUBQI STYLE) */}
       {isSendingCoupon && createPortal(
         <div className="fixed inset-0 bg-black/70 backdrop-blur-md z-[9999] flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white border-2 border-black max-w-2xl w-full p-8 animate-in zoom-in-95 my-8 max-h-[90vh] overflow-y-auto font-mono text-black">
-            <div className="flex justify-between items-start mb-6 border-b-2 border-black pb-4">
+          <div className="bg-[var(--surface)] border border-[var(--rule)] max-w-2xl w-full p-8 animate-in zoom-in-95 my-8 max-h-[90vh] overflow-y-auto font-mono text-[var(--ink)]">
+            <div className="flex justify-between items-start mb-6 border-b border-[var(--rule)] pb-4">
               <div>
-                <span className="text-[10px] font-black uppercase tracking-widest text-[var(--accent)] block mb-1">Direct Outreach</span>
-                <h3 className="text-3xl font-black uppercase flex items-center gap-2">
+                <span className="text-[10px] font-semibold uppercase tracking-widest text-[var(--accent)] block mb-1">Direct Outreach</span>
+                <h3 className="text-3xl font-semibold uppercase flex items-center gap-2">
                   <MailCheck size={28} /> Send Coupon Gift
                 </h3>
               </div>
-              <button onClick={() => setIsSendingCoupon(false)} className="p-1 hover:bg-black hover:text-white transition-colors"><X size={20} /></button>
+              <button onClick={() => setIsSendingCoupon(false)} className="p-1 hover:bg-[var(--accent)] hover:text-white transition-colors"><X size={20} /></button>
             </div>
 
             <form onSubmit={handleDispatchCouponEmail} className="space-y-6">
               {/* Recipient Email: Direct Input or Search History */}
               <div ref={searchContainerRef} className="space-y-2 relative">
                 <div className="flex justify-between items-baseline">
-                  <label className="block text-[10px] font-black uppercase tracking-wider text-black">
+                  <label className="block text-[10px] font-semibold uppercase tracking-wider text-[var(--ink)]">
                     Recipient Email
                   </label>
                   <span className="text-[9px] text-[var(--accent)] font-bold">
@@ -872,7 +872,7 @@ const PromotionsManager: React.FC<PromotionsManagerProps> = ({ onNavigateTab }) 
                       setShowSuggestions(true);
                     }}
                     placeholder="Enter any prospect email (e.g. buyer@studio.com) or search..."
-                    className="w-full border-2 border-black p-3 text-xs font-bold outline-none placeholder:text-black/30 pr-8 bg-white focus:bg-[#FFFBEA]"
+                    className="w-full border border-[var(--rule)] p-3 text-xs font-bold outline-none placeholder:text-[var(--ink-muted)] pr-8 bg-[var(--surface)] focus:bg-[#FFFBEA]"
                     required
                   />
                   <Search className="absolute right-3 top-3.5 opacity-40 pointer-events-none" size={16} />
@@ -880,8 +880,8 @@ const PromotionsManager: React.FC<PromotionsManagerProps> = ({ onNavigateTab }) 
 
                 {/* Autocomplete Dropdown List */}
                 {showSuggestions && filteredBuyers.length > 0 && searchTxOrEmail.length > 0 && (
-                  <div className="absolute top-full left-0 right-0 z-50 mt-1 border-2 border-black bg-white max-h-48 overflow-y-auto divide-y divide-black/10">
-                    <div className="p-1.5 bg-black text-white text-[9px] font-black uppercase tracking-wider">
+                  <div className="absolute top-full left-0 right-0 z-50 mt-1 border border-[var(--rule)] bg-[var(--surface)] max-h-48 overflow-y-auto divide-y divide-black/10">
+                    <div className="p-1.5 bg-[var(--ink)] text-[var(--canvas)] text-[9px] font-semibold uppercase tracking-wider">
                       Recent Buyer Suggestions ({filteredBuyers.length})
                     </div>
                     {filteredBuyers.slice(0, 8).map((b, i) => (
@@ -891,10 +891,10 @@ const PromotionsManager: React.FC<PromotionsManagerProps> = ({ onNavigateTab }) 
                         className="p-3 text-xs hover:bg-[var(--accent-tint)] cursor-pointer flex justify-between items-center transition-colors group"
                       >
                         <div className="flex flex-col">
-                          <span className="font-black text-black">{b.email}</span>
+                          <span className="font-semibold text-[var(--ink)]">{b.email}</span>
                           <span className="text-[10px] opacity-60 italic">{b.name}</span>
                         </div>
-                        <span className="text-[10px] font-bold bg-black text-white px-2 py-0.5">
+                        <span className="text-[10px] font-bold bg-[var(--ink)] text-[var(--canvas)] px-2 py-0.5">
                           {b.transaction_id}
                         </span>
                       </div>
@@ -906,11 +906,11 @@ const PromotionsManager: React.FC<PromotionsManagerProps> = ({ onNavigateTab }) 
               {/* Recipient Full Name */}
               <div className="space-y-1">
                 <div className="flex justify-between items-center">
-                  <label className="block text-[10px] font-black uppercase tracking-wider text-black">
+                  <label className="block text-[10px] font-semibold uppercase tracking-wider text-[var(--ink)]">
                     Recipient Name (Optional)
                   </label>
                   {selectedBuyerName && (
-                    <span className="text-[9px] text-green-700 font-bold flex items-center gap-1">
+                    <span className="text-[9px] text-emerald-500 font-bold flex items-center gap-1">
                       <UserCheck size={12} /> Personalized Greeting
                     </span>
                   )}
@@ -919,20 +919,20 @@ const PromotionsManager: React.FC<PromotionsManagerProps> = ({ onNavigateTab }) 
                   type="text" 
                   value={selectedBuyerName} 
                   onChange={e => setSelectedBuyerName(e.target.value.replace(/\b\w/g, l => l.toUpperCase()))} 
-                  className="w-full border-2 border-black p-3 font-bold text-xs outline-none bg-white focus:bg-[#FFFBEA]" 
+                  className="w-full border border-[var(--rule)] p-3 font-bold text-xs outline-none bg-[var(--surface)] focus:bg-[#FFFBEA]" 
                   placeholder="Customer / Full Name (Defaults to 'Customer')" 
                 />
               </div>
 
               {/* Coupon Selector */}
               <div className="space-y-2">
-                <label className="block text-[10px] font-black uppercase tracking-wider text-black">
+                <label className="block text-[10px] font-semibold uppercase tracking-wider text-[var(--ink)]">
                   Select Active Coupon to Send
                 </label>
                 <select 
                   value={selectedCouponId}
                   onChange={e => setSelectedCouponId(e.target.value)}
-                  className="w-full border-2 border-black p-3 font-bold text-xs uppercase outline-none cursor-pointer bg-white"
+                  className="w-full border border-[var(--rule)] p-3 font-bold text-xs uppercase outline-none cursor-pointer bg-[var(--surface)]"
                   required
                 >
                   {coupons.map(c => (
@@ -945,21 +945,21 @@ const PromotionsManager: React.FC<PromotionsManagerProps> = ({ onNavigateTab }) 
 
               {/* Live Preview Box */}
               {activeCouponData && (
-                <div className="p-4 border-2 border-dashed border-black bg-[#EDEBE6] space-y-2 text-xs">
-                  <span className="text-[10px] font-black uppercase tracking-widest text-[var(--accent)] block mb-2">Live Template Data:</span>
-                  <div className="flex justify-between border-b border-black/10 pb-1">
+                <div className="p-4 border border-dashed border-[var(--rule)] bg-[#EDEBE6] space-y-2 text-xs">
+                  <span className="text-[10px] font-semibold uppercase tracking-widest text-[var(--accent)] block mb-2">Live Template Data:</span>
+                  <div className="flex justify-between border-b border-[var(--rule)] pb-1">
                     <span className="opacity-50">Recipient:</span>
                     <span className="font-bold">{selectedBuyerEmail || searchTxOrEmail || "Enter recipient email above..."}</span>
                   </div>
-                  <div className="flex justify-between border-b border-black/10 pb-1">
+                  <div className="flex justify-between border-b border-[var(--rule)] pb-1">
                     <span className="opacity-50">Greeting:</span>
                     <span className="font-bold">Hello {selectedBuyerName || "Customer"},</span>
                   </div>
-                  <div className="flex justify-between border-b border-black/10 pb-1">
+                  <div className="flex justify-between border-b border-[var(--rule)] pb-1">
                     <span className="opacity-50">Coupon Code:</span>
-                    <span className="font-black bg-black text-white px-2 py-0.5">{activeCouponData.code}</span>
+                    <span className="font-semibold bg-[var(--ink)] text-[var(--canvas)] px-2 py-0.5">{activeCouponData.code}</span>
                   </div>
-                  <div className="flex justify-between border-b border-black/10 pb-1">
+                  <div className="flex justify-between border-b border-[var(--rule)] pb-1">
                     <span className="opacity-50">Discount:</span>
                     <span className="font-bold">{activeCouponData.discount_value}% OFF</span>
                   </div>
@@ -973,7 +973,7 @@ const PromotionsManager: React.FC<PromotionsManagerProps> = ({ onNavigateTab }) 
               <button 
                 type="submit" 
                 disabled={isDispatching || !(selectedBuyerEmail || searchTxOrEmail)?.includes('@')}
-                className="w-full bg-black text-white py-4 font-black text-xs uppercase tracking-[0.2em] hover:bg-[#4d88ff] hover:text-black border-2 border-black transition-all disabled:opacity-40 flex justify-center items-center gap-2 cursor-pointer disabled:cursor-not-allowed"
+                className="w-full bg-[var(--ink)] text-[var(--canvas)] py-4 font-semibold text-xs uppercase tracking-[0.2em] hover:bg-[var(--accent)] hover:text-[var(--ink)] border border-[var(--rule)] transition-all disabled:opacity-40 flex justify-center items-center gap-2 cursor-pointer disabled:cursor-not-allowed"
               >
                 {isDispatching ? <Loader2 className="animate-spin" size={16} /> : "Dispatch Email via GAS"}
               </button>
@@ -986,7 +986,7 @@ const PromotionsManager: React.FC<PromotionsManagerProps> = ({ onNavigateTab }) 
       {/* MODAL FORM CAMPAIGN */}
       {isAdding && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[9999] flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white border-2 border-black p-8 max-w-lg w-full my-8">
+          <div className="bg-[var(--surface)] border border-[var(--rule)] p-8 max-w-lg w-full my-8">
             <div className="flex justify-between items-start mb-6">
               <h3 className="text-2xl font-bold uppercase">Configure Promo</h3>
               <button onClick={handleClose}><X size={20} /></button>
@@ -994,23 +994,23 @@ const PromotionsManager: React.FC<PromotionsManagerProps> = ({ onNavigateTab }) 
 
             <form onSubmit={handleSavePromo} className="space-y-4">
               <div className="space-y-1">
-                <label className="block text-xs font-bold uppercase tracking-wider text-gray-500">Campaign Name</label>
-                <input type="text" value={promoName} onChange={e => setPromoName(e.target.value)} className="w-full border border-black p-2 font-bold uppercase text-sm outline-none focus:bg-[var(--surface-subtle)]" placeholder="E.G. RAMADAN SALE" />
+                <label className="block text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">Campaign Name</label>
+                <input type="text" value={promoName} onChange={e => setPromoName(e.target.value)} className="w-full border border-[var(--rule)] p-2 font-bold uppercase text-sm outline-none focus:bg-[var(--surface-subtle)]" placeholder="E.G. RAMADAN SALE" />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-500">Discount (%)</label>
-                  <input type="number" value={discount} onChange={e => setDiscount(e.target.value)} className="w-full border border-black p-2 font-bold text-sm outline-none" placeholder="30" />
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">Discount (%)</label>
+                  <input type="number" value={discount} onChange={e => setDiscount(e.target.value)} className="w-full border border-[var(--rule)] p-2 font-bold text-sm outline-none" placeholder="30" />
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-500">End Date</label>
-                  <input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} className="w-full border border-black p-2 font-bold uppercase text-xs outline-none focus:bg-[var(--surface-subtle)]" />
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">End Date</label>
+                  <input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} className="w-full border border-[var(--rule)] p-2 font-bold uppercase text-xs outline-none focus:bg-[var(--surface-subtle)]" />
                 </div>
               </div>
 
               <div className="space-y-2 pt-2">
-                <label className="block text-xs font-bold uppercase tracking-wider text-gray-500">Target Fonts</label>
+                <label className="block text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">Target Fonts</label>
                 <div className="flex gap-4 mb-2">
                   <label className="flex items-center gap-2 text-xs font-bold uppercase cursor-pointer">
                     <input type="radio" checked={targetType === 'all'} onChange={() => setTargetType('all')} /> ALL FONTS
@@ -1021,12 +1021,12 @@ const PromotionsManager: React.FC<PromotionsManagerProps> = ({ onNavigateTab }) 
                 </div>
 
                 {targetType === 'specific' && (
-                  <div className="max-h-32 overflow-y-auto border border-black p-2 space-y-1 bg-gray-50">
-                    <div className="sticky top-0 bg-gray-50 pb-2 mb-2 border-b border-black/10 z-10">
+                  <div className="max-h-32 overflow-y-auto border border-[var(--rule)] p-2 space-y-1 bg-[var(--surface-subtle)]">
+                    <div className="sticky top-0 bg-[var(--surface-subtle)] pb-2 mb-2 border-b border-[var(--rule)] z-10">
                       <input 
                         type="text"
                         placeholder="Search font..."
-                        className="w-full p-2 text-[10px] font-bold uppercase border border-black outline-none focus:bg-[var(--surface-subtle)]"
+                        className="w-full p-2 text-[10px] font-bold uppercase border border-[var(--rule)] outline-none focus:bg-[var(--surface-subtle)]"
                         value={fontSearch}
                         onChange={(e) => setFontSearch(e.target.value)}
                       />
@@ -1034,7 +1034,7 @@ const PromotionsManager: React.FC<PromotionsManagerProps> = ({ onNavigateTab }) 
                     {fonts
                       .filter(f => f.name.toLowerCase().includes(fontSearch.toLowerCase()))
                       .map(f => (
-                      <label key={f.id} className="flex items-center gap-2 text-[10px] font-bold uppercase cursor-pointer hover:bg-white p-1">
+                      <label key={f.id} className="flex items-center gap-2 text-[10px] font-bold uppercase cursor-pointer hover:bg-[var(--surface)] p-1">
                         <input 
                           type="checkbox" 
                           checked={selectedFonts.includes(f.id)}
@@ -1052,7 +1052,7 @@ const PromotionsManager: React.FC<PromotionsManagerProps> = ({ onNavigateTab }) 
               <button 
                 type="submit" 
                 disabled={isSaving}
-                className="w-full bg-black text-white p-4 font-bold uppercase text-xs flex justify-center items-center gap-2"
+                className="w-full bg-[var(--ink)] text-[var(--canvas)] p-4 font-bold uppercase text-xs flex justify-center items-center gap-2"
               >
                 {isSaving ? <Loader2 className="animate-spin" size={16} /> : "Launch Campaign"}
               </button>

@@ -1,4 +1,4 @@
-﻿import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Check, X, ShoppingCart, Tag, ShieldCheck, Info, ChevronDown } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
@@ -295,12 +295,12 @@ export const InlineLicenseConfigurator: React.FC<InlineLicenseConfiguratorProps>
     >
       <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 py-16 sm:py-20">
         <div className="text-center max-w-2xl mx-auto mb-12">
-          <span className="font-mono-tech text-xs uppercase tracking-[0.22em] text-[#4d88ff] block mb-2">
+          <span className="font-mono-tech text-xs uppercase tracking-[0.22em] text-[var(--accent)] block mb-2">
             Commercial Licenses
           </span>
           <h2 className="text-3xl sm:text-5xl font-medium tracking-[-0.03em] text-[#f2f0ea]">
             License{' '}
-            <span className="font-serif-display italic font-normal text-[#4d88ff]">{font.name}</span>
+            <span className="font-serif-display italic font-normal text-[var(--accent)]">{font.name}</span>
           </h2>
           <p className="mt-2.5 text-sm text-[#a5a298]">
             Configure your package and exact usage scale on one screen — instant download &amp; VIP Canvas Studio access included.
@@ -326,7 +326,7 @@ export const InlineLicenseConfigurator: React.FC<InlineLicenseConfiguratorProps>
                 id="pkg-select"
                 value={selectedPackage}
                 onChange={(e) => setSelectedPackage(e.target.value)}
-                className="w-full h-12 px-4 bg-[#4d88ff] text-[#0a0a0a] font-mono-tech text-xs sm:text-sm font-semibold outline-none cursor-pointer border border-[#4d88ff]"
+                className="w-full h-12 px-4 bg-[var(--accent)] !text-[var(--on-accent)] font-mono-tech text-xs sm:text-sm font-semibold outline-none cursor-pointer border border-[var(--accent)]"
               >
                 <option value="full_family" className="bg-[#151513] text-[#f2f0ea]">
                   Full Family ({styleCount} {styleCount === 1 ? 'Style' : 'Styles'}) — From ${fullFamilyBase} (Best Value)
@@ -376,17 +376,17 @@ export const InlineLicenseConfigurator: React.FC<InlineLicenseConfiguratorProps>
                         <span
                           className={`w-5 h-5 border flex items-center justify-center shrink-0 transition-colors ${
                             isChecked
-                              ? 'border-[#4d88ff] bg-[#4d88ff] text-[#0a0a0a]'
+                              ? 'border-[var(--accent)] bg-[var(--accent)] !text-[var(--on-accent)]'
                               : 'border-[#44423c] bg-transparent text-transparent group-hover:border-[#8a877e]'
                           }`}
                         >
                           <Check size={13} strokeWidth={3} />
                         </span>
-                        <span className={`text-sm transition-colors ${isChecked ? 'text-[#4d88ff] font-medium' : 'text-[#a5a298] group-hover:text-[#f2f0ea]'}`}>
+                        <span className={`text-sm transition-colors ${isChecked ? 'text-[var(--accent)] font-medium' : 'text-[#a5a298] group-hover:text-[#f2f0ea]'}`}>
                           {row.label}
                         </span>
                         {row.badge && (
-                          <span className="text-[9px] font-mono-tech uppercase px-1.5 py-0.5 bg-[#4d88ff]/15 text-[#4d88ff] shrink-0">
+                          <span className="text-[9px] font-mono-tech uppercase px-1.5 py-0.5 bg-[var(--accent)]/15 text-[var(--accent)] shrink-0">
                             {row.badge}
                           </span>
                         )}
@@ -399,7 +399,7 @@ export const InlineLicenseConfigurator: React.FC<InlineLicenseConfiguratorProps>
                           onChange={(e) => setRowScale(row.id, e.target.value)}
                           className={`w-full h-11 px-4 font-mono-tech text-xs outline-none cursor-pointer transition-colors border ${
                             isChecked
-                              ? 'bg-[#4d88ff] text-[#0a0a0a] font-semibold border-[#4d88ff]'
+                              ? 'bg-[var(--accent)] !text-[var(--on-accent)] font-semibold border-[var(--accent)]'
                               : 'bg-[#1a1a17] text-[#7d7a72] border-[#282724] hover:border-[#44423c]'
                           }`}
                         >
@@ -423,14 +423,14 @@ export const InlineLicenseConfigurator: React.FC<InlineLicenseConfiguratorProps>
                   onClick={() => setIsCorporate((prev) => !prev)}
                   className={`w-full mt-2 p-3.5 border flex items-center justify-between gap-4 text-left transition-colors cursor-pointer ${
                     isCorporate
-                      ? 'border-[#4d88ff] bg-[#4d88ff]/15 text-[#f2f0ea]'
-                      : 'border-[#282724] bg-[#151513] text-[#a5a298] hover:border-[#4d88ff]/50 hover:text-[#f2f0ea]'
+                      ? 'border-[var(--accent)] bg-[var(--accent)]/15 text-[#f2f0ea]'
+                      : 'border-[#282724] bg-[#151513] text-[#a5a298] hover:border-[var(--accent)]/50 hover:text-[#f2f0ea]'
                   }`}
                 >
                   <div className="flex items-center gap-3">
                     <span
                       className={`w-5 h-5 border flex items-center justify-center shrink-0 ${
-                        isCorporate ? 'border-[#4d88ff] bg-[#4d88ff] text-[#0a0a0a]' : 'border-[#44423c]'
+                        isCorporate ? 'border-[var(--accent)] bg-[var(--accent)] !text-[var(--on-accent)]' : 'border-[#44423c]'
                       }`}
                     >
                       {isCorporate && <Check size={13} strokeWidth={3} />}
@@ -444,7 +444,7 @@ export const InlineLicenseConfigurator: React.FC<InlineLicenseConfiguratorProps>
                       </span>
                     </div>
                   </div>
-                  <span className="font-mono-tech text-sm font-semibold text-[#4d88ff] shrink-0">
+                  <span className="font-mono-tech text-sm font-semibold text-[var(--accent)] shrink-0">
                     ${corporateBase}
                   </span>
                 </button>
@@ -458,7 +458,7 @@ export const InlineLicenseConfigurator: React.FC<InlineLicenseConfiguratorProps>
               <span className="font-mono-tech text-[10px] uppercase tracking-[0.22em] text-[#8a877e] block mb-2">
                 Subtotal in USD
               </span>
-              <div className="text-6xl sm:text-7xl font-medium tracking-[-0.04em] text-[#4d88ff] leading-none">
+              <div className="text-6xl sm:text-7xl font-medium tracking-[-0.04em] text-[var(--accent)] leading-none">
                 ${subtotal}
               </div>
               {bundleSavings > 0 && (
@@ -469,9 +469,9 @@ export const InlineLicenseConfigurator: React.FC<InlineLicenseConfiguratorProps>
               <button
                 type="button"
                 onClick={() => setPendingPromoCode(activeStorePromo.code)}
-                className="mt-3 inline-flex items-center gap-1.5 font-mono-tech text-[11px] text-[#a5a298] hover:text-[#4d88ff] transition-colors cursor-pointer"
+                className="mt-3 inline-flex items-center gap-1.5 font-mono-tech text-[11px] text-[#a5a298] hover:text-[var(--accent)] transition-colors cursor-pointer"
               >
-                <Tag size={12} className="text-[#4d88ff]" />
+                <Tag size={12} className="text-[var(--accent)]" />
                 <span>
                   Save {activeStorePromo.discountPercent}% at checkout with <strong className="text-[#f2f0ea]">{activeStorePromo.code}</strong>
                 </span>
@@ -489,7 +489,7 @@ export const InlineLicenseConfigurator: React.FC<InlineLicenseConfiguratorProps>
                 value={licensedTo}
                 onChange={(e) => setLicensedTo(e.target.value)}
                 placeholder="e.g. Acme Studio LLC"
-                className="w-full h-10 px-3 bg-[#0d0d0c] border border-[#282724] focus:border-[#4d88ff] text-xs font-mono-tech text-[#f2f0ea] placeholder:text-[#5c5a54] outline-none"
+                className="w-full h-10 px-3 bg-[#0d0d0c] border border-[#282724] focus:border-[var(--accent)] text-xs font-mono-tech text-[#f2f0ea] placeholder:text-[#5c5a54] outline-none"
               />
             </div>
 
@@ -499,7 +499,7 @@ export const InlineLicenseConfigurator: React.FC<InlineLicenseConfiguratorProps>
                 type="button"
                 disabled={!isCorporate && activeCount === 0}
                 onClick={() => handleCommit(true)}
-                className="group w-full h-12 bg-[#4d88ff] text-[#0a0a0a] hover:bg-[#6c9eff] font-mono-tech text-xs font-semibold uppercase tracking-widest flex items-center justify-center gap-2 transition-colors disabled:opacity-30 cursor-pointer"
+                className="group w-full h-12 bg-[var(--accent)] !text-[var(--on-accent)] hover:bg-[var(--accent-hover)] font-mono-tech text-xs font-semibold uppercase tracking-widest flex items-center justify-center gap-2 transition-colors disabled:opacity-30 cursor-pointer"
               >
                 <SlotRollText text="Checkout Now" />
                 <ArrowRight size={15} />
@@ -509,10 +509,10 @@ export const InlineLicenseConfigurator: React.FC<InlineLicenseConfiguratorProps>
                 type="button"
                 disabled={!isCorporate && activeCount === 0}
                 onClick={() => handleCommit(false)}
-                className="group w-full h-11 border border-[#282724] bg-[#0d0d0c] text-[#f2f0ea] hover:border-[#4d88ff] font-mono-tech text-xs uppercase tracking-widest flex items-center justify-center gap-2 transition-colors disabled:opacity-30 cursor-pointer"
+                className="group w-full h-11 border border-[#282724] bg-[#0d0d0c] text-[#f2f0ea] hover:border-[var(--accent)] font-mono-tech text-xs uppercase tracking-widest flex items-center justify-center gap-2 transition-colors disabled:opacity-30 cursor-pointer"
               >
                 <ShoppingCart size={14} />
-                <SlotRollText text={addedFeedback ? 'Added to Cart ✓' : 'Add to Cart'} hoverColorClass="text-[#4d88ff]" />
+                <SlotRollText text={addedFeedback ? 'Added to Cart ✓' : 'Add to Cart'} hoverColorClass="text-[var(--accent)]" />
               </button>
             </div>
 
@@ -524,7 +524,7 @@ export const InlineLicenseConfigurator: React.FC<InlineLicenseConfiguratorProps>
                 className="w-full flex items-center justify-between text-left font-mono-tech text-[10px] uppercase tracking-wider text-[#f2f0ea] cursor-pointer"
               >
                 <span className="inline-flex items-center gap-1.5">
-                  <ShieldCheck size={13} className="text-[#4d88ff]" />
+                  <ShieldCheck size={13} className="text-[var(--accent)]" />
                   <span>What&apos;s Allowed &amp; Excluded</span>
                 </span>
                 <ChevronDown
