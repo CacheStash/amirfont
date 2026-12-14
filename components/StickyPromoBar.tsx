@@ -1,3 +1,4 @@
+import { useClipboard } from '../lib/useClipboard';
 import React, { useState, useMemo, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Tag, Check, Copy, X } from 'lucide-react';
@@ -15,7 +16,7 @@ const StickyPromoBar: React.FC = () => {
   const { pathname } = useLocation();
   const { setPendingPromoCode, pendingPromoCode } = useCart();
   const [dismissed, setDismissed] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [copied, copy] = useClipboard(2400);
   const [isCompact, setIsCompact] = useState(false);
   const [hiddenByHomeSection, setHiddenByHomeSection] = useState(false);
 
@@ -70,11 +71,7 @@ const StickyPromoBar: React.FC = () => {
 
   const handleApplyAndCopy = () => {
     setPendingPromoCode(promo.code);
-    try {
-      navigator.clipboard.writeText(promo.code);
-    } catch (_) {}
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2400);
+    void copy(promo.code);
   };
 
   return (

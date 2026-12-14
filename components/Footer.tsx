@@ -1,3 +1,5 @@
+import { useOperation } from '../lib/useOperation';
+import { useClipboard } from '../lib/useClipboard';
 import React, { useState, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowUpRight, Check, Copy, ArrowRight } from 'lucide-react';
@@ -13,7 +15,8 @@ const Footer: React.FC = () => {
     pathname.startsWith('/user/dashboard');
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
-  const [copied, setCopied] = useState(false);
+  const [copied, copy] = useClipboard(2200);
+  const newsletter = useOperation();
   const [emailHovered, setEmailHovered] = useState(false);
   const [emailLoopFlip, setEmailLoopFlip] = useState(false);
   const footerRef = useRef<HTMLElement | null>(null);
@@ -32,26 +35,25 @@ const Footer: React.FC = () => {
     e.preventDefault();
     const cleaned = email.trim().toLowerCase();
     if (!cleaned || !cleaned.includes('@')) return;
+    const op = newsletter.start();
+    if (!op) return;
     setStatus('loading');
     try {
-      const { error } = await supabase
+      const { error } = await op.wait(supabase
         .from('fontsubscribers')
-        .upsert({ email: cleaned, source: 'footer_subscription', status: 'active' }, { onConflict: 'email' });
+        .upsert({ email: cleaned, source: 'footer_subscription', status: 'active' }, { onConflict: 'email' }).abortSignal(op.signal));
+      if (!op.current()) return;
       if (error) throw error;
       setStatus('success');
       setEmail('');
-    } catch {
+    } catch (error) {
+      if (!op.current()) return;
+      console.warn('Newsletter subscription', error);
       setStatus('error');
-    }
+    } finally { op.finish(); }
   };
 
-  const handleCopyEmail = () => {
-    try {
-      navigator.clipboard.writeText(CONTACT_EMAIL);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2200);
-    } catch (_) {}
-  };
+  const handleCopyEmail = () => copy(CONTACT_EMAIL);
 
   const indexLinks = [
     { label: 'Fonts', to: '/fonts' },
@@ -165,6 +167,7 @@ const Footer: React.FC = () => {
                 <ArrowRight size={13} />
               </button>
             </form>
+            {status === 'error' && <p role="alert">Could not subscribe. Please try again.</p>}
             {status === 'success' && (
               <p className="text-xs font-mono-tech text-[#4d88ff]">Subscribed to Subqi Studio releases.</p>
             )}

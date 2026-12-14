@@ -1,3 +1,4 @@
+import { useOperation } from '../lib/useOperation';
 import React, { useState, useEffect } from 'react';
 import { Plus, Send, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -58,19 +59,31 @@ const Contact: React.FC = () => {
   const [message, setMessage] = useState("");
   const [contactItems, setContactItems] = useState<ContentItem[]>([]);
 
+  const content = useOperation();
+  const [contentError, setContentError] = useState(false);
+  type FormState = { status: 'idle' | 'submitting' } | { status: 'success' | 'error'; message: string };
+  const [form, setForm] = useState<FormState>({ status: 'idle' });
+  const submit = useOperation();
   const fetchContactContent = async () => {
+    const op = content.start(true);
+    if (!op) return;
     try {
-      const { data } = await supabase
+      const { data, error } = await op.wait(supabase
         .from('site_content')
         .select('*')
         .eq('category', 'contact')
-        .order('sort_order', { ascending: true });
+        .order('sort_order', { ascending: true }).abortSignal(op.signal));
+      if (!op.current()) return;
+      if (error) throw error;
+      setContentError(false);
       if (data && data.length > 0) {
         setContactItems(data);
       }
     } catch (err) {
+      if (!op.current()) return;
+      setContentError(true);
       console.error('Failed to load contact site content:', err);
-    }
+    } finally { op.finish(); }
   };
 
   useEffect(() => {
@@ -85,7 +98,7 @@ const Contact: React.FC = () => {
         title: found.title || fallbackTitle,
         content: found.content || fallbackContent,
         section_id: found.section_id || secId,
-        category: 'contact',
+        page_path: '/contact', category: 'contact',
         sort_order: found.sort_order ?? 0,
         type: found.type || 'page'
       };
@@ -94,7 +107,7 @@ const Contact: React.FC = () => {
       title: fallbackTitle,
       content: fallbackContent,
       section_id: secId,
-      category: 'contact',
+      page_path: '/contact', category: 'contact',
       sort_order: parseInt(secId.replace('CT', '')) - 1 || 0,
       type: 'page'
     };
@@ -107,13 +120,28 @@ const Contact: React.FC = () => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     
     if (!emailRegex.test(email) || !subject || !message.trim()) {
-      alert("ATTENTION: ALL FIELDS ARE MANDATORY. PLEASE PROVIDE A VALID EMAIL, SELECT A SUBJECT, AND WRITE YOUR MESSAGE.");
+      setForm({ status: 'error', message: 'Enter a valid email, select a subject and write your message.' });
       return;
     }
 
     const mailtoUrl = `mailto:subqistudio@gmail.com?subject=${encodeURIComponent(`[SUBQI STUDIO INQUIRY] ${subject}`)}&body=${encodeURIComponent(`FROM: ${email}\n\nMESSAGE:\n${message}`)}`;
 
-    window.location.href = mailtoUrl;
+    const op = submit.start();
+    if (!op) return;
+    setForm({ status: 'submitting' });
+    try {
+      window.location.href = mailtoUrl;
+      const timer = window.setTimeout(() => {
+        if (!op.current()) return;
+        setForm({ status: 'success', message: 'Finish sending in your email app. If it did not open, email subqistudio@gmail.com.' });
+        op.finish();
+      }, 800);
+      op.signal.addEventListener('abort', () => window.clearTimeout(timer), { once: true });
+    } catch (error) {
+      console.warn('Email app unavailable', error);
+      setForm({ status: 'error', message: 'Email us directly at subqistudio@gmail.com.' });
+      op.finish();
+    }
   };
 
  
@@ -124,6 +152,7 @@ const Contact: React.FC = () => {
       {/* VIBRANT BACKGROUND ORBS - Fixed Back-Layering & Pointer-Events */}
 
       <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 py-14 sm:py-20 relative z-10">
+        {contentError && <button onClick={fetchContactContent}>Contact details unavailable. Retry</button>}
         {/* HEADER SECTION */}
         <header className="pb-10 border-b border-[var(--rule)] mb-12 bg-transparent text-left">
           <span className="font-mono-tech text-xs uppercase tracking-widest text-[var(--accent)] block mb-3">
@@ -246,12 +275,14 @@ const Contact: React.FC = () => {
                 />
               </div>
 
+              {'message' in form && <p role={form.status === 'error' ? 'alert' : 'status'}>{form.message}</p>}
               {/* Submit Button */}
               <button 
+                disabled={form.status === 'submitting'}
                 type="submit"
                 className="group w-full md:w-fit px-12 py-8 bg-[var(--ink)] text-[var(--canvas)] hover:bg-[var(--accent)] transition-colors duration-500 flex items-center justify-center gap-8 border border-[var(--rule)]"
               >
-                <span className="text-2xl md:text-4xl font-normal tracking-tighter uppercase">Send Message</span>
+                <span className="text-2xl md:text-4xl font-normal tracking-tighter uppercase">{form.status === 'submitting' ? 'Opening email…' : 'Send Message'}</span>
                 <Send size={32} className="group-hover:translate-x-2 group-hover:-translate-y-2 transition-transform duration-500" strokeWidth={1.5} />
               </button>
             </form>
