@@ -1,3 +1,5 @@
+import { useOperation } from '../../lib/useOperation';
+import { safeSession } from '../../lib/safeStorage';
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -84,7 +86,13 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
   const [originalFullName, setOriginalFullName] = useState('');
   const [editPaypalEmail, setEditPaypalEmail] = useState('');
   const [editVanityCode, setEditVanityCode] = useState('');
-  const [vanityCodeAvailability, setVanityCodeAvailability] = useState<'idle' | 'checking' | 'available' | 'taken'>('idle');
+  const vanityCodeAvailability = machine.referral;
+  const setVanityCodeAvailability = (value: typeof vanityCodeAvailability) => dispatch({ type: 'REFERRAL', value });
+  const dashboard = useOperation();
+  const referral = useOperation();
+  const toggle = useOperation();
+  const couponCheck = useOperation();
+  const timers = useRef(new Map<string, number>());
   const [editPhoneCode, setEditPhoneCode] = useState('+1');
   const [editPhoneNumber, setEditPhoneNumber] = useState('');
   const [editCountry, setEditCountry] = useState('United States');
@@ -101,6 +109,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
+      timers.current.forEach(id => window.clearTimeout(id));
       fetchSeqRef.current += 1;
       withdrawAbortRef.current?.abort();
       settingsAbortRef.current?.abort();
@@ -130,191 +139,218 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
   const fetchAffiliateData = async (isSilent = false) => {
     const seq = ++fetchSeqRef.current;
     dispatch({ type: 'LOAD_START', silent: isSilent });
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!mountedRef.current || seq !== fetchSeqRef.current) return;
-    if (user) {
-      setUserEmail(user.email || '');
-
-      // 1. Fetch legal full name from fontbuyer profile, fallback to user metadata
-      let resolvedName = user.user_metadata?.full_name || user.user_metadata?.name || '';
-      try {
-        const { data: buyerData } = await supabase
-          .from('fontbuyer')
-          .select('full_name, address')
-          .eq('id', user.id)
-          .maybeSingle();
-
-        if (buyerData?.full_name) {
-          resolvedName = buyerData.full_name;
-        }
-      } catch (err) {
-        console.warn('[AffiliatePortal] Buyer profile lookup warning:', err);
-      }
-
+    const op = dashboard.start(true);
+    if (!op) return;
+    try {
+      const { data: { user }, error: userError } = await op.wait(supabase.auth.getUser());
+      if (!op.current()) return;
+      if (userError) throw userError;
       if (!mountedRef.current || seq !== fetchSeqRef.current) return;
+      if (user) {
+        setUserEmail(user.email || '');
 
-      if (resolvedName) {
-        setEditFullName(resolvedName);
-        setOriginalFullName(resolvedName);
-      }
-
-      const { data: affData } = await supabase
-        .from('affiliates')
-        .select('*')
-        .eq('user_id', user.id)
-        .maybeSingle();
-
-      if (!mountedRef.current || seq !== fetchSeqRef.current) return;
-      setAffiliate(affData);
-
-      if (affData) {
-        setEditPaypalEmail(affData.paypal_email || user.email || '');
-        setEditVanityCode(affData.affiliate_code || '');
-        if (affData.phone_code) setEditPhoneCode(affData.phone_code);
-        if (affData.phone_number) setEditPhoneNumber(affData.phone_number);
-        if (affData.country) {
-          setEditCountry(affData.country);
-          if (affData.state_province) setEditStateProvince(affData.state_province);
-        }
-        if (affData.city) setEditCity(affData.city);
-        if (affData.postal_code) setEditPostalCode(affData.postal_code);
-        if (affData.street_address) setEditStreetAddress(affData.street_address);
-
-        // Auto Payout Preference (Safari Private Browsing safe)
-        const cachedPref = safeStorageGet(`aff_auto_payout_${affData.id}`);
-        if (affData.auto_payout_enabled !== undefined && affData.auto_payout_enabled !== null) {
-          setAutoPayoutEnabled(affData.auto_payout_enabled !== false);
-        } else if (cachedPref !== null) {
-          setAutoPayoutEnabled(cachedPref === '1');
-        } else {
-          setAutoPayoutEnabled(true);
-        }
-
-        // Pre-fill dummy data if test account has empty address
-        if (!affData.phone_number && user.email === 'gotrainer19@gmail.com') {
-          const dummy = getDummyAffiliateData(user.email);
-          if (dummy) {
-            setEditPhoneCode(dummy.phone_code);
-            setEditPhoneNumber(dummy.phone_number);
-            setEditCountry(dummy.country);
-            setEditStateProvince(dummy.state_province);
-            setEditCity(dummy.city);
-            setEditPostalCode(dummy.postal_code);
-            setEditStreetAddress(dummy.street_address);
-          }
-        }
-
-        // Fetch active affiliate coupon
+        // 1. Fetch legal full name from fontbuyer profile, fallback to user metadata
+        let resolvedName = user.user_metadata?.full_name || user.user_metadata?.name || '';
         try {
-          const { data: couponRow } = await supabase
-            .from('coupons')
-            .select('*')
-            .eq('affiliate_id', affData.id)
-            .eq('is_active', true)
-            .order('created_at', { ascending: false })
-            .limit(1)
-            .maybeSingle();
+          const { data: buyerData, error: buyerDataError } = await op.wait(supabase
+            .from('fontbuyer')
+            .select('full_name, address')
+            .eq('id', user.id)
+            .maybeSingle());
+      if (!op.current()) return;
+      if (buyerDataError) throw buyerDataError;
 
-          if (couponRow) {
-            setAffiliateCoupon(couponRow);
-            setCouponCodeCustom(couponRow.code);
-            setCouponDiscountPercent(Number(couponRow.discount_value || couponRow.discount_percentage || 10));
-          } else {
-            // Fallback: Check if coupon exists matching affiliate_code pattern
-            const defaultCode = `${affData.affiliate_code || ''}10`;
-            const { data: fallbackCoup } = await supabase
-              .from('coupons')
-              .select('*')
-              .ilike('code', defaultCode)
-              .eq('is_active', true)
-              .maybeSingle();
-
-            if (fallbackCoup) {
-              setAffiliateCoupon(fallbackCoup);
-              setCouponCodeCustom(fallbackCoup.code);
-              setCouponDiscountPercent(Number(fallbackCoup.discount_value || fallbackCoup.discount_percentage || 10));
-            } else {
-              setCouponCodeCustom(defaultCode);
-              setCouponDiscountPercent(10);
-            }
-          }
-        } catch (_) {
-          setCouponCodeCustom(`${affData.affiliate_code || ''}10`);
-          setCouponDiscountPercent(10);
-        }
-
-        // Fetch commissions
-        const { data: commData } = await supabase
-          .from('affiliate_commissions')
-          .select('*')
-          .eq('affiliate_id', affData.id)
-          .order('created_at', { ascending: false });
-
-        // Query font_history metadata for attribution details
-        const orderIds = (commData || []).map(c => c.order_id).filter(Boolean);
-        const orderMetaMap = new Map<string, any>();
-        if (orderIds.length > 0) {
-          try {
-            const { data: histData } = await supabase
-              .from('font_history')
-              .select('transaction_id, metadata')
-              .in('transaction_id', orderIds);
-            (histData || []).forEach((h: any) => {
-              if (h.transaction_id && h.metadata) {
-                orderMetaMap.set(h.transaction_id, h.metadata);
-              }
-            });
-          } catch (_) {}
-        }
-
-        const loadedComms = (commData || []).map((c: any) => {
-          const meta = orderMetaMap.get(c.order_id);
-          return {
-            ...c,
-            coupon_code: c.coupon_code || meta?.coupon_code || null,
-            attribution_type: c.attribution_type || meta?.attribution_type || (meta?.coupon_code ? 'coupon' : 'referral_link')
-          };
-        });
-        setCommissions(loadedComms);
-
-        // Fetch Payouts History (try table first, fallback to synthesized)
-        try {
-          const { data: pData } = await supabase
-            .from('affiliate_payouts')
-            .select('*')
-            .eq('affiliate_id', affData.id)
-            .order('paid_at', { ascending: false });
-
-          if (pData && pData.length > 0) {
-            setPayoutHistory(pData.map((p: any) => {
-              const amount = Number(p.amount || 0);
-              const fee = Number(p.payout_fee ?? p.fee ?? Math.min(20, +(amount * 0.02).toFixed(2)));
-              const netAmount = Number(p.net_amount ?? Math.max(0, +(amount - fee).toFixed(2)));
-              return {
-                id: p.id,
-                paid_at: p.paid_at || p.created_at,
-                amount,
-                fee,
-                net_amount: netAmount,
-                currency: p.currency || 'USD',
-                payout_batch_id: p.payout_batch_id || 'PP-BATCH',
-                commission_count: Array.isArray(p.commission_ids) ? p.commission_ids.length : 1,
-                status: p.status || 'completed',
-                notes: p.notes
-              };
-            }));
-          } else {
-            synthesizePayoutHistory(loadedComms);
+          if (buyerData?.full_name) {
+            resolvedName = buyerData.full_name;
           }
         } catch (err) {
-          console.warn('[AffiliatePortal] Payout history fallback synthesis:', err);
-          synthesizePayoutHistory(loadedComms);
+          console.warn('[AffiliatePortal] Buyer profile lookup warning:', err);
+        }
+
+        if (!mountedRef.current || seq !== fetchSeqRef.current) return;
+
+        if (resolvedName) {
+          setEditFullName(resolvedName);
+          setOriginalFullName(resolvedName);
+        }
+
+        const { data: affData, error: affDataError } = await op.wait(supabase
+          .from('affiliates')
+          .select('*')
+          .eq('user_id', user.id)
+          .maybeSingle());
+      if (!op.current()) return;
+      if (affDataError) throw affDataError;
+
+        if (!mountedRef.current || seq !== fetchSeqRef.current) return;
+        setAffiliate(affData);
+
+        if (affData) {
+          setEditPaypalEmail(affData.paypal_email || user.email || '');
+          setEditVanityCode(affData.affiliate_code || '');
+          if (affData.phone_code) setEditPhoneCode(affData.phone_code);
+          if (affData.phone_number) setEditPhoneNumber(affData.phone_number);
+          if (affData.country) {
+            setEditCountry(affData.country);
+            if (affData.state_province) setEditStateProvince(affData.state_province);
+          }
+          if (affData.city) setEditCity(affData.city);
+          if (affData.postal_code) setEditPostalCode(affData.postal_code);
+          if (affData.street_address) setEditStreetAddress(affData.street_address);
+
+          // Auto Payout Preference (Safari Private Browsing safe)
+          const cachedPref = safeStorageGet(`aff_auto_payout_${affData.id}`);
+          if (affData.auto_payout_enabled !== undefined && affData.auto_payout_enabled !== null) {
+            setAutoPayoutEnabled(affData.auto_payout_enabled !== false);
+          } else if (cachedPref !== null) {
+            setAutoPayoutEnabled(cachedPref === '1');
+          } else {
+            setAutoPayoutEnabled(true);
+          }
+
+          // Pre-fill dummy data if test account has empty address
+          if (!affData.phone_number && user.email === 'gotrainer19@gmail.com') {
+            const dummy = getDummyAffiliateData(user.email);
+            if (dummy) {
+              setEditPhoneCode(dummy.phone_code);
+              setEditPhoneNumber(dummy.phone_number);
+              setEditCountry(dummy.country);
+              setEditStateProvince(dummy.state_province);
+              setEditCity(dummy.city);
+              setEditPostalCode(dummy.postal_code);
+              setEditStreetAddress(dummy.street_address);
+            }
+          }
+
+          // Fetch active affiliate coupon
+          try {
+            const { data: couponRow, error: couponRowError } = await op.wait(supabase
+              .from('coupons')
+              .select('*')
+              .eq('affiliate_id', affData.id)
+              .eq('is_active', true)
+              .order('created_at', { ascending: false })
+              .limit(1)
+              .maybeSingle());
+      if (!op.current()) return;
+      if (couponRowError) throw couponRowError;
+
+            if (couponRow) {
+              setAffiliateCoupon(couponRow);
+              setCouponCodeCustom(couponRow.code);
+              setCouponDiscountPercent(Number(couponRow.discount_value || couponRow.discount_percentage || 10));
+            } else {
+              // Fallback: Check if coupon exists matching affiliate_code pattern
+              const defaultCode = `${affData.affiliate_code || ''}10`;
+              const { data: fallbackCoup, error: fallbackCoupError } = await op.wait(supabase
+                .from('coupons')
+                .select('*')
+                .ilike('code', defaultCode)
+                .eq('is_active', true)
+                .maybeSingle());
+      if (!op.current()) return;
+      if (fallbackCoupError) throw fallbackCoupError;
+
+              if (fallbackCoup) {
+                setAffiliateCoupon(fallbackCoup);
+                setCouponCodeCustom(fallbackCoup.code);
+                setCouponDiscountPercent(Number(fallbackCoup.discount_value || fallbackCoup.discount_percentage || 10));
+              } else {
+                setCouponCodeCustom(defaultCode);
+                setCouponDiscountPercent(10);
+              }
+            }
+          } catch (error) {
+            if (!op.current()) return;
+            console.warn('Coupon lookup', error);
+            setCouponCodeCustom(`${affData.affiliate_code || ''}10`);
+            setCouponDiscountPercent(10);
+          }
+
+          // Fetch commissions
+          const { data: commData, error: commDataError } = await op.wait(supabase
+            .from('affiliate_commissions')
+            .select('*')
+            .eq('affiliate_id', affData.id)
+            .order('created_at', { ascending: false }));
+      if (!op.current()) return;
+      if (commDataError) throw commDataError;
+
+          // Query font_history metadata for attribution details
+          const orderIds = (commData || []).map(c => c.order_id).filter(Boolean);
+          const orderMetaMap = new Map<string, any>();
+          if (orderIds.length > 0) {
+            try {
+              const { data: histData, error: histDataError } = await op.wait(supabase
+                .from('font_history')
+                .select('transaction_id, metadata')
+                .in('transaction_id', orderIds));
+      if (!op.current()) return;
+      if (histDataError) throw histDataError;
+              (histData || []).forEach((h: any) => {
+                if (h.transaction_id && h.metadata) {
+                  orderMetaMap.set(h.transaction_id, h.metadata);
+                }
+              });
+            } catch (error) { console.warn('Order metadata', error); }
+          }
+
+          if (!op.current()) return;
+          const loadedComms = (commData || []).map((c: any) => {
+            const meta = orderMetaMap.get(c.order_id);
+            return {
+              ...c,
+              coupon_code: c.coupon_code || meta?.coupon_code || null,
+              attribution_type: c.attribution_type || meta?.attribution_type || (meta?.coupon_code ? 'coupon' : 'referral_link')
+            };
+          });
+          setCommissions(loadedComms);
+
+          // Fetch Payouts History (try table first, fallback to synthesized)
+          try {
+            const { data: pData, error: pDataError } = await op.wait(supabase
+              .from('affiliate_payouts')
+              .select('*')
+              .eq('affiliate_id', affData.id)
+              .order('paid_at', { ascending: false }));
+      if (!op.current()) return;
+      if (pDataError) throw pDataError;
+
+            if (pData && pData.length > 0) {
+              setPayoutHistory(pData.map((p: any) => {
+                const amount = Number(p.amount || 0);
+                const fee = Number(p.payout_fee ?? p.fee ?? Math.min(20, +(amount * 0.02).toFixed(2)));
+                const netAmount = Number(p.net_amount ?? Math.max(0, +(amount - fee).toFixed(2)));
+                return {
+                  id: p.id,
+                  paid_at: p.paid_at || p.created_at,
+                  amount,
+                  fee,
+                  net_amount: netAmount,
+                  currency: p.currency || 'USD',
+                  payout_batch_id: p.payout_batch_id || 'PP-BATCH',
+                  commission_count: Array.isArray(p.commission_ids) ? p.commission_ids.length : 1,
+                  status: p.status || 'completed',
+                  notes: p.notes
+                };
+              }));
+            } else {
+              if (op.current()) synthesizePayoutHistory(loadedComms);
+            }
+          } catch (err) {
+            console.warn('[AffiliatePortal] Payout history fallback synthesis:', err);
+            if (op.current()) synthesizePayoutHistory(loadedComms);
+          }
         }
       }
-    }
-    if (mountedRef.current && seq === fetchSeqRef.current) {
-      dispatch({ type: 'LOAD_SUCCESS' });
-    }
+      if (mountedRef.current && seq === fetchSeqRef.current) {
+        dispatch({ type: 'LOAD_SUCCESS' });
+      }
+    } catch (error) {
+      if (!op.current()) return;
+      console.error('Affiliate dashboard', error);
+      dispatch({ type: 'LOAD_ERROR', message: 'Unable to refresh your dashboard.' });
+    } finally { op.finish(); }
   };
 
   useEffect(() => {
@@ -415,18 +451,26 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
   };
 
   const toggleAutoPayout = async () => {
+    if (!affiliate?.id || settingsAbortRef.current) return;
+    const op = toggle.start();
+    if (!op) return;
     const nextVal = !autoPayoutEnabled;
     setAutoPayoutEnabled(nextVal);
     if (affiliate?.id) {
       safeStorageSet(`aff_auto_payout_${affiliate.id}`, nextVal ? '1' : '0');
       try {
-        await supabase
+        const { error } = await op.wait(supabase
           .from('affiliates')
           .update({ auto_payout_enabled: nextVal, updated_at: new Date().toISOString() })
-          .eq('id', affiliate.id);
+          .eq('id', affiliate.id).abortSignal(op.signal));
+        if (error) throw error;
       } catch (e) {
+        if (!op.current()) return;
+        setAutoPayoutEnabled(!nextVal);
+        safeStorageSet(`aff_auto_payout_${affiliate.id}`, nextVal ? '0' : '1');
+        dispatch({ type: 'SETTINGS_SAVE_ERROR', message: 'Could not save automatic payouts.' });
         console.warn("Direct toggle update error:", e);
-      }
+      } finally { op.finish(); }
     }
   };
 
@@ -444,42 +488,56 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
     }
 
     setVanityCodeAvailability('checking');
+    const op = referral.start(true)!;
     const timer = setTimeout(async () => {
       try {
-        const { data } = await supabase
+        const { data, error } = await op.wait(supabase
           .from('affiliates')
           .select('id, user_id')
           .ilike('affiliate_code', clean)
-          .maybeSingle();
-
+          .abortSignal(op.signal).maybeSingle());
+        if (!op.current()) return;
+        if (error) throw error;
         if (data && (!affiliate || data.id !== affiliate.id)) {
           setVanityCodeAvailability('taken');
         } else {
           setVanityCodeAvailability('available');
         }
       } catch (err) {
+        if (!op.current()) return;
         console.warn('Vanity code availability check error:', err);
         setVanityCodeAvailability('idle');
       }
     }, 400);
 
-    return () => clearTimeout(timer);
+    return () => { clearTimeout(timer); op.finish(); };
   }, [editVanityCode, affiliate]);
+
+  useEffect(() => {
+    couponCheck.cancel();
+    setCheckingAvailability(false);
+    setAvailabilityResult(null);
+  }, [couponCodeCustom, couponCheck]);
 
   const handleCheckCouponAvailability = async () => {
     if (!couponCodeCustom || couponCodeCustom.trim().length < 3) {
       setAvailabilityResult({ available: false, message: 'Please enter at least 3 characters.' });
       return;
     }
+    const op = couponCheck.start();
+    if (!op) return;
     setCheckingAvailability(true);
     setAvailabilityResult(null);
     try {
-      const res = await checkCouponAvailability(supabase, couponCodeCustom, affiliate?.id);
+      const res = await op.wait(checkCouponAvailability(supabase, couponCodeCustom, affiliate?.id));
+      if (!op.current()) return;
       setAvailabilityResult(res);
     } catch (e: any) {
+      if (!op.current()) return;
       setAvailabilityResult({ available: false, message: e.message || 'Check failed.' });
     } finally {
-      setCheckingAvailability(false);
+      if (op.current()) setCheckingAvailability(false);
+      op.finish();
     }
   };
 
@@ -521,7 +579,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
       return;
     }
 
-    settingsAbortRef.current?.abort();
+    if (settingsAbortRef.current || toggle.busy()) return;
     const controller = new AbortController();
     settingsAbortRef.current = controller;
     const timeoutId = window.setTimeout(() => controller.abort(), 20000);
@@ -598,10 +656,14 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
         dispatch({ type: 'SETTINGS_SAVE_ERROR', message: msg });
       }
     } finally {
+      settingsAbortRef.current = null;
       window.clearTimeout(timeoutId);
     }
   };
 
+  if (machine.loadPhase.status === 'error' && !affiliate) {
+    return <button onClick={() => fetchAffiliateData()}>{machine.loadPhase.message} Retry</button>;
+  }
   if (loading) {
     return (
       <div className="p-16 text-center font-bold uppercase tracking-widest text-[var(--ink)] animate-pulse">
@@ -635,17 +697,17 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
   const shareUrl = `${window.location.origin}/c/${affiliate.affiliate_code}`;
   const couponCode = couponCodeCustom || (affiliateCoupon?.code) || `${affiliate.affiliate_code}${couponDiscountPercent}`;
 
-  const handleCopyLink = () => {
-    navigator.clipboard.writeText(shareUrl);
-    setCopiedLink(true);
-    setTimeout(() => setCopiedLink(false), 2000);
-  };
-
-  const handleCopyCoupon = () => {
-    navigator.clipboard.writeText(couponCode);
-    setCopiedCoupon(true);
-    setTimeout(() => setCopiedCoupon(false), 2000);
-  };
+  async function copy(text: string, key: string, update: (v: boolean) => void) {
+    try {
+      await navigator.clipboard.writeText(text);
+      if (!mountedRef.current) return;
+      update(true);
+      window.clearTimeout(timers.current.get(key));
+      timers.current.set(key, window.setTimeout(() => update(false), 2000));
+    } catch (error) { console.warn('Copy failed', error); }
+  }
+  const handleCopyLink = () => copy(shareUrl, 'link', setCopiedLink);
+  const handleCopyCoupon = () => copy(couponCode, 'coupon', setCopiedCoupon);
 
   const now = new Date();
 
@@ -705,16 +767,20 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
       return;
     }
 
-    withdrawAbortRef.current?.abort();
+    if (withdrawAbortRef.current) return;
     const controller = new AbortController();
     withdrawAbortRef.current = controller;
     const timeoutId = window.setTimeout(() => controller.abort(), 30000);
 
+    const key = 'withdraw:' + affiliate.id + ':' + targetAmt;
     dispatch({ type: 'WITHDRAW_SUBMIT' });
+
     try {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) throw new Error('Session expired. Please log in again.');
 
+      const requestId = safeSession.getItem(key) || crypto.randomUUID();
+      safeSession.setItem(key, requestId);
       const res = await fetch('/api/affiliate/request-withdraw', {
         method: 'POST',
         headers: {
@@ -722,7 +788,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
           'Authorization': `Bearer ${session.access_token}`
         },
         signal: controller.signal,
-        body: JSON.stringify({ amount: targetAmt })
+        body: JSON.stringify({ amount: targetAmt, requestId })
       });
 
       const data = (await res.json()) as {
@@ -737,6 +803,8 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
       };
       if (!res.ok) throw new Error(data.message || data.error || 'Withdrawal failed.');
 
+      safeSession.removeItem(key);
+      window.clearTimeout(timeoutId);
       await fetchAffiliateData(true);
       if (!mountedRef.current || controller.signal.aborted) return;
 
@@ -752,6 +820,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
       });
     } catch (err: any) {
       console.error('[AffiliatePortal] Withdrawal error:', err);
+      if (mountedRef.current) await fetchAffiliateData(true);
       if (mountedRef.current) {
         const msg = err?.name === 'AbortError'
           ? 'Withdrawal request timed out. Please check your payout history before retrying.'
@@ -759,6 +828,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
         dispatch({ type: 'WITHDRAW_ERROR', message: msg });
       }
     } finally {
+      withdrawAbortRef.current = null;
       window.clearTimeout(timeoutId);
     }
   };

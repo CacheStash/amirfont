@@ -4659,8 +4659,17 @@ ${fontUrls}
         }
 
         // 2. Atomically Claim Eligible Commissions to status='processing'
-        const batchTimestamp = new Date().toISOString().substring(0, 10).replace(/-/g, '');
-        const senderBatchId = `SQ-WITHDRAW-${batchTimestamp}-${affiliate.id.substring(0, 8)}-${Date.now().toString(36).toUpperCase()}`;
+        // Same affiliate + request must reuse the provider batch after a lost response.
+        const reqBody = await request.json().catch(() => null);
+        if (!reqBody || typeof reqBody !== 'object' || Array.isArray(reqBody)) {
+          return Response.json({ error: 'INVALID_REQUEST' }, { status: 400 });
+        }
+        const requestId = reqBody.requestId || crypto.randomUUID();
+        if (typeof requestId !== 'string' || !/^[a-f0-9-]{36}$/i.test(requestId)) {
+          return Response.json({ error: 'INVALID_REQUEST_ID' }, { status: 400 });
+        }
+        const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(affiliate.id + ':' + requestId));
+        const senderBatchId = 'SQ-WITHDRAW-' + Array.from(new Uint8Array(digest, 0, 12), b => b.toString(16).padStart(2, '0')).join('');
 
         const claimRpcRes = await fetch(`${supabaseUrl}/rest/v1/rpc/claim_commissions`, {
           method: 'POST',
@@ -4706,11 +4715,6 @@ ${fontUrls}
         }
 
         // Parse optional custom withdrawal amount requested by user
-        let reqBody = {};
-        try {
-          reqBody = await request.json();
-        } catch (_) {}
-
         let withdrawTarget = readyAmount;
         if (reqBody.amount !== undefined && reqBody.amount !== null && reqBody.amount !== '') {
           const parsed = Number(reqBody.amount);

@@ -30,12 +30,14 @@ export type SettingsSavePhase =
   | { status: 'error'; message: string };
 
 export interface AffiliatePortalMachineState {
+  referral: 'idle' | 'checking' | 'available' | 'taken';
   loadPhase: PortalLoadPhase;
   withdrawPhase: WithdrawModalPhase;
   settingsPhase: SettingsSavePhase;
 }
 
 export type AffiliatePortalMachineEvent =
+  | { type: 'REFERRAL'; value: AffiliatePortalMachineState['referral'] }
   | { type: 'LOAD_START'; silent?: boolean }
   | { type: 'LOAD_SUCCESS' }
   | { type: 'LOAD_ERROR'; message: string }
@@ -50,6 +52,7 @@ export type AffiliatePortalMachineEvent =
   | { type: 'SETTINGS_RESET_FEEDBACK' };
 
 export const initialAffiliatePortalState: AffiliatePortalMachineState = {
+  referral: 'idle',
   loadPhase: { status: 'loading' },
   withdrawPhase: { status: 'closed' },
   settingsPhase: { status: 'idle' }
@@ -60,6 +63,7 @@ export function affiliatePortalReducer(
   event: AffiliatePortalMachineEvent
 ): AffiliatePortalMachineState {
   switch (event.type) {
+    case 'REFERRAL': return { ...state, referral: event.value };
     case 'LOAD_START':
       return {
         ...state,
@@ -124,24 +128,6 @@ export function affiliatePortalReducer(
   }
 }
 
-/**
- * Safari/iOS Private Browsing-safe localStorage wrappers
- */
-export function safeStorageGet(key: string): string | null {
-  try {
-    return typeof window !== 'undefined' ? window.localStorage.getItem(key) : null;
-  } catch (err) {
-    console.warn(`[AffiliatePortal] localStorage.getItem(${key}) unavailable:`, err);
-    return null;
-  }
-}
-
-export function safeStorageSet(key: string, value: string): void {
-  try {
-    if (typeof window !== 'undefined') {
-      window.localStorage.setItem(key, value);
-    }
-  } catch (err) {
-    console.warn(`[AffiliatePortal] localStorage.setItem(${key}) unavailable:`, err);
-  }
-}
+import { safeLocal } from '../safeStorage';
+export const safeStorageGet = safeLocal.getItem;
+export const safeStorageSet = safeLocal.setItem;
