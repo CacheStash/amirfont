@@ -2795,18 +2795,34 @@ ${fontUrls}
           const itemIds = [...new Set((items.length > 0 ? items.map(i => i.id) : [fontId || metadata?.font_id]).filter(Boolean))];
           if (itemIds.length > 0 && serviceRoleKey) {
             const fRes = await fetch(
-              `${supabaseUrl}/rest/v1/fonts?id=in.(${itemIds.join(',')})&select=id,price,license_prices`,
+              `${supabaseUrl}/rest/v1/fonts?id=in.(${itemIds.join(',')})&select=id,price,license_prices,font_files,metadata`,
               { headers: { 'apikey': serviceRoleKey, 'Authorization': `Bearer ${serviceRoleKey}` } }
             );
             const dbFonts = fRes.ok ? await fRes.json() : [];
             const fontMap = Object.fromEntries((dbFonts || []).map(f => [String(f.id), f]));
+
+            const LAYER_EFF_RE = /(shadow|extrude|outline|inline|bevel|shade|3d|inner|layer|deco|fill|engraved|drop)/i;
+            const VAR_STYLE_RE = /(\bvar\b|\bvariable\b|\bvf\b|-var\b|_var\b)/i;
+            const PRIM_LAYER_RE = /(regular|rough|base|solid)/i;
 
             for (const item of (items.length > 0 ? items : [{ id: itemIds[0], tier, usages, metadata }])) {
               const dbFont = fontMap[String(item.id)];
               if (!dbFont) continue;
               const fullBase = Number(dbFont.license_prices?.desktop?.solo || dbFont.price || 22);
               const isSingle = Boolean(item.metadata?.is_single_style);
-              const effBase = isSingle ? Math.max(10, Math.round(fullBase * 0.55)) : fullBase;
+              let effBase = fullBase;
+              if (isSingle) {
+                const styleHint = `${item.metadata?.selected_style_file || ''} ${item.metadata?.selected_style_label || item.name || ''}`;
+                const allDbFiles = Array.isArray(dbFont.font_files) ? dbFont.font_files : [];
+                const isLayered = Boolean(dbFont.metadata?.is_layered) || allDbFiles.some(f => LAYER_EFF_RE.test(String(f)));
+                if (VAR_STYLE_RE.test(styleHint)) {
+                  effBase = fullBase;
+                } else if (isLayered && PRIM_LAYER_RE.test(styleHint) && !LAYER_EFF_RE.test(styleHint)) {
+                  effBase = Math.max(12, Math.round(fullBase * 0.74));
+                } else {
+                  effBase = Math.max(10, Math.round(fullBase * 0.55));
+                }
+              }
               const isCorp = Boolean(item.metadata?.is_corporate) || String(item.tier || '').toUpperCase() === 'CORPORATE' || (Array.isArray(item.usages) && item.usages.includes('ALL-IN-ONE'));
 
               if (isCorp) {
@@ -6675,5 +6691,217 @@ ${fontUrls}
 
       return response;
     } catch (e) { return new Response(`System Error: ${e.message}`, { status: 500 }); }
+  },
+
+  // --- DAILY CRON: AUTO-DISPATCH EVENT PROMO EMAILS (Launch Day + H-3 Before End) ---
+  async scheduled(_event, env, ctx) {
+    ctx.waitUntil((async () => {
+      try {
+        const supabaseUrl = env.SUPABASE_URL || env.VITE_SUPABASE_URL;
+        const serviceRoleKey = env.SUPABASE_SERVICE_ROLE_KEY;
+        const gasUrls = (env.GAS_WEBAPP_URL || '').split(',').map(u => u.trim()).filter(Boolean);
+        if (!supabaseUrl || !serviceRoleKey || gasUrls.length === 0) return;
+
+        const DAY_MS = 86400000;
+        const makeUtc = (y, m1, d, endOfDay = false) =>
+          endOfDay ? new Date(Date.UTC(y, m1 - 1, d, 23, 59, 59, 999)) : new Date(Date.UTC(y, m1 - 1, d, 0, 0, 0, 0));
+        const addUtcDays = (dt, days, endOfDay = false) =>
+          makeUtc(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate() + days, endOfDay);
+        const getBlackFriday = (y) => {
+          const nov1 = new Date(Date.UTC(y, 10, 1));
+          const dow = nov1.getUTCDay();
+          const firstThu = (4 - dow + 7) % 7;
+          return makeUtc(y, 11, 1 + firstThu + 21 + 1);
+        };
+        const findHijri = (y, hm, hd) => {
+          try {
+            const fmt = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { month: 'numeric', day: 'numeric', timeZone: 'UTC' });
+            let d = makeUtc(y, 1, 1);
+            while (d.getUTCFullYear() === y) {
+              const parts = fmt.formatToParts(d);
+              const m = Number(parts.find(p => p.type === 'month')?.value || 0);
+              const day = Number(parts.find(p => p.type === 'day')?.value || 0);
+              if (m === hm && day === hd) return d;
+              d = addUtcDays(d, 1);
+            }
+          } catch (_) {}
+          return null;
+        };
+        const genYear = (y) => {
+          const ev = [
+            { id: `new-year-${y}`, name: 'New Year Foundry Sale', start: makeUtc(y - 1, 12, 29), end: makeUtc(y, 1, 5, true), discountPercent: 20, codeSuffix: 'NEWYEAR20' },
+            { id: `valentine-${y}`, name: "Valentine's Design Sale", start: makeUtc(y, 2, 12), end: makeUtc(y, 2, 16, true), discountPercent: 20, codeSuffix: 'LOVE20' },
+            { id: `st-patrick-${y}`, name: "St. Patrick's Day Sale", start: makeUtc(y, 3, 15), end: makeUtc(y, 3, 18, true), discountPercent: 20, codeSuffix: 'LUCKY20' },
+            { id: `earth-day-${y}`, name: 'Earth Day Creative Sale', start: makeUtc(y, 4, 20), end: makeUtc(y, 4, 24, true), discountPercent: 20, codeSuffix: 'EARTH20' },
+            { id: `mid-year-${y}`, name: 'Mid-Year Foundry Sale', start: makeUtc(y, 6, 15), end: makeUtc(y, 6, 24, true), discountPercent: 20, codeSuffix: 'MIDYEAR20' },
+            { id: `back-to-studio-${y}`, name: 'Back to Studio Sale', start: makeUtc(y, 8, 25), end: makeUtc(y, 9, 3, true), discountPercent: 20, codeSuffix: 'STUDIO20' },
+            { id: `halloween-${y}`, name: 'Halloween Type Event', start: makeUtc(y, 10, 25), end: makeUtc(y, 11, 1, true), discountPercent: 20, codeSuffix: 'SPOOKY20' },
+          ];
+          const ram = findHijri(y, 9, 1);
+          if (ram) ev.push({ id: `ramadan-${y}`, name: 'Ramadan Creative Sale', start: ram, end: addUtcDays(ram, 9, true), discountPercent: 20, codeSuffix: 'RAMADAN20' });
+          const eid = findHijri(y, 10, 1);
+          if (eid) ev.push({ id: `eid-${y}`, name: 'Eid al-Fitr Celebration Sale', start: addUtcDays(eid, -2), end: addUtcDays(eid, 4, true), discountPercent: 25, codeSuffix: 'EID25' });
+          const bf = getBlackFriday(y);
+          ev.push({ id: `black-friday-${y}`, name: 'Black Friday & Cyber Monday Sale', start: addUtcDays(bf, -1), end: addUtcDays(bf, 4, true), discountPercent: 25, codeSuffix: 'BFCM25' });
+          ev.push({ id: `christmas-${y}`, name: 'Christmas & Year-End Sale', start: makeUtc(y, 12, 20), end: makeUtc(y, 12, 31, true), discountPercent: 25, codeSuffix: 'XMAS25' });
+          return ev;
+        };
+
+        const now = new Date();
+        const todayStart = makeUtc(now.getUTCFullYear(), now.getUTCMonth() + 1, now.getUTCDate());
+        const y = now.getUTCFullYear();
+        const rawEvents = [...genYear(y - 1), ...genYear(y), ...genYear(y + 1)].sort((a, b) => a.start.getTime() - b.start.getTime());
+
+        // Merge events within 3 days gap (matching storefront promoSchedule.ts)
+        const clusters = [];
+        for (const ev of rawEvents) {
+          const last = clusters[clusters.length - 1];
+          if (last && (ev.start.getTime() - last.end.getTime()) <= 3 * DAY_MS) {
+            if (ev.end.getTime() > last.end.getTime()) last.end = ev.end;
+            if (ev.discountPercent >= last.discountPercent) {
+              last.discountPercent = ev.discountPercent;
+              last.codeSuffix = ev.codeSuffix;
+            }
+            last.id = `${last.id}+${ev.id}`;
+          } else {
+            clusters.push({ ...ev });
+          }
+        }
+
+        const active = clusters.find(c => todayStart.getTime() >= c.start.getTime() && todayStart.getTime() <= c.end.getTime());
+        if (!active) return; // No seasonal event active today (skip default fallback)
+
+        const daysSinceStart = Math.floor((todayStart.getTime() - active.start.getTime()) / DAY_MS);
+        const endDayStart = makeUtc(active.end.getUTCFullYear(), active.end.getUTCMonth() + 1, active.end.getUTCDate());
+        const daysLeft = Math.round((endDayStart.getTime() - todayStart.getTime()) / DAY_MS);
+        const totalSpanDays = Math.round((endDayStart.getTime() - active.start.getTime()) / DAY_MS) + 1;
+
+        let phase = null;
+        if (daysSinceStart === 0) phase = 'launch';
+        else if (daysLeft === 3 && totalSpanDays >= 5) phase = 'h3';
+        if (!phase) return;
+
+        // Check idempotent dispatch log in site_settings
+        const logKey = `${active.id}:${phase}`;
+        let dispatchLog = {};
+        const logRes = await fetch(`${supabaseUrl}/rest/v1/site_settings?key=eq.promo_auto_dispatch_log&select=value`, {
+          headers: { 'apikey': serviceRoleKey, 'Authorization': `Bearer ${serviceRoleKey}` }
+        });
+        if (logRes.ok) {
+          const rows = await logRes.json();
+          if (rows?.[0]?.value) {
+            dispatchLog = typeof rows[0].value === 'string' ? JSON.parse(rows[0].value) : rows[0].value;
+          }
+        }
+        if (dispatchLog[logKey]) return; // Already dispatched!
+
+        // Collect deduplicated registered audience (buyers + active subscribers)
+        const [buyersRes, subsRes] = await Promise.all([
+          fetch(`${supabaseUrl}/rest/v1/fontbuyer?select=email,full_name`, {
+            headers: { 'apikey': serviceRoleKey, 'Authorization': `Bearer ${serviceRoleKey}` }
+          }),
+          fetch(`${supabaseUrl}/rest/v1/fontsubscribers?status=eq.active&select=email`, {
+            headers: { 'apikey': serviceRoleKey, 'Authorization': `Bearer ${serviceRoleKey}` }
+          }),
+        ]);
+        const buyers = buyersRes.ok ? await buyersRes.json() : [];
+        const subs = subsRes.ok ? await subsRes.json() : [];
+
+        const recipientMap = new Map();
+        for (const b of (buyers || [])) {
+          const em = (b?.email || '').trim().toLowerCase();
+          if (em && em.includes('@')) recipientMap.set(em, b.full_name || 'Creator');
+        }
+        for (const s of (subs || [])) {
+          const em = (s?.email || '').trim().toLowerCase();
+          if (em && em.includes('@') && !recipientMap.has(em)) recipientMap.set(em, 'Creator');
+        }
+
+        const promoCode = `SQ${active.codeSuffix}`;
+        const endFormatted = active.end.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+        const subject = phase === 'launch'
+          ? `${active.discountPercent}% OFF — ${active.name} is Now Live! (Subqi Studio)`
+          : `Final 3 Days: ${active.discountPercent}% OFF ${active.name} Ends Soon — Subqi Studio`;
+        const headline = phase === 'launch'
+          ? `${active.name} is Live`
+          : `3 Days Left — ${active.name}`;
+        const intro = phase === 'launch'
+          ? `Save <strong>${active.discountPercent}% OFF</strong> all commercial, brand, and corporate licenses across the Subqi Studio catalog — stackable with multi-license bundle discounts.`
+          : `Just a quick heads-up: our <strong>${active.discountPercent}% OFF ${active.name}</strong> wraps up in <strong>3 days</strong> (${endFormatted}). Lock in perpetual commercial licenses before the offer closes.`;
+
+        const prioritized = await getSmartPrioritizedGasAccounts(gasUrls, '', env);
+        let sentCount = 0;
+        let accIdx = 0;
+
+        for (const [toEmail, recipientName] of recipientMap.entries()) {
+          if (sentCount >= 220) break; // Safe daily buffer within GAS pool
+          const htmlBody = `<!DOCTYPE html>
+<html>
+<body style="margin:0;padding:24px;background-color:#0b0b0c;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#f2f0ea;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="max-width:580px;margin:0 auto;background-color:#131316;border:1px solid #27272a;">
+    <tr>
+      <td style="padding:28px 32px;border-bottom:1px solid #27272a;">
+        <div style="font-family:monospace;font-size:10px;letter-spacing:0.22em;text-transform:uppercase;color:#60a5fa;margin-bottom:8px;">SUBQI STUDIO • ${phase === 'launch' ? 'NEW EVENT OFFER' : 'ENDING IN 3 DAYS'}</div>
+        <h1 style="margin:0;font-size:26px;font-weight:600;color:#f2f0ea;">${headline}</h1>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:28px 32px;font-size:14px;line-height:1.65;color:#d4d4d8;">
+        <p style="margin:0 0 16px 0;">Hi <strong style="color:#ffffff;">${recipientName}</strong>,</p>
+        <p style="margin:0 0 22px 0;">${intro}</p>
+        <div style="background-color:#09090b;border:1px solid #3b82f6;padding:20px;text-align:center;margin:0 0 24px 0;">
+          <div style="font-family:monospace;font-size:10px;letter-spacing:0.2em;color:#93c5fd;text-transform:uppercase;margin-bottom:6px;">USE PROMO CODE AT CHECKOUT</div>
+          <div style="font-family:monospace;font-size:26px;font-weight:700;letter-spacing:0.16em;color:#ffffff;">${promoCode}</div>
+          <div style="font-family:monospace;font-size:11px;color:#a1a1aa;margin-top:6px;">Valid until ${endFormatted}</div>
+        </div>
+        <div style="text-align:center;margin:0 0 24px 0;">
+          <a href="https://subqi.com/fonts" style="display:inline-block;background-color:#3b82f6;color:#ffffff;text-decoration:none;font-family:monospace;font-size:12px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;padding:14px 28px;">EXPLORE TYPEFACES →</a>
+        </div>
+        <p style="margin:0;font-size:11px;color:#71717a;">You received this because you are a registered Subqi Studio buyer or newsletter subscriber. Questions? Reply to <a href="mailto:subqistudio@gmail.com" style="color:#60a5fa;">subqistudio@gmail.com</a>.</p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+
+          const acc = prioritized[accIdx % prioritized.length];
+          accIdx++;
+          try {
+            const gRes = await fetch(acc.url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                token: "$emogaAm4n_",
+                action: "order",
+                email: toEmail,
+                name: recipientName,
+                order_id: promoCode,
+                subject,
+                htmlBody,
+                sender_name: "Subqi Studio"
+              }),
+              redirect: 'follow'
+            });
+            if (gRes.ok || gRes.status === 302) sentCount++;
+          } catch (_) {}
+        }
+
+        // Persist dispatch log so this event phase never sends twice
+        dispatchLog[logKey] = { sentAt: new Date().toISOString(), count: sentCount, code: promoCode, phase };
+        await fetch(`${supabaseUrl}/rest/v1/site_settings`, {
+          method: 'POST',
+          headers: {
+            'apikey': serviceRoleKey,
+            'Authorization': `Bearer ${serviceRoleKey}`,
+            'Content-Type': 'application/json',
+            'Prefer': 'resolution=merge-duplicates'
+          },
+          body: JSON.stringify({ key: 'promo_auto_dispatch_log', value: dispatchLog })
+        });
+        console.log(`AUTO_PROMO_CRON_DONE: ${logKey} -> ${sentCount} emails sent`);
+      } catch (cronErr) {
+        console.error('AUTO_PROMO_CRON_ERROR:', cronErr);
+      }
+    })());
   },
 };

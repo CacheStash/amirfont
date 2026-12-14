@@ -100,6 +100,34 @@ function cleanStyleLabel(fileName: string, fontName: string): string {
   return stripped || noPrefix || 'Regular';
 }
 
+const LAYER_EFFECT_RE = /(shadow|extrude|outline|inline|bevel|shade|3d|inner|layer|deco|fill|engraved|drop)/i;
+const VARIABLE_STYLE_RE = /(\bvar\b|\bvariable\b|\bvf\b|-var\b|_var\b)/i;
+const PRIMARY_LAYER_RE = /(regular|rough|base|solid)/i;
+
+function computeSingleStyleBase(
+  fullFamilyBase: number,
+  fileName: string,
+  fontName: string,
+  allFiles: string[],
+  font?: any
+): number {
+  const label = cleanStyleLabel(fileName, fontName);
+  const raw = `${fileName} ${label}`;
+  // Variable font IS the full family -> same price as Full Family
+  if (VARIABLE_STYLE_RE.test(raw)) return fullFamilyBase;
+
+  const isLayeredFont =
+    Boolean(font?.metadata?.is_layered) ||
+    allFiles.some((f) => LAYER_EFFECT_RE.test(f));
+
+  if (isLayeredFont && PRIMARY_LAYER_RE.test(label) && !LAYER_EFFECT_RE.test(label)) {
+    // Primary base/rough style on layered fonts (e.g. $30 family -> $22 regular/rough)
+    return Math.max(12, Math.round(fullFamilyBase * 0.74));
+  }
+
+  return Math.max(10, Math.round(fullFamilyBase * 0.55));
+}
+
 export const InlineLicenseConfigurator: React.FC<InlineLicenseConfiguratorProps> = ({
   font,
   activeDiscount = 0,
@@ -133,9 +161,22 @@ export const InlineLicenseConfigurator: React.FC<InlineLicenseConfiguratorProps>
     broadcast: null,
   });
 
+  const sortedStyleOptions = useMemo(() => {
+    if (fontFiles.length <= 1) return [];
+    return fontFiles
+      .map((file) => {
+        const label = cleanStyleLabel(file, font.name);
+        const price = computeSingleStyleBase(fullFamilyBase, file, font.name, fontFiles, font);
+        const isVariable = VARIABLE_STYLE_RE.test(`${file} ${label}`);
+        return { file, label, price, isVariable };
+      })
+      .sort((a, b) => b.price - a.price || a.label.localeCompare(b.label));
+  }, [fontFiles, fullFamilyBase, font]);
+
   const isSingleStyle = selectedPackage !== 'full_family';
-  // Single style = 55% of full family base (price anchoring makes Full Family irresistible)
-  const effectiveBase = isSingleStyle ? Math.max(10, Math.round(fullFamilyBase * 0.55)) : fullFamilyBase;
+  const effectiveBase = isSingleStyle
+    ? computeSingleStyleBase(fullFamilyBase, selectedPackage, font.name, fontFiles, font)
+    : fullFamilyBase;
 
   // Dynamic Allowed vs Not Allowed buyer clarity breakdown
   const coverageBreakdown = useMemo(() => {
@@ -275,6 +316,8 @@ export const InlineLicenseConfigurator: React.FC<InlineLicenseConfiguratorProps>
         ...(licensedTo.trim() ? { licensed_to: licensedTo.trim() } : {}),
         package_label: packageLabel,
         is_single_style: isSingleStyle,
+        selected_style_file: isSingleStyle ? selectedPackage : null,
+        selected_style_label: isSingleStyle ? cleanStyleLabel(selectedPackage, font.name) : null,
         is_corporate: isCorporate,
         selected_scales: isCorporate ? null : selectedScales,
       } as any,
@@ -322,26 +365,27 @@ export const InlineLicenseConfigurator: React.FC<InlineLicenseConfiguratorProps>
                 </label>
               </div>
 
-              <select
-                id="pkg-select"
-                value={selectedPackage}
-                onChange={(e) => setSelectedPackage(e.target.value)}
-                className="w-full h-12 px-4 bg-[var(--accent)] !text-[var(--on-accent)] font-mono-tech text-xs sm:text-sm font-semibold outline-none cursor-pointer border border-[var(--accent)]"
-              >
-                <option value="full_family" className="bg-[#151513] text-[#f2f0ea]">
-                  Full Family ({styleCount} {styleCount === 1 ? 'Style' : 'Styles'}) — From ${fullFamilyBase} (Best Value)
-                </option>
-                {fontFiles.length > 1 &&
-                  fontFiles.map((file) => {
-                    const label = cleanStyleLabel(file, font.name);
-                    const singlePrice = Math.max(10, Math.round(fullFamilyBase * 0.55));
-                    return (
-                      <option key={file} value={file} className="bg-[#151513] text-[#f2f0ea]">
-                        Single Style: {label} — From ${singlePrice}
-                      </option>
-                    );
-                  })}
-              </select>
+              <div className="relative">
+                <select
+                  id="pkg-select"
+                  value={selectedPackage}
+                  onChange={(e) => setSelectedPackage(e.target.value)}
+                  className="w-full h-12 pl-4 pr-11 appearance-none bg-[var(--accent)] !text-[var(--on-accent)] font-mono-tech text-xs sm:text-sm font-semibold outline-none cursor-pointer border border-[var(--accent)]"
+                >
+                  <option value="full_family" className="bg-[#151513] text-[#f2f0ea]">
+                    Full Family ({styleCount} {styleCount === 1 ? 'Style' : 'Styles'}) — From ${fullFamilyBase} (Best Value)
+                  </option>
+                  {sortedStyleOptions.map((opt) => (
+                    <option key={opt.file} value={opt.file} className="bg-[#151513] text-[#f2f0ea]">
+                      {opt.isVariable ? 'Variable Font' : 'Single Style'}: {opt.label} — From ${opt.price}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  size={16}
+                  className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 !text-[var(--on-accent)]"
+                />
+              </div>
             </div>
 
             {/* STEP 2: 6 COMPACT LICENSE & SCALE ROWS */}
@@ -392,12 +436,12 @@ export const InlineLicenseConfigurator: React.FC<InlineLicenseConfiguratorProps>
                         )}
                       </button>
 
-                      <div className="sm:col-span-7">
+                      <div className="sm:col-span-7 relative">
                         <select
                           aria-label={`${row.label} scale`}
                           value={isChecked && chosenKey ? chosenKey : ''}
                           onChange={(e) => setRowScale(row.id, e.target.value)}
-                          className={`w-full h-11 px-4 font-mono-tech text-xs outline-none cursor-pointer transition-colors border ${
+                          className={`w-full h-11 pl-4 pr-11 appearance-none font-mono-tech text-xs outline-none cursor-pointer transition-colors border ${
                             isChecked
                               ? 'bg-[var(--accent)] !text-[var(--on-accent)] font-semibold border-[var(--accent)]'
                               : 'bg-[#1a1a17] text-[#7d7a72] border-[#282724] hover:border-[#44423c]'
@@ -412,6 +456,12 @@ export const InlineLicenseConfigurator: React.FC<InlineLicenseConfiguratorProps>
                             </option>
                           ))}
                         </select>
+                        <ChevronDown
+                          size={15}
+                          className={`pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 ${
+                            isChecked ? '!text-[var(--on-accent)]' : 'text-[#7d7a72]'
+                          }`}
+                        />
                       </div>
                     </div>
                   );
