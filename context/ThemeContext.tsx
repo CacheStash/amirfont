@@ -1,3 +1,4 @@
+import { safeLocal } from '../lib/safeStorage';
 import React, { createContext, useContext, useEffect, useState } from 'react';
 
 interface ThemeContextType {
@@ -14,21 +15,15 @@ const ThemeContext = createContext<ThemeContextType>({
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [dark, setDarkState] = useState<boolean>(() => {
-    try {
-      const saved = localStorage.getItem('subqi_theme');
+    const saved = safeLocal.getItem('subqi_theme');
       if (saved === 'light') return false;
       return true; // Default to editorial dark mode like amir-subqi-portfolio
-    } catch (_) {
-      return true;
-    }
   });
 
   useEffect(() => {
     const root = document.documentElement;
     root.classList.toggle('dark', dark);
-    try {
-      localStorage.setItem('subqi_theme', dark ? 'dark' : 'light');
-    } catch (_) {}
+    safeLocal.setItem('subqi_theme', dark ? 'dark' : 'light');
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
       metaTheme.setAttribute('content', dark ? '#0d0d0c' : '#f3f1eb');

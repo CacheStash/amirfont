@@ -1,3 +1,4 @@
+import { safeLocal } from '../lib/safeStorage';
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase'; // Pastikan path ke client supabase benar
 
@@ -44,40 +45,43 @@ interface CartContextType {
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
+function readCart(): CartItem[] {
+  try {
+    const items = JSON.parse(safeLocal.getItem(CART_STORAGE_KEY) ?? '[]');
+    if (Array.isArray(items) && items.every(item => typeof item?.cartId === 'string')) return items;
+    console.warn('Invalid cart data');
+  } catch (error) { console.warn('Cannot parse cart', error); }
+  return [];
+}
+
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [cart, setCart] = useState<CartItem[]>(() => {
-    try {
-      const saved = localStorage.getItem(CART_STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) return parsed;
-      }
-    } catch (_) {}
-    return [];
-  });
-  const [pendingPromoCode, setPendingPromoCodeState] = useState<string | null>(() => {
-    try {
-      return localStorage.getItem(PROMO_STORAGE_KEY) || null;
-    } catch (_) {
-      return null;
-    }
-  });
+  const [cart, setCart] = useState(readCart);
+  const current = React.useRef(cart);
+  function updateCart(next: CartItem[]) {
+    current.current = next;
+    setCart(next);
+    safeLocal.setItem(CART_STORAGE_KEY, JSON.stringify(next));
+  }
+  const [pendingPromoCode, setPendingPromoCodeState] = useState(() => safeLocal.getItem(PROMO_STORAGE_KEY));
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedFont, setSelectedFont] = useState<any>(null);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
-    } catch (_) {}
-  }, [cart]);
+    function sync({ key }: StorageEvent) {
+      if (key !== null && key !== CART_STORAGE_KEY && key !== PROMO_STORAGE_KEY) return;
+      safeLocal.invalidate(key);
+      if (!key || key === CART_STORAGE_KEY) setCart(current.current = readCart());
+      if (!key || key === PROMO_STORAGE_KEY) setPendingPromoCodeState(safeLocal.getItem(PROMO_STORAGE_KEY));
+    }
+    window.addEventListener('storage', sync);
+    return () => window.removeEventListener('storage', sync);
+  }, []);
 
   const setPendingPromoCode = (code: string | null) => {
     const clean = code ? code.trim().toUpperCase() : null;
     setPendingPromoCodeState(clean);
-    try {
-      if (clean) localStorage.setItem(PROMO_STORAGE_KEY, clean);
-      else localStorage.removeItem(PROMO_STORAGE_KEY);
-    } catch (_) {}
+    if (clean) safeLocal.setItem(PROMO_STORAGE_KEY, clean);
+    else safeLocal.removeItem(PROMO_STORAGE_KEY);
   };
 
   const openConfigurator = (font: any) => {
@@ -93,23 +97,23 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const addToCart = (item: CartItem) => {
-    setCart((prev) => [...prev, item]);
+    updateCart([...current.current, item]);
     closeConfigurator();
   };
 
   const removeFromCart = (cartId: string) => {
-    setCart((prev) => prev.filter(item => item.cartId !== cartId));
+    updateCart(current.current.filter(item => item.cartId !== cartId));
   };
 
   const clearCart = () => {
-    setCart([]);
+    updateCart([]);
   };
 
   /**
    * FUNGSI BARU: Mengecek riwayat klaim trial user berdasarkan email
    * Mengembalikan array font_id yang sudah pernah diklaim.
    */
-  const checkExistingTrials = async (email: string): Promise<string[]> => {
+  const checkExistingTrials = React.useCallback(async (email: string): Promise<string[]> => {
     if (!email) return [];
     try {
       // 1. Dapatkan user_id dari email via tabel fontbuyer
@@ -117,9 +121,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         .from('fontbuyer')
         .select('id')
         .eq('email', email)
-        .single();
+        .maybeSingle();
         
-      if (userError || !userData) return [];
+      if (userError) throw userError;
+      if (!userData) return [];
 
       // 2. Ambil daftar font_id yang sudah pernah diklaim sebagai trial
       const { data: history, error: historyError } = await supabase
@@ -128,13 +133,13 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         .eq('user_id', userData.id)
         .eq('download_type', 'trial');
 
-      if (historyError) return [];
+      if (historyError) throw historyError;
       return history ? history.map(h => h.font_id) : [];
     } catch (err) {
       console.error("TRIAL_CHECK_ERROR:", err);
-      return [];
+      throw new Error("Unable to verify trial history. Please try again.");
     }
-  };
+  }, []);
 
   return (
     <CartContext.Provider value={{ 
