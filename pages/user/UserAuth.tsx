@@ -11,6 +11,8 @@ import {
 const UserAuth = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [magicLinkBusy, setMagicLinkBusy] = useState(false);
+  const [magicLinkMsg, setMagicLinkMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [authState, dispatch] = useReducer(userAuthReducer, initialUserAuthState);
   const auth = useOperation();
   const mountedRef = useRef(true);
@@ -82,75 +84,12 @@ const UserAuth = () => {
         return;
       }
 
-      // 2. BACKDOOR / ORDER-KEY RECOVERY: Jika login gagal, coba reset via Worker
       if (signInError) {
-        dispatch({ type: 'START_RECOVERY' });
-
-        try {
-          const resetAttempt = await op.wait(fetch('/api/auth/backdoor-reset', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email: cleanEmail, transactionId: cleanPassword }),
-            signal: op.signal
-          }));
-
-          const resetResult = (await op.wait(resetAttempt.json())) as {
-            success?: boolean;
-            error?: string;
-            message?: string;
-          };
-
-          if (!mountedRef.current || op.signal.aborted) return;
-
-          if (resetAttempt.ok && resetResult.success) {
-            await new Promise<void>((resolve) => {
-              const t = window.setTimeout(resolve, 500);
-              op.signal.addEventListener('abort', () => {
-                window.clearTimeout(t);
-                resolve();
-              }, { once: true });
-            });
-
-            if (!mountedRef.current || op.signal.aborted) return;
-
-            const retryLogin = await op.wait(supabase.auth.signInWithPassword({
-              email: cleanEmail,
-              password: cleanPassword
-            }));
-
-            if (!mountedRef.current || op.signal.aborted) return;
-
-            if (!retryLogin.error && retryLogin.data?.user) {
-              await handleLoginSuccess(retryLogin.data.user.id);
-              return;
-            }
-          } else if (resetResult.error === 'TRANSACTION_ID_NOT_FOUND') {
-            dispatch({
-              type: 'AUTH_FAILURE',
-              code: 'TRANSACTION_ID_NOT_FOUND',
-              message: 'Transaction ID not found or does not match this email address.'
-            });
-            return;
-          }
-        } catch (recoveryErr: any) {
-          if (op.signal.aborted || recoveryErr?.name === 'AbortError') {
-            if (mountedRef.current && op.current()) {
-              dispatch({
-                type: 'AUTH_FAILURE',
-                code: 'TIMEOUT',
-                message: 'Authentication timed out. Please check your connection and try again.'
-              });
-            }
-            return;
-          }
-          console.error('[UserAuth] BACKDOOR_SERVICE_UNREACHABLE:', recoveryErr);
-        }
-
         if (mountedRef.current && op.current()) {
           dispatch({
             type: 'AUTH_FAILURE',
             code: 'INVALID_CREDENTIALS',
-            message: signInError.message || 'Invalid email or password.'
+            message: 'Invalid email or password. Returning buyers keep their original password (or first Order Key) — use the one-time email link below if you forgot it.'
           });
         }
       }
@@ -164,6 +103,43 @@ const UserAuth = () => {
         });
       }
     } finally { op.finish(); }
+  };
+
+  const handleMagicLink = async () => {
+    const cleanEmail = email.toLowerCase().trim();
+    if (!cleanEmail || !cleanEmail.includes('@')) {
+      setMagicLinkMsg({ type: 'error', text: 'Enter your email address above first.' });
+      return;
+    }
+    setMagicLinkBusy(true);
+    setMagicLinkMsg(null);
+    try {
+      const redirectTarget = searchParams.get('redirect') || '/user/dashboard';
+      const { error } = await supabase.auth.signInWithOtp({
+        email: cleanEmail,
+        options: {
+          shouldCreateUser: false,
+          emailRedirectTo: `${window.location.origin}${redirectTarget}`
+        }
+      });
+      if (error) {
+        setMagicLinkMsg({
+          type: 'error',
+          text: error.message.toLowerCase().includes('signups not allowed')
+            ? 'No buyer account found for this email yet.'
+            : error.message
+        });
+      } else {
+        setMagicLinkMsg({
+          type: 'success',
+          text: `One-time sign-in link sent to ${cleanEmail}. Check your inbox (and spam folder).`
+        });
+      }
+    } catch (err: any) {
+      setMagicLinkMsg({ type: 'error', text: err?.message || 'Could not send login link. Please try again.' });
+    } finally {
+      if (mountedRef.current) setMagicLinkBusy(false);
+    }
   };
 
   return (
@@ -220,9 +196,22 @@ const UserAuth = () => {
           {authState.status === 'error' && (
             <div
               role="alert"
-              className="border border-red-500/40 bg-red-500/100/10 p-3 text-xs font-medium text-red-400"
+              className="border border-red-500/40 bg-red-500/10 p-3 text-xs font-medium text-red-400 leading-relaxed"
             >
               {authState.message}
+            </div>
+          )}
+
+          {magicLinkMsg && (
+            <div
+              role="status"
+              className={`border p-3 text-xs font-medium leading-relaxed ${
+                magicLinkMsg.type === 'success'
+                  ? 'border-[var(--accent)]/40 bg-[var(--accent-tint)] text-[var(--ink)]'
+                  : 'border-red-500/40 bg-red-500/10 text-red-400'
+              }`}
+            >
+              {magicLinkMsg.text}
             </div>
           )}
 
@@ -231,12 +220,19 @@ const UserAuth = () => {
             className="w-full h-12 bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent-hover)] font-mono-tech text-xs font-medium uppercase tracking-wider transition-colors disabled:opacity-60 cursor-pointer"
           >
             {busy
-              ? authState.status === 'recovering'
-                ? 'Verifying Order Key...'
-                : authState.status === 'redirecting'
-                  ? 'Opening Dashboard...'
-                  : 'Signing In...'
+              ? authState.status === 'redirecting'
+                ? 'Opening Dashboard...'
+                : 'Signing In...'
               : 'Access My Fonts'}
+          </button>
+
+          <button
+            type="button"
+            disabled={magicLinkBusy || busy}
+            onClick={handleMagicLink}
+            className="w-full h-10 border border-[var(--rule)] bg-transparent text-[var(--ink-secondary)] hover:border-[var(--accent)] hover:text-[var(--accent)] font-mono-tech text-[11px] uppercase tracking-wider transition-colors disabled:opacity-50 cursor-pointer"
+          >
+            {magicLinkBusy ? 'Sending Login Link...' : 'Forgot Password? Email One-Time Login Link'}
           </button>
         </form>
 

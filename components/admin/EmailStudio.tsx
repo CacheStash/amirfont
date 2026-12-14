@@ -626,7 +626,7 @@ export default function EmailStudio() {
             <button
               onClick={handleSave}
               disabled={saving}
-              className={`bg-[var(--ink)] text-[var(--canvas)] hover:bg-zinc-800 border border-[var(--rule)] px-6 py-2.5 text-xs font-semibold uppercase flex items-center gap-2 transition-all cursor-pointer ${ saveSuccess ? 'bg-green-600 border-green-600 text-white' : '' }`}
+              className={`bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent-hover)] border border-[var(--accent)] px-6 py-2.5 text-xs font-semibold uppercase flex items-center gap-2 transition-all cursor-pointer ${ saveSuccess ? 'bg-emerald-500 border-emerald-500 text-black' : '' }`}
             >
               {saving ? <RefreshCw className="w-4 h-4 animate-spin" /> : saveSuccess ? <Check className="w-4 h-4" /> : <Save className="w-4 h-4" />}
               <span>{saving ? 'SAVING...' : saveSuccess ? 'SAVED TO DB!' : 'SAVE TEMPLATE'}</span>
@@ -701,7 +701,7 @@ export default function EmailStudio() {
                 <span className="text-[11px] font-semibold lowercase text-[var(--ink)] truncate" title={acc.email}>
                   {acc.email}
                 </span>
-                <span className={`text-[8px] font-semibold px-1.5 py-0.5 border border-[var(--rule)] uppercase ${ acc.status === 'ONLINE' ? 'bg-[#00F59B] text-[var(--ink)]' : acc.status === 'NEEDS_AUTH' ? 'bg-[#FFE600] text-[var(--ink)]' : 'bg-[var(--surface-subtle)] text-[var(--ink-secondary)]' }`}>
+                <span className={`text-[8px] font-semibold px-1.5 py-0.5 border border-[var(--rule)] uppercase ${ acc.status === 'ONLINE' ? 'bg-[#00F59B] text-black' : acc.status === 'NEEDS_AUTH' ? 'bg-[#FFE600] text-black' : 'bg-[var(--surface-subtle)] text-[var(--ink-secondary)]' }`}>
                   {acc.status === 'NEEDS_AUTH' ? 'AUTHORIZE IN GAS' : acc.status}
                 </span>
               </div>
@@ -957,7 +957,7 @@ export default function EmailStudio() {
                   <button
                     type="submit"
                     disabled={sendingTest}
-                    className="bg-[var(--ink)] text-[var(--canvas)] hover:bg-zinc-800 border border-[var(--rule)] px-6 py-2 text-xs font-semibold uppercase flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                    className="bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent-hover)] border border-[var(--accent)] px-6 py-2 text-xs font-semibold uppercase flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
                   >
                     {sendingTest ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
                     <span>{sendingTest ? 'SENDING...' : 'DISPATCH TEST'}</span>
@@ -1043,7 +1043,7 @@ export default function EmailStudio() {
               <button
                 onClick={fetchSentOrders}
                 disabled={loadingSent}
-                className="bg-[var(--ink)] text-[var(--canvas)] hover:bg-zinc-800 border border-[var(--rule)] px-4 py-2 text-xs font-semibold uppercase flex items-center gap-1.5 cursor-pointer transition-all"
+                className="bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)] border border-[var(--rule)] px-4 py-2 text-xs font-semibold uppercase flex items-center gap-1.5 cursor-pointer transition-all"
                 title="Reload sent orders ledger"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${loadingSent ? 'animate-spin' : ''}`} />
@@ -1056,7 +1056,7 @@ export default function EmailStudio() {
           <div className="overflow-x-auto border border-[var(--rule)] bg-[var(--surface)]">
             <table className="w-full text-left border-collapse min-w-[840px]">
               <thead>
-                <tr className="bg-[var(--ink)] text-[var(--canvas)] text-[10px] font-semibold tracking-widest uppercase">
+                <tr className="bg-[var(--surface-subtle)] text-[var(--ink-secondary)] border-b border-[var(--rule)] text-[10px] font-semibold tracking-widest uppercase">
                   <th className="p-4">Sent Date</th>
                   <th className="p-4">Order ID</th>
                   <th className="p-4">Buyer / Client</th>
@@ -1147,7 +1147,7 @@ export default function EmailStudio() {
 
                         {/* Status */}
                         <td className="p-4 text-center">
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 text-[8px] font-semibold border border-[var(--rule)] bg-[#00F59B] text-[var(--ink)] uppercase tracking-widest">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 text-[8px] font-semibold border border-[var(--rule)] bg-[#00F59B] text-black uppercase tracking-widest">
                             <Check size={10} /> SENT
                           </span>
                         </td>
@@ -1158,7 +1158,7 @@ export default function EmailStudio() {
                             <button
                               onClick={() => setSelectedSentOrder(order)}
                               title="View full personalized live email layout"
-                              className="px-2.5 py-1 border border-[var(--rule)] bg-[var(--surface)] hover:bg-[var(--accent)] hover:text-white text-[9px] font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer"
+                              className="px-2.5 py-1 border border-[var(--rule)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--accent)] hover:text-[var(--on-accent)] hover:border-[var(--accent)] text-[9px] font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer"
                             >
                               <Eye size={12} />
                               <span>VIEW EMAIL</span>
@@ -1168,7 +1168,7 @@ export default function EmailStudio() {
                               onClick={(e) => handleResendSentEmail(order, e)}
                               disabled={resendingOrderId === order.transaction_id}
                               title="Resend this delivery email to buyer"
-                              className="px-2 py-1 border border-[var(--rule)] bg-[var(--accent-tint)] text-[var(--accent)] hover:bg-[var(--accent)] text-white text-[var(--ink)] text-[9px] font-semibold uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer disabled:opacity-40"
+                              className="px-2 py-1 border border-[var(--accent)]/40 bg-[var(--accent-tint)] text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--on-accent)] text-[9px] font-semibold uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer disabled:opacity-40"
                             >
                               <Mail size={11} className={resendingOrderId === order.transaction_id ? 'animate-spin' : ''} />
                               <span>{resendingOrderId === order.transaction_id ? '...' : 'RESEND'}</span>
@@ -1211,7 +1211,7 @@ export default function EmailStudio() {
                       <button
                         key={pg}
                         onClick={() => setSentPage(pg)}
-                        className={`w-7 h-7 text-xs font-semibold border border-[var(--rule)] transition-all cursor-pointer ${ sentPage === pg ? 'bg-[var(--ink)] text-[var(--canvas)]' : 'bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--accent)] text-[var(--on-accent)]' }`}
+                        className={`w-7 h-7 text-xs font-semibold border border-[var(--rule)] transition-all cursor-pointer ${ sentPage === pg ? 'bg-[var(--accent)] text-[var(--on-accent)] border-[var(--accent)]' : 'bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--accent)] hover:text-[var(--on-accent)]' }`}
                       >
                         {pg}
                       </button>
@@ -1237,44 +1237,44 @@ export default function EmailStudio() {
       {/* MODAL: LIVE DESIGN EMAIL PREVIEW WITH BUYER INFO */}
       {/* ========================================================================= */}
       {selectedSentOrder && (
-        <div className="fixed inset-0 z-[99999] bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-hidden">
-          <div className="bg-[var(--surface)] border-3 border-[var(--rule)] w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-[99999] bg-black/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 overflow-hidden">
+          <div className="bg-[var(--surface-opaque)] border border-[var(--rule)] w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in duration-200 shadow-2xl">
             
             {/* Modal Header */}
-            <div className="p-4 sm:p-5 border-b-3 border-[var(--rule)] bg-[var(--ink)] text-[var(--canvas)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div className="p-4 sm:p-5 border-b border-[var(--rule)] bg-[var(--surface-subtle)] text-[var(--ink)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-mono uppercase px-2 py-0.5 bg-[var(--accent)] !text-[var(--on-accent)] font-semibold">
+                  <span className="text-[10px] font-mono uppercase px-2 py-0.5 bg-[var(--accent)] text-[var(--on-accent)] font-semibold tracking-wider">
                     DISPATCHED EMAIL
                   </span>
-                  <span className="font-mono text-xs font-semibold tracking-wider text-white">
+                  <span className="font-mono text-xs font-semibold tracking-wider text-[var(--ink)]">
                     #{selectedSentOrder.transaction_id}
                   </span>
                 </div>
-                <div className="text-xs font-sans mt-1 opacity-90 flex flex-wrap items-center gap-x-3 gap-y-1 font-bold">
-                  <span>Buyer: <strong>{selectedSentOrder.fontbuyer?.email || selectedSentOrder.buyer_email}</strong></span>
+                <div className="text-xs font-sans mt-1.5 text-[var(--ink-secondary)] flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <span>Buyer: <strong className="text-[var(--ink)] font-semibold">{selectedSentOrder.fontbuyer?.email || selectedSentOrder.buyer_email}</strong></span>
                   {selectedSentOrder.fontbuyer?.full_name && (
-                    <span>({selectedSentOrder.fontbuyer?.full_name})</span>
+                    <span className="text-[var(--ink-muted)]">({selectedSentOrder.fontbuyer?.full_name})</span>
                   )}
-                  <span>•</span>
-                  <span>Dispatched via: <strong className="text-yellow-300 font-mono">{formatGasSender(selectedSentOrder.metadata?.email_sent_by)}</strong></span>
+                  <span className="text-[var(--ink-muted)]">•</span>
+                  <span>Dispatched via: <strong className="text-[var(--accent)] font-mono font-semibold">{formatGasSender(selectedSentOrder.metadata?.email_sent_by)}</strong></span>
                 </div>
               </div>
 
               {/* View Controls & Close */}
               <div className="flex items-center gap-2 self-end sm:self-auto">
-                <div className="flex items-center border border-white p-0.5 bg-zinc-800">
+                <div className="flex items-center border border-[var(--rule)] p-0.5 bg-[var(--canvas)]">
                   <button
                     type="button"
                     onClick={() => setModalPreviewDevice('desktop')}
-                    className={`px-2.5 py-1 text-[10px] uppercase font-semibold transition-all cursor-pointer ${ modalPreviewDevice === 'desktop' ? 'bg-[var(--surface)] text-[var(--ink)]' : 'text-[var(--ink-muted)] hover:text-white' }`}
+                    className={`px-2.5 py-1 text-[10px] font-mono uppercase font-semibold transition-all cursor-pointer ${ modalPreviewDevice === 'desktop' ? 'bg-[var(--accent)] text-[var(--on-accent)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]' }`}
                   >
                     Desktop
                   </button>
                   <button
                     type="button"
                     onClick={() => setModalPreviewDevice('mobile')}
-                    className={`px-2.5 py-1 text-[10px] uppercase font-semibold transition-all cursor-pointer ${ modalPreviewDevice === 'mobile' ? 'bg-[var(--surface)] text-[var(--ink)]' : 'text-[var(--ink-muted)] hover:text-white' }`}
+                    className={`px-2.5 py-1 text-[10px] font-mono uppercase font-semibold transition-all cursor-pointer ${ modalPreviewDevice === 'mobile' ? 'bg-[var(--accent)] text-[var(--on-accent)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]' }`}
                   >
                     Mobile
                   </button>
@@ -1283,7 +1283,7 @@ export default function EmailStudio() {
                 <button
                   onClick={() => handleResendSentEmail(selectedSentOrder)}
                   disabled={resendingOrderId === selectedSentOrder.transaction_id}
-                  className="px-3 py-1.5 bg-[var(--accent)] hover:bg-[var(--accent)] !text-[var(--on-accent)] text-[10px] font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50 border border-[var(--rule)]"
+                  className="px-3 py-1.5 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] text-[10px] font-mono font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50 border border-[var(--accent)]"
                   title="Resend this exact email to buyer"
                 >
                   <Send size={12} className={resendingOrderId === selectedSentOrder.transaction_id ? 'animate-spin' : ''} />
@@ -1292,7 +1292,7 @@ export default function EmailStudio() {
 
                 <button
                   onClick={() => setSelectedSentOrder(null)}
-                  className="p-1.5 hover:bg-zinc-800 border border-white text-white cursor-pointer ml-1"
+                  className="p-1.5 border border-[var(--rule)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors cursor-pointer ml-1"
                   title="Close viewer"
                 >
                   <X size={18} />
