@@ -1,3 +1,6 @@
+import { useOperation } from '../../lib/useOperation';
+import { safeLocal } from '../../lib/safeStorage';
+import { useEffect as useClaimEffect } from 'react';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { X, Download, ArrowRight, Loader2, Tag } from 'lucide-react';
@@ -21,8 +24,16 @@ export const TryFreeModal: React.FC<TryFreeModalProps> = ({ font, onClose }) => 
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
   const [subscribe, setSubscribe] = useState(true);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  type Claim = { status: 'idle' | 'claiming' | 'success' } | { status: 'error'; message: string };
+  const [claim, setClaim] = useState<Claim>({ status: 'idle' });
+  const loading = claim.status === 'claiming';
+  const error = claim.status === 'error' ? claim.message : null;
+  const setError = (message: string) => setClaim({ status: 'error', message });
+  const channel = useOperation();
+  useClaimEffect(() => {
+    setClaim({ status: 'idle' });
+    return channel.cancel;
+  }, [font?.id, channel]);
 
   if (!font) return null;
 
@@ -30,7 +41,7 @@ export const TryFreeModal: React.FC<TryFreeModalProps> = ({ font, onClose }) => 
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
+    if (channel.busy() || claim.status === 'success') return;
     if (!subscribe) {
       setError('Please check the subscription box to unlock your free personal trial.');
       return;
@@ -38,10 +49,12 @@ export const TryFreeModal: React.FC<TryFreeModalProps> = ({ font, onClose }) => 
     const cleanedEmail = email.trim().toLowerCase();
     const cleanedName = name.trim() || cleanedEmail.split('@')[0] || 'Designer';
 
-    setLoading(true);
+    const op = channel.start();
+    if (!op) return;
+    setClaim({ status: 'claiming' });
     try {
       const { validateLegitEmail } = await import('../../lib/emailValidator');
-      const validation = await validateLegitEmail(cleanedEmail);
+      const validation = await op.wait(validateLegitEmail(cleanedEmail));
       if (!validation.isValid) {
         throw new Error(validation.message || 'Please enter a valid email address.');
       }
@@ -60,7 +73,8 @@ export const TryFreeModal: React.FC<TryFreeModalProps> = ({ font, onClose }) => 
         hasTrial: true,
       };
 
-      const res = await fetch('/api/claim-trial', {
+      const res = await op.wait(fetch('/api/claim-trial', {
+        signal: op.signal,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -71,12 +85,12 @@ export const TryFreeModal: React.FC<TryFreeModalProps> = ({ font, onClose }) => 
           metadata: {
             order_id: orderId,
             cart_items: [trialItem],
-            traffic_source: localStorage.getItem('first_touch_source') || 'direct',
+            traffic_source: safeLocal.getItem('first_touch_source') || 'direct',
           },
         }),
-      });
+      }), 30000);
 
-      const result = (await res.json().catch(() => ({}))) as { error?: string };
+      const result = await op.wait(res.json()) as { error?: string };
       if (!res.ok) {
         if (result.error === 'TRIAL_ALREADY_CLAIMED') {
           throw new Error('You have already claimed this trial with this email. Sign in to your User Dashboard to re-download it anytime.');
@@ -85,15 +99,19 @@ export const TryFreeModal: React.FC<TryFreeModalProps> = ({ font, onClose }) => 
       }
 
       if (subscribe) {
-        await supabase
+        void Promise.resolve(supabase
           .from('fontsubscribers')
           .upsert(
             { email: cleanedEmail, source: 'try_free_modal', status: 'active' },
             { onConflict: 'email' }
           )
-          .select();
+          .select()).then(({ error }) => {
+            if (error) console.warn('Trial subscription', error);
+          }).catch(error => console.warn('Trial subscription', error));
       }
 
+      if (!op.current()) return;
+      setClaim({ status: 'success' });
       onClose();
       navigate('/checkout', {
         state: {
@@ -106,9 +124,10 @@ export const TryFreeModal: React.FC<TryFreeModalProps> = ({ font, onClose }) => 
         },
       });
     } catch (err: any) {
+      if (!op.current()) return;
       setError(err.message || 'Failed to unlock trial.');
     } finally {
-      setLoading(false);
+      op.finish();
     }
   };
 

@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { useOperation } from '../lib/useOperation';
+import { useClipboard } from '../lib/useClipboard';
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
@@ -47,11 +49,16 @@ const AffiliateLanding: React.FC = () => {
   const [streetAddress, setStreetAddress] = useState('');
 
   const [agreed, setAgreed] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
-  const [successMsg, setSuccessMsg] = useState('');
-  const [copiedLink, setCopiedLink] = useState(false);
-  const [copiedCoupon, setCopiedCoupon] = useState(false);
+  type Registration = { status: 'idle' | 'submitting' } | { status: 'success' | 'error'; message: string };
+  const [registration, setRegistration] = useState<Registration>({ status: 'idle' });
+  const loading = registration.status === 'submitting';
+  const errorMsg = registration.status === 'error' ? registration.message : '';
+  const successMsg = registration.status === 'success' ? registration.message : '';
+  const setErrorMsg = (message: string) => setRegistration({ status: 'error', message });
+  const register = useOperation();
+  const lookup = useOperation();
+  const [copiedLink, copyLink] = useClipboard();
+  const [copiedCoupon, copyCoupon] = useClipboard();
   const [affiliateItems, setAffiliateItems] = useState<ContentItem[]>([]);
   const navigate = useNavigate();
 
@@ -82,7 +89,7 @@ const AffiliateLanding: React.FC = () => {
         title: found.title || fallbackTitle,
         content: found.content || fallbackContent,
         section_id: found.section_id || secId,
-        category: 'affiliate',
+        page_path: '/affiliate', category: 'affiliate',
         sort_order: found.sort_order ?? 0,
         type: found.type || 'page'
       };
@@ -91,7 +98,7 @@ const AffiliateLanding: React.FC = () => {
       title: fallbackTitle,
       content: fallbackContent,
       section_id: secId,
-      category: 'affiliate',
+      page_path: '/affiliate', category: 'affiliate',
       sort_order: parseInt(secId.replace('AF', '')) - 1 || 0,
       type: 'page'
     };
@@ -99,15 +106,18 @@ const AffiliateLanding: React.FC = () => {
 
   useEffect(() => {
     // Client location auto-suggestion for country & dial code
+    let active = true;
     detectClientLocation().then((geo) => {
-      setCountry(prev => (prev === 'United States' ? geo.country : prev));
-      setPhoneCode(prev => (prev === '+1' ? geo.phoneCode : prev));
-      if (geo.stateProvince) {
-        setStateProvince(prev => (prev === 'California' ? geo.stateProvince : prev));
+      if (!active) return;
+      setCountry(prev => (prev === 'United States' ? geo.countryName || prev : prev));
+      setPhoneCode(prev => (prev === '+1' ? geo.dialCode || prev : prev));
+      if (geo.region) {
+        setStateProvince(prev => (prev === 'California' ? geo.region || prev : prev));
       }
-    }).catch(() => {});
+    }).catch(error => console.warn('Location unavailable', error));
     const checkAuthAndAffiliate = async () => {
       const { data: { user } } = await supabase.auth.getUser();
+      if (!active) return;
       setSessionUser(user);
       if (user) {
         setPaypalEmail(user.email || '');
@@ -119,6 +129,7 @@ const AffiliateLanding: React.FC = () => {
           .eq('id', user.id)
           .maybeSingle();
 
+        if (!active) return;
         if (buyer?.full_name) {
           setFullName(buyer.full_name);
         }
@@ -128,6 +139,7 @@ const AffiliateLanding: React.FC = () => {
           .select('*')
           .eq('user_id', user.id)
           .maybeSingle();
+        if (!active) return;
 
         if (data) {
           setExistingAffiliate(data);
@@ -159,7 +171,8 @@ const AffiliateLanding: React.FC = () => {
         }
       }
     };
-    checkAuthAndAffiliate();
+    checkAuthAndAffiliate().catch(error => console.warn('Affiliate profile', error));
+    return () => { active = false; };
   }, []);
 
   // Real-time custom vanity slug availability check
@@ -176,11 +189,13 @@ const AffiliateLanding: React.FC = () => {
     }
 
     setCodeAvailability('checking');
+    const op = lookup.start(true)!;
     const timer = setTimeout(async () => {
       try {
-        const { data: isTaken, error } = await supabase.rpc('affiliate_code_exists', {
+        const { data: isTaken, error } = await op.wait(supabase.rpc('affiliate_code_exists', {
           check_code: clean
-        });
+        }).abortSignal(op.signal));
+        if (!op.current()) return;
 
         if (error) {
           console.warn('RPC affiliate_code_exists check failed:', error.message);
@@ -194,12 +209,13 @@ const AffiliateLanding: React.FC = () => {
           setCodeAvailability('available');
         }
       } catch (err) {
+        if (!op.current()) return;
         console.warn('Vanity slug availability check error:', err);
         setCodeAvailability('idle');
       }
     }, 400);
 
-    return () => clearTimeout(timer);
+    return () => { clearTimeout(timer); op.finish(); };
   }, [affiliateCode, existingAffiliate, sessionUser]);
 
   const handleCountryChange = (selectedCountry: string, dialCode?: string) => {
@@ -223,8 +239,8 @@ const AffiliateLanding: React.FC = () => {
 
   const handleRegisterAffiliate = async (e: React.FormEvent) => {
     e.preventDefault();
-    setErrorMsg('');
-    setSuccessMsg('');
+    if (register.busy()) return;
+    setRegistration({ status: 'idle' });
 
     if (!sessionUser) {
       navigate('/user/auth?redirect=/affiliate');
@@ -268,12 +284,15 @@ const AffiliateLanding: React.FC = () => {
       return;
     }
 
-    setLoading(true);
+    const op = register.start();
+    if (!op) return;
+    setRegistration({ status: 'submitting' });
     try {
       if (!existingAffiliate?.affiliate_code || existingAffiliate.affiliate_code.toUpperCase() !== cleanCode) {
-        const { data: isTaken } = await supabase.rpc('affiliate_code_exists', {
+        const { data: isTaken, error: lookupError } = await op.wait(supabase.rpc('affiliate_code_exists', {
           check_code: cleanCode
-        });
+        }).abortSignal(op.signal));
+        if (lookupError) throw lookupError;
 
         if (isTaken) {
           throw new Error('This partner code is already reserved by another creator. Please pick another.');
@@ -297,15 +316,15 @@ const AffiliateLanding: React.FC = () => {
       };
 
       let affRecord: any = null;
-      const { data, error } = await supabase
+      const { data, error } = await op.wait(supabase
         .from('affiliates')
         .upsert(fullPayload, { onConflict: 'user_id' })
         .select()
-        .single();
+        .abortSignal(op.signal).single());
 
       if (error) {
         console.warn('Upsert with full address fields failed, falling back to base fields:', error.message);
-        const { data: fallbackData, error: fallbackError } = await supabase
+        const { data: fallbackData, error: fallbackError } = await op.wait(supabase
           .from('affiliates')
           .upsert(
             {
@@ -319,7 +338,7 @@ const AffiliateLanding: React.FC = () => {
             { onConflict: 'user_id' }
           )
           .select()
-          .single();
+          .abortSignal(op.signal).single());
 
         if (fallbackError) throw fallbackError;
         affRecord = fallbackData;
@@ -335,21 +354,24 @@ const AffiliateLanding: React.FC = () => {
         country.trim()
       ].filter(Boolean).join(', ');
 
-      await supabase.from('fontbuyer').upsert({
+      const { error: buyerError } = await op.wait(supabase.from('fontbuyer').upsert({
         id: sessionUser.id,
         full_name: fullName.trim(),
         address: fullAddress
-      });
+      }).abortSignal(op.signal));
+      if (buyerError) throw buyerError;
 
       // Auto-generate/sync promo coupon for audience
-      await syncAffiliateCoupon(supabase, affRecord.id, cleanCode);
+      await op.wait(syncAffiliateCoupon(supabase, affRecord.id, cleanCode));
+      if (!op.current()) return;
 
       setExistingAffiliate(affRecord);
-      setSuccessMsg('Your affiliate partnership is active! Your vanity link and audience coupon are ready.');
+      setRegistration({ status: 'success', message: 'Your affiliate partnership is active! Your vanity link and audience coupon are ready.' });
     } catch (err: any) {
+      if (!op.current()) return;
       setErrorMsg(err.message || 'Failed to activate partner account.');
     } finally {
-      setLoading(false);
+      op.finish();
     }
   };
 
@@ -361,19 +383,8 @@ const AffiliateLanding: React.FC = () => {
     ? `${existingAffiliate.affiliate_code}10` 
     : `${(affiliateCode || 'YOUR_CODE').toUpperCase()}10`;
 
-  const handleCopyLink = () => {
-    if (!existingAffiliate) return;
-    navigator.clipboard.writeText(shareUrl);
-    setCopiedLink(true);
-    setTimeout(() => setCopiedLink(false), 2000);
-  };
-
-  const handleCopyCoupon = () => {
-    if (!existingAffiliate) return;
-    navigator.clipboard.writeText(couponCode);
-    setCopiedCoupon(true);
-    setTimeout(() => setCopiedCoupon(false), 2000);
-  };
+  const handleCopyLink = () => existingAffiliate && copyLink(shareUrl);
+  const handleCopyCoupon = () => existingAffiliate && copyCoupon(couponCode);
 
   const provinceOptions = PROVINCES_BY_COUNTRY[country] || [];
   const cityOptions = getCitiesForState(country, stateProvince);
