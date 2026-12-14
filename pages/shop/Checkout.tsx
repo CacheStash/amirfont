@@ -906,7 +906,7 @@ const Checkout: React.FC = () => {
                         </span>
                       </div>
                       <p className="text-xs font-bold leading-relaxed normal-case font-sans">
-                        This trial build is strictly for personal testing and internal client mockups. You can re-download your trial anytime by logging into your <strong>User Dashboard</strong> (Username: <code className="font-mono">{email}</code> · Access Key: <code className="font-mono">{successfulOrderId || orderId}</code>). When you are ready for commercial or client work, paid licenses always include active store savings — currently <strong>{activeStorePromo.discountPercent}% OFF</strong> with <code className="font-mono">{activeStorePromo.code}</code> or <strong>{TRIAL_UPGRADE_DISCOUNT}% OFF</strong> with <code className="font-mono">{TRIAL_UPGRADE_CODE}</code>!
+                        This trial build is strictly for personal testing and internal client mockups. You can re-download your trial anytime by logging into your <strong>User Dashboard</strong> (Username: <code className="font-mono">{email}</code> · First-Time Password: <code className="font-mono">{successfulOrderId || orderId}</code>; returning buyers use your existing password). When you are ready for commercial or client work, paid licenses always include active store savings — currently <strong>{activeStorePromo.discountPercent}% OFF</strong> with <code className="font-mono">{activeStorePromo.code}</code> or <strong>{TRIAL_UPGRADE_DISCOUNT}% OFF</strong> with <code className="font-mono">{TRIAL_UPGRADE_CODE}</code>!
                       </p>
                       <div className="flex flex-wrap gap-2">
                         {purchasedItems.map((item) => (
@@ -947,7 +947,7 @@ const Checkout: React.FC = () => {
                       <div className="bg-[var(--surface)] p-4 border-2 border-[var(--rule)] text-xs font-mono space-y-1">
                         <p><span className="font-bold opacity-60">PORTAL URL :</span> <a href="https://canvas.subqi.com" target="_blank" rel="noopener noreferrer" className="underline font-bold text-[var(--ink)]">https://canvas.subqi.com</a></p>
                         <p><span className="font-bold opacity-60">USERNAME   :</span> <span className="font-semibold text-[var(--ink)]">{email}</span></p>
-                        <p><span className="font-bold opacity-60">ACCESS KEY :</span> <span className="font-semibold text-[var(--ink)]">{orderId}</span> <span className="opacity-50 text-[10px]">(Order ID / Password)</span></p>
+                        <p><span className="font-bold opacity-60">ORDER ID   :</span> <span className="font-semibold text-[var(--ink)]">{orderId}</span> <span className="opacity-60 text-[10px]">(Initial password for first-time buyers; returning buyers use your existing password)</span></p>
                       </div>
 
                       <div className="space-y-2 pt-2 text-xs font-mono">

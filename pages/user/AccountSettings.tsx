@@ -524,8 +524,8 @@ const AccountSettings = () => {
 
       {/* 2. TRANSACTION KEYS */}
       <div className="p-6 border border-[var(--rule)] bg-[var(--surface-subtle)]">
-        <label className="block text-[10px] font-semibold tracking-widest mb-2 opacity-50 flex items-center gap-2">
-          <Key size={12} /> YOUR_CHECKOUT_CODES & RESETTER_KEYS
+        <label className="block text-[10px] font-mono-tech font-semibold tracking-widest mb-2 text-[var(--ink-muted)] flex items-center gap-2 uppercase">
+          <Key size={12} /> Your Order Transaction IDs
         </label>
         {checkoutCodes.length > 0 ? (
           <>
@@ -554,10 +554,10 @@ const AccountSettings = () => {
               </button>
             </div>
 
-            <p className="text-[9px] mt-3 font-bold opacity-60 leading-tight">
-              * ALL CODES LISTED ABOVE ARE VALID RESETTER KEYS.
+            <p className="text-[10px] mt-3 font-mono-tech text-[var(--ink-muted)] leading-relaxed">
+              • All IDs listed above are your official proof of purchase and license records.
               <br />
-              * IF YOU FORGET YOUR CUSTOM PASSWORD, USE ANY OF THESE TRANSACTION CODES TO REGAIN ACCESS VIA LOGIN PAGE.
+              • If you ever forget your password, use <strong>Forgot Password</strong> on the Sign In page (up to 2 requests/day) or email subqistudio@gmail.com.
             </p>
           </>
         ) : (
