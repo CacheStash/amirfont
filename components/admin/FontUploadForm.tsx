@@ -1,3 +1,4 @@
+import { useOperation } from '../../lib/useOperation';
 import React, { useState, useReducer } from 'react';
 import { Plus, Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
@@ -111,7 +112,7 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
   ];
   
   const [description, setDescription] = useState(initialData?.description || '');
-  const [tags, setTags] = useState(initialData?.tags?.join(', ') || ''); 
+  const [tags, setTags] = useState<string>(initialData?.tags?.join(', ') || '');
   
   // Matriks Harga sesuai EULA 2026 (User Seats, Traffic Tiers, & Corporate)
   const [licensePrices, setLicensePrices] = useState(initialData?.license_prices || {
@@ -152,6 +153,7 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
 
   // --- DETERMINISTIC STATE MACHINE ---
   const [uploadMachine, dispatchUpload] = useReducer(uploadMachineReducer, initialUploadMachineState);
+  const ingestion = useOperation();
   const isUploading = uploadMachine.phase === 'uploading_r2' || uploadMachine.phase === 'saving_database';
   const isSearchingDrive = uploadMachine.phase === 'searching_drive';
 
@@ -244,17 +246,21 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
 
   const fetchFromDrive = async () => {
     if (!fontName) return alert("Isi nama font dulu!");
+    const op = ingestion.start();
+    if (!op) return;
     dispatchUpload({ type: 'START_DRIVE_SEARCH' });
     try {
-      const { data: { session } } = await supabase.auth.getSession();
-      const res = await fetch(`/api/admin/drive-search?q=${encodeURIComponent(fontName)}`, {
+      const { data: { session } } = await op.wait(supabase.auth.getSession());
+      const res = await op.wait(fetch(`/api/admin/drive-search?q=${encodeURIComponent(fontName)}`, {
+        signal: op.signal,
         headers: { 'Authorization': `Bearer ${session?.access_token}` }
-      });
-      const data = (await res.json()) as { images: any[]; fonts: any[]; trial: any[]; error?: string };
+      }));
+      const data = (await op.wait(res.json())) as { images: any[]; fonts: any[]; trial: any[]; error?: string };
       
-      if (data.error) {
-        alert("Drive Error: " + data.error);
+      if (!op.current()) return;
+      if (!res.ok || data.error) {
         setDriveResults({ images: [], fonts: [], trial: [] });
+        throw new Error(data.error || 'Drive search failed');
       } else {
         // Natural Sort Client-side Safety
         const sortedImages = (data.images || []).sort((a, b) => 
@@ -273,11 +279,15 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
           trial: sortedTrial
         });
       }
-    } catch (err) { 
-      alert("Gagal koneksi ke Worker"); 
-    } finally { 
-      dispatchUpload({ type: 'DRIVE_SEARCH_DONE' }); 
-    }
+      dispatchUpload({ type: 'DRIVE_SEARCH_DONE' });
+    } catch (err) {
+      if (!op.current()) return;
+      const message = err instanceof Error ? err.message : 'Drive search failed';
+      dispatchUpload({ type: 'SAVE_ERROR', error: message, failure: {
+        operation: 'searching_drive', message, uploadedAssets: [], retryable: true
+      } });
+      alert(message);
+    } finally { op.finish(); }
   };
 
   React.useEffect(() => {
@@ -350,33 +360,36 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
   };
 
   // Fungsi upload helper ke R2
-  const uploadToR2 = async (files: File[]) => {
-    const uploadedUrls = [];
-    const { data: { session } } = await supabase.auth.getSession();
+  const uploadToR2 = async (files: File[], op: NonNullable<ReturnType<typeof ingestion.start>>, uploaded: string[]) => {
+    const uploadedUrls: string[] = [];
+    if (!files.length) return uploadedUrls;
+    const { data: { session } } = await op.wait(supabase.auth.getSession());
     if (!session) throw new Error("Akses ditolak. Silakan login kembali.");
 
     for (const file of files) {
       try {
-        const timestamp = Date.now();
+        const timestamp = 'ingest-' + crypto.randomUUID();
         const cleanFileName = file.name.replace(/\s+/g, '_');
         const uniqueFileName = `${timestamp}-${cleanFileName}`;
 
-        const res = await fetch(`/api/admin/upload/${uniqueFileName}`, { 
+        const res = await op.wait(fetch('/api/admin/upload/' + encodeURIComponent(uniqueFileName), {
+          signal: op.signal,
           method: 'PUT', 
           headers: {
             'Authorization': `Bearer ${session.access_token}`,
             'Content-Type': file.type
           },
-          body: file 
-        });
+          body: file
+        }), 120000);
 
         if (!res.ok) {
-          const errorData = (await res.json()) as { error?: string };
+          const errorData = (await op.wait(res.json())) as { error?: string };
           throw new Error(errorData.error || `Server Error: ${res.status}`);
         }
 
-        const data = (await res.json()) as UploadResponse;
+        const data = (await op.wait(res.json())) as UploadResponse;
         if (data.success && data.fileName) {
+          uploaded.push(data.fileName);
           uploadedUrls.push(data.fileName);
         } else {
           throw new Error('Upload gagal tanpa alasan');
@@ -398,14 +411,21 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
     }
     if (!fontName || !price) return alert("Lengkapi data!");
 
+    if (isUploading) return;
+    const op = ingestion.start();
+    if (!op) return;
+    const uploaded: string[] = [];
+    let saving = false;
+    let committed = false;
+    let rejected = false;
     dispatchUpload({ type: 'START_SAVE' });
     try {
-      const uploadedFontUrls = await uploadToR2(fontFiles);
-      const uploadedPreviewUrls = await uploadToR2(previewImages);
+      const uploadedFontUrls = await uploadToR2(fontFiles, op, uploaded);
+      const uploadedPreviewUrls = await uploadToR2(previewImages, op, uploaded);
 
       let uploadedTrialUrl = existingTrialFile;
       if (trialFile) {
-        const trialResult = await uploadToR2([trialFile]);
+        const trialResult = await uploadToR2([trialFile], op, uploaded);
         uploadedTrialUrl = trialResult[0];
       }
 
@@ -433,23 +453,51 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
         }
       };
 
-      if (initialData?.id) {
-        const { error: dbError } = await supabase.from('fonts').update(payload).eq('id', initialData.id);
-        if (dbError) throw dbError;
-        dispatchUpload({ type: 'SAVE_SUCCESS' });
-        alert("Font berhasil diupdate!");
-      } else {
-        const { error: dbError } = await supabase.from('fonts').insert([payload]);
-        if (dbError) throw dbError;
-        dispatchUpload({ type: 'SAVE_SUCCESS' });
-        alert("Gokil! Font berhasil dipublikasikan.");
+      if (!op.current()) throw new Error('Cancelled');
+      saving = true;
+      dispatchUpload({ type: 'SAVE_DATABASE' });
+      const query = initialData?.id
+        ? supabase.from('fonts').update(payload).eq('id', initialData.id)
+        : supabase.from('fonts').insert([payload]);
+      const { error, status } = await op.wait(query.abortSignal(op.signal), 30000);
+      if (error) {
+        rejected = status >= 400 && status < 500 && status !== 408;
+        throw error;
       }
-      
+      committed = true;
+      if (!op.current()) return;
+      dispatchUpload({ type: 'SAVE_SUCCESS' });
+      alert(initialData?.id ? 'Font updated.' : 'Font published.');
       onSuccess?.();
     } catch (err: any) {
-      dispatchUpload({ type: 'SAVE_ERROR', error: err.message });
-      alert("Error: " + err.message);
-    }
+      if (committed) { console.error('After font save', err); return; }
+      // Never remove assets if the database write may have committed.
+      const retryable = !saving || rejected;
+      if (retryable && uploaded.length) {
+        const { data: { session } } = await supabase.auth.getSession().catch(error => {
+          console.warn('Rollback session', error);
+          return { data: { session: null } };
+        });
+        const results = await Promise.allSettled(uploaded.map(async key => {
+          if (!session) throw new Error('Session expired');
+          const res = await fetch('/api/admin/rollback-upload/' + encodeURIComponent(key), {
+            method: 'DELETE', signal: AbortSignal.timeout(15000),
+            headers: { Authorization: 'Bearer ' + session.access_token }
+          });
+          if (!res.ok) throw new Error('Rollback failed: ' + res.status);
+        }));
+        results.forEach((result, i) => {
+          if (result.status === 'rejected') console.error('Review uploaded asset', uploaded[i], result.reason);
+        });
+      }
+      if (!op.current()) return;
+      const message = (saving ? 'Database: ' : 'Upload: ') + err.message +
+        (retryable ? '' : ' Verify the saved product before retrying.');
+      dispatchUpload({ type: 'SAVE_ERROR', error: message, failure: {
+        operation: saving ? 'saving_database' : 'uploading_r2', message, uploadedAssets: uploaded, retryable
+      } });
+      alert(message);
+    } finally { op.finish(); }
   };
 
   return (
@@ -941,7 +989,7 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
 
       <button 
         type="submit"
-        disabled={isUploading}
+        disabled={isUploading || uploadMachine.phase === 'searching_drive'}
         className="w-full bg-[var(--ink)] text-[var(--canvas)] p-5 font-bold uppercase tracking-[0.2em] text-xs hover:translate-x-[2px] hover:translate-y-[2px] transition-all disabled:bg-gray-400 disabled:cursor-not-allowed flex justify-center items-center gap-2"
       >
         {isUploading ? (

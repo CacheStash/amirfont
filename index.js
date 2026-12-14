@@ -2445,6 +2445,15 @@ ${fontUrls}
     }
 
     // --- 5. API Admin Upload (Proteksi via Tabel fontadmin) ---
+    if (url.pathname.startsWith('/api/admin/rollback-upload/') && request.method === 'DELETE') {
+      const user = await getSupabaseUser(request.headers.get('Authorization'), env);
+      if (!user || !(await isUserAdmin(user.id, env))) return new Response(null, { status: 403 });
+      const key = decodeURIComponent(url.pathname.split('/').pop());
+      if (!/^ingest-[a-f0-9-]{36}-[^/\\]+$/.test(key)) return new Response(null, { status: 400 });
+      await env.R2_BUCKET.delete(key);
+      return new Response(null, { status: 204 });
+    }
+
     if (url.pathname.startsWith('/api/admin/upload/') && request.method === 'PUT') {
       try {
         const authHeader = request.headers.get('Authorization');
