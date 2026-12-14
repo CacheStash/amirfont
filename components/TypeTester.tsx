@@ -199,7 +199,31 @@ const TypeTester: React.FC<TypeTesterProps> = ({
   const [axesValues, setAxesValues] = useState<Record<string, number>>({});
   
   const [activeStyleIndex, setActiveStyleIndex] = useState(config.metadata?.primary_font_index || 0);
-  const [detectedStyleNames, setDetectedStyleNames] = useState<Record<number, string>>({});
+  const inferStyleLabelFromFilename = (file: string, fontName: string, idx: number): string => {
+    const clean = String(file || '')
+      .split('/')
+      .pop()
+      ?.replace(/^\d{10,}-/, '')
+      .replace(/\.[^/.]+$/, '') || '';
+    const escaped = String(fontName || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const stripped = escaped
+      ? clean.replace(new RegExp(`^${escaped}[-_\\s]*`, 'i'), '').trim()
+      : clean;
+    const spaced = (stripped || clean)
+      .replace(/[_-]+/g, ' ')
+      .replace(/([a-z])([A-Z])/g, '$1 $2')
+      .trim();
+    return spaced || `Style ${String(idx + 1).padStart(2, '0')}`;
+  };
+
+  const [detectedStyleNames, setDetectedStyleNames] = useState<Record<number, string>>(() => {
+    const files = Array.isArray(config.font_files) ? config.font_files : [];
+    const initial: Record<number, string> = {};
+    files.forEach((f, idx) => {
+      initial[idx] = inferStyleLabelFromFilename(f, config.name, idx);
+    });
+    return initial;
+  });
   const [loadedFontFamilies, setLoadedFontFamilies] = useState<Record<number, boolean>>({});
 
   const [activeFeatures, setActiveFeatures] = useState<Record<string, boolean>>({});
@@ -417,14 +441,14 @@ const TypeTester: React.FC<TypeTesterProps> = ({
 
     loadStyle(activeStyleIndex);
 
-    // 2. LAZY LOAD: Tunda muat style sekunder agar tidak membebani jaringan di awal
+    // 2. LAZY LOAD: Prefetch style sekunder cepat agar perpindahan dropdown instan di RAM
     const idleTimer = setTimeout(() => {
       files.forEach((_, idx) => {
         if (idx !== activeStyleIndex) {
           loadStyle(idx);
         }
       });
-    }, isLayeredMode ? 100 : 1800);
+    }, isLayeredMode ? 80 : 350);
 
     return () => clearTimeout(idleTimer);
   }, [config.font_files, activeStyleIndex, isLayeredMode]);

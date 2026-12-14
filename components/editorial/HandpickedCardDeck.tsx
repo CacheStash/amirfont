@@ -50,6 +50,11 @@ export const HandpickedCardDeck: React.FC<HandpickedCardDeckProps> = ({ fonts, o
   const cardRefs = useRef<Array<HTMLDivElement | null>>([]);
   const [activeIdx, setActiveIdx] = useState(0);
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const allLanded = activeIdx >= items.length - 1;
+
+  useEffect(() => {
+    if (!allLanded) setHoveredIdx(null);
+  }, [allLanded]);
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
   );
@@ -184,7 +189,7 @@ export const HandpickedCardDeck: React.FC<HandpickedCardDeckProps> = ({ fonts, o
 
           {items.map((font, idx) => {
             const slot = DECK_SLOTS[idx];
-            const isHovered = hoveredIdx === idx;
+            const isHovered = allLanded && hoveredIdx === idx;
             const slug = getFontSlug(font);
             const previewUrl = resolvePreviewUrl(font.preview_images?.[0]);
             const badge = getFontBadge(font);
@@ -209,7 +214,7 @@ export const HandpickedCardDeck: React.FC<HandpickedCardDeckProps> = ({ fonts, o
                 ref={(el) => {
                   cardRefs.current[idx] = el;
                 }}
-                onMouseEnter={() => setHoveredIdx(idx)}
+                onMouseEnter={() => { if (allLanded) setHoveredIdx(idx); }}
                 onMouseLeave={() => setHoveredIdx(null)}
                 style={cardStyle}
                 className="group sticky lg:absolute w-full lg:w-[32%] min-h-[360px] lg:min-h-[420px] border border-white/15 hover:border-[var(--accent)] bg-[#0f0f0e] text-[#f2f0ea] overflow-hidden flex flex-col justify-between will-change-transform transition-[border-color,box-shadow] duration-300 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.65)]"

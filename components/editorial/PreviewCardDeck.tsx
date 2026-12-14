@@ -37,11 +37,16 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
   const applyLayoutRef = useRef<() => void>(() => {});
   const [activeIdx, setActiveIdx] = useState(0);
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const count = validUrls.length;
+  const allLanded = count <= 1 || activeIdx >= count - 1;
+
+  useEffect(() => {
+    if (!allLanded) setHoveredIdx(null);
+  }, [allLanded]);
+
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
   );
-
-  const count = validUrls.length;
 
   // Large cinematic preview cards (74%–82% of full container width) that overlap cleanly
   // across 0% -> 100% of the container so every specimen detail is bold & unmistakable
@@ -238,8 +243,8 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
             {/* Stage: Large Uncropped Natural-Ratio Previews Overlapping Cleanly on Desktop, Sticky Stack on Mobile */}
             <div ref={stageRef} className="relative flex flex-col gap-5 lg:block lg:flex-1 lg:min-h-[540px] lg:my-auto">
               {validUrls.map((url, idx) => {
-                const isHovered = hoveredIdx === idx;
-                const focusedIdx = hoveredIdx !== null ? hoveredIdx : activeIdx;
+                const isHovered = allLanded && hoveredIdx === idx;
+                const focusedIdx = allLanded && hoveredIdx !== null ? hoveredIdx : activeIdx;
                 const isFocused = idx === focusedIdx;
                 const cardStyle: React.CSSProperties =
                   isDesktop
@@ -260,7 +265,7 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
                     ref={(el) => {
                       cardRefs.current[idx] = el;
                     }}
-                    onMouseEnter={() => setHoveredIdx(idx)}
+                    onMouseEnter={() => { if (allLanded) setHoveredIdx(idx); }}
                     onMouseLeave={() => setHoveredIdx(null)}
                     style={cardStyle}
                     className={`group sticky lg:absolute w-fit max-w-full border ${

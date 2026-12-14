@@ -162,10 +162,8 @@ const Home: React.FC = () => {
   const rottenCapsuleSrc = useMemo(() => {
     const img = rottenBanquetFont?.preview_images?.[0];
     if (img) return img.startsWith('http') ? img : `/api/images/${img}`;
-    const fallback = fonts[0]?.preview_images?.[0];
-    if (fallback) return fallback.startsWith('http') ? fallback : `/api/images/${fallback}`;
-    return '/previews/kovanov-capsule.webp';
-  }, [rottenBanquetFont, fonts]);
+    return '';
+  }, [rottenBanquetFont]);
 
   const copyContactEmail = async () => {
     try {

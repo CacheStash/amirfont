@@ -260,7 +260,8 @@ const FontDetail: React.FC = () => {
         <section className="relative border-b border-[var(--rule)] bg-transparent">
           <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 py-10 sm:py-12">
             <div className="editorial-typetester relative z-10 border border-[var(--rule)] bg-[var(--surface-opaque)] backdrop-blur-sm text-[var(--ink)] overflow-hidden">
-              <TypeTester 
+              <TypeTester
+                key={font.id}
                 config={{
                   ...font,
                   family: `"${font.name}"`,

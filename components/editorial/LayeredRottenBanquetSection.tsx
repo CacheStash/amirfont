@@ -228,6 +228,21 @@ export const LayeredRottenBanquetSection: React.FC<{ font?: any }> = ({ font }) 
             className="relative h-[380px] sm:h-[470px] flex items-center justify-center px-6 pb-8 overflow-hidden select-none"
             style={{ perspective: '900px' }}
           >
+            {/* 4 Spaced Registration Dots tilting in 3D perspective together with the exploded plates */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-10 sm:inset-14 transition-transform duration-150 ease-out will-change-transform"
+              style={{
+                transformStyle: 'preserve-3d',
+                transform: `rotateX(${rotX}deg) translateZ(${(-depthStepPx * 3.2).toFixed(1)}px)`,
+              }}
+            >
+              <span className="absolute top-0 left-0 w-1.5 h-1.5 rounded-full bg-[#111110]/35" />
+              <span className="absolute top-0 right-0 w-1.5 h-1.5 rounded-full bg-[#111110]/35" />
+              <span className="absolute bottom-0 left-0 w-1.5 h-1.5 rounded-full bg-[#111110]/35" />
+              <span className="absolute bottom-0 right-0 w-1.5 h-1.5 rounded-full bg-[#111110]/35" />
+            </div>
+
             <div
               className="relative inline-grid place-items-center -translate-y-4 transition-transform duration-150 ease-out"
               style={{
