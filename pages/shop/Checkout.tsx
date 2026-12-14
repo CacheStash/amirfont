@@ -860,7 +860,7 @@ const Checkout: React.FC = () => {
                   </div>
 
                   <p className="text-[11px] font-medium leading-relaxed normal-case opacity-75">
-                    For your <strong>First Purchase</strong>, this Order ID acts as your <strong>Initial Password</strong>. You can update your password anytime in Account Settings, and keep your <strong>Order ID</strong> as a backup recovery key.
+                    For your <strong>First Purchase</strong>, this Order ID acts as your <strong>Initial Password</strong>. Returning buyers keep their existing password — you can update it anytime in Account Settings or use <strong>Forgot Password</strong> on the Sign In page.
                   </p>
                 </div>
               </div>

@@ -1391,8 +1391,9 @@ function generateOrderEmailHtml({ buyerEmail, buyerName, orderId, items, templat
               <strong>USERNAME:</strong> <span style="font-family: monospace; font-weight: 800; background-color: #f1f5f9; padding: 2px 6px; border: 1px solid #cbd5e1;">${buyerEmail}</span>
             </div>
             <div>
-              <span style="display: inline-block; background-color: #ff5c00; color: #ffffff; font-family: monospace; font-size: 9px; font-weight: 900; padding: 1px 6px; margin-right: 8px; vertical-align: middle; border: 1.5px solid #000000;">PASS</span>
-              <strong>PASSWORD:</strong> <span style="font-family: monospace; font-weight: 800; background-color: #f1f5f9; padding: 2px 6px; border: 1px solid #cbd5e1;">${orderId}</span>
+              <span style="display: inline-block; background-color: #3b82f6; color: #ffffff; font-family: monospace; font-size: 9px; font-weight: 900; padding: 1px 6px; margin-right: 8px; vertical-align: middle; border: 1px solid #3b82f6;">PASS</span>
+              <strong>INITIAL PASSWORD:</strong> <span style="font-family: monospace; font-weight: 800; background-color: #f1f5f9; padding: 2px 6px; border: 1px solid #cbd5e1;">${orderId}</span>
+              <span style="display: block; font-size: 11px; color: #64748b; margin-top: 4px;">(First-time buyers only — returning buyers keep their existing account password or can reset it on the login page.)</span>
             </div>
           </div>
 
@@ -6033,11 +6034,388 @@ ${fontUrls}
     if (url.pathname === '/api/auth/backdoor-reset' && request.method === 'POST') {
       return new Response(JSON.stringify({
         error: "PASSWORD_RESET_VIA_EMAIL_REQUIRED",
-        message: "For account security, password resets must be completed via the email reset link on the login page."
+        message: "For account security, password resets must be completed via the Forgot Password flow on the login page."
       }), {
         status: 410,
         headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
       });
+    }
+
+    // --- 9B. SECURE SELF-SERVICE PASSWORD RESET VIA GAS (Max 2/day per email, 0 Supabase SMTP quota) ---
+    if (url.pathname === '/api/auth/request-reset' && request.method === 'POST') {
+      const jsonHeaders = { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' };
+      const clientIp = request.headers.get('CF-Connecting-IP') || 'unknown';
+      if (!checkResetRateLimit(`req-reset:${clientIp}`, 6, 3600000)) {
+        return new Response(JSON.stringify({
+          error: "TOO_MANY_REQUESTS",
+          message: "Too many reset requests from this network. Please try again later or email subqistudio@gmail.com."
+        }), { status: 429, headers: jsonHeaders });
+      }
+
+      try {
+        const body = await request.json();
+        const cleanEmail = (body?.email || '').toString().toLowerCase().trim();
+        if (!cleanEmail || !cleanEmail.includes('@')) {
+          return new Response(JSON.stringify({ error: "INVALID_EMAIL", message: "Please enter a valid email address." }), { status: 400, headers: jsonHeaders });
+        }
+
+        const supabaseUrl = env.SUPABASE_URL || env.VITE_SUPABASE_URL;
+        const serviceRoleKey = env.SUPABASE_SERVICE_ROLE_KEY;
+        if (!supabaseUrl || !serviceRoleKey) {
+          return new Response(JSON.stringify({ error: "SERVER_MISCONFIGURED" }), { status: 500, headers: jsonHeaders });
+        }
+
+        // 1. Lookup buyer ID in fontbuyer (case-insensitive)
+        const buyerRes = await fetch(
+          `${supabaseUrl}/rest/v1/fontbuyer?email=ilike.${encodeURIComponent(cleanEmail)}&select=id,full_name,email`,
+          { headers: { 'apikey': serviceRoleKey, 'Authorization': `Bearer ${serviceRoleKey}` } }
+        );
+        const buyerRows = buyerRes.ok ? await buyerRes.json() : [];
+        const buyer = buyerRows?.[0];
+
+        // Anti-enumeration: if not found, return generic success without consuming GAS quota
+        if (!buyer?.id) {
+          return new Response(JSON.stringify({
+            success: true,
+            message: `If an account exists for ${cleanEmail}, a one-time reset code has been sent to your inbox.`
+          }), { status: 200, headers: jsonHeaders });
+        }
+
+        // 2. Read current app_metadata.recovery from Supabase Auth Admin API
+        const userRes = await fetch(`${supabaseUrl}/auth/v1/admin/users/${buyer.id}`, {
+          headers: { 'apikey': serviceRoleKey, 'Authorization': `Bearer ${serviceRoleKey}` }
+        });
+        if (!userRes.ok) {
+          return new Response(JSON.stringify({
+            success: true,
+            message: `If an account exists for ${cleanEmail}, a one-time reset code has been sent to your inbox.`
+          }), { status: 200, headers: jsonHeaders });
+        }
+        const authUser = await userRes.json();
+        const existingAppMeta = authUser?.app_metadata || {};
+        const rec = existingAppMeta?.recovery || {};
+
+        const now = Date.now();
+        const todayUtc = new Date(now).toISOString().slice(0, 10);
+        const sameDay = rec.day === todayUtc;
+        const dailyCount = sameDay ? Number(rec.daily_count || 0) : 0;
+
+        if (dailyCount >= 2) {
+          return new Response(JSON.stringify({
+            error: "DAILY_LIMIT_REACHED",
+            message: "Daily reset limit (2 per day) reached for this account. Please email subqistudio@gmail.com for manual assistance."
+          }), { status: 429, headers: jsonHeaders });
+        }
+
+        if (rec.last_sent_at && (now - Number(rec.last_sent_at)) < 60000) {
+          return new Response(JSON.stringify({
+            error: "COOLDOWN",
+            message: "Please wait 60 seconds before requesting another reset code."
+          }), { status: 429, headers: jsonHeaders });
+        }
+
+        // 3. Generate secure 8-char one-time code (SQ-XXXX-XXXX) and SHA-256 hash it
+        const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        const rnd = new Uint8Array(8);
+        crypto.getRandomValues(rnd);
+        let raw8 = '';
+        for (let i = 0; i < 8; i++) raw8 += alphabet[rnd[i] % alphabet.length];
+        const resetCode = `SQ-${raw8.slice(0, 4)}-${raw8.slice(4, 8)}`;
+
+        const hashBuf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(resetCode));
+        const codeHash = Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        const expiresAt = now + 30 * 60 * 1000; // 30 minutes
+
+        const saveMetaRes = await fetch(`${supabaseUrl}/auth/v1/admin/users/${buyer.id}`, {
+          method: 'PUT',
+          headers: {
+            'apikey': serviceRoleKey,
+            'Authorization': `Bearer ${serviceRoleKey}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            app_metadata: {
+              ...existingAppMeta,
+              recovery: {
+                code_hash: codeHash,
+                expires_at: expiresAt,
+                day: todayUtc,
+                daily_count: dailyCount + 1,
+                last_sent_at: now
+              }
+            }
+          })
+        });
+
+        if (!saveMetaRes.ok) {
+          return new Response(JSON.stringify({ error: "RECOVERY_SAVE_FAILED", message: "Unable to initialize password reset. Please try again." }), { status: 500, headers: jsonHeaders });
+        }
+
+        // 4. Send branded email via existing GAS pool
+        const gasUrls = (env.GAS_WEBAPP_URL || "").split(',').map(u => u.trim()).filter(Boolean);
+        if (gasUrls.length === 0) {
+          return new Response(JSON.stringify({ error: "MAIL_POOL_UNAVAILABLE", message: "Email service unavailable. Please contact subqistudio@gmail.com." }), { status: 503, headers: jsonHeaders });
+        }
+
+        const resetLink = `https://subqi.com/user/auth?mode=reset&email=${encodeURIComponent(cleanEmail)}&code=${encodeURIComponent(resetCode)}`;
+        const buyerName = buyer.full_name || 'Creator';
+        const resetHtml = `<!DOCTYPE html>
+<html>
+<body style="margin:0;padding:24px;background-color:#0b0b0c;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#f2f0ea;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background-color:#131316;border:1px solid #27272a;">
+    <tr>
+      <td style="padding:28px 32px;border-bottom:1px solid #27272a;">
+        <div style="font-family:monospace;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:#60a5fa;margin-bottom:8px;">SUBQI STUDIO • ACCOUNT SECURITY</div>
+        <h1 style="margin:0;font-size:22px;font-weight:600;color:#f2f0ea;">Password Reset Request</h1>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:28px 32px;font-size:14px;line-height:1.6;color:#d4d4d8;">
+        <p style="margin:0 0 16px 0;">Hi <strong style="color:#ffffff;">${buyerName}</strong>,</p>
+        <p style="margin:0 0 20px 0;">Use the one-time recovery code below to set a new password for your Subqi Studio Vault account. This code expires in <strong>30 minutes</strong>.</p>
+        <div style="background-color:#09090b;border:1px solid #3b82f6;padding:18px;text-align:center;margin:0 0 24px 0;">
+          <div style="font-family:monospace;font-size:10px;letter-spacing:0.18em;color:#93c5fd;text-transform:uppercase;margin-bottom:6px;">ONE-TIME RESET CODE</div>
+          <div style="font-family:monospace;font-size:24px;font-weight:700;letter-spacing:0.15em;color:#ffffff;">${resetCode}</div>
+        </div>
+        <div style="text-align:center;margin:0 0 24px 0;">
+          <a href="${resetLink}" style="display:inline-block;background-color:#3b82f6;color:#ffffff;text-decoration:none;font-family:monospace;font-size:12px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;padding:14px 26px;">RESET MY PASSWORD →</a>
+        </div>
+        <p style="margin:0;font-size:12px;color:#a1a1aa;">If you did not request this reset, you can safely ignore this email — your password has not been changed. Need help? Reply or email <a href="mailto:subqistudio@gmail.com" style="color:#60a5fa;">subqistudio@gmail.com</a>.</p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+
+        const payload = {
+          token: "$emogaAm4n_",
+          action: "order",
+          email: cleanEmail,
+          name: buyerName,
+          order_id: resetCode,
+          subject: "Your Subqi Studio Password Reset Code",
+          htmlBody: resetHtml,
+          sender_name: "Subqi Studio"
+        };
+
+        const prioritizedAccounts = await getSmartPrioritizedGasAccounts(gasUrls, cleanEmail, env);
+        let delivered = false;
+        for (const acc of prioritizedAccounts) {
+          try {
+            const gRes = await fetch(acc.url, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload),
+              redirect: "follow"
+            });
+            const gText = await gRes.text();
+            let gJson = null;
+            try { gJson = JSON.parse(gText); } catch (_) {}
+            const isFail = (gJson && (gJson.status === "UNAUTHORIZED" || (gJson.status === "ERROR" && !gText.includes("MailApp")))) ||
+                           gText === "Unauthorized" ||
+                           (gText.startsWith("Error:") && !gText.includes("MailApp"));
+            if (!isFail && (gRes.status === 200 || gRes.status === 302 || gJson?.status === "SUCCESS")) {
+              delivered = true;
+              break;
+            }
+          } catch (_) {}
+        }
+
+        if (!delivered) {
+          return new Response(JSON.stringify({
+            error: "MAIL_DELIVERY_FAILED",
+            message: "Unable to dispatch reset email right now. Please contact subqistudio@gmail.com."
+          }), { status: 502, headers: jsonHeaders });
+        }
+
+        return new Response(JSON.stringify({
+          success: true,
+          remainingToday: Math.max(0, 2 - (dailyCount + 1)),
+          message: `A one-time reset code has been sent to ${cleanEmail}. Check your inbox (and spam folder).`
+        }), { status: 200, headers: jsonHeaders });
+      } catch (e) {
+        console.error("REQUEST_RESET_ERROR:", e);
+        return new Response(JSON.stringify({ error: "SERVER_ERROR", message: "Could not process reset request." }), { status: 500, headers: jsonHeaders });
+      }
+    }
+
+    // --- 9C. CONFIRM PASSWORD RESET USING ONE-TIME CODE ---
+    if (url.pathname === '/api/auth/confirm-reset' && request.method === 'POST') {
+      const jsonHeaders = { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' };
+      const clientIp = request.headers.get('CF-Connecting-IP') || 'unknown';
+      if (!checkResetRateLimit(`confirm-reset:${clientIp}`, 10, 900000)) {
+        return new Response(JSON.stringify({
+          error: "TOO_MANY_ATTEMPTS",
+          message: "Too many verification attempts. Please wait 15 minutes."
+        }), { status: 429, headers: jsonHeaders });
+      }
+
+      try {
+        const body = await request.json();
+        const cleanEmail = (body?.email || '').toString().toLowerCase().trim();
+        const cleanCode = (body?.code || '').toString().toUpperCase().trim();
+        const newPassword = (body?.newPassword || '').toString().trim();
+
+        if (!cleanEmail || !cleanCode || newPassword.length < 6) {
+          return new Response(JSON.stringify({
+            error: "INVALID_INPUT",
+            message: "Email, reset code, and a new password (min. 6 characters) are required."
+          }), { status: 400, headers: jsonHeaders });
+        }
+
+        const supabaseUrl = env.SUPABASE_URL || env.VITE_SUPABASE_URL;
+        const serviceRoleKey = env.SUPABASE_SERVICE_ROLE_KEY;
+
+        const buyerRes = await fetch(
+          `${supabaseUrl}/rest/v1/fontbuyer?email=ilike.${encodeURIComponent(cleanEmail)}&select=id`,
+          { headers: { 'apikey': serviceRoleKey, 'Authorization': `Bearer ${serviceRoleKey}` } }
+        );
+        const buyerRows = buyerRes.ok ? await buyerRes.json() : [];
+        const userId = buyerRows?.[0]?.id;
+        if (!userId) {
+          return new Response(JSON.stringify({ error: "INVALID_CODE", message: "Invalid or expired reset code." }), { status: 400, headers: jsonHeaders });
+        }
+
+        const userRes = await fetch(`${supabaseUrl}/auth/v1/admin/users/${userId}`, {
+          headers: { 'apikey': serviceRoleKey, 'Authorization': `Bearer ${serviceRoleKey}` }
+        });
+        if (!userRes.ok) {
+          return new Response(JSON.stringify({ error: "INVALID_CODE", message: "Invalid or expired reset code." }), { status: 400, headers: jsonHeaders });
+        }
+        const authUser = await userRes.json();
+        const existingAppMeta = authUser?.app_metadata || {};
+        const rec = existingAppMeta?.recovery || {};
+
+        if (!rec.code_hash || !rec.expires_at || Date.now() > Number(rec.expires_at)) {
+          return new Response(JSON.stringify({ error: "EXPIRED_CODE", message: "This reset code has expired. Please request a new one." }), { status: 400, headers: jsonHeaders });
+        }
+
+        const hashBuf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(cleanCode));
+        const submittedHash = Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
+
+        if (submittedHash !== rec.code_hash) {
+          return new Response(JSON.stringify({ error: "INVALID_CODE", message: "Reset code does not match. Please check and try again." }), { status: 400, headers: jsonHeaders });
+        }
+
+        // Update password AND invalidate used code (keeping daily_count intact!)
+        const updateRes = await fetch(`${supabaseUrl}/auth/v1/admin/users/${userId}`, {
+          method: 'PUT',
+          headers: {
+            'apikey': serviceRoleKey,
+            'Authorization': `Bearer ${serviceRoleKey}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            password: newPassword,
+            app_metadata: {
+              ...existingAppMeta,
+              recovery: {
+                day: rec.day || null,
+                daily_count: rec.daily_count || 0,
+                last_sent_at: rec.last_sent_at || null,
+                code_hash: null,
+                expires_at: null
+              }
+            }
+          })
+        });
+
+        if (!updateRes.ok) {
+          return new Response(JSON.stringify({ error: "UPDATE_FAILED", message: "Could not update password. Please try again." }), { status: 500, headers: jsonHeaders });
+        }
+
+        return new Response(JSON.stringify({ success: true, message: "Password updated successfully." }), { status: 200, headers: jsonHeaders });
+      } catch (e) {
+        console.error("CONFIRM_RESET_ERROR:", e);
+        return new Response(JSON.stringify({ error: "SERVER_ERROR", message: "Could not confirm password reset." }), { status: 500, headers: jsonHeaders });
+      }
+    }
+
+    // --- 9D. ADMIN AUDIENCE: GENERATE ONE-TIME RECOVERY CODE FOR A BUYER ---
+    if (url.pathname === '/api/admin/generate-recovery-code' && request.method === 'POST') {
+      const jsonHeaders = { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' };
+      try {
+        const user = await getSupabaseUser(request.headers.get('Authorization'), env);
+        if (!user || !(await isUserAdmin(user.id, env))) {
+          return new Response(JSON.stringify({ error: "UNAUTHORIZED", message: "Admin access required." }), { status: 403, headers: jsonHeaders });
+        }
+
+        const body = await request.json();
+        const cleanEmail = (body?.email || '').toString().toLowerCase().trim();
+        if (!cleanEmail) {
+          return new Response(JSON.stringify({ error: "EMAIL_REQUIRED", message: "Buyer email is required." }), { status: 400, headers: jsonHeaders });
+        }
+
+        const supabaseUrl = env.SUPABASE_URL || env.VITE_SUPABASE_URL;
+        const serviceRoleKey = env.SUPABASE_SERVICE_ROLE_KEY;
+
+        const buyerRes = await fetch(
+          `${supabaseUrl}/rest/v1/fontbuyer?email=ilike.${encodeURIComponent(cleanEmail)}&select=id,email`,
+          { headers: { 'apikey': serviceRoleKey, 'Authorization': `Bearer ${serviceRoleKey}` } }
+        );
+        const buyerRows = buyerRes.ok ? await buyerRes.json() : [];
+        const userId = buyerRows?.[0]?.id;
+
+        if (!userId) {
+          return new Response(JSON.stringify({
+            error: "NO_BUYER_ACCOUNT",
+            message: "This contact does not have a Vault buyer account yet (e.g. newsletter subscriber only)."
+          }), { status: 404, headers: jsonHeaders });
+        }
+
+        const userRes = await fetch(`${supabaseUrl}/auth/v1/admin/users/${userId}`, {
+          headers: { 'apikey': serviceRoleKey, 'Authorization': `Bearer ${serviceRoleKey}` }
+        });
+        const authUser = userRes.ok ? await userRes.json() : {};
+        const existingAppMeta = authUser?.app_metadata || {};
+        const existingRec = existingAppMeta?.recovery || {};
+
+        const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        const rnd = new Uint8Array(6);
+        crypto.getRandomValues(rnd);
+        let raw6 = '';
+        for (let i = 0; i < 6; i++) raw6 += alphabet[rnd[i] % alphabet.length];
+        const recoveryCode = `SQ-ADM-${raw6}`;
+
+        const hashBuf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(recoveryCode));
+        const codeHash = Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        const expiresAt = Date.now() + 24 * 60 * 60 * 1000; // 24 hours
+
+        const saveRes = await fetch(`${supabaseUrl}/auth/v1/admin/users/${userId}`, {
+          method: 'PUT',
+          headers: {
+            'apikey': serviceRoleKey,
+            'Authorization': `Bearer ${serviceRoleKey}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            app_metadata: {
+              ...existingAppMeta,
+              recovery: {
+                ...existingRec,
+                code_hash: codeHash,
+                expires_at: expiresAt
+              }
+            }
+          })
+        });
+
+        if (!saveRes.ok) {
+          return new Response(JSON.stringify({ error: "SAVE_FAILED", message: "Failed to store recovery code." }), { status: 500, headers: jsonHeaders });
+        }
+
+        const resetUrl = `https://subqi.com/user/auth?mode=reset&email=${encodeURIComponent(cleanEmail)}&code=${encodeURIComponent(recoveryCode)}`;
+        return new Response(JSON.stringify({
+          success: true,
+          email: cleanEmail,
+          code: recoveryCode,
+          resetUrl,
+          expiresAt
+        }), { status: 200, headers: jsonHeaders });
+      } catch (e) {
+        console.error("ADMIN_RECOVERY_CODE_ERROR:", e);
+        return new Response(JSON.stringify({ error: "SERVER_ERROR", message: "Could not generate recovery code." }), { status: 500, headers: jsonHeaders });
+      }
     }
     if (false && url.pathname === '/api/auth/backdoor-reset-legacy') {
       const clientIp = request.headers.get('CF-Connecting-IP') || 'unknown';

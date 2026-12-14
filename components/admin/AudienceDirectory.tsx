@@ -19,7 +19,10 @@ import {
   ChevronRight,
   UserCheck,
   Layers,
-  ArrowUpDown
+  ArrowUpDown,
+  KeyRound,
+  X,
+  Link2
 } from 'lucide-react';
 
 export type AudienceRole = 'buyer_paid' | 'buyer_trial' | 'subscriber' | 'partner' | 'payment';
@@ -50,6 +53,50 @@ export const AudienceDirectory: React.FC = () => {
   const [pageSize, setPageSize] = useState<number>(25);
   const [copiedEmail, setCopiedEmail] = useState<string | null>(null);
   const [copiedAll, setCopiedAll] = useState<boolean>(false);
+  const [recoveryLoadingEmail, setRecoveryLoadingEmail] = useState<string | null>(null);
+  const [recoveryModal, setRecoveryModal] = useState<{
+    email: string;
+    code?: string;
+    resetUrl?: string;
+    expiresAt?: number;
+    error?: string;
+  } | null>(null);
+  const [copiedField, setCopiedField] = useState<'code' | 'link' | null>(null);
+
+  const handleGenerateRecoveryCode = async (email: string) => {
+    setRecoveryLoadingEmail(email);
+    setCopiedField(null);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) {
+        setRecoveryModal({ email, error: 'Admin session expired. Please refresh and sign in again.' });
+        return;
+      }
+      const res = await fetch('/api/admin/generate-recovery-code', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${session.access_token}`
+        },
+        body: JSON.stringify({ email })
+      });
+      const data = await res.json();
+      if (!res.ok || !data?.success) {
+        setRecoveryModal({ email, error: data?.message || 'Could not generate recovery code.' });
+      } else {
+        setRecoveryModal({
+          email: data.email || email,
+          code: data.code,
+          resetUrl: data.resetUrl,
+          expiresAt: data.expiresAt
+        });
+      }
+    } catch (err: any) {
+      setRecoveryModal({ email, error: err?.message || 'Network error generating recovery code.' });
+    } finally {
+      setRecoveryLoadingEmail(null);
+    }
+  };
 
   useEffect(() => {
     fetchAudienceData();
@@ -453,13 +500,13 @@ export const AudienceDirectory: React.FC = () => {
           <p className="text-[10px] font-mono-tech font-medium text-emerald-400/90 uppercase mt-0.5">${metrics.totalRevenue.toFixed(0)} Revenue</p>
         </div>
 
-        <div className="p-4 bg-purple-50 border border-[var(--rule)]">
+        <div className="p-4 bg-violet-500/10 border border-[var(--rule)]">
           <span className="text-[10px] font-mono-tech font-semibold uppercase text-violet-300 block">Trial / Demo</span>
           <div className="text-2xl font-semibold text-violet-300 mt-0.5">{metrics.trialCount}</div>
           <p className="text-[10px] font-mono-tech font-medium text-violet-400/90 uppercase mt-0.5">Potential Conversions</p>
         </div>
 
-        <div className="p-4 bg-sky-50 border border-[var(--rule)]">
+        <div className="p-4 bg-sky-500/10 border border-[var(--rule)]">
           <span className="text-[10px] font-mono-tech font-semibold uppercase text-sky-300 block">Subscribers</span>
           <div className="text-2xl font-semibold text-sky-300 mt-0.5">{metrics.subCount}</div>
           <p className="text-[10px] font-mono-tech font-medium text-sky-400/90 uppercase mt-0.5">Newsletter Readers</p>
@@ -489,7 +536,7 @@ export const AudienceDirectory: React.FC = () => {
 
         <button
           onClick={() => { setActiveTab('buyer_paid'); setCurrentPage(1); }}
-          className={`px-3 py-1.5 text-xs font-semibold uppercase border border-[var(--rule)] transition-all cursor-pointer flex items-center gap-1.5 ${ activeTab === 'buyer_paid' ? 'bg-emerald-400 text-[var(--ink)]' : 'bg-[var(--surface)] hover:bg-emerald-500/10' }`}
+          className={`px-3 py-1.5 text-xs font-semibold uppercase border border-[var(--rule)] transition-all cursor-pointer flex items-center gap-1.5 ${ activeTab === 'buyer_paid' ? 'bg-emerald-400 text-black' : 'bg-[var(--surface)] hover:bg-emerald-500/10' }`}
         >
           <span className="w-2 h-2 rounded-full bg-emerald-600"></span>
           Paid Buyers ({metrics.paidCount})
@@ -497,7 +544,7 @@ export const AudienceDirectory: React.FC = () => {
 
         <button
           onClick={() => { setActiveTab('buyer_trial'); setCurrentPage(1); }}
-          className={`px-3 py-1.5 text-xs font-semibold uppercase border border-[var(--rule)] transition-all cursor-pointer flex items-center gap-1.5 ${ activeTab === 'buyer_trial' ? 'bg-purple-300 text-[var(--ink)]' : 'bg-[var(--surface)] hover:bg-purple-50' }`}
+          className={`px-3 py-1.5 text-xs font-semibold uppercase border border-[var(--rule)] transition-all cursor-pointer flex items-center gap-1.5 ${ activeTab === 'buyer_trial' ? 'bg-purple-300 text-black' : 'bg-[var(--surface)] hover:bg-violet-500/10' }`}
         >
           <span className="w-2 h-2 rounded-full bg-purple-600"></span>
           Trial Users ({metrics.trialCount})
@@ -505,7 +552,7 @@ export const AudienceDirectory: React.FC = () => {
 
         <button
           onClick={() => { setActiveTab('subscriber'); setCurrentPage(1); }}
-          className={`px-3 py-1.5 text-xs font-semibold uppercase border border-[var(--rule)] transition-all cursor-pointer flex items-center gap-1.5 ${ activeTab === 'subscriber' ? 'bg-sky-300 text-[var(--ink)]' : 'bg-[var(--surface)] hover:bg-sky-50' }`}
+          className={`px-3 py-1.5 text-xs font-semibold uppercase border border-[var(--rule)] transition-all cursor-pointer flex items-center gap-1.5 ${ activeTab === 'subscriber' ? 'bg-sky-300 text-black' : 'bg-[var(--surface)] hover:bg-sky-500/10' }`}
         >
           <span className="w-2 h-2 rounded-full bg-sky-600"></span>
           Subscribers ({metrics.subCount})
@@ -513,7 +560,7 @@ export const AudienceDirectory: React.FC = () => {
 
         <button
           onClick={() => { setActiveTab('partner'); setCurrentPage(1); }}
-          className={`px-3 py-1.5 text-xs font-semibold uppercase border border-[var(--rule)] transition-all cursor-pointer flex items-center gap-1.5 ${ activeTab === 'partner' ? 'bg-amber-300 text-[var(--ink)]' : 'bg-[var(--surface)] hover:bg-amber-500/10' }`}
+          className={`px-3 py-1.5 text-xs font-semibold uppercase border border-[var(--rule)] transition-all cursor-pointer flex items-center gap-1.5 ${ activeTab === 'partner' ? 'bg-amber-300 text-black' : 'bg-[var(--surface)] hover:bg-amber-500/10' }`}
         >
           <span className="w-2 h-2 rounded-full bg-amber-600"></span>
           Partners ({metrics.partnerCount})
@@ -728,23 +775,35 @@ export const AudienceDirectory: React.FC = () => {
                     </td>
 
                     <td className="p-3 text-center">
-                      <button
-                        onClick={() => handleCopyEmail(member.email)}
-                        className="px-2 py-1 text-[10px] font-semibold uppercase bg-[var(--surface)] hover:bg-[var(--accent)] hover:text-white border border-[var(--rule)] transition-all cursor-pointer inline-flex items-center gap-1"
-                        title="Copy email to clipboard"
-                      >
-                        {copiedEmail === member.email ? (
-                          <>
-                            <Check size={11} className="text-emerald-600" />
-                            <span>Copied</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy size={11} />
-                            <span>Copy</span>
-                          </>
+                      <div className="inline-flex items-center gap-1.5">
+                        <button
+                          onClick={() => handleCopyEmail(member.email)}
+                          className="px-2 py-1 text-[10px] font-semibold uppercase bg-[var(--surface)] hover:bg-[var(--accent)] hover:text-[var(--on-accent)] border border-[var(--rule)] transition-all cursor-pointer inline-flex items-center gap-1"
+                          title="Copy email to clipboard"
+                        >
+                          {copiedEmail === member.email ? (
+                            <>
+                              <Check size={11} className="text-emerald-500" />
+                              <span>Copied</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy size={11} />
+                              <span>Copy</span>
+                            </>
+                          )}
+                        </button>
+                        {(member.roles.includes('buyer_paid') || member.roles.includes('buyer_trial')) && (
+                          <button
+                            onClick={() => handleGenerateRecoveryCode(member.email)}
+                            disabled={recoveryLoadingEmail === member.email}
+                            className="p-1.5 text-[10px] font-semibold uppercase bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--accent)] hover:text-[var(--on-accent)] hover:border-[var(--accent)] border border-[var(--rule)] transition-all cursor-pointer disabled:opacity-40"
+                            title="Generate 24h one-time password recovery code for this buyer"
+                          >
+                            <KeyRound size={12} className={recoveryLoadingEmail === member.email ? 'animate-spin' : ''} />
+                          </button>
                         )}
-                      </button>
+                      </div>
                     </td>
                   </tr>
                 );
@@ -798,6 +857,90 @@ export const AudienceDirectory: React.FC = () => {
             >
               Last
             </button>
+          </div>
+        </div>
+      )}
+      {/* ADMIN RECOVERY CODE MODAL */}
+      {recoveryModal && (
+        <div className="fixed inset-0 z-[99999] bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-md bg-[var(--surface-opaque)] border border-[var(--rule)] shadow-2xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-[var(--rule)] bg-[var(--surface-subtle)] flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <KeyRound size={15} className="text-[var(--accent)]" />
+                <span className="font-mono-tech text-xs font-semibold uppercase tracking-wider text-[var(--ink)]">
+                  Buyer Recovery Code
+                </span>
+              </div>
+              <button
+                onClick={() => setRecoveryModal(null)}
+                className="p-1 border border-[var(--rule)] text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer"
+                title="Close"
+              >
+                <X size={15} />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4 text-xs">
+              <div>
+                <span className="font-mono-tech text-[10px] uppercase tracking-wider text-[var(--ink-muted)] block mb-1">
+                  Account Email
+                </span>
+                <div className="font-mono text-sm font-semibold text-[var(--ink)]">{recoveryModal.email}</div>
+              </div>
+
+              {recoveryModal.error ? (
+                <div className="border border-red-500/40 bg-red-500/10 p-3 text-red-400 font-medium">
+                  {recoveryModal.error}
+                </div>
+              ) : (
+                <>
+                  <div className="border border-[var(--accent)]/40 bg-[var(--canvas)] p-4 text-center">
+                    <span className="font-mono-tech text-[10px] uppercase tracking-widest text-[var(--accent)] block mb-1">
+                      One-Time Reset Code (Valid 24 Hours)
+                    </span>
+                    <div className="font-mono text-xl font-bold tracking-[0.15em] text-[var(--ink)] select-all">
+                      {recoveryModal.code}
+                    </div>
+                  </div>
+
+                  <p className="text-[11px] text-[var(--ink-secondary)] leading-relaxed">
+                    Send this code or direct reset link to the buyer. It works once, expires in 24 hours, and does not count against their 2/day self-service email limit.
+                  </p>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (recoveryModal.code) {
+                          navigator.clipboard.writeText(recoveryModal.code);
+                          setCopiedField('code');
+                          setTimeout(() => setCopiedField(null), 2000);
+                        }
+                      }}
+                      className="py-2.5 px-3 bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent-hover)] font-mono-tech text-[11px] font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      {copiedField === 'code' ? <Check size={13} /> : <Copy size={13} />}
+                      <span>{copiedField === 'code' ? 'Copied Code' : 'Copy Code'}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (recoveryModal.resetUrl) {
+                          navigator.clipboard.writeText(recoveryModal.resetUrl);
+                          setCopiedField('link');
+                          setTimeout(() => setCopiedField(null), 2000);
+                        }
+                      }}
+                      className="py-2.5 px-3 border border-[var(--rule)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--accent)] hover:text-[var(--accent)] font-mono-tech text-[11px] font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      {copiedField === 'link' ? <Check size={13} /> : <Link2 size={13} />}
+                      <span>{copiedField === 'link' ? 'Copied Link' : 'Copy Reset Link'}</span>
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
           </div>
         </div>
       )}
