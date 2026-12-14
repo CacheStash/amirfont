@@ -38,6 +38,10 @@ const Checkout: React.FC = () => {
   const couponOp = useOperation();
   const settlement = useOperation();
   const captureOp = useOperation();
+  const validationOp = useOperation();
+  const download = useOperation();
+  const prefill = useOperation();
+  const mode = useOperation();
   const check = useOperation();
   const [retryCheck, retry] = useReducer(n => n + 1, 0);
   const requiresCheck = cart.some(item => item.price === 0);
@@ -81,40 +85,46 @@ const Checkout: React.FC = () => {
   const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
+    const op = mode.start(true)!;
     const fetchPaypalMode = async () => {
       try {
-        const { data } = await supabase
+        const { data, error } = await op.wait(supabase
           .from('site_settings')
           .select('value')
           .eq('key', 'paypal_sandbox_mode')
-          .maybeSingle();
-        if (data) {
+          .abortSignal(op.signal).maybeSingle());
+        if (error) throw error;
+        if (op.current() && data) {
           setIsSandbox(data.value === true || data.value === 'true');
         }
       } catch (e) {
         console.error('Failed to load PayPal mode:', e);
       } finally {
-        setIsReady(true);
+        if (op.current()) setIsReady(true);
       }
     };
     fetchPaypalMode();
+    return op.finish;
   }, []);
 
   // AUTH & PRE-FILL
   useEffect(() => {
-    const checkCreatorMilestoneReward = async (userId: string) => {
+    const checkCreatorMilestoneReward = async (userId: string, op: NonNullable<ReturnType<typeof prefill.start>>) => {
       try {
-        const { data: aff } = await supabase
+        const { data: aff, error: affError } = await op.wait(supabase
           .from('affiliates')
           .select('id, affiliate_code')
           .eq('user_id', userId)
-          .maybeSingle();
+          .abortSignal(op.signal).maybeSingle());
 
-        if (aff) {
-          const { data: comms } = await supabase
+        if (affError) throw affError;
+        if (op.current() && aff) {
+          const { data: comms, error: commError } = await op.wait(supabase
             .from('affiliate_commissions')
             .select('gross_amount')
-            .eq('affiliate_id', aff.id);
+            .eq('affiliate_id', aff.id).abortSignal(op.signal));
+          if (commError) throw commError;
+          if (!op.current()) return;
           
           const gross = (comms || []).reduce((sum, c) => sum + Number(c.gross_amount || 0), 0);
           const claimed = getClaimedMilestones(aff.id, Math.floor(gross / 1000));
@@ -135,40 +145,34 @@ const Checkout: React.FC = () => {
       }
     };
 
-    const fetchBuyerProfile = async (userId: string) => {
-      const { data, error } = await supabase
+    const fetchBuyerProfile = async (userId: string, op: NonNullable<ReturnType<typeof prefill.start>>) => {
+      const { data, error } = await op.wait(supabase
         .from('fontbuyer')
         .select('full_name, address')
         .eq('id', userId)
-        .maybeSingle();
+        .abortSignal(op.signal).maybeSingle());
       
-      if (data && !error) {
+      if (error) throw error;
+      if (data && op.current()) {
         setName(data.full_name || '');
         setAddress(data.address || '');
       }
     };
 
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session?.user) {
-        setUser(session.user);
-        setEmail(session.user.email || '');
-        fetchBuyerProfile(session.user.id);
-        checkCreatorMilestoneReward(session.user.id);
-      }
-    });
-
+    // INITIAL_SESSION and subsequent account changes share one generation.
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      const op = prefill.start(true);
+      if (!op) return;
+      setUser(session?.user ?? null);
+      setEmail(session?.user.email || '');
+      setName('');
+      setAddress('');
+      setCreatorMilestone(null);
       if (session?.user) {
-        setUser(session.user);
-        setEmail(session.user.email || '');
-        fetchBuyerProfile(session.user.id);
-        checkCreatorMilestoneReward(session.user.id);
-      } else {
-        setUser(null);
-        setEmail('');
-        setName('');
-        setAddress('');
-        setCreatorMilestone(null);
+        void fetchBuyerProfile(session.user.id, op).catch(error => {
+          if (op.current()) console.warn('Buyer profile', error);
+        });
+        void checkCreatorMilestoneReward(session.user.id, op);
       }
     });
 
@@ -223,7 +227,7 @@ const Checkout: React.FC = () => {
 
   const applyCouponByCode = async (rawCode: string) => {
     const cleanCode = rawCode.trim().toUpperCase();
-    if (!cleanCode || settlement.busy()) return;
+    if (!cleanCode || settlement.busy() || captureOp.busy()) return;
     const op = couponOp.start(true)!;
     dispatchMachine({ type: 'START_COUPON' });
 
@@ -314,7 +318,7 @@ const Checkout: React.FC = () => {
     paypalOrderId?: string,
     paypalCaptureId?: string
   ) => {
-    if (isPaid || blocked || couponOp.busy()) return false;
+    if (isPaid || (!paypalOrderId && (blocked || couponOp.busy()))) return false;
     const op = settlement.start();
     if (!op) return false;
     dispatchMachine({ type: 'START_PAYMENT' });
@@ -382,31 +386,35 @@ const Checkout: React.FC = () => {
       return true;
     } catch (err: any) {
       if (!op.current()) return false;
-      op.finish();
+      if (!paypalOrderId) op.finish();
       dispatchMachine({ type: 'SETTLEMENT_ERROR', message: err.message });
-      alert("ERROR: " + err.message);
+      alert(paypalOrderId
+        ? 'Payment captured. Order confirmation unavailable. Do not pay again. Contact support with reference ' + paypalOrderId
+        : 'ERROR: ' + err.message);
       return false;
     }
   };
 
   const handleSecureDownload = async (fileName: string, type: 'trial' | 'full' = 'full') => {
-    const { data: { session } } = await supabase.auth.getSession();
     const targetOrder = successfulOrderId || orderId;
 
     if (!fileName || fileName === 'null' || fileName === 'undefined') {
       return alert("DOWNLOAD_ERROR: FILE_PATH_NOT_CONFIGURED. CHECK FONT DATABASE.");
     }
 
+    const op = download.start();
+    if (!op) return;
     try {
+      const { data: { session } } = await op.wait(supabase.auth.getSession());
       const url = `/api/download-zip?file=${encodeURIComponent(fileName)}&order=${encodeURIComponent(targetOrder)}&type=${type}&email=${encodeURIComponent(email)}`;
       
-      const res = await fetch(url, {
+      const res = await op.wait(fetch(url, {
+        signal: op.signal,
         headers: { 'Authorization': session ? `Bearer ${session.access_token}` : '' }
-      });
-      
+      }), 30000);
       if (!res.ok) throw new Error("UNAUTHORIZED_OR_FILE_NOT_FOUND");
-
-      const blob = await res.blob();
+      const blob = await op.wait(res.blob(), 120000);
+      if (!op.current()) return;
       const urlBlob = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = urlBlob;
@@ -424,8 +432,24 @@ const Checkout: React.FC = () => {
       document.body.removeChild(a);
       window.URL.revokeObjectURL(urlBlob);
     } catch (e: any) {
-      alert("DOWNLOAD_FAILED: " + e.message);
-    }
+      if (op.current()) alert("DOWNLOAD_FAILED: " + e.message);
+    } finally { op.finish(); }
+  };
+
+  const validatePayment = async () => {
+    if (settlement.busy() || captureOp.busy() || couponOp.busy() || isPaid || blocked || trialConflicts.length) return false;
+    const op = validationOp.start();
+    if (!op) return false;
+    try {
+      const { validateLegitEmail } = await import('../../lib/emailValidator');
+      const result = await op.wait(validateLegitEmail(email));
+      if (!op.current()) return false;
+      if (!result.isValid) alert(result.message || 'Please provide a valid email address.');
+      return result.isValid;
+    } catch (error) {
+      if (op.current()) console.warn('Email validation', error);
+      return false;
+    } finally { op.finish(); }
   };
 
   const handleFreeTrial = async () => {
@@ -962,13 +986,7 @@ const Checkout: React.FC = () => {
                       <PayPalButtons 
                         style={{ layout: "vertical", shape: "rect", label: "pay", height: 55 }}
                         onClick={async (data, actions) => {
-                          const { validateLegitEmail } = await import('../../lib/emailValidator');
-                          const validation = await validateLegitEmail(email);
-                          if (!validation.isValid) {
-                            alert(validation.message || "PLEASE PROVIDE A VALID RECEIVER EMAIL (BLOCK 00) BEFORE PROCEEDING TO PAYMENT.");
-                            return actions.reject();
-                          }
-                          return actions.resolve();
+                          return await validatePayment() ? actions.resolve() : actions.reject();
                         }}
                         createOrder={(data, actions) => {
                           return actions.order.create({
@@ -983,8 +1001,9 @@ const Checkout: React.FC = () => {
                           });
                         }}
                         onApprove={async (data, actions) => {
+                          if (isPaid || settlement.busy()) return;
                           const op = captureOp.start();
-                          if (!op || isPaid) return;
+                          if (!op) return;
                           try {
                             const details = await op.wait(Promise.resolve(actions.order?.capture()), 60000);
                             if (!op.current()) return;
@@ -1017,13 +1036,7 @@ const Checkout: React.FC = () => {
                     </p>
                     <button 
                       onClick={async () => {
-                        const { validateLegitEmail } = await import('../../lib/emailValidator');
-                        const validation = await validateLegitEmail(email);
-                        if (!validation.isValid) {
-                          alert(validation.message || "PLEASE ENTER A VALID EMAIL ADDRESS (BLOCK 00)");
-                          return;
-                        }
-                        await handlePurchaseSuccess(orderId);
+                        if (await validatePayment()) await handlePurchaseSuccess(orderId);
                       }}
                       disabled={loading || blocked || isApplyingCoupon || !name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || trialConflicts.length > 0}
                       className="w-full bg-[var(--ink)] text-[var(--canvas)] py-5 text-sm font-semibold tracking-[0.2em] hover:bg-green-600 transition-all disabled:opacity-50"

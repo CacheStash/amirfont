@@ -268,16 +268,17 @@ const AccountSettings = () => {
           authUpdatePayload.email = cleanEmail;
         }
         stage = 'Profile saved. Login email and account details update';
-        const { error: authError } = await op.wait(supabase.auth.updateUser(authUpdatePayload));
+        const { data: authResult, error: authError } = await op.wait(supabase.auth.updateUser(authUpdatePayload));
         if (authError) throw authError;
 
         if (!mountedRef.current) return;
 
         if (cleanEmail !== userEmail) {
-          setUserEmail(cleanEmail);
+          const confirmed = authResult.user?.email === cleanEmail;
+          if (confirmed) setUserEmail(cleanEmail);
           dispatch({
             type: 'PROFILE_SAVE_SUCCESS',
-            message: 'PROFILE & LOGIN EMAIL UPDATED. FUTURE LICENSES WILL REFLECT THIS INFO, AND YOU CAN RE-DOWNLOAD CERTIFICATES IN PURCHASE HISTORY.'
+            message: confirmed ? 'Profile and login email updated.' : 'Profile saved. Check your inbox to confirm the login email change.'
           });
         } else {
           dispatch({

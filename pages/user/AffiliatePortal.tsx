@@ -60,8 +60,8 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
   const [machine, dispatch] = useReducer(affiliatePortalReducer, initialAffiliatePortalState);
   const mountedRef = useRef(true);
   const fetchSeqRef = useRef(0);
-  const withdrawAbortRef = useRef<AbortController | null>(null);
-  const settingsAbortRef = useRef<AbortController | null>(null);
+  const withdrawOp = useOperation();
+  const settingsOp = useOperation();
 
   const loading = machine.loadPhase.status === 'loading';
   const savingSettings = machine.settingsPhase.status === 'saving';
@@ -109,10 +109,9 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
+      isFirstMount.current = true;
       timers.current.forEach(id => window.clearTimeout(id));
       fetchSeqRef.current += 1;
-      withdrawAbortRef.current?.abort();
-      settingsAbortRef.current?.abort();
     };
   }, []);
 
@@ -157,8 +156,8 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
             .select('full_name, address')
             .eq('id', user.id)
             .maybeSingle());
-      if (!op.current()) return;
-      if (buyerDataError) throw buyerDataError;
+          if (!op.current()) return;
+          if (buyerDataError) throw buyerDataError;
 
           if (buyerData?.full_name) {
             resolvedName = buyerData.full_name;
@@ -179,8 +178,8 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
           .select('*')
           .eq('user_id', user.id)
           .maybeSingle());
-      if (!op.current()) return;
-      if (affDataError) throw affDataError;
+        if (!op.current()) return;
+        if (affDataError) throw affDataError;
 
         if (!mountedRef.current || seq !== fetchSeqRef.current) return;
         setAffiliate(affData);
@@ -232,8 +231,8 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
               .order('created_at', { ascending: false })
               .limit(1)
               .maybeSingle());
-      if (!op.current()) return;
-      if (couponRowError) throw couponRowError;
+            if (!op.current()) return;
+            if (couponRowError) throw couponRowError;
 
             if (couponRow) {
               setAffiliateCoupon(couponRow);
@@ -248,8 +247,8 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
                 .ilike('code', defaultCode)
                 .eq('is_active', true)
                 .maybeSingle());
-      if (!op.current()) return;
-      if (fallbackCoupError) throw fallbackCoupError;
+              if (!op.current()) return;
+              if (fallbackCoupError) throw fallbackCoupError;
 
               if (fallbackCoup) {
                 setAffiliateCoupon(fallbackCoup);
@@ -273,8 +272,8 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
             .select('*')
             .eq('affiliate_id', affData.id)
             .order('created_at', { ascending: false }));
-      if (!op.current()) return;
-      if (commDataError) throw commDataError;
+          if (!op.current()) return;
+          if (commDataError) throw commDataError;
 
           // Query font_history metadata for attribution details
           const orderIds = (commData || []).map(c => c.order_id).filter(Boolean);
@@ -285,8 +284,8 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
                 .from('font_history')
                 .select('transaction_id, metadata')
                 .in('transaction_id', orderIds));
-      if (!op.current()) return;
-      if (histDataError) throw histDataError;
+              if (!op.current()) return;
+              if (histDataError) throw histDataError;
               (histData || []).forEach((h: any) => {
                 if (h.transaction_id && h.metadata) {
                   orderMetaMap.set(h.transaction_id, h.metadata);
@@ -313,8 +312,8 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
               .select('*')
               .eq('affiliate_id', affData.id)
               .order('paid_at', { ascending: false }));
-      if (!op.current()) return;
-      if (pDataError) throw pDataError;
+            if (!op.current()) return;
+            if (pDataError) throw pDataError;
 
             if (pData && pData.length > 0) {
               setPayoutHistory(pData.map((p: any) => {
@@ -451,7 +450,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
   };
 
   const toggleAutoPayout = async () => {
-    if (!affiliate?.id || settingsAbortRef.current) return;
+    if (!affiliate?.id || settingsOp.busy()) return;
     const op = toggle.start();
     if (!op) return;
     const nextVal = !autoPayoutEnabled;
@@ -579,23 +578,22 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
       return;
     }
 
-    if (settingsAbortRef.current || toggle.busy()) return;
-    const controller = new AbortController();
-    settingsAbortRef.current = controller;
-    const timeoutId = window.setTimeout(() => controller.abort(), 20000);
+    if (toggle.busy()) return;
+    const op = settingsOp.start();
+    if (!op) return;
 
     dispatch({ type: 'SETTINGS_SAVE_START' });
     try {
-      const { data: { session } } = await supabase.auth.getSession();
+      const { data: { session } } = await op.wait(supabase.auth.getSession());
       if (!session) throw new Error('Authentication session expired. Please sign in again.');
 
-      const res = await fetch('/api/affiliate/save-settings', {
+      const res = await op.wait(fetch('/api/affiliate/save-settings', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${session.access_token}`
         },
-        signal: controller.signal,
+        signal: op.signal,
         body: JSON.stringify({
           fullName: editFullName.trim(),
           paypalEmail: cleanEmail,
@@ -611,9 +609,9 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
           customCouponCode: couponCodeCustom.trim().toUpperCase(),
           couponDiscount: couponDiscountPercent
         })
-      });
+      }), 30000);
 
-      const data = (await res.json()) as {
+      const data = (await op.wait(res.json())) as {
         success?: boolean;
         message?: string;
         error?: string;
@@ -625,7 +623,7 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
         throw new Error(data.message || data.error || 'Failed to save settings.');
       }
 
-      if (!mountedRef.current || controller.signal.aborted) return;
+      if (!mountedRef.current || op.signal.aborted) return;
 
       if (data.affiliate) {
         setAffiliate(data.affiliate);
@@ -650,14 +648,13 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
     } catch (err: any) {
       console.error('[AffiliatePortal] Settings save error:', err);
       if (mountedRef.current) {
-        const msg = err?.name === 'AbortError'
+        const msg = op.signal.aborted || err?.name === 'AbortError'
           ? 'Request timed out. Please try again.'
           : (err?.message || 'Failed to update account settings.');
         dispatch({ type: 'SETTINGS_SAVE_ERROR', message: msg });
       }
     } finally {
-      settingsAbortRef.current = null;
-      window.clearTimeout(timeoutId);
+      op.finish();
     }
   };
 
@@ -767,31 +764,29 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
       return;
     }
 
-    if (withdrawAbortRef.current) return;
-    const controller = new AbortController();
-    withdrawAbortRef.current = controller;
-    const timeoutId = window.setTimeout(() => controller.abort(), 30000);
+    const op = withdrawOp.start();
+    if (!op) return;
 
     const key = 'withdraw:' + affiliate.id + ':' + targetAmt;
     dispatch({ type: 'WITHDRAW_SUBMIT' });
 
     try {
-      const { data: { session } } = await supabase.auth.getSession();
+      const { data: { session } } = await op.wait(supabase.auth.getSession());
       if (!session) throw new Error('Session expired. Please log in again.');
 
       const requestId = safeSession.getItem(key) || crypto.randomUUID();
       safeSession.setItem(key, requestId);
-      const res = await fetch('/api/affiliate/request-withdraw', {
+      const res = await op.wait(fetch('/api/affiliate/request-withdraw', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${session.access_token}`
         },
-        signal: controller.signal,
+        signal: op.signal,
         body: JSON.stringify({ amount: targetAmt, requestId })
-      });
+      }), 30000);
 
-      const data = (await res.json()) as {
+      const data = (await op.wait(res.json())) as {
         message?: string;
         error?: string;
         grossAmount?: number;
@@ -804,9 +799,8 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
       if (!res.ok) throw new Error(data.message || data.error || 'Withdrawal failed.');
 
       safeSession.removeItem(key);
-      window.clearTimeout(timeoutId);
       await fetchAffiliateData(true);
-      if (!mountedRef.current || controller.signal.aborted) return;
+      if (!mountedRef.current || op.signal.aborted) return;
 
       dispatch({
         type: 'WITHDRAW_SUCCESS',
@@ -820,16 +814,15 @@ const AffiliatePortal: React.FC<AffiliatePortalProps> = ({ isActive = true }) =>
       });
     } catch (err: any) {
       console.error('[AffiliatePortal] Withdrawal error:', err);
-      if (mountedRef.current) await fetchAffiliateData(true);
+      if (op.current()) await fetchAffiliateData(true);
       if (mountedRef.current) {
-        const msg = err?.name === 'AbortError'
+        const msg = op.signal.aborted || err?.name === 'AbortError'
           ? 'Withdrawal request timed out. Please check your payout history before retrying.'
           : (err?.message || 'Withdrawal failed. Please try again.');
         dispatch({ type: 'WITHDRAW_ERROR', message: msg });
       }
     } finally {
-      withdrawAbortRef.current = null;
-      window.clearTimeout(timeoutId);
+      op.finish();
     }
   };
 
