@@ -1,3 +1,4 @@
+import { useOperation } from '../../lib/useOperation';
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -28,6 +29,9 @@ import {
 } from '../../lib/machines/accountSettingsMachine';
 
 const AccountSettings = () => {
+  const load = useOperation();
+  const profile = useOperation();
+  const passwordOp = useOperation();
   const [machine, dispatch] = useReducer(accountSettingsReducer, initialAccountSettingsState);
   const mountedRef = useRef(true);
 
@@ -68,11 +72,12 @@ const AccountSettings = () => {
   useEffect(() => {
     mountedRef.current = true;
     let cancelled = false;
+    const op = load.start(true)!;
 
     const loadUserData = async () => {
       dispatch({ type: 'LOAD_START' });
       try {
-        const { data: { user }, error: authErr } = await supabase.auth.getUser();
+        const { data: { user }, error: authErr } = await op.wait(supabase.auth.getUser());
         if (authErr) throw authErr;
         if (cancelled || !user) {
           if (!cancelled) dispatch({ type: 'LOAD_SUCCESS' });
@@ -83,11 +88,14 @@ const AccountSettings = () => {
         setUserEmail(emailVal);
         setEditEmail(emailVal);
 
-        const [buyerRes, affRes, historyRes] = await Promise.all([
+        const [buyerRes, affRes, historyRes] = await op.wait(Promise.all([
           supabase.from('fontbuyer').select('full_name, address, email').eq('id', user.id).maybeSingle(),
           supabase.from('affiliates').select('*').eq('user_id', user.id).maybeSingle(),
           supabase.from('font_history').select('transaction_id').eq('user_id', user.id).order('download_date', { ascending: false })
-        ]);
+        ]));
+        for (const response of [buyerRes, affRes, historyRes]) {
+          if (response.error) throw response.error;
+        }
 
         if (cancelled) return;
 
@@ -144,6 +152,7 @@ const AccountSettings = () => {
 
     loadUserData();
     return () => {
+      op.finish();
       cancelled = true;
       mountedRef.current = false;
     };
@@ -188,94 +197,101 @@ const AccountSettings = () => {
       return;
     }
 
-    // Layered Anti-Dummy Email Validation (Disposable domains, typos, live MX check)
-    if (cleanEmail !== userEmail) {
-      dispatch({ type: 'PROFILE_VALIDATE_EMAIL' });
-      try {
-        const emailCheck = await validateLegitEmail(cleanEmail);
-        if (!mountedRef.current) return;
-        if (!emailCheck.isValid) {
-          dispatch({
-            type: 'PROFILE_SAVE_ERROR',
-            message: emailCheck.message || 'DISPOSABLE OR INVALID EMAIL DETECTED. PLEASE PROVIDE A REAL INBOX.'
-          });
+    const op = profile.start();
+    if (!op) return;
+    let stage = 'Profile';
+    try {
+      // Layered Anti-Dummy Email Validation (Disposable domains, typos, live MX check)
+      if (cleanEmail !== userEmail) {
+        dispatch({ type: 'PROFILE_VALIDATE_EMAIL' });
+        try {
+          const emailCheck = await op.wait(validateLegitEmail(cleanEmail));
+          if (!mountedRef.current) return;
+          if (!emailCheck.isValid) {
+            dispatch({
+              type: 'PROFILE_SAVE_ERROR',
+              message: emailCheck.message || 'DISPOSABLE OR INVALID EMAIL DETECTED. PLEASE PROVIDE A REAL INBOX.'
+            });
+            return;
+          }
+        } catch (emailErr: any) {
+          console.error('[AccountSettings] Email validation error:', emailErr);
+          if (mountedRef.current) {
+            dispatch({ type: 'PROFILE_SAVE_ERROR', message: 'Could not verify email domain. Please try again.' });
+          }
           return;
         }
-      } catch (emailErr: any) {
-        console.error('[AccountSettings] Email validation error:', emailErr);
-        if (mountedRef.current) {
-          dispatch({ type: 'PROFILE_SAVE_ERROR', message: 'Could not verify email domain. Please try again.' });
+      }
+
+      dispatch({ type: 'PROFILE_SAVE_START' });
+
+      try {
+        const fullAddress = [
+          streetAddress.trim(),
+          city.trim(),
+          [stateProvince.trim(), postalCode.trim()].filter(Boolean).join(' '),
+          country.trim()
+        ].filter(Boolean).join(', ');
+
+        // 1. Update fontbuyer profile
+        const { error: buyerError } = await op.wait(supabase
+          .from('fontbuyer')
+          .upsert({
+            id: currentUser.id,
+            email: cleanEmail,
+            full_name: fullName.trim(),
+            address: fullAddress
+          }).abortSignal(op.signal));
+
+        if (buyerError) throw buyerError;
+
+        // 2. Two-Way Sync: If user is also an affiliate, sync structured address to affiliates table
+        stage = 'Profile saved. Affiliate address sync';
+        if (isAffiliate) {
+          const { error: affSyncErr } = await op.wait(supabase
+            .from('affiliates')
+            .update({
+              country: country.trim(),
+              state_province: stateProvince.trim(),
+              city: city.trim(),
+              postal_code: postalCode.trim(),
+              street_address: streetAddress.trim(),
+              updated_at: new Date().toISOString()
+            })
+            .eq('user_id', currentUser.id).abortSignal(op.signal));
+          if (affSyncErr) throw affSyncErr;
         }
-        return;
+
+        // 3. Update Supabase Auth user metadata & login credential if changed
+        const authUpdatePayload: any = { data: { full_name: fullName.trim() } };
+        if (cleanEmail !== userEmail) {
+          authUpdatePayload.email = cleanEmail;
+        }
+        stage = 'Profile saved. Login email and account details update';
+        const { error: authError } = await op.wait(supabase.auth.updateUser(authUpdatePayload));
+        if (authError) throw authError;
+
+        if (!mountedRef.current) return;
+
+        if (cleanEmail !== userEmail) {
+          setUserEmail(cleanEmail);
+          dispatch({
+            type: 'PROFILE_SAVE_SUCCESS',
+            message: 'PROFILE & LOGIN EMAIL UPDATED. FUTURE LICENSES WILL REFLECT THIS INFO, AND YOU CAN RE-DOWNLOAD CERTIFICATES IN PURCHASE HISTORY.'
+          });
+        } else {
+          dispatch({
+            type: 'PROFILE_SAVE_SUCCESS',
+            message: 'PROFILE & BILLING DETAILS UPDATED SUCCESSFULLY. FUTURE LICENSES WILL REFLECT THIS INFO.'
+          });
+        }
+      } catch (err: any) {
+        console.error('[AccountSettings] Profile update error:', err);
+        if (mountedRef.current) {
+          dispatch({ type: 'PROFILE_SAVE_ERROR', message: stage + ' failed: ' + (err?.message || 'Unknown error') });
+        }
       }
-    }
-
-    dispatch({ type: 'PROFILE_SAVE_START' });
-
-    try {
-      const fullAddress = [
-        streetAddress.trim(),
-        city.trim(),
-        [stateProvince.trim(), postalCode.trim()].filter(Boolean).join(' '),
-        country.trim()
-      ].filter(Boolean).join(', ');
-
-      // 1. Update fontbuyer profile
-      const { error: buyerError } = await supabase
-        .from('fontbuyer')
-        .upsert({
-          id: currentUser.id,
-          email: cleanEmail,
-          full_name: fullName.trim(),
-          address: fullAddress
-        });
-
-      if (buyerError) throw buyerError;
-
-      // 2. Two-Way Sync: If user is also an affiliate, sync structured address to affiliates table
-      if (isAffiliate) {
-        const { error: affSyncErr } = await supabase
-          .from('affiliates')
-          .update({
-            country: country.trim(),
-            state_province: stateProvince.trim(),
-            city: city.trim(),
-            postal_code: postalCode.trim(),
-            street_address: streetAddress.trim(),
-            updated_at: new Date().toISOString()
-          })
-          .eq('user_id', currentUser.id);
-        if (affSyncErr) console.warn('[AccountSettings] Affiliate address sync warning:', affSyncErr.message);
-      }
-
-      // 3. Update Supabase Auth user metadata & login credential if changed
-      const authUpdatePayload: any = { data: { full_name: fullName.trim() } };
-      if (cleanEmail !== userEmail) {
-        authUpdatePayload.email = cleanEmail;
-      }
-      const { error: authError } = await supabase.auth.updateUser(authUpdatePayload);
-      if (authError) throw authError;
-
-      if (!mountedRef.current) return;
-
-      if (cleanEmail !== userEmail) {
-        setUserEmail(cleanEmail);
-        dispatch({
-          type: 'PROFILE_SAVE_SUCCESS',
-          message: 'PROFILE & LOGIN EMAIL UPDATED. FUTURE LICENSES WILL REFLECT THIS INFO, AND YOU CAN RE-DOWNLOAD CERTIFICATES IN PURCHASE HISTORY.'
-        });
-      } else {
-        dispatch({
-          type: 'PROFILE_SAVE_SUCCESS',
-          message: 'PROFILE & BILLING DETAILS UPDATED SUCCESSFULLY. FUTURE LICENSES WILL REFLECT THIS INFO.'
-        });
-      }
-    } catch (err: any) {
-      console.error('[AccountSettings] Profile update error:', err);
-      if (mountedRef.current) {
-        dispatch({ type: 'PROFILE_SAVE_ERROR', message: err?.message || 'FAILED TO UPDATE PROFILE.' });
-      }
-    }
+    } finally { op.finish(); }
   };
 
   const handleUpdatePassword = async (e: React.FormEvent) => {
@@ -291,9 +307,11 @@ const AccountSettings = () => {
       return;
     }
 
+    const op = passwordOp.start();
+    if (!op) return;
     dispatch({ type: 'PASSWORD_SAVE_START' });
     try {
-      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      const { error } = await op.wait(supabase.auth.updateUser({ password: newPassword }));
       if (!mountedRef.current) return;
       if (error) {
         dispatch({ type: 'PASSWORD_SAVE_ERROR', message: error.message });
@@ -307,12 +325,14 @@ const AccountSettings = () => {
       if (mountedRef.current) {
         dispatch({ type: 'PASSWORD_SAVE_ERROR', message: err?.message || 'FAILED TO UPDATE PASSWORD.' });
       }
-    }
+    } finally { op.finish(); }
   };
 
   const provinceOptions = PROVINCES_BY_COUNTRY[country] || [];
   const cityOptions = getCitiesForState(country, stateProvince);
 
+  if (machine.loadPhase.status === 'error') return <p role="alert">{machine.loadPhase.message}</p>;
+  if (machine.loadPhase.status === 'loading') return <p role="status">Loading account…</p>;
   return (
     <div className="max-w-2xl font-mono space-y-10 uppercase pb-20">
       

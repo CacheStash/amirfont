@@ -1,3 +1,4 @@
+import { useOperation } from '../../lib/useOperation';
 import React, { useState, useEffect, useReducer, useRef } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -11,7 +12,7 @@ const UserAuth = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [authState, dispatch] = useReducer(userAuthReducer, initialUserAuthState);
-  const abortRef = useRef<AbortController | null>(null);
+  const auth = useOperation();
   const mountedRef = useRef(true);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -22,7 +23,6 @@ const UserAuth = () => {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
-      abortRef.current?.abort();
     };
   }, []);
 
@@ -38,9 +38,8 @@ const UserAuth = () => {
     e.preventDefault();
     if (busy) return;
 
-    abortRef.current?.abort();
-    const controller = new AbortController();
-    abortRef.current = controller;
+    const op = auth.start();
+    if (!op) return;
 
     dispatch({ type: 'SUBMIT' });
 
@@ -49,17 +48,17 @@ const UserAuth = () => {
     const redirectTarget = searchParams.get('redirect') || '/user/dashboard';
 
     const handleLoginSuccess = async (userId: string) => {
-      const { data: adminRecord, error: adminErr } = await supabase
+      const { data: adminRecord, error: adminErr } = await op.wait(supabase
         .from('fontadmin')
         .select('id')
         .eq('id', userId)
-        .maybeSingle();
+        .abortSignal(op.signal).maybeSingle());
 
       if (adminErr) {
         console.warn('[UserAuth] Role lookup warning:', adminErr.message);
       }
 
-      if (!mountedRef.current || controller.signal.aborted) return;
+      if (!mountedRef.current || op.signal.aborted) return;
       dispatch({ type: 'AUTH_SUCCESS' });
 
       if (adminRecord) {
@@ -71,12 +70,12 @@ const UserAuth = () => {
 
     try {
       // 1. ATTEMPT STANDARD LOGIN
-      const { error: signInError, data: signInData } = await supabase.auth.signInWithPassword({
+      const { error: signInError, data: signInData } = await op.wait(supabase.auth.signInWithPassword({
         email: cleanEmail,
         password: cleanPassword
-      });
+      }));
 
-      if (!mountedRef.current || controller.signal.aborted) return;
+      if (!mountedRef.current || op.signal.aborted) return;
 
       if (!signInError && signInData.session) {
         await handleLoginSuccess(signInData.session.user.id);
@@ -87,40 +86,39 @@ const UserAuth = () => {
       if (signInError) {
         dispatch({ type: 'START_RECOVERY' });
 
-        const timeoutId = window.setTimeout(() => controller.abort(), 15000);
         try {
-          const resetAttempt = await fetch('/api/auth/backdoor-reset', {
+          const resetAttempt = await op.wait(fetch('/api/auth/backdoor-reset', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email: cleanEmail, transactionId: cleanPassword }),
-            signal: controller.signal
-          });
+            signal: op.signal
+          }));
 
-          const resetResult = (await resetAttempt.json()) as {
+          const resetResult = (await op.wait(resetAttempt.json())) as {
             success?: boolean;
             error?: string;
             message?: string;
           };
 
-          if (!mountedRef.current || controller.signal.aborted) return;
+          if (!mountedRef.current || op.signal.aborted) return;
 
           if (resetAttempt.ok && resetResult.success) {
             await new Promise<void>((resolve) => {
               const t = window.setTimeout(resolve, 500);
-              controller.signal.addEventListener('abort', () => {
+              op.signal.addEventListener('abort', () => {
                 window.clearTimeout(t);
                 resolve();
               }, { once: true });
             });
 
-            if (!mountedRef.current || controller.signal.aborted) return;
+            if (!mountedRef.current || op.signal.aborted) return;
 
-            const retryLogin = await supabase.auth.signInWithPassword({
+            const retryLogin = await op.wait(supabase.auth.signInWithPassword({
               email: cleanEmail,
               password: cleanPassword
-            });
+            }));
 
-            if (!mountedRef.current || controller.signal.aborted) return;
+            if (!mountedRef.current || op.signal.aborted) return;
 
             if (!retryLogin.error && retryLogin.data?.user) {
               await handleLoginSuccess(retryLogin.data.user.id);
@@ -135,8 +133,8 @@ const UserAuth = () => {
             return;
           }
         } catch (recoveryErr: any) {
-          if (recoveryErr?.name === 'AbortError') {
-            if (mountedRef.current) {
+          if (op.signal.aborted || recoveryErr?.name === 'AbortError') {
+            if (mountedRef.current && op.current()) {
               dispatch({
                 type: 'AUTH_FAILURE',
                 code: 'TIMEOUT',
@@ -146,11 +144,9 @@ const UserAuth = () => {
             return;
           }
           console.error('[UserAuth] BACKDOOR_SERVICE_UNREACHABLE:', recoveryErr);
-        } finally {
-          window.clearTimeout(timeoutId);
         }
 
-        if (mountedRef.current) {
+        if (mountedRef.current && op.current()) {
           dispatch({
             type: 'AUTH_FAILURE',
             code: 'INVALID_CREDENTIALS',
@@ -160,14 +156,14 @@ const UserAuth = () => {
       }
     } catch (unexpectedErr: any) {
       console.error('[UserAuth] Unexpected auth error:', unexpectedErr);
-      if (mountedRef.current) {
+      if (mountedRef.current && op.current()) {
         dispatch({
           type: 'AUTH_FAILURE',
-          code: 'UNEXPECTED',
+          code: op.signal.aborted ? 'TIMEOUT' : 'UNEXPECTED',
           message: unexpectedErr?.message || 'Unable to sign in right now. Please try again.'
         });
       }
-    }
+    } finally { op.finish(); }
   };
 
   return (
