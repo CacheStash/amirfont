@@ -2,6 +2,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Pause, Play } from 'lucide-react';
 import { FOUNDRY_FONT_SPECS, fetchDisplayBuffer } from '../../utils/displayMetricsLoader';
+import { loadProtectedFontFace } from '../../utils/secureFontLoader';
 import { useElementScrollProgress } from '../../hooks/useScrollProgress';
 import { getFontSlug } from '../../utils/fontCache';
 import { SlotRollText } from './SlotRollText';
@@ -40,13 +41,34 @@ export const VariableRoyalGrandeSection: React.FC<VariableRoyalGrandeSectionProp
 
   useEffect(() => {
     let mounted = true;
-    fetchDisplayBuffer(FOUNDRY_FONT_SPECS.royalGrandeVF).then(() => {
-      if (mounted) setReady(true);
-    });
+    const dbFiles: string[] = Array.isArray(font?.font_files) ? font.font_files : [];
+    const vfFile =
+      dbFiles.find((f) => /var/i.test(String(f)) && /\.ttf$/i.test(String(f))) ||
+      dbFiles.find((f) => /\.ttf$/i.test(String(f)));
+
+    if (vfFile) {
+      const url = vfFile.startsWith('http') || vfFile.startsWith('/') ? vfFile : `/api/fonts/${vfFile}?v=rg_vf`;
+      loadProtectedFontFace(FOUNDRY_FONT_SPECS.royalGrandeVF.family, url, {
+        weight: '100 950',
+        style: 'oblique -8deg 8deg',
+      })
+        .then(() => {
+          if (mounted) setReady(true);
+        })
+        .catch(() => {
+          fetchDisplayBuffer(FOUNDRY_FONT_SPECS.royalGrandeVF).then(() => {
+            if (mounted) setReady(true);
+          });
+        });
+    } else {
+      fetchDisplayBuffer(FOUNDRY_FONT_SPECS.royalGrandeVF).then(() => {
+        if (mounted) setReady(true);
+      });
+    }
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [font?.id, font?.font_files]);
 
   useEffect(() => {
     if (userEdited) return;

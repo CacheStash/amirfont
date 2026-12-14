@@ -2,6 +2,11 @@
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Layers, Eye, EyeOff } from 'lucide-react';
 import { FOUNDRY_FONT_SPECS, preloadFoundryMetrics } from '../../utils/displayMetricsLoader';
+import {
+  appendMetricProjectionParam,
+  loadProtectedFontFace,
+  projectDisplayText,
+} from '../../utils/secureFontLoader';
 import { useElementScrollProgress } from '../../hooks/useScrollProgress';
 import { getFontSlug } from '../../utils/fontCache';
 import { SlotRollText } from './SlotRollText';
@@ -19,6 +24,7 @@ import { SlotRollText } from './SlotRollText';
 const ROTTEN_LAYERS = [
   {
     key: 'shadowEngraved',
+    matchToken: 'shadowengraved',
     order: 7,
     label: 'Shadow Engraved',
     color: '#C1CAFB',
@@ -27,6 +33,7 @@ const ROTTEN_LAYERS = [
   },
   {
     key: 'extrude',
+    matchToken: 'extrude',
     order: 6,
     label: 'Extrude',
     color: '#10096C',
@@ -35,6 +42,7 @@ const ROTTEN_LAYERS = [
   },
   {
     key: 'outline',
+    matchToken: 'outline',
     order: 5,
     label: 'Outline',
     color: '#FFFFFF',
@@ -43,6 +51,7 @@ const ROTTEN_LAYERS = [
   },
   {
     key: 'regular',
+    matchToken: 'regular',
     order: 4,
     label: 'Regular',
     color: '#3C6EBE',
@@ -51,6 +60,7 @@ const ROTTEN_LAYERS = [
   },
   {
     key: 'innerContour',
+    matchToken: 'innercontour',
     order: 3,
     label: 'Inner Contour',
     color: '#4E87F9',
@@ -59,6 +69,7 @@ const ROTTEN_LAYERS = [
   },
   {
     key: 'gradientEngraved',
+    matchToken: 'gradientengraved',
     order: 2,
     label: 'Gradient Engraved',
     color: '#95B7EE',
@@ -67,6 +78,7 @@ const ROTTEN_LAYERS = [
   },
   {
     key: 'innerHighlight',
+    matchToken: 'innerhighlight',
     order: 1,
     label: 'Inner Highlight',
     color: '#252893',
@@ -108,9 +120,42 @@ export const LayeredRottenBanquetSection: React.FC<{ font?: any }> = ({ font }) 
     shadowEngraved: true,
   });
   const [ready, setReady] = useState(false);
+  const [layerFiles, setLayerFiles] = useState<Partial<Record<LayerKey, string>>>({});
 
   useEffect(() => {
     let mounted = true;
+    const dbFiles: string[] = Array.isArray(font?.font_files) ? font.font_files : [];
+
+    if (dbFiles.length > 0) {
+      const matched: Partial<Record<LayerKey, string>> = {};
+      const tasks: Array<Promise<unknown>> = [];
+
+      ROTTEN_LAYERS.forEach((layer) => {
+        const hit = dbFiles.find((f) =>
+          String(f).toLowerCase().replace(/[^a-z0-9]/g, '').includes(layer.matchToken)
+        );
+        if (hit) {
+          matched[layer.key] = hit;
+          const baseUrl =
+            hit.startsWith('http') || hit.startsWith('/') ? hit : `/api/fonts/${hit}?v=rb_db`;
+          const protectedUrl = appendMetricProjectionParam(baseUrl, hit);
+          tasks.push(loadProtectedFontFace(`${layer.family}_DB`, protectedUrl));
+        }
+      });
+
+      if (tasks.length > 0) {
+        Promise.allSettled(tasks).then(() => {
+          if (mounted) {
+            setLayerFiles(matched);
+            setReady(true);
+          }
+        });
+        return () => {
+          mounted = false;
+        };
+      }
+    }
+
     preloadFoundryMetrics([
       'rbInnerHighlight',
       'rbGradientEngraved',
@@ -125,7 +170,7 @@ export const LayeredRottenBanquetSection: React.FC<{ font?: any }> = ({ font }) 
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [font?.id, font?.font_files]);
 
   useEffect(() => {
     if (userEdited) return;
@@ -228,20 +273,18 @@ export const LayeredRottenBanquetSection: React.FC<{ font?: any }> = ({ font }) 
             className="relative h-[380px] sm:h-[470px] flex items-center justify-center px-6 pb-8 overflow-hidden select-none"
             style={{ perspective: '900px' }}
           >
-            {/* 4 Spaced Registration Dots tilting in 3D perspective together with the exploded plates */}
+            {/* Subtle Architectural Dot-Grid tilting in 3D perspective together with the exploded plates */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-10 sm:inset-14 transition-transform duration-150 ease-out will-change-transform"
+              className="pointer-events-none absolute -inset-24 transition-transform duration-150 ease-out will-change-transform"
               style={{
                 transformStyle: 'preserve-3d',
-                transform: `rotateX(${rotX}deg) translateZ(${(-depthStepPx * 3.2).toFixed(1)}px)`,
+                transform: `rotateX(${rotX}deg) translateZ(${(-depthStepPx * 3.4).toFixed(1)}px)`,
+                backgroundImage:
+                  'radial-gradient(circle, rgba(17, 17, 16, 0.22) 1.2px, transparent 1.2px)',
+                backgroundSize: '22px 22px',
               }}
-            >
-              <span className="absolute top-0 left-0 w-1.5 h-1.5 rounded-full bg-[#111110]/35" />
-              <span className="absolute top-0 right-0 w-1.5 h-1.5 rounded-full bg-[#111110]/35" />
-              <span className="absolute bottom-0 left-0 w-1.5 h-1.5 rounded-full bg-[#111110]/35" />
-              <span className="absolute bottom-0 right-0 w-1.5 h-1.5 rounded-full bg-[#111110]/35" />
-            </div>
+            />
 
             <div
               className="relative inline-grid place-items-center -translate-y-4 transition-transform duration-150 ease-out"
@@ -255,6 +298,10 @@ export const LayeredRottenBanquetSection: React.FC<{ font?: any }> = ({ font }) 
                 const isDimmed = soloLayer !== null && soloLayer !== layer.key;
                 const ty = -layer.depth * verticalStepPx;
                 const tz = layer.depth * depthStepPx;
+                const dbFile = layerFiles[layer.key];
+                const activeFamily = dbFile ? `${layer.family}_DB` : layer.family;
+                const rawSample = text || 'Rotten Banquet';
+                const renderedText = dbFile ? projectDisplayText(rawSample, dbFile) : rawSample;
 
                 return (
                   <span
@@ -262,7 +309,7 @@ export const LayeredRottenBanquetSection: React.FC<{ font?: any }> = ({ font }) 
                     aria-hidden={layer.key !== 'regular'}
                     style={{
                       gridArea: '1 / 1',
-                      fontFamily: `'${layer.family}', Georgia, serif`,
+                      fontFamily: `'${activeFamily}', Georgia, serif`,
                       color: layer.color,
                       fontSize: 'clamp(3.6rem, 8.8vw, 8.6rem)',
                       lineHeight: 1,
@@ -276,7 +323,7 @@ export const LayeredRottenBanquetSection: React.FC<{ font?: any }> = ({ font }) 
                     }}
                     className="whitespace-nowrap transition-[transform,opacity] duration-150 ease-out will-change-transform pointer-events-none block"
                   >
-                    {text || 'Rotten Banquet'}
+                    {renderedText}
                   </span>
                 );
               })}

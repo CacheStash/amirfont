@@ -239,7 +239,11 @@ function getSecureFontFaceConstructor(): typeof FontFace {
  * Loads font into document.fonts using native FontFace(familyName, ArrayBuffer).
  * Safe from race-conditions and concurrent duplicate loads.
  */
-export function loadProtectedFontFace(familyName: string, url: string): Promise<FontFace | void> {
+export function loadProtectedFontFace(
+  familyName: string,
+  url: string,
+  descriptors?: FontFaceDescriptors
+): Promise<FontFace | void> {
   const cacheKey = `${familyName}::${url}`;
   let p = facePromises.get(cacheKey);
   if (!p) {
@@ -248,7 +252,8 @@ export function loadProtectedFontFace(familyName: string, url: string): Promise<
       const cleanBuffer = buffer.slice(0);
       const FontFaceCtor = getSecureFontFaceConstructor();
       const fontFace = new FontFaceCtor(familyName, cleanBuffer, {
-        display: 'swap'
+        display: 'swap',
+        ...descriptors,
       });
       const loadedFace = await fontFace.load();
       document.fonts.add(loadedFace);
