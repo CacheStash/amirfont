@@ -5,7 +5,6 @@
 
 export type CheckoutPhase =
   | 'idle'
-  | 'applying_coupon'
   | 'processing_trial'
   | 'processing_payment'
   | 'completed'
@@ -18,6 +17,8 @@ export interface CouponMessage {
 
 export interface CheckoutMachineState {
   phase: CheckoutPhase;
+  couponPending: boolean;
+  trialCheck: 'idle' | 'checking' | 'ready' | 'error';
   appliedCoupon: any | null;
   couponMessage: CouponMessage | null;
   errorMessage: string | null;
@@ -26,6 +27,7 @@ export interface CheckoutMachineState {
 }
 
 export type CheckoutMachineEvent =
+  | { type: 'CHECK'; status: CheckoutMachineState['trialCheck'] }
   | { type: 'START_COUPON' }
   | { type: 'COUPON_SUCCESS'; coupon: any; message: string }
   | { type: 'COUPON_ERROR'; message: string }
@@ -39,6 +41,8 @@ export type CheckoutMachineEvent =
 
 export const initialCheckoutMachineState: CheckoutMachineState = {
   phase: 'idle',
+  trialCheck: 'idle',
+  couponPending: false,
   appliedCoupon: null,
   couponMessage: null,
   errorMessage: null,
@@ -51,17 +55,18 @@ export function checkoutMachineReducer(
   event: CheckoutMachineEvent
 ): CheckoutMachineState {
   switch (event.type) {
+    case 'CHECK': return { ...state, trialCheck: event.status };
     case 'START_COUPON':
       return {
         ...state,
-        phase: 'applying_coupon',
+        couponPending: true,
         couponMessage: null
       };
 
     case 'COUPON_SUCCESS':
       return {
         ...state,
-        phase: 'idle',
+        couponPending: false,
         appliedCoupon: event.coupon,
         couponMessage: { type: 'success', text: event.message }
       };
@@ -69,13 +74,14 @@ export function checkoutMachineReducer(
     case 'COUPON_ERROR':
       return {
         ...state,
-        phase: 'idle',
+        couponPending: false,
         couponMessage: { type: 'error', text: event.message }
       };
 
     case 'REMOVE_COUPON':
       return {
         ...state,
+        couponPending: false,
         appliedCoupon: null,
         couponMessage: null
       };

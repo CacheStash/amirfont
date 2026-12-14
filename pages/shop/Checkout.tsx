@@ -1,3 +1,5 @@
+import { safeLocal } from '../../lib/safeStorage';
+import { useOperation } from '../../lib/useOperation';
 import React, { useState, useMemo, useEffect, useReducer } from 'react';
 import { useCart } from '../../context/CartContext';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -32,7 +34,14 @@ const Checkout: React.FC = () => {
   // Backward-compatible projections (Zero breaking change for JSX & handlers)
   const isPaid = machine.phase === 'completed';
   const loading = machine.phase === 'processing_trial' || machine.phase === 'processing_payment';
-  const isApplyingCoupon = machine.phase === 'applying_coupon';
+  const isApplyingCoupon = machine.couponPending;
+  const couponOp = useOperation();
+  const settlement = useOperation();
+  const captureOp = useOperation();
+  const check = useOperation();
+  const [retryCheck, retry] = useReducer(n => n + 1, 0);
+  const requiresCheck = cart.some(item => item.price === 0);
+  const blocked = requiresCheck && machine.trialCheck !== 'ready';
   const appliedCoupon = machine.appliedCoupon;
   const couponMessage = machine.couponMessage;
   const purchasedItems = machine.purchasedItems;
@@ -167,20 +176,24 @@ const Checkout: React.FC = () => {
   }, []);
   
   useEffect(() => {
-    const validateTrials = async () => {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (emailRegex.test(email) && cart.some(item => item.price === 0)) {
-        const claimedIds = await checkExistingTrials(email);
-        const conflicts = cart
-          .filter(item => item.price === 0 && claimedIds.includes(item.id))
-          .map(item => item.name);
-        setTrialConflicts(conflicts);
-      } else {
-        setTrialConflicts([]);
-      }
-    };
-    validateTrials();
-  }, [email, cart, checkExistingTrials]);
+    setTrialConflicts([]);
+    if (!requiresCheck || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      dispatchMachine({ type: 'CHECK', status: 'idle' });
+      return;
+    }
+    const op = check.start(true)!;
+    dispatchMachine({ type: 'CHECK', status: 'checking' });
+    op.wait(checkExistingTrials(email)).then(ids => {
+      if (!op.current()) return;
+      setTrialConflicts(cart.filter(item => item.price === 0 && ids.includes(item.id)).map(item => item.name));
+      dispatchMachine({ type: 'CHECK', status: 'ready' });
+    }).catch(error => {
+      if (!op.current()) return;
+      console.warn('Trial history', error);
+      dispatchMachine({ type: 'CHECK', status: 'error' });
+    });
+    return op.finish;
+  }, [email, cart, checkExistingTrials, check, requiresCheck, retryCheck]);
 
   const total = cart.reduce((acc, curr) => acc + (Number(curr.price) || 0), 0);
  
@@ -210,7 +223,8 @@ const Checkout: React.FC = () => {
 
   const applyCouponByCode = async (rawCode: string) => {
     const cleanCode = rawCode.trim().toUpperCase();
-    if (!cleanCode) return;
+    if (!cleanCode || settlement.busy()) return;
+    const op = couponOp.start(true)!;
     dispatchMachine({ type: 'START_COUPON' });
 
     try {
@@ -223,12 +237,12 @@ const Checkout: React.FC = () => {
         return;
       }
 
-      const { data: coupon, error } = await supabase
+      const { data: coupon, error } = await op.wait(supabase
         .from('coupons')
         .select('*')
         .ilike('code', cleanCode)
         .eq('is_active', true)
-        .single();
+        .abortSignal(op.signal).single());
 
       if (error || !coupon) throw new Error("INVALID_OR_INACTIVE_COUPON");
 
@@ -244,12 +258,13 @@ const Checkout: React.FC = () => {
 
       // Proactive Self-Referral Prevention: Block affiliate from applying their own audience coupon
       if (coupon.affiliate_id) {
-        const { data: linkedAff } = await supabase
+        const { data: linkedAff, error: linkError } = await op.wait(supabase
           .from('affiliates')
           .select('user_id, paypal_email')
           .eq('id', coupon.affiliate_id)
-          .maybeSingle();
+          .abortSignal(op.signal).maybeSingle());
 
+        if (linkError) throw linkError;
         if (linkedAff) {
           const isOwnUser = Boolean(user?.id && linkedAff.user_id === user.id);
           const isOwnEmail = Boolean(email && (
@@ -264,15 +279,17 @@ const Checkout: React.FC = () => {
       }
 
       const successText = `PROMO APPLIED: ${coupon.discount_type === 'percentage' ? coupon.discount_value + '% OFF' : '$' + coupon.discount_value + ' OFF'}`;
+      if (!op.current()) return;
       setPendingPromoCode(coupon.code);
       dispatchMachine({ type: 'COUPON_SUCCESS', coupon, message: successText });
     } catch (err: any) {
+      if (!op.current()) return;
       let msg = "INVALID PROMO CODE";
       if (err.message === "SELF_COUPON_NOT_ALLOWED") msg = "YOU CANNOT USE YOUR OWN AFFILIATE PROMO CODE";
       else if (err.message === "COUPON_EXPIRED") msg = "THIS PROMO CODE HAS EXPIRED OR NOT YET ACTIVE";
       else if (err.message === "COUPON_USAGE_LIMIT_REACHED") msg = "PROMO CODE USAGE LIMIT HAS BEEN REACHED";
       dispatchMachine({ type: 'COUPON_ERROR', message: msg });
-    }
+    } finally { op.finish(); }
   };
 
   const handleApplyCoupon = () => applyCouponByCode(couponCodeInput);
@@ -285,6 +302,7 @@ const Checkout: React.FC = () => {
   }, [total, pendingPromoCode, appliedCoupon, isPaid]);
 
   const handleRemoveCoupon = () => {
+    couponOp.cancel();
     dispatchMachine({ type: 'REMOVE_COUPON' });
     setCouponCodeInput('');
     setPendingPromoCode(null);
@@ -296,10 +314,14 @@ const Checkout: React.FC = () => {
     paypalOrderId?: string,
     paypalCaptureId?: string
   ) => {
+    if (isPaid || blocked || couponOp.busy()) return false;
+    const op = settlement.start();
+    if (!op) return false;
     dispatchMachine({ type: 'START_PAYMENT' });
     try {
-      const storedRef = localStorage.getItem('affiliate_ref') || (appliedCoupon as any)?.affiliate_code || null;
-      const response = await fetch('/api/checkout', {
+      const storedRef = safeLocal.getItem('affiliate_ref') || (appliedCoupon as any)?.affiliate_code || null;
+      const response = await op.wait(fetch('/api/checkout', {
+        signal: op.signal,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -315,19 +337,20 @@ const Checkout: React.FC = () => {
             cart_items: cart,
             paypal_breakdown: paypalBreakdown || null,
             affiliate_ref: storedRef,
-            traffic_source: localStorage.getItem('first_touch_source') || 'direct',
+            traffic_source: safeLocal.getItem('first_touch_source') || 'direct',
             coupon_code: appliedCoupon?.code || (creatorMilestone ? `CREATOR-${creatorMilestone.discountPercent}OFF` : null),
             coupon_id: appliedCoupon?.id || null,
             creator_milestone_discount: creatorMilestone ? `${creatorMilestone.discountPercent}%` : null
           }
         })
-      });
+      }), 30000);
 
-      const result = await response.json() as { error?: string };
+      const result = await op.wait(response.json()) as { error?: string };
       if (!response.ok) throw new Error(result.error || "API_CHECKOUT_FAILED");
 
+      if (!op.current()) return false;
       if (subscribe) {
-        const { error: subError } = await supabase
+        void Promise.resolve(supabase
           .from('fontsubscribers')
           .upsert(
             { 
@@ -337,9 +360,9 @@ const Checkout: React.FC = () => {
             }, 
             { onConflict: 'email' }
           )
-          .select();
-        
-        if (subError) console.error("SUBSCRIBE_DB_ERROR:", subError);
+          .select()).then(({ error }) => {
+          if (error) console.warn('Subscriber update', error);
+        }).catch(error => console.warn('Subscriber update', error));
       }
 
       dispatchMachine({ type: 'SETTLEMENT_SUCCESS', orderId: finalOrderId, items: [...cart] });
@@ -347,18 +370,22 @@ const Checkout: React.FC = () => {
       setPendingPromoCode(null);
 
       if (appliedCoupon && !appliedCoupon.isBuiltIn) {
-        const { error: couponUpdateError } = await supabase.rpc('increment_coupon_usage', {
+        void Promise.resolve(supabase.rpc('increment_coupon_usage', {
           p_coupon_id: appliedCoupon.id
-        });
-        
-        if (couponUpdateError) console.error("COUPON_UPDATE_ERROR:", couponUpdateError);
+        })).then(({ error }) => {
+          if (error) console.warn('Coupon usage', error);
+        }).catch(error => console.warn('Coupon usage', error));
       } else if (creatorMilestone) {
         markMilestoneClaimed(creatorMilestone.affiliateId, creatorMilestone.currentCycle, creatorMilestone.rawTier);
       }
       
+      return true;
     } catch (err: any) {
+      if (!op.current()) return false;
+      op.finish();
       dispatchMachine({ type: 'SETTLEMENT_ERROR', message: err.message });
       alert("ERROR: " + err.message);
+      return false;
     }
   };
 
@@ -402,16 +429,16 @@ const Checkout: React.FC = () => {
   };
 
   const handleFreeTrial = async () => {
-    const { validateLegitEmail } = await import('../../lib/emailValidator');
-    const validation = await validateLegitEmail(email);
-    if (!validation.isValid) {
-      alert(validation.message || "PLEASE ENTER A VALID EMAIL ADDRESS (E.G. NAME@DOMAIN.COM)");
-      return;
-    }
-
+    if (isPaid || blocked) return;
+    const op = settlement.start();
+    if (!op) return;
     dispatchMachine({ type: 'START_TRIAL' });
     try {
-      const response = await fetch('/api/claim-trial', {
+      const { validateLegitEmail } = await import('../../lib/emailValidator');
+      const validation = await op.wait(validateLegitEmail(email));
+      if (!validation.isValid) throw new Error(validation.message || 'Invalid email');
+      const response = await op.wait(fetch('/api/claim-trial', {
+        signal: op.signal,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -422,16 +449,17 @@ const Checkout: React.FC = () => {
           metadata: { 
             order_id: orderId,
             cart_items: cart,
-            traffic_source: localStorage.getItem('first_touch_source') || 'direct'
+            traffic_source: safeLocal.getItem('first_touch_source') || 'direct'
           }
         })
-      });
+      }), 30000);
 
-      const result = await response.json() as { error?: string };
+      const result = await op.wait(response.json()) as { error?: string };
       if (!response.ok) throw new Error(result.error || "API_TRIAL_FAILED");
 
+      if (!op.current()) return false;
       if (subscribe) {
-        const { error: subError } = await supabase
+        void Promise.resolve(supabase
           .from('fontsubscribers')
           .upsert(
             { 
@@ -441,15 +469,17 @@ const Checkout: React.FC = () => {
             }, 
             { onConflict: 'email' }
           )
-          .select();
-        
-        if (subError) console.error("SUBSCRIBE_TRIAL_DB_ERROR:", subError.message);
+          .select()).then(({ error }) => {
+          if (error) console.warn('Subscriber update', error);
+        }).catch(error => console.warn('Subscriber update', error));
       }
 
       dispatchMachine({ type: 'SETTLEMENT_SUCCESS', orderId, items: [...cart] });
       clearCart();
       
     } catch (err: any) {
+      if (!op.current()) return;
+      op.finish();
       const isAlreadyClaimed = err.message === "TRIAL_ALREADY_CLAIMED";
       const errorMsg = isAlreadyClaimed 
         ? "YOU HAVE ALREADY CLAIMED THIS DEMO ASSET. PLEASE CHECK YOUR LIBRARY DASHBOARD TO DOWNLOAD IT AGAIN." 
@@ -628,7 +658,7 @@ const Checkout: React.FC = () => {
                       <input 
                         type="text" 
                         value={couponCodeInput}
-                        onChange={(e) => setCouponCodeInput(e.target.value.toUpperCase().replace(/\s/g, ''))}
+                        onChange={(e) => { handleRemoveCoupon(); setCouponCodeInput(e.target.value.toUpperCase().replace(/\s/g, '')); }}
                         disabled={!!appliedCoupon || isApplyingCoupon}
                         className="flex-1 min-w-0 border border-[var(--rule)] p-3.5 sm:p-4 font-mono-tech font-bold uppercase text-sm outline-none bg-[var(--surface)] text-[var(--ink)] placeholder:text-[var(--ink)]/40 disabled:bg-[var(--surface-subtle)] disabled:text-[var(--ink)] disabled:opacity-90"
                         placeholder="ENTER PROMO CODE"
@@ -710,7 +740,8 @@ const Checkout: React.FC = () => {
                 </div>
 
                 {/* ALERT: DETEKSI TRIAL GANDA */}
-                {trialConflicts.length > 0 && (
+                {machine.trialCheck === 'error' && <button type="button" role="alert" onClick={retry}>Could not verify trial history. Retry</button>}
+              {trialConflicts.length > 0 && (
                   <div className="mb-4 p-4 bg-[var(--ink)] text-[var(--canvas)] border-2 border-white animate-pulse">
                     <p className="text-[10px] font-semibold underline mb-1 italic">DUPLICATE_TRIAL_DETECTED:</p>
                     <p className="text-[10px] leading-tight font-bold">
@@ -739,7 +770,7 @@ const Checkout: React.FC = () => {
                 </label>
 
                 {/* CLAIM BUTTON FOR TRIAL */}
-                {total <= 0 && name && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && trialConflicts.length === 0 && (
+                {total <= 0 && name && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && !blocked && trialConflicts.length === 0 && (
                   <button 
                     onClick={handleFreeTrial}
                     disabled={loading}
@@ -926,7 +957,7 @@ const Checkout: React.FC = () => {
                   </div>
                   <span className="text-[10px] font-semibold tracking-widest text-[var(--ink)]/40 px-2">PAYPAL / CREDIT CARD</span>
                   
-                  <div className={`relative z-0 transition-all w-full flex justify-center ${(loading || !name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || trialConflicts.length > 0) ? 'opacity-20 pointer-events-none grayscale' : 'opacity-100'}`}>
+                  <div className={`relative z-0 transition-all w-full flex justify-center ${(loading || blocked || isApplyingCoupon || !name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || trialConflicts.length > 0) ? 'opacity-20 pointer-events-none grayscale' : 'opacity-100'}`}>
                     <div className="w-full max-w-[750px]">
                       <PayPalButtons 
                         style={{ layout: "vertical", shape: "rect", label: "pay", height: 55 }}
@@ -952,18 +983,21 @@ const Checkout: React.FC = () => {
                           });
                         }}
                         onApprove={async (data, actions) => {
+                          const op = captureOp.start();
+                          if (!op || isPaid) return;
                           try {
-                            const details = await actions.order?.capture();
+                            const details = await op.wait(Promise.resolve(actions.order?.capture()), 60000);
+                            if (!op.current()) return;
                             if (details && details.status === "COMPLETED") {
                               const capture = details?.purchase_units?.[0]?.payments?.captures?.[0];
                               const breakdown = capture?.seller_receivable_breakdown;
-                              await handlePurchaseSuccess(orderId, breakdown, details.id, capture?.id);
+                              if (!await handlePurchaseSuccess(orderId, breakdown, details.id, capture?.id)) return;
                               alert(`TRANSACTION SUCCESSFUL! WELCOME, ${details?.payer?.name?.given_name || 'BUYER'}.`);
                             }
                           } catch (captureError) {
                             console.error("Capture Error:", captureError);
-                            alert("PAYMENT_CAPTURE_FAILED. YOUR FUNDS WERE NOT DEDUCTED. PLEASE TRY AGAIN.");
-                          }
+                            if (op.current()) alert("Could not confirm payment. Check your order before retrying.");
+                          } finally { op.finish(); }
                         }}
                         onError={(err) => {
                           console.error("PayPal Gateway Error:", err);
@@ -991,7 +1025,7 @@ const Checkout: React.FC = () => {
                         }
                         await handlePurchaseSuccess(orderId);
                       }}
-                      disabled={loading || !name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || trialConflicts.length > 0}
+                      disabled={loading || blocked || isApplyingCoupon || !name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || trialConflicts.length > 0}
                       className="w-full bg-[var(--ink)] text-[var(--canvas)] py-5 text-sm font-semibold tracking-[0.2em] hover:bg-green-600 transition-all disabled:opacity-50"
                     >
                       {loading ? "PROCESSING..." : "COMPLETE FREE PURCHASE"}
