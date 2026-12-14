@@ -1,3 +1,4 @@
+import { deliverySender, readMailQuota, responseMessage } from '../../lib/adminResponses';
 import React, { useState, useEffect, useMemo } from 'react';
 import { 
   Mail, 
@@ -120,7 +121,7 @@ export default function EmailStudio() {
       });
       if (res.ok) {
         const data = await res.json();
-        setGasPool(data);
+        setGasPool(readMailQuota(data));
       }
     } catch (e) {
       console.error("Failed to fetch gas pool status:", e);
@@ -205,7 +206,7 @@ export default function EmailStudio() {
 
       if (!res.ok) {
         const errJson = await res.json().catch(() => ({}));
-        throw new Error(errJson.error || "Failed to save template");
+        throw new Error(responseMessage(errJson, "Failed to save template"));
       }
 
       setSaveSuccess(true);
@@ -243,11 +244,11 @@ export default function EmailStudio() {
       });
 
       const data = await res.json();
-      if (!res.ok || !data.success) {
-        throw new Error(data.error || "Failed to dispatch test email");
+      if (!res.ok) {
+        throw new Error(responseMessage(data, "Failed to dispatch test email"));
       }
 
-      setTestStatus({ success: true, sender: data.sender });
+      setTestStatus({ success: true, sender: deliverySender(data) });
       fetchGasPool();
     } catch (err: any) {
       setTestStatus({ success: false, error: err.message });
@@ -280,7 +281,8 @@ export default function EmailStudio() {
       });
 
       const json = await res.json();
-      if (!res.ok || json.error) throw new Error(json.error || `HTTP ${res.status}`);
+      if (!res.ok) throw new Error(responseMessage(json, `HTTP ${res.status}`));
+      const sender = deliverySender(json);
 
       // Optimistically update order metadata in local state
       setSentOrders(prev => prev.map(o => {
@@ -291,7 +293,7 @@ export default function EmailStudio() {
               ...o.metadata,
               email_sent: true,
               email_sent_at: new Date().toISOString(),
-              email_sent_by: json.sender
+              email_sent_by: sender
             }
           };
         }
@@ -305,12 +307,12 @@ export default function EmailStudio() {
             ...selectedSentOrder.metadata,
             email_sent: true,
             email_sent_at: new Date().toISOString(),
-            email_sent_by: json.sender
+            email_sent_by: sender
           }
         });
       }
 
-      alert(`Delivery email dispatched successfully via ${formatGasSender(json.sender)}!`);
+      alert(`Delivery email dispatched successfully via ${formatGasSender(sender)}!`);
       fetchGasPool();
     } catch (err: any) {
       console.error("RESEND_EMAIL_ERROR:", err);

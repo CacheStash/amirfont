@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { isRecord, readBatchResult, readBroadcastSummary, responseMessage } from '../../lib/adminResponses';
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../../lib/supabase';
 import { 
@@ -46,15 +47,15 @@ interface GasAccount {
 
 interface Campaign {
   id: string;
-  title: string;
+  title?: string;
   subject: string;
-  preset: string;
+  preset?: string;
   audience: string;
   templateData: any;
-  totalTarget: number;
+  totalTarget?: number;
   remainingCount?: number;
   sentEmails: string[];
-  sentLogs: Array<{
+  sentLogs?: Array<{
     email: string;
     gas: string;
     sent_at: string;
@@ -63,6 +64,23 @@ interface Campaign {
   status: 'in_progress' | 'completed';
   created_at: string;
   last_batch_at?: string;
+}
+
+function isCampaign(value: unknown): value is Campaign {
+  if (!isRecord(value)) return false;
+  return typeof value.id === 'string' && typeof value.subject === 'string' &&
+    typeof value.audience === 'string' && typeof value.created_at === 'string' &&
+    (value.title == null || typeof value.title === 'string') &&
+    (value.preset == null || typeof value.preset === 'string') &&
+    (value.totalTarget == null || typeof value.totalTarget === 'number') &&
+    (value.last_batch_at == null || typeof value.last_batch_at === 'string') &&
+    (value.remainingCount == null || typeof value.remainingCount === 'number') &&
+    (value.status === 'completed' || value.status === 'in_progress') &&
+    Array.isArray(value.sentEmails) && value.sentEmails.every(email => typeof email === 'string') &&
+    (value.sentLogs == null || (Array.isArray(value.sentLogs) && value.sentLogs.every(log =>
+      isRecord(log) && typeof log.email === 'string' && typeof log.gas === 'string' &&
+      typeof log.sent_at === 'string' && typeof log.status === 'string'
+    )));
 }
 
 const PRESETS = [
@@ -938,7 +956,10 @@ export default function BroadcastStudio() {
       });
       if (res.ok) {
         const json = await res.json();
-        setData(json);
+        const summary = readBroadcastSummary(json);
+        const campaigns = summary.campaigns.filter(isCampaign);
+        if (campaigns.length !== summary.campaigns.length) console.warn('Invalid broadcast campaign records skipped');
+        setData({ ...summary, campaigns });
       }
     } catch (e) {
       console.error('Failed fetching broadcast data:', e);
@@ -1155,10 +1176,11 @@ export default function BroadcastStudio() {
 
       const resJson = await res.json();
       if (!res.ok) {
-        throw new Error(resJson.message || resJson.error || 'Broadcast failed');
+        throw new Error(responseMessage(resJson, 'Broadcast failed'));
       }
 
-      alert(`Broadcast Batch Dispatched!\n\nSent: ${resJson.sentInBatch} emails\nRemaining for Campaign: ${resJson.remainingForCampaign}\nStatus: ${resJson.status.toUpperCase()}`);
+      const batch = readBatchResult(resJson);
+      alert(`Broadcast Batch Dispatched!\n\nSent: ${batch.sentInBatch} emails\nRemaining for Campaign: ${batch.remainingForCampaign}\nStatus: ${batch.status.toUpperCase()}`);
       await fetchData();
       setActiveTab('campaigns');
     } catch (err: any) {
@@ -2417,10 +2439,8 @@ export default function BroadcastStudio() {
                                         couponMaxUses: found.max_uses,
                                         couponUrgencyText: urgency
                                       });
-                                      setCouponCode(found.code);
                                     } else {
                                       updateBlock(block.id, { couponCode: selCode });
-                                      setCouponCode(selCode);
                                     }
                                   }}
                                   className="w-full border border-[var(--rule)] p-2 bg-[var(--surface)] outline-none font-bold text-xs"

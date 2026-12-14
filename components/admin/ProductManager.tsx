@@ -1,3 +1,4 @@
+import { responseMessage } from '../../lib/adminResponses';
 import React, { useState, useEffect } from 'react';
 import { 
   Plus, Edit2, Trash2, Copy, Download, DollarSign, 
@@ -136,7 +137,7 @@ const ProductManager = () => {
 
       if (!res.ok) {
         const errJson = await res.json().catch(() => ({}));
-        throw new Error(errJson.error || `Download failed (${res.status})`);
+        throw new Error(responseMessage(errJson, `Download failed (${res.status})`));
       }
 
       const blob = await res.blob();

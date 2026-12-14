@@ -143,8 +143,11 @@ async function getFontAccessToken(force = false): Promise<string> {
         failUntil = Date.now() + 5000;
         return '';
       }
-      const data = await res.json();
-      const ttl = typeof data.ttl === 'number' ? data.ttl : 600;
+      const data: unknown = await res.json();
+      if (!data || typeof data !== 'object' || !('t' in data) || typeof data.t !== 'string' || !data.t) {
+        throw new Error('Invalid font service response');
+      }
+      const ttl = 'ttl' in data && typeof data.ttl === 'number' && Number.isFinite(data.ttl) ? data.ttl : 600;
       // Kurangi 60 detik buffer dari ttl untuk mencegah kadaluarsa saat inflight
       const expiresAtLocal = Date.now() + Math.max(30, ttl - 60) * 1000;
       cachedToken = { token: data.t, expiresAtLocal };

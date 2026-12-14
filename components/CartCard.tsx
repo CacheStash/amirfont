@@ -29,6 +29,43 @@ interface LicensePrices {
   corporate_full_suite: number;
 }
 
+type PackageUsage = 'desktop' | 'logo_branding' | 'social_web';
+interface PackagePreset {
+  label: string;
+  desc: string;
+  badge: string | null;
+  usages: PackageUsage[];
+  tiers: {
+    desktop: keyof TierPrices;
+    social_web: keyof WebTierPrices;
+    logo_branding?: keyof TierPrices;
+  };
+}
+
+const packagePresets: PackagePreset[] = [
+  {
+    label: 'Solo Creator',
+    desc: 'Desktop (1 User) + Social/Web (50K)',
+    badge: null,
+    usages: ['desktop', 'social_web'],
+    tiers: { desktop: 'solo', social_web: 'small_50k' }
+  },
+  {
+    label: 'Small Brand',
+    desc: 'Desktop + Logo (1–10) + Web (50K)',
+    badge: 'MOST POPULAR',
+    usages: ['desktop', 'logo_branding', 'social_web'],
+    tiers: { desktop: 'solo', logo_branding: 'solo', social_web: 'small_50k' }
+  },
+  {
+    label: 'Agency Pack',
+    desc: 'Desktop (30) + Logo (11–50) + Web (500K)',
+    badge: 'BEST FOR CLIENTS',
+    usages: ['desktop', 'logo_branding', 'social_web'],
+    tiers: { desktop: 'team', logo_branding: 'team', social_web: 'medium_500k' }
+  }
+];
+
 interface CartCardProps {
   fontId: string; // FIXED: Tambahkan ID ke props interface
   fontName: string;
@@ -337,37 +374,18 @@ const handleAdd = (redirect: boolean = false) => {
                     RECOMMENDED PACKAGES
                   </span>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    {[
-                      {
-                        label: 'Solo Creator',
-                        desc: 'Desktop (1 User) + Social/Web (50K)',
-                        badge: null as string | null,
-                        usages: ['desktop', 'social_web'],
-                        tiers: { desktop: 'solo', social_web: 'small_50k' }
-                      },
-                      {
-                        label: 'Small Brand',
-                        desc: 'Desktop + Logo (1–10) + Web (50K)',
-                        badge: 'MOST POPULAR',
-                        usages: ['desktop', 'logo_branding', 'social_web'],
-                        tiers: { desktop: 'solo', logo_branding: 'solo', social_web: 'small_50k' }
-                      },
-                      {
-                        label: 'Agency Pack',
-                        desc: 'Desktop (30) + Logo (11–50) + Web (500K)',
-                        badge: 'BEST FOR CLIENTS',
-                        usages: ['desktop', 'logo_branding', 'social_web'],
-                        tiers: { desktop: 'team', logo_branding: 'team', social_web: 'medium_500k' }
-                      }
-                    ].map((preset) => {
+                    {packagePresets.map((preset) => {
                       const presetSum = preset.usages.reduce((acc, u) => {
-                        return acc + (Number((prices as any)?.[u]?.[(preset.tiers as any)[u]]) || 0);
+                        const amount = u === 'social_web'
+                          ? prices?.social_web?.[preset.tiers.social_web]
+                          : prices?.[u]?.[preset.tiers[u] ?? 'solo'];
+                        return acc + (Number(amount) || 0);
                       }, 0);
                       const isPresetActive =
                         !isTrial &&
                         !isCorporate &&
                         preset.usages.length === selectedUsages.length &&
-                        preset.usages.every((u) => selectedUsages.includes(u) && selectedTiers[u] === (preset.tiers as any)[u]);
+                        preset.usages.every((u) => selectedUsages.includes(u) && selectedTiers[u] === preset.tiers[u]);
                       return (
                         <button
                           key={preset.label}

@@ -239,7 +239,7 @@ const Navbar: React.FC<NavbarProps> = ({ onStateChange }) => {
                         onClick={(e) => {
                           if (tool.isFontopsy) {
                             e.preventDefault();
-                            openFontopsyWithAuth(isAdmin);
+                            void openFontopsyWithAuth();
                           } else if (tool.name === 'Canvas') {
                             e.preventDefault();
                             openCanvasWithSession(tool.href);
@@ -465,7 +465,7 @@ const Navbar: React.FC<NavbarProps> = ({ onStateChange }) => {
                 onClick={(e) => {
                   if (tool.isFontopsy) {
                     e.preventDefault();
-                    openFontopsyWithAuth(isAdmin);
+                    void openFontopsyWithAuth();
                   } else if (tool.name === 'Canvas') {
                     e.preventDefault();
                     openCanvasWithSession(tool.href);

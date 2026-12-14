@@ -254,7 +254,7 @@ export const HandpickedCardDeck: React.FC<HandpickedCardDeckProps> = ({ fonts, o
                 <div className="relative z-10 p-5 sm:p-6 mt-auto flex flex-col gap-4">
                   <Link to={`/font/${slug}`} className="block min-w-0">
                     <h3 className="text-2xl sm:text-3xl font-medium tracking-[-0.03em] leading-[1.1] text-white truncate drop-shadow-sm">
-                      <SlotRollText text={font.name} accentHover />
+                      <SlotRollText text={font.name} />
                     </h3>
                     {font.tags?.length > 0 && (
                       <p className="mt-1.5 font-mono-tech text-[10px] uppercase tracking-wider text-white/80 truncate">

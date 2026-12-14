@@ -96,7 +96,7 @@ const [lastUpdated, setLastUpdated] = useState<string>('');
             policies.map((item, index) => (
               <InContextCardWrapper
                 key={item.id}
-                item={{ ...item, category: 'policy', page_path: '/policy', sort_order: index }}
+                item={{ ...item, type: item.type || 'page', category: 'policy', page_path: '/policy', sort_order: index }}
                 category="policy"
                 pagePath="/policy"
                 onRefresh={fetchPolicies}

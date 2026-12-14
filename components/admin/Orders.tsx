@@ -1,3 +1,4 @@
+import { deliverySender, responseMessage } from '../../lib/adminResponses';
 import React, { useState, useEffect, useReducer } from 'react';
 import { supabase } from '../../lib/supabase';
 import { Search, ChevronLeft, ChevronRight, Download, FileText, ShieldCheck, Mail } from 'lucide-react';
@@ -519,7 +520,8 @@ const fetchOrders = async () => {
       });
 
       const json = await res.json();
-      if (!res.ok || json.error) throw new Error(json.error || `HTTP ${res.status}`);
+      if (!res.ok) throw new Error(responseMessage(json, `HTTP ${res.status}`));
+      const sender = deliverySender(json);
 
       // Optimistically update order metadata in local state
       setOrders(prev => prev.map(o => {
@@ -530,14 +532,14 @@ const fetchOrders = async () => {
               ...o.metadata,
               email_sent: true,
               email_sent_at: new Date().toISOString(),
-              email_sent_by: json.sender
+              email_sent_by: sender
             }
           };
         }
         return o;
       }));
 
-      alert(`Order email successfully dispatched via: ${json.sender}`);
+      alert(`Order email successfully dispatched via: ${sender || 'System Default'}`);
     } catch (err: any) {
       console.error("RESEND_ORDER_EMAIL_ERROR:", err);
       alert("Failed to send order email: " + err.message);

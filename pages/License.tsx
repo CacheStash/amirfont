@@ -106,7 +106,7 @@ const License: React.FC = () => {
             licenses.map((item, index) => (
               <InContextCardWrapper
                 key={item.id}
-                item={{ ...item, category: 'license', page_path: '/license', sort_order: index }}
+                item={{ ...item, type: item.type || 'page', category: 'license', page_path: '/license', sort_order: index }}
                 category="license"
                 pagePath="/license"
                 onRefresh={fetchLicenses}

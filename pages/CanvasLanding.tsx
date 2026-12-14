@@ -45,7 +45,7 @@ const CanvasLanding: React.FC = () => {
         title: found.title || fallbackTitle,
         content: found.content || fallbackContent,
         section_id: found.section_id || secId,
-        category: 'canvas',
+        category: 'canvas', page_path: '/canvas',
         sort_order: found.sort_order ?? 0,
         type: found.type || 'page'
       };
@@ -54,7 +54,7 @@ const CanvasLanding: React.FC = () => {
       title: fallbackTitle,
       content: fallbackContent,
       section_id: secId,
-      category: 'canvas',
+      category: 'canvas', page_path: '/canvas',
       sort_order: parseInt(secId.replace('CV', '')) - 1 || 0,
       type: 'page'
     };

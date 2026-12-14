@@ -259,7 +259,7 @@ const Home: React.FC = () => {
               to="/fonts"
               className="group inline-flex items-center gap-2 font-mono-tech text-xs uppercase tracking-wider text-[var(--ink-secondary)] hover:text-[var(--accent)] transition-colors"
             >
-              <SlotRollText text="View Full Catalog" accentHover />
+              <SlotRollText text="View Full Catalog" />
               <ArrowUpRight size={14} />
             </Link>
           </div>
@@ -299,7 +299,7 @@ const Home: React.FC = () => {
               to="/fonts"
               className="group inline-flex items-center gap-2 font-mono-tech text-xs uppercase tracking-wider text-[var(--ink-secondary)] hover:text-[var(--accent)] transition-colors"
             >
-              <SlotRollText text="Browse All Releases" accentHover />
+              <SlotRollText text="Browse All Releases" />
               <ArrowUpRight size={14} />
             </Link>
           </div>
