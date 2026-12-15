@@ -121,12 +121,32 @@ export function resolveThemeLayerColor(hex: string, isDark: boolean, lightOverri
   }
 }
 
+export function toTitleCase(input: string): string {
+  return String(input || '')
+    .trim()
+    .split(/\s+/)
+    .map((w) => (w ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : ''))
+    .join(' ');
+}
+
 const DEFAULT_DARK_PALETTE = ['#f2f0ea', '#4d88ff', '#93c5fd', '#1d4ed8', '#c1cafb', '#252893'];
+
+// Exact 7-Layer Rotten Banquet signature stack (Top -> Bottom) matching Home
+const ROTTEN_BANQUET_PRESET = [
+  { token: 'innerhighlight', label: 'Inner Highlight', darkColor: '#252893', lightColor: '#252893' },
+  { token: 'gradientengraved', label: 'Gradient Engraved', darkColor: '#95B7EE', lightColor: '#5B8BE0' },
+  { token: 'innercontour', label: 'Inner Contour', darkColor: '#4E87F9', lightColor: '#3B6FD8' },
+  { token: 'regular', label: 'Regular', darkColor: '#3C6EBE', lightColor: '#2D58A8' },
+  { token: 'outline', label: 'Outline', darkColor: '#FFFFFF', lightColor: '#111110' },
+  { token: 'extrude', label: 'Extrude', darkColor: '#10096C', lightColor: '#10096C' },
+  { token: 'shadowengraved', label: 'Shadow Engraved', darkColor: '#C1CAFB', lightColor: '#8B9AE8' },
+];
 
 /**
  * Resolves the default top-to-bottom layer stack for any layered font:
  * 1. Admin-configured `font.metadata.default_layer_stack` (exact order + colors)
- * 2. Smart fallback using `layer_font_indices` or `font_files`
+ * 2. Exact Rotten Banquet 7-layer signature match (when DB files match)
+ * 3. Smart fallback using `layer_font_indices` or `font_files`
  */
 export function resolveDefaultLayerStack(font: any, isDark: boolean): Array<{
   fontIndex: number;
@@ -155,6 +175,30 @@ export function resolveDefaultLayerStack(font: any, isDark: boolean): Array<{
           color: resolveThemeLayerColor(darkColor, isDark, item.lightColor),
         };
       });
+  }
+
+  // Exact signature match for Rotten Banquet 7-layer stack (matches Home 1:1)
+  const normFiles = files.map((f) => String(f).toLowerCase().replace(/[^a-z0-9]/g, ''));
+  const rbMatched: Array<{ fontIndex: number; label: string; color: string; rawDarkColor: string; lightColor?: string }> = [];
+  for (const spec of ROTTEN_BANQUET_PRESET) {
+    const idx = normFiles.findIndex((nf) => {
+      if (spec.token === 'regular') {
+        return nf.includes('regular') && !nf.includes('rough') && !nf.includes('engraved') && !nf.includes('shadow');
+      }
+      return nf.includes(spec.token);
+    });
+    if (idx !== -1 && !rbMatched.some((m) => m.fontIndex === idx)) {
+      rbMatched.push({
+        fontIndex: idx,
+        label: spec.label,
+        rawDarkColor: spec.darkColor,
+        lightColor: spec.lightColor,
+        color: isDark ? spec.darkColor : spec.lightColor,
+      });
+    }
+  }
+  if (rbMatched.length >= 5) {
+    return rbMatched;
   }
 
   // Fallback: use layer_font_indices if set, otherwise pick primary + first 1–2 effect layers
