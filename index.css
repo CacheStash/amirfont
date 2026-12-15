@@ -344,14 +344,19 @@ body {
 .editorial-cms .border-gray-300 {
   border-color: var(--rule) !important;
 }
-.editorial-cms a {
+.editorial-cms a:not([class*="bg-"]):not([class*="border"]) {
   color: var(--accent) !important;
 }
-.editorial-cms a:hover {
+.editorial-cms a:not([class*="bg-"]):not([class*="border"]):hover {
   text-decoration: underline;
 }
+.editorial-cms a[class*="bg-[var(--accent)]"],
+.editorial-cms a[class*="bg-[var(--accent)]"] svg {
+  color: var(--on-accent) !important;
+  text-decoration: none !important;
+}
 .editorial-cms svg {
-  color: var(--accent);
+  color: inherit;
 }
 
 /* ==========================================================================
