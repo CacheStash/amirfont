@@ -13,6 +13,11 @@ const CartPage: React.FC = () => {
   const [pairFonts, setPairFonts] = useState<any[]>([]);
 
   useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+    document.documentElement.scrollTop = 0;
+  }, []);
+
+  useEffect(() => {
     if (cart.length === 0) {
       setPairFonts([]);
       return;
