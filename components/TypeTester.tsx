@@ -11,6 +11,8 @@ import { AlignLeft, AlignCenter, AlignRight, Grid, ChevronDown, ChevronLeft, Che
 import { FontConfig } from '../types';
 import opentype from 'opentype.js';
 import { loadProtectedFontFace, loadProtectedOpenType, appendMetricProjectionParam, projectGlyphChar } from '../utils/secureFontLoader';
+import { useTheme } from '../context/ThemeContext';
+import { isFontLayered, resolveDefaultLayerStack, resolveThemeLayerColor } from '../utils/layerColorTheme';
 import { getCanvasUrlWithSession } from '../lib/canvasSession';
 import { SlotRollText } from './editorial/SlotRollText';
 
@@ -177,15 +179,47 @@ const TypeTester: React.FC<TypeTesterProps> = ({
   const [fontSize, setFontSize] = useState(64);
   const [align, setAlign] = useState<'left' | 'center' | 'right'>('left');
   
-  // Fitur Layered
-  const isLayeredSupported = !!config.metadata?.is_layered && Array.isArray(config.font_files) && config.font_files.length > 1;
-  const [isLayeredMode, setIsLayeredMode] = useState<boolean>(false);
-  const [layers, setLayers] = useState<FontLayerItem[]>([
-    { id: 'layer-top', fontIndex: config.metadata?.primary_font_index || 0, isInverted: false, isVisible: true, color: '#000000' },
-    ...(Array.isArray(config.font_files) && config.font_files.length > 1
-      ? [{ id: 'layer-bottom', fontIndex: (config.metadata?.primary_font_index || 0) === 0 ? 1 : 0, isInverted: false, isVisible: true, color: '#888888' }]
-      : [])
-  ]);
+  const { dark } = useTheme();
+  const [userEditedLayerColors, setUserEditedLayerColors] = useState(false);
+
+  // Fitur Layered — default ON untuk font layered, mengikuti default_layer_stack dari Admin + Smart Dark/Light Color
+  const isLayeredSupported = isFontLayered(config);
+  const [isLayeredMode, setIsLayeredMode] = useState<boolean>(isLayeredSupported);
+  const buildInitialLayers = (isDarkTheme: boolean): FontLayerItem[] => {
+    const resolved = resolveDefaultLayerStack(config, isDarkTheme);
+    if (resolved.length > 0) {
+      return resolved.map((item, idx) => ({
+        id: `layer-init-${item.fontIndex}-${idx}`,
+        fontIndex: item.fontIndex,
+        isInverted: false,
+        isVisible: true,
+        color: item.color,
+      }));
+    }
+    return [
+      { id: 'layer-top', fontIndex: config.metadata?.primary_font_index || 0, isInverted: false, isVisible: true, color: isDarkTheme ? '#f2f0ea' : '#111110' },
+      ...(Array.isArray(config.font_files) && config.font_files.length > 1
+        ? [{ id: 'layer-bottom', fontIndex: (config.metadata?.primary_font_index || 0) === 0 ? 1 : 0, isInverted: false, isVisible: true, color: '#4d88ff' }]
+        : [])
+    ];
+  };
+  const [layers, setLayers] = useState<FontLayerItem[]>(() => buildInitialLayers(dark));
+
+  // Smart Dark/Light Mode Color Sync untuk layer default (jika user belum override warna manual)
+  useEffect(() => {
+    if (!isLayeredSupported || userEditedLayerColors) return;
+    const resolved = resolveDefaultLayerStack(config, dark);
+    if (resolved.length === 0) return;
+    setLayers((prev) =>
+      prev.map((layer, idx) => {
+        const preset = resolved[idx];
+        if (!preset || preset.fontIndex !== layer.fontIndex) {
+          return { ...layer, color: resolveThemeLayerColor(layer.color || '#f2f0ea', dark) };
+        }
+        return { ...layer, color: preset.color };
+      })
+    );
+  }, [dark, isLayeredSupported, userEditedLayerColors, config]);
   const [draggedLayerIdx, setDraggedLayerIdx] = useState<number | null>(null);
   const [isAddLayerOpen, setIsAddLayerOpen] = useState(false);
 
@@ -849,6 +883,7 @@ const TypeTester: React.FC<TypeTesterProps> = ({
     setLayers(prev => prev.map(l => l.id === id ? { ...l, fontIndex } : l));
   };
   const changeLayerColor = (id: string, color: string) => {
+    setUserEditedLayerColors(true);
     setLayers(prev => prev.map(l => l.id === id ? { ...l, color } : l));
   };
 

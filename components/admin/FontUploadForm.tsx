@@ -163,6 +163,9 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
   const [primaryFontIndex, setPrimaryFontIndex] = useState<number>(initialData?.metadata?.primary_font_index || 0);
   const [isLayered, setIsLayered] = useState<boolean>(initialData?.metadata?.is_layered || false);
   const [layerFontIndices, setLayerFontIndices] = useState<number[]>(initialData?.metadata?.layer_font_indices || []);
+  const [defaultLayerStack, setDefaultLayerStack] = useState<Array<{ fontIndex: number; color: string; lightColor?: string }>>(
+    Array.isArray(initialData?.metadata?.default_layer_stack) ? initialData.metadata.default_layer_stack : []
+  );
 
   const [draggedImgIndex, setDraggedImgIndex] = useState<number | null>(null);
 
@@ -305,6 +308,9 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
       setLayerFontIndices(
         initialData?.metadata?.layer_font_indices || 
         (initialData?.font_files ? initialData.font_files.map((_: any, i: number) => i) : [])
+      );
+      setDefaultLayerStack(
+        Array.isArray(initialData?.metadata?.default_layer_stack) ? initialData.metadata.default_layer_stack : []
       );
     }
   }, [initialData]);
@@ -449,6 +455,9 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
           is_layered: isLayered,
           layer_font_indices: isLayered 
             ? (layerFontIndices.length > 0 ? layerFontIndices : Array.from({ length: totalFontCount }, (_, i) => i))
+            : [],
+          default_layer_stack: isLayered
+            ? defaultLayerStack.filter((item) => item.fontIndex >= 0 && item.fontIndex < totalFontCount)
             : []
         }
       };
@@ -754,6 +763,167 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
           className="w-5 h-5 accent-black cursor-pointer"
         />
       </div>
+
+      {/* DEFAULT LAYERED STACKING & COLOR PRESET (Admin Showcase & TypeTester Default) */}
+      {isLayered && (existingFontFiles.length + fontFiles.length) >= 2 && (() => {
+        const allStyleLabels = [
+          ...existingFontFiles.map((f) => (f.includes('-') ? f.replace(/^\d{10,}-/, '') : f).replace(/\.[^/.]+$/, '')),
+          ...fontFiles.map((f) => f.name.replace(/\.[^/.]+$/, '')),
+        ];
+        const moveStack = (idx: number, dir: -1 | 1) => {
+          const target = idx + dir;
+          if (target < 0 || target >= defaultLayerStack.length) return;
+          const next = [...defaultLayerStack];
+          [next[idx], next[target]] = [next[target], next[idx]];
+          setDefaultLayerStack(next);
+        };
+        const addStackLayer = () => {
+          const used = new Set(defaultLayerStack.map((s) => s.fontIndex));
+          const nextIdx = allStyleLabels.findIndex((_, i) => !used.has(i));
+          const palette = ['#f2f0ea', '#4d88ff', '#93c5fd', '#252893', '#c1cafb', '#10096C'];
+          setDefaultLayerStack((prev) => [
+            ...prev,
+            {
+              fontIndex: nextIdx >= 0 ? nextIdx : 0,
+              color: palette[prev.length % palette.length],
+            },
+          ]);
+        };
+        return (
+          <div className="p-4 border border-[var(--rule)] bg-[var(--surface-subtle)] space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span className="font-mono-tech font-bold text-xs uppercase tracking-wider text-[var(--ink)] block">
+                  Default Layered Stack &amp; Theme Colors (Top → Bottom)
+                </span>
+                <p className="text-[10px] text-[var(--ink-muted)] mt-0.5">
+                  Choose only the layers to display by default in FontDetail 3D Showcase &amp; TypeTester. Light mode auto-adapts bright colors unless overridden.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={addStackLayer}
+                className="px-3 py-1.5 bg-[var(--accent)] text-[var(--on-accent)] text-[10px] font-mono-tech font-semibold uppercase tracking-wider cursor-pointer hover:bg-[var(--accent-hover)] transition-colors"
+              >
+                + Add Layer
+              </button>
+            </div>
+
+            {defaultLayerStack.length === 0 ? (
+              <p className="text-[11px] font-mono-tech text-[var(--ink-muted)] py-2">
+                No custom stack configured yet — click "+ Add Layer" to define exact default stacking order &amp; colors (otherwise auto-detects).
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {defaultLayerStack.map((item, idx) => (
+                  <div
+                    key={`stack-${idx}`}
+                    className="flex flex-wrap items-center justify-between gap-2 p-2.5 border border-[var(--rule)] bg-[var(--surface)]"
+                  >
+                    <div className="flex items-center gap-2 min-w-0 flex-1">
+                      <span className="font-mono-tech text-[10px] text-[var(--accent)] font-bold w-5 shrink-0">
+                        #{idx + 1}
+                      </span>
+                      <select
+                        value={item.fontIndex}
+                        onChange={(e) => {
+                          const val = Number(e.target.value);
+                          setDefaultLayerStack((prev) =>
+                            prev.map((row, i) => (i === idx ? { ...row, fontIndex: val } : row))
+                          );
+                        }}
+                        className="h-8 px-2 bg-[var(--canvas)] border border-[var(--rule)] text-[11px] font-mono-tech text-[var(--ink)] min-w-[160px] flex-1"
+                      >
+                        {allStyleLabels.map((lbl, fIdx) => (
+                          <option key={fIdx} value={fIdx}>
+                            {lbl}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <label className="inline-flex items-center gap-1.5 px-2 h-8 border border-[var(--rule)] bg-[var(--canvas)] text-[10px] font-mono-tech text-[var(--ink)] cursor-pointer" title="Dark Mode Color">
+                        <span className="text-[var(--ink-muted)]">DARK</span>
+                        <input
+                          type="color"
+                          value={item.color || '#f2f0ea'}
+                          onChange={(e) => {
+                            const c = e.target.value;
+                            setDefaultLayerStack((prev) =>
+                              prev.map((row, i) => (i === idx ? { ...row, color: c } : row))
+                            );
+                          }}
+                          className="w-4 h-4 p-0 border-0 bg-transparent cursor-pointer"
+                        />
+                        <span className="uppercase">{item.color}</span>
+                      </label>
+
+                      <label className="inline-flex items-center gap-1.5 px-2 h-8 border border-[var(--rule)] bg-[var(--canvas)] text-[10px] font-mono-tech text-[var(--ink)] cursor-pointer" title="Optional Light Mode Override (leave unset for Smart Auto)">
+                        <span className="text-[var(--ink-muted)]">LIGHT</span>
+                        <input
+                          type="color"
+                          value={item.lightColor || item.color || '#111110'}
+                          onChange={(e) => {
+                            const c = e.target.value;
+                            setDefaultLayerStack((prev) =>
+                              prev.map((row, i) => (i === idx ? { ...row, lightColor: c } : row))
+                            );
+                          }}
+                          className="w-4 h-4 p-0 border-0 bg-transparent cursor-pointer"
+                        />
+                        <span className="uppercase">{item.lightColor ? item.lightColor : 'AUTO'}</span>
+                      </label>
+
+                      {item.lightColor && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setDefaultLayerStack((prev) =>
+                              prev.map((row, i) => (i === idx ? { ...row, lightColor: undefined } : row))
+                            )
+                          }
+                          className="px-1.5 h-8 border border-[var(--rule)] text-[9px] font-mono-tech text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer"
+                          title="Reset Light color to Smart Auto"
+                        >
+                          AUTO
+                        </button>
+                      )}
+
+                      <button
+                        type="button"
+                        disabled={idx === 0}
+                        onClick={() => moveStack(idx, -1)}
+                        className="w-7 h-8 border border-[var(--rule)] text-xs text-[var(--ink)] disabled:opacity-25 hover:border-[var(--accent)] cursor-pointer"
+                        title="Move Up"
+                      >
+                        ↑
+                      </button>
+                      <button
+                        type="button"
+                        disabled={idx === defaultLayerStack.length - 1}
+                        onClick={() => moveStack(idx, 1)}
+                        className="w-7 h-8 border border-[var(--rule)] text-xs text-[var(--ink)] disabled:opacity-25 hover:border-[var(--accent)] cursor-pointer"
+                        title="Move Down"
+                      >
+                        ↓
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDefaultLayerStack((prev) => prev.filter((_, i) => i !== idx))}
+                        className="w-7 h-8 border border-red-500/40 text-xs text-red-400 hover:bg-red-500 hover:text-white cursor-pointer"
+                        title="Remove layer"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })()}
 
       <div className="space-y-2">
         <label className="block font-bold text-xs uppercase tracking-wider text-[var(--ink-muted)]">Font Binaries (Multiples .ttf, .otf)</label>

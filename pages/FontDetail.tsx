@@ -10,6 +10,7 @@ import { InlineLicenseConfigurator } from '../components/editorial/InlineLicense
 import { TryFreeModal } from '../components/editorial/TryFreeModal';
 import { SlotRollText } from '../components/editorial/SlotRollText';
 import { PreviewCardDeck } from '../components/editorial/PreviewCardDeck';
+import { FontDetailSmartShowcase } from '../components/editorial/FontDetailSmartShowcase';
 import { PerspectiveShowcase } from '../components/editorial/PerspectiveShowcase';
 
 const resolvePreviewUrl = (filename: string) => {
@@ -255,8 +256,10 @@ const FontDetail: React.FC = () => {
         </div>
       )}
 
-      {/* 2. FULL-WIDTH TYPE TESTER (Dark/Light Adaptive, Polygonal Constellation Behind) */}
+      {/* 2. SMART-AWARE VARIABLE / LAYERED SHOWCASE + FULL-WIDTH TYPE TESTER */}
       <main className="w-full">
+        <FontDetailSmartShowcase font={font} />
+
         <section className="relative border-b border-[var(--rule)] bg-transparent">
           <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 py-10 sm:py-12">
             <div className="editorial-typetester relative z-10 border border-[var(--rule)] bg-[var(--surface-opaque)] backdrop-blur-sm text-[var(--ink)] overflow-hidden">

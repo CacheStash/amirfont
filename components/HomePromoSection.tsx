@@ -99,7 +99,7 @@ const HomePromoSection: React.FC = () => {
   return (
     <section
       ref={sectionRef}
-      id="home-promo-section"
+      data-promo-section="true"
       className="w-full border-y border-white/20 bg-[#0044ff] text-white relative z-10 overflow-hidden"
     >
       {/* Subtle parallelogram glossy sheen sweeping left -> right every 4 seconds */}

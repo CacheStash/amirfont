@@ -35,15 +35,20 @@ const StickyPromoBar: React.FC = () => {
     let rafId = 0;
 
     const attach = () => {
-      const target = document.getElementById('home-promo-section');
-      if (!target) return;
+      const targets = Array.from(document.querySelectorAll('[data-promo-section="true"], #home-promo-section'));
+      if (targets.length === 0) return;
+      const visibleSet = new Set<Element>();
       observer = new IntersectionObserver(
         (entries) => {
-          setHiddenByHomeSection(Boolean(entries[0]?.isIntersecting));
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) visibleSet.add(entry.target);
+            else visibleSet.delete(entry.target);
+          });
+          setHiddenByHomeSection(visibleSet.size > 0);
         },
         { threshold: 0.12 }
       );
-      observer.observe(target);
+      targets.forEach((el) => observer?.observe(el));
     };
 
     rafId = requestAnimationFrame(attach);

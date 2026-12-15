@@ -277,6 +277,9 @@ const Home: React.FC = () => {
         </div>
       </section>
 
+      {/* 3.5 DUPLICATE STORE PROMOTION BANNER (Below Handpicked Fonts, with Scramble + Sheen) */}
+      <HomePromoSection />
+
       {/* 4. COMPLETE ARCHIVE / FOUNDRY PROOF SHEET — Wrapped in 3D PerspectiveShowcase */}
       <section id="catalog" className="border-b border-[var(--rule)]">
         <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 py-16 sm:py-24">
