@@ -403,12 +403,26 @@ const FontDetailLayeredCard: React.FC<{ font: any }> = ({ font }) => {
     };
   }, [font?.id, files, topToBottomStack]);
 
+  const [scrollExplodeP, setScrollExplodeP] = useState(0);
+
+  useEffect(() => {
+    const onScroll = () => {
+      // Strictly flat (0) until user actively scrolls past 35px from top of FontDetail
+      const y = window.scrollY || 0;
+      const p = Math.max(0, Math.min(1, (y - 35) / 360));
+      setScrollExplodeP(p);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   const rawExplode =
     viewMode === 'flat'
       ? 0
       : viewMode === 'exploded'
         ? 1
-        : Math.max(0, Math.min(1, (scrollProgress - 0.16) / 0.56));
+        : scrollExplodeP;
   const eased = rawExplode * rawExplode * (3 - 2 * rawExplode);
   const rotateX = eased * 44;
   const layerCount = Math.max(1, renderLayers.length);
@@ -529,8 +543,11 @@ const FontDetailLayeredCard: React.FC<{ font: any }> = ({ font }) => {
             </div>
           </div>
 
-          {/* Bottom Plate Legend Cards (Matching Home's #1..#N Strip) */}
-          <div className="p-4 sm:p-5 border-t border-[var(--rule)] bg-[var(--surface-subtle)] grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2.5">
+          {/* Bottom Plate Legend Cards (Responsive for any layer count: 2..7+) */}
+          <div
+            className="p-4 sm:p-5 border-t border-[var(--rule)] bg-[var(--surface-subtle)] grid gap-2.5"
+            style={{ gridTemplateColumns: `repeat(auto-fit, minmax(150px, 1fr))` }}
+          >
             {topToBottomStack.map((layer, idx) => {
               const isHidden = Boolean(hiddenIndices[layer.fontIndex]);
               return (
