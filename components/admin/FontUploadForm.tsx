@@ -1,6 +1,6 @@
 import { useOperation } from '../../lib/useOperation';
 import { appendMetricProjectionParam, loadProtectedFontFace, projectDisplayText } from '../../utils/secureFontLoader';
-import React, { useState, useReducer } from 'react';
+import React, { useState, useReducer, useEffect } from 'react';
 import { Plus, Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { uploadMachineReducer, initialUploadMachineState } from '../../lib/machines/uploadMachine';
