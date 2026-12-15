@@ -176,7 +176,7 @@ const FontDetailVariableCard: React.FC<{ font: any }> = ({ font }) => {
   const displaySpecimen = projectDisplayText(text || displayTitle, vfFile);
 
   return (
-    <section className="relative border-b border-[var(--rule)] bg-transparent">
+    <section className="relative bg-transparent">
       <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 pt-10 sm:pt-12 pb-2">
         <div
           ref={sectionRef}
@@ -420,7 +420,7 @@ const FontDetailLayeredCard: React.FC<{ font: any }> = ({ font }) => {
   const dotColor = dark ? 'rgba(255,255,255,0.16)' : 'rgba(17,17,16,0.16)';
 
   return (
-    <section className="relative border-b border-[var(--rule)] bg-transparent">
+    <section className="relative bg-transparent">
       <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 pt-10 sm:pt-12 pb-2">
         <div className="border border-[var(--rule)] bg-[var(--surface-opaque)] backdrop-blur-sm text-[var(--ink)] overflow-hidden">
           {/* Header Row */}
