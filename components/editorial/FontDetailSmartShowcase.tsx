@@ -427,7 +427,9 @@ const FontDetailLayeredCard: React.FC<{ font: any }> = ({ font }) => {
   const rotateX = eased * 44;
   const layerCount = Math.max(1, renderLayers.length);
   const mid = (layerCount - 1) / 2;
-  const maxStepY = layerCount >= 6 ? 19 : layerCount >= 4 ? 25 : 32;
+  // Exact 1:1 Home 3D explode separation (26px vertical, 28px depth per plate)
+  const maxStepY = layerCount >= 5 ? 26 : layerCount >= 3 ? 32 : 38;
+  const maxStepZ = 28;
 
   // Stage paper matches Home's crisp specimen sheet look in Dark mode (light paper with subtle dots)
   // and rich dark obsidian sheet in Light mode? Better: follow theme cleanly while keeping 100% contrast!
@@ -481,10 +483,10 @@ const FontDetailLayeredCard: React.FC<{ font: any }> = ({ font }) => {
             </div>
           </div>
 
-          {/* 3D Perspective Stage with Tilting Dot-Grid */}
+          {/* 3D Perspective Stage with Tilting Dot-Grid (Exact Home 3D Depth & Height) */}
           <div
             ref={stageBoxRef}
-            className="relative w-full min-h-[290px] sm:min-h-[380px] lg:min-h-[440px] flex items-center justify-center overflow-hidden px-4 py-12"
+            className="relative w-full min-h-[340px] sm:min-h-[450px] lg:min-h-[500px] flex items-center justify-center overflow-hidden px-4 py-14"
             style={{ perspective: '1100px' }}
           >
             {/* Perspective Dot Grid */}
@@ -520,7 +522,7 @@ const FontDetailLayeredCard: React.FC<{ font: any }> = ({ font }) => {
                 if (hiddenIndices[layer.fontIndex]) return null;
                 const depth = rIdx - mid;
                 const offsetY = -depth * maxStepY * eased;
-                const offsetZ = depth * 22 * eased;
+                const offsetZ = depth * maxStepZ * eased;
                 const file = files[layer.fontIndex];
                 const displayStr = projectDisplayText(text || displayTitle, file);
 

@@ -1,4 +1,5 @@
 import { useOperation } from '../../lib/useOperation';
+import { appendMetricProjectionParam, loadProtectedFontFace, projectDisplayText } from '../../utils/secureFontLoader';
 import React, { useState, useReducer } from 'react';
 import { Plus, Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
@@ -166,6 +167,50 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
   const [defaultLayerStack, setDefaultLayerStack] = useState<Array<{ fontIndex: number; color: string; lightColor?: string }>>(
     Array.isArray(initialData?.metadata?.default_layer_stack) ? initialData.metadata.default_layer_stack : []
   );
+  const [adminPreviewTheme, setAdminPreviewTheme] = useState<'dark' | 'light'>('dark');
+  const [adminPreviewText, setAdminPreviewText] = useState<string>('');
+  const [adminLoadedFaces, setAdminLoadedFaces] = useState<Record<number, string>>({});
+
+  // Load real font faces for the Admin Live Layer Stacking Preview (supports both existing DB & newly dropped files)
+  useEffect(() => {
+    if (!isLayered || defaultLayerStack.length === 0) return;
+    let cancelled = false;
+    const objectUrls: string[] = [];
+
+    defaultLayerStack.forEach((item) => {
+      const idx = item.fontIndex;
+      const fam = `admin-lay-prev-${idx}`;
+      if (idx < existingFontFiles.length) {
+        const file = existingFontFiles[idx];
+        if (!file) return;
+        const baseUrl = file.startsWith('http') || file.startsWith('/') ? file : `/api/fonts/${file}?v=adm_prev`;
+        const url = appendMetricProjectionParam(baseUrl, file);
+        loadProtectedFontFace(fam, url)
+          .then(() => {
+            if (!cancelled) setAdminLoadedFaces((prev) => ({ ...prev, [idx]: fam }));
+          })
+          .catch(() => {});
+      } else {
+        const localFile = fontFiles[idx - existingFontFiles.length];
+        if (!localFile) return;
+        const blobUrl = URL.createObjectURL(localFile);
+        objectUrls.push(blobUrl);
+        const face = new FontFace(fam, `url(${blobUrl})`);
+        face
+          .load()
+          .then((loaded) => {
+            document.fonts.add(loaded);
+            if (!cancelled) setAdminLoadedFaces((prev) => ({ ...prev, [idx]: fam }));
+          })
+          .catch(() => {});
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      objectUrls.forEach((u) => URL.revokeObjectURL(u));
+    };
+  }, [isLayered, defaultLayerStack, existingFontFiles, fontFiles]);
 
   const [draggedImgIndex, setDraggedImgIndex] = useState<number | null>(null);
 
@@ -780,24 +825,28 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
         const addStackLayer = () => {
           const used = new Set(defaultLayerStack.map((s) => s.fontIndex));
           const nextIdx = allStyleLabels.findIndex((_, i) => !used.has(i));
-          const palette = ['#f2f0ea', '#4d88ff', '#93c5fd', '#252893', '#c1cafb', '#10096C'];
+          const darkPalette = ['#f2f0ea', '#4d88ff', '#93c5fd', '#252893', '#c1cafb', '#10096C'];
+          const lightPalette = ['#111110', '#0044ff', '#2563eb', '#1e3a8a', '#64748b', '#0f172a'];
           setDefaultLayerStack((prev) => [
             ...prev,
             {
               fontIndex: nextIdx >= 0 ? nextIdx : 0,
-              color: palette[prev.length % palette.length],
+              color: darkPalette[prev.length % darkPalette.length],
+              lightColor: lightPalette[prev.length % lightPalette.length],
             },
           ]);
         };
+        const previewSample = adminPreviewText.trim() || (name ? name.split(/\s+/).map((w: string) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ') : 'Layer Preview');
+        const renderOrder = [...defaultLayerStack].reverse();
         return (
-          <div className="p-4 border border-[var(--rule)] bg-[var(--surface-subtle)] space-y-3">
+          <div className="p-4 border border-[var(--rule)] bg-[var(--surface-subtle)] space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <span className="font-mono-tech font-bold text-xs uppercase tracking-wider text-[var(--ink)] block">
                   Default Layered Stack &amp; Theme Colors (Top → Bottom)
                 </span>
                 <p className="text-[10px] text-[var(--ink-muted)] mt-0.5">
-                  Choose only the layers to display by default in FontDetail 3D Showcase &amp; TypeTester. Light mode auto-adapts bright colors unless overridden.
+                  Set exact Dark Mode &amp; Light Mode colors per layer and verify the live composite stack below.
                 </p>
               </div>
               <button
@@ -809,9 +858,85 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
               </button>
             </div>
 
+            {/* LIVE STACKING PREVIEW (DARK / LIGHT TOGGLE) */}
+            {defaultLayerStack.length > 0 && (
+              <div className="border border-[var(--rule)] overflow-hidden">
+                <div className="px-3 py-2 border-b border-[var(--rule)] bg-[var(--surface)] flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setAdminPreviewTheme('dark')}
+                      className={`px-2.5 py-1 text-[10px] font-mono-tech font-semibold uppercase border cursor-pointer transition-colors ${
+                        adminPreviewTheme === 'dark'
+                          ? 'bg-[var(--accent)] text-[var(--on-accent)] border-[var(--accent)]'
+                          : 'bg-[var(--canvas)] text-[var(--ink-muted)] border-[var(--rule)] hover:text-[var(--ink)]'
+                      }`}
+                    >
+                      Dark Mode Preview
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setAdminPreviewTheme('light')}
+                      className={`px-2.5 py-1 text-[10px] font-mono-tech font-semibold uppercase border cursor-pointer transition-colors ${
+                        adminPreviewTheme === 'light'
+                          ? 'bg-[var(--accent)] text-[var(--on-accent)] border-[var(--accent)]'
+                          : 'bg-[var(--canvas)] text-[var(--ink-muted)] border-[var(--rule)] hover:text-[var(--ink)]'
+                      }`}
+                    >
+                      Light Mode Preview
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    value={adminPreviewText}
+                    onChange={(e) => setAdminPreviewText(e.target.value)}
+                    placeholder={previewSample}
+                    className="h-7 px-2.5 bg-[var(--canvas)] border border-[var(--rule)] text-[11px] font-mono-tech text-[var(--ink)] outline-none w-44"
+                  />
+                </div>
+
+                <div
+                  className="relative w-full min-h-[140px] flex items-center justify-center px-4 py-8 overflow-hidden select-none transition-colors"
+                  style={{
+                    backgroundColor: adminPreviewTheme === 'dark' ? '#0f0f0e' : '#f4f2ec',
+                    backgroundImage: `radial-gradient(${adminPreviewTheme === 'dark' ? 'rgba(255,255,255,0.14)' : 'rgba(17,17,16,0.14)'} 1.2px, transparent 1.2px)`,
+                    backgroundSize: '20px 20px',
+                  }}
+                >
+                  <div className="relative flex items-center justify-center w-full text-center" style={{ fontSize: 'clamp(2.2rem, 5vw, 4.2rem)', minHeight: '1.25em' }}>
+                    <span
+                      aria-hidden="true"
+                      className="invisible block leading-none whitespace-nowrap"
+                      style={{ fontFamily: adminLoadedFaces[defaultLayerStack[0]?.fontIndex] ? `"${adminLoadedFaces[defaultLayerStack[0].fontIndex]}", serif` : 'serif' }}
+                    >
+                      {previewSample}
+                    </span>
+                    {renderOrder.map((layer, rIdx) => {
+                      const col = adminPreviewTheme === 'dark' ? (layer.color || '#f2f0ea') : (layer.lightColor || layer.color || '#111110');
+                      const existingFile = layer.fontIndex < existingFontFiles.length ? existingFontFiles[layer.fontIndex] : undefined;
+                      const txt = existingFile ? projectDisplayText(previewSample, existingFile) : previewSample;
+                      return (
+                        <span
+                          key={`adm-prev-${layer.fontIndex}-${rIdx}`}
+                          className="absolute inset-0 flex items-center justify-center leading-none whitespace-nowrap pointer-events-none"
+                          style={{
+                            fontFamily: adminLoadedFaces[layer.fontIndex] ? `"${adminLoadedFaces[layer.fontIndex]}", serif` : 'serif',
+                            color: col,
+                            zIndex: 10 + rIdx,
+                          }}
+                        >
+                          {txt}
+                        </span>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            )}
+
             {defaultLayerStack.length === 0 ? (
               <p className="text-[11px] font-mono-tech text-[var(--ink-muted)] py-2">
-                No custom stack configured yet — click "+ Add Layer" to define exact default stacking order &amp; colors (otherwise auto-detects).
+                No custom stack configured yet — click "+ Add Layer" to define exact default stacking order &amp; Dark/Light colors.
               </p>
             ) : (
               <div className="space-y-2">
@@ -843,7 +968,7 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <label className="inline-flex items-center gap-1.5 px-2 h-8 border border-[var(--rule)] bg-[var(--canvas)] text-[10px] font-mono-tech text-[var(--ink)] cursor-pointer" title="Dark Mode Color">
+                      <label className="inline-flex items-center gap-1.5 px-2 h-8 border border-[var(--rule)] bg-[var(--canvas)] text-[10px] font-mono-tech text-[var(--ink)] cursor-pointer" title="Color in Dark Mode">
                         <span className="text-[var(--ink-muted)]">DARK</span>
                         <input
                           type="color"
@@ -859,7 +984,7 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
                         <span className="uppercase">{item.color}</span>
                       </label>
 
-                      <label className="inline-flex items-center gap-1.5 px-2 h-8 border border-[var(--rule)] bg-[var(--canvas)] text-[10px] font-mono-tech text-[var(--ink)] cursor-pointer" title="Optional Light Mode Override (leave unset for Smart Auto)">
+                      <label className="inline-flex items-center gap-1.5 px-2 h-8 border border-[var(--rule)] bg-[var(--canvas)] text-[10px] font-mono-tech text-[var(--ink)] cursor-pointer" title="Color in Light Mode">
                         <span className="text-[var(--ink-muted)]">LIGHT</span>
                         <input
                           type="color"
@@ -872,23 +997,8 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
                           }}
                           className="w-4 h-4 p-0 border-0 bg-transparent cursor-pointer"
                         />
-                        <span className="uppercase">{item.lightColor ? item.lightColor : 'AUTO'}</span>
+                        <span className="uppercase">{item.lightColor || item.color}</span>
                       </label>
-
-                      {item.lightColor && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setDefaultLayerStack((prev) =>
-                              prev.map((row, i) => (i === idx ? { ...row, lightColor: undefined } : row))
-                            )
-                          }
-                          className="px-1.5 h-8 border border-[var(--rule)] text-[9px] font-mono-tech text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer"
-                          title="Reset Light color to Smart Auto"
-                        >
-                          AUTO
-                        </button>
-                      )}
 
                       <button
                         type="button"

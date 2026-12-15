@@ -93,32 +93,13 @@ function hslToHex(h: number, s: number, l: number): string {
 }
 
 /**
- * Smart Dark/Light Mode Color Adaptation:
- * - Preserves brand hue/saturation while guaranteeing strong contrast on both dark (#0f0f0e) and light (#f4f2ec) stages.
- * - Uses explicit `lightColor` override if admin configured one.
+ * Explicit Dark/Light Mode Color Resolution (driven by Admin Dashboard DARK & LIGHT color pickers).
  */
 export function resolveThemeLayerColor(hex: string, isDark: boolean, lightOverride?: string): string {
   if (!isDark && lightOverride && hexToRgb(lightOverride)) {
     return lightOverride;
   }
-  const rgb = hexToRgb(hex);
-  if (!rgb) return isDark ? '#f2f0ea' : '#111110';
-  const [r, g, b] = rgb;
-  const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-  const [h, s, l] = rgbToHsl(r, g, b);
-
-  if (isDark) {
-    // On dark canvas, lift near-black colors slightly so they remain distinguishable
-    if (lum < 0.06) return hslToHex(h, Math.min(s, 0.35), 0.78);
-    return hex;
-  } else {
-    // On light canvas, invert very bright/white colors to deep contrasting tones preserving hue
-    if (lum > 0.72) {
-      const targetL = Math.max(0.12, Math.min(0.32, 1 - l));
-      return hslToHex(h, Math.min(1, s * 1.05), targetL);
-    }
-    return hex;
-  }
+  return hex || (isDark ? '#f2f0ea' : '#111110');
 }
 
 export function toTitleCase(input: string): string {
