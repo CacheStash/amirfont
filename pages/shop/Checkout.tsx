@@ -561,45 +561,60 @@ const Checkout: React.FC = () => {
 
           <div className="w-full p-8 md:p-16 pt-24 pb-20">
             {/* Header Struk */}
-            <div className="flex flex-col items-center text-center border-b border-[var(--rule)] border-dashed pb-12 mb-12">
-              <h1 className="text-4xl md:text-6xl font-semibold tracking-tighter mb-2 italic">SUBQI STUDIO</h1>
-              <p className="text-xs md:text-sm font-bold tracking-widest leading-none">SLEMAN — YOGYAKARTA — INDONESIA</p>
-              <div className="mt-8 px-4 py-1 border border-[var(--rule)] text-xs font-bold bg-[var(--ink)] text-[var(--canvas)]">
-                OFFICIAL PAYMENT RECEIPT
+            <div className="flex flex-col items-center text-center border-b border-[var(--rule)] pb-10 mb-10">
+              <h1 className="text-4xl md:text-5xl font-medium tracking-tight mb-2 text-[var(--ink)]">
+                Subqi <span className="font-serif-display italic text-[var(--accent)]">Studio</span>
+              </h1>
+              <p className="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-[var(--ink-muted)]">
+                Sleman — Yogyakarta — Indonesia
+              </p>
+              <div className="mt-6 px-4 py-1.5 border border-[var(--accent)]/40 bg-[var(--accent)]/10 font-mono-tech text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--accent)]">
+                Official Order Receipt
               </div>
             </div>
 
             {/* Transaction Info */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-[10px] md:text-xs mb-12 border-b border-[var(--rule)] border-dashed pb-12">
-              <div className="space-y-2">
-                <div className="flex justify-between"><span>ORDER ID</span> <span>{orderId}</span></div>
-                <div className="flex justify-between"><span>DATE</span> <span>{new Date().toLocaleDateString()}</span></div>
-                <div className="flex justify-between"><span>TIME</span> <span>{new Date().toLocaleTimeString()}</span></div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 font-mono-tech text-xs mb-10 border-b border-[var(--rule)] pb-8 text-[var(--ink)]">
+              <div className="space-y-2.5">
+                <div className="flex justify-between gap-4">
+                  <span className="text-[var(--ink-muted)] uppercase tracking-wider">Order ID</span>
+                  <span className="font-semibold text-[var(--ink)] tabular-nums">{successfulOrderId || orderId}</span>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <span className="text-[var(--ink-muted)] uppercase tracking-wider">Date</span>
+                  <span className="text-[var(--ink)] tabular-nums">{new Date().toLocaleDateString()}</span>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <span className="text-[var(--ink-muted)] uppercase tracking-wider">Time</span>
+                  <span className="text-[var(--ink)] tabular-nums">{new Date().toLocaleTimeString()}</span>
+                </div>
               </div>
-              <div className="space-y-2 md:text-right">
-                <div className="flex justify-between md:justify-end md:gap-10"><span>CASHIER</span> <span>SYSTEM_WEB_01</span></div>
-                <div className="flex justify-between md:justify-end md:gap-10">
-                  <span>STATUS</span> 
-                  <span className={isPaid ? "text-green-600 font-semibold" : "text-red-600 font-semibold animate-pulse"}>
-                    {isPaid ? "PAID" : (total <= 0 ? "FREE" : "UNPAID")}
+              <div className="space-y-2.5">
+                <div className="flex justify-between gap-4">
+                  <span className="text-[var(--ink-muted)] uppercase tracking-wider">Channel</span>
+                  <span className="text-[var(--ink)]">SUBQI WEB STORE</span>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <span className="text-[var(--ink-muted)] uppercase tracking-wider">Status</span>
+                  <span className={isPaid ? "text-[var(--accent)] font-semibold uppercase tracking-wider" : "text-[var(--ink)] font-semibold uppercase tracking-wider"}>
+                    {isPaid ? (finalTotal <= 0 ? "UNLOCKED (TRIAL)" : "PAID") : (total <= 0 ? "FREE TRIAL" : "PENDING")}
                   </span>
                 </div>
               </div>
             </div>
 
             {/* Purchased Items */}
-            <div className="space-y-6 mb-12">
-              {cart.map((item) => (
-                <div key={item.cartId} className="flex flex-col gap-2">
-                  <div className="flex justify-between text-lg md:text-2xl font-semibold">
+            <div className="space-y-5 mb-10">
+              {(isPaid && purchasedItems.length > 0 ? purchasedItems : cart).map((item) => (
+                <div key={item.cartId} className="flex flex-col gap-1.5 pb-4 border-b border-[var(--rule)]">
+                  <div className="flex justify-between items-baseline gap-4 text-lg md:text-2xl font-medium text-[var(--ink)]">
                     <span>{item.name}</span>
-                    <span>${Number(item.price).toFixed(2)}</span>
+                    <span className="font-mono-tech tabular-nums">${Number(item.price).toFixed(2)}</span>
                   </div>
-                  <div className="flex justify-between text-[9px] md:text-[11px] opacity-60 italic">
-                    <span>{item.tier} • {item.usages.join(', ')}</span>
+                  <div className="flex justify-between font-mono-tech text-[11px] text-[var(--ink-muted)]">
+                    <span>{item.tier} • {(item.usages || []).join(', ')}</span>
                     <span>QTY: 1</span>
                   </div>
-                  <div className="border-b border-[var(--rule)] border-dotted w-full opacity-20"></div>
                 </div>
               ))}
             </div>
@@ -618,15 +633,19 @@ const Checkout: React.FC = () => {
             ) : null}
 
             {/* Final Total */}
-            <div className="border-y-4 border-double border-[var(--rule)] py-8 flex justify-between items-center mb-12">
-              <span className="text-xl md:text-2xl font-semibold tracking-[0.2em]">GRAND TOTAL</span>
+            <div className="border-y border-[var(--rule)] py-7 flex justify-between items-center mb-10 text-[var(--ink)]">
+              <span className="font-mono-tech text-sm md:text-base font-semibold uppercase tracking-[0.2em] text-[var(--ink-secondary)]">
+                Grand Total
+              </span>
               <div className="text-right">
                 {(appliedCoupon || creatorMilestone) && (
-                  <span className="text-lg md:text-2xl font-bold tracking-tighter line-through opacity-40 block -mb-2 text-[var(--ink)]">
+                  <span className="text-lg md:text-2xl font-mono-tech line-through text-[var(--ink-muted)] block -mb-1 tabular-nums">
                     ${total.toFixed(2)}
                   </span>
                 )}
-                <span className="text-6xl md:text-8xl font-normal tracking-tighter">${finalTotal.toFixed(2)}</span>
+                <span className="text-5xl md:text-7xl font-medium tracking-tight text-[var(--ink)] tabular-nums">
+                  ${finalTotal.toFixed(2)}
+                </span>
               </div>
             </div>
              
@@ -868,11 +887,19 @@ const Checkout: React.FC = () => {
 
             {/* INSTANT DOWNLOAD AFTER PAYMENT */}
             {isPaid && (
-              <div className="mb-12 p-8 border-4 border-double border-green-600 bg-emerald-500/10 text-center animate-in zoom-in-95">
-                <h4 className="text-2xl font-semibold text-green-600 mb-2 italic">PAYMENT_SUCCESSFUL</h4>
-                <p className="text-[10px] font-bold mb-6 text-[var(--ink)]/60 uppercase tracking-widest">
-                  ACCESS GRANTED. {purchasedItems.length} FONT(S) ADDED TO YOUR LIBRARY.
-                </p>
+              <div className="mb-12 p-6 sm:p-8 border border-[var(--accent)]/45 bg-[var(--surface-subtle)] text-center space-y-6">
+                <div className="space-y-1.5">
+                  <span className="inline-block px-3 py-1 bg-[var(--accent)] !text-[var(--on-accent)] font-mono-tech text-[10px] font-semibold uppercase tracking-[0.22em]">
+                    {purchasedItems.every(item => Number(item.price) === 0) ? 'Trial Ready' : 'Order Confirmed'}
+                  </span>
+                  <h4 className="text-2xl sm:text-3xl font-medium tracking-tight text-[var(--ink)] pt-1">
+                    {purchasedItems.every(item => Number(item.price) === 0) ? 'Your Free Trial Is Ready' : 'Payment Successful'}
+                  </h4>
+                  <p className="font-mono-tech text-[11px] text-[var(--ink-secondary)] uppercase tracking-widest">
+                    Access granted · {purchasedItems.length} font(s) added to your library
+                  </p>
+                </div>
+
                 <div className="flex flex-col gap-3">
                   {purchasedItems.map((item) => (
                     <button 
@@ -885,32 +912,32 @@ const Checkout: React.FC = () => {
                               : (item.font_files?.[0] || 'null')), 
                         Number(item.price) === 0 ? 'trial' : 'full'
                       )}
-                      className="bg-[var(--ink)] text-[var(--canvas)] px-8 py-5 font-semibold tracking-[0.2em] hover:bg-green-600 transition-all flex items-center justify-center gap-4"
+                      className="w-full bg-[var(--accent)] !text-[var(--on-accent)] hover:bg-[var(--accent-hover)] px-6 py-4 font-mono-tech text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] transition-colors flex items-center justify-center gap-3 cursor-pointer"
                     >
-                      DOWNLOAD_{item.name.replace(/\s+/g, '_')}{Number(item.price) === 0 ? '_TRIAL' : ''}_ZIP
+                      Download {item.name}{Number(item.price) === 0 ? ' Trial' : ''} (.ZIP)
                     </button>
                   ))}
 
                   {/* ZERO-GAS TRIAL-TO-COMMERCIAL UPGRADE OFFER */}
                   {purchasedItems.length > 0 && purchasedItems.every(item => Number(item.price) === 0) && (
-                    <div className="mt-6 p-6 border-2 border-[var(--rule)] bg-[var(--surface-subtle)] text-left text-[var(--ink)] space-y-4">
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-[var(--rule)] pb-3">
+                    <div className="mt-4 p-6 border border-[var(--rule)] bg-[var(--surface)] text-left text-[var(--ink)] space-y-4">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--rule)] pb-4">
                         <div>
-                          <span className="bg-[var(--ink)] text-[var(--canvas)] px-2 py-0.5 text-[9px] font-semibold tracking-widest uppercase">
-                            PERSONAL TRIAL ONLY
+                          <span className="inline-block bg-[var(--ink)] text-[var(--canvas)] px-2.5 py-0.5 font-mono-tech text-[9px] font-semibold tracking-widest uppercase">
+                            Personal Trial Only
                           </span>
-                          <h5 className="text-lg font-semibold uppercase tracking-tight mt-1">
+                          <h5 className="text-lg font-medium tracking-tight text-[var(--ink)] mt-2">
                             Ready for Commercial or Client Work? Save {TRIAL_UPGRADE_DISCOUNT}%
                           </h5>
                         </div>
-                        <span className="font-mono text-xs font-semibold px-3 py-1 bg-[var(--accent-tint)] text-[var(--accent)] w-fit">
+                        <span className="font-mono-tech text-xs font-semibold px-3 py-1.5 bg-[var(--accent)] !text-[var(--on-accent)] w-fit">
                           CODE: {TRIAL_UPGRADE_CODE}
                         </span>
                       </div>
-                      <p className="text-xs font-bold leading-relaxed normal-case font-sans">
-                        This trial build is strictly for personal testing and internal client mockups. You can re-download your trial anytime by logging into your <strong>User Dashboard</strong> (Username: <code className="font-mono">{email}</code> · First-Time Password: <code className="font-mono">{successfulOrderId || orderId}</code>; returning buyers use your existing password). When you are ready for commercial or client work, paid licenses always include active store savings — currently <strong>{activeStorePromo.discountPercent}% OFF</strong> with <code className="font-mono">{activeStorePromo.code}</code> or <strong>{TRIAL_UPGRADE_DISCOUNT}% OFF</strong> with <code className="font-mono">{TRIAL_UPGRADE_CODE}</code>!
+                      <p className="text-xs sm:text-sm leading-relaxed normal-case font-sans text-[var(--ink-secondary)]">
+                        This trial build is strictly for personal testing and internal client mockups. You can re-download your trial anytime by logging into your <strong className="text-[var(--ink)]">User Dashboard</strong> (Username: <code className="font-mono-tech text-[var(--ink)]">{email || 'your email'}</code> · First-Time Password: <code className="font-mono-tech text-[var(--ink)]">{successfulOrderId || orderId}</code>; returning buyers use your existing password). When you are ready for commercial or client work, paid licenses always include active store savings — currently <strong className="text-[var(--ink)]">{activeStorePromo.discountPercent}% OFF</strong> with <code className="font-mono-tech text-[var(--ink)]">{activeStorePromo.code}</code> or <strong className="text-[var(--ink)]">{TRIAL_UPGRADE_DISCOUNT}% OFF</strong> with <code className="font-mono-tech text-[var(--ink)]">{TRIAL_UPGRADE_CODE}</code>.
                       </p>
-                      <div className="flex flex-wrap gap-2">
+                      <div className="flex flex-wrap gap-2.5 pt-1">
                         {purchasedItems.map((item) => (
                           <button
                             key={`upgrade-${item.cartId}`}
@@ -919,7 +946,7 @@ const Checkout: React.FC = () => {
                               setPendingPromoCode(TRIAL_UPGRADE_CODE);
                               navigate(`/font/${getFontSlug({ name: item.name, id: item.id })}`);
                             }}
-                            className="bg-[var(--ink)] text-[var(--canvas)] px-5 py-2.5 text-[10px] font-semibold uppercase tracking-widest border-2 border-[var(--rule)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)] transition-colors cursor-pointer"
+                            className="bg-[var(--ink)] text-[var(--canvas)] px-5 py-2.5 font-mono-tech text-[11px] font-semibold uppercase tracking-widest border border-[var(--ink)] hover:bg-[var(--accent)] hover:border-[var(--accent)] hover:!text-[var(--on-accent)] transition-colors cursor-pointer"
                           >
                             Upgrade {item.name} ({TRIAL_UPGRADE_DISCOUNT}% OFF) →
                           </button>
@@ -930,44 +957,44 @@ const Checkout: React.FC = () => {
 
                   {/* FONT CANVAS USER VAULT PERKS */}
                   {purchasedItems.some(item => Number(item.price) > 0) && (
-                    <div className="mt-6 p-6 md:p-8 border-2 border-[var(--rule)] bg-[var(--surface-subtle)] text-left space-y-4">
-                      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b-2 border-[var(--rule)] pb-4">
+                    <div className="mt-4 p-6 md:p-8 border border-[var(--rule)] bg-[var(--surface)] text-left text-[var(--ink)] space-y-4">
+                      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-[var(--rule)] pb-4">
                         <div>
-                          <span className="bg-[var(--ink)] text-[var(--canvas)] px-2 py-0.5 text-[9px] font-semibold tracking-widest uppercase">VIP BONUS</span>
-                          <h5 className="text-xl font-semibold italic tracking-tight text-[var(--ink)] mt-1">FONT CANVAS & USER VAULT ACCESS</h5>
+                          <span className="bg-[var(--accent)] !text-[var(--on-accent)] px-2.5 py-0.5 font-mono-tech text-[9px] font-semibold tracking-widest uppercase">VIP Bonus</span>
+                          <h5 className="text-xl font-medium tracking-tight text-[var(--ink)] mt-2">FontCanvas &amp; User Vault Access</h5>
                         </div>
                         <a 
                           href="https://canvas.subqi.com" 
                           target="_blank" 
                           rel="noopener noreferrer" 
-                          className="bg-[var(--ink)] text-[var(--canvas)] px-5 py-3 text-xs font-semibold uppercase tracking-widest hover:bg-[var(--surface)] hover:text-[var(--ink)] border-2 border-[var(--rule)] transition-all flex items-center justify-center gap-2 w-fit self-start md:self-auto"
+                          className="bg-[var(--ink)] !text-[var(--canvas)] px-5 py-3 font-mono-tech text-xs font-semibold uppercase tracking-widest hover:bg-[var(--accent)] hover:!text-[var(--on-accent)] border border-[var(--rule)] transition-colors flex items-center justify-center gap-2 w-fit self-start md:self-auto"
                         >
-                          OPEN FONT CANVAS ↗
+                          Open FontCanvas ↗
                         </a>
                       </div>
 
-                      <div className="bg-[var(--surface)] p-4 border-2 border-[var(--rule)] text-xs font-mono space-y-1">
-                        <p><span className="font-bold opacity-60">PORTAL URL :</span> <a href="https://canvas.subqi.com" target="_blank" rel="noopener noreferrer" className="underline font-bold text-[var(--ink)]">https://canvas.subqi.com</a></p>
-                        <p><span className="font-bold opacity-60">USERNAME   :</span> <span className="font-semibold text-[var(--ink)]">{email}</span></p>
-                        <p><span className="font-bold opacity-60">ORDER ID   :</span> <span className="font-semibold text-[var(--ink)]">{orderId}</span> <span className="opacity-60 text-[10px]">(Initial password for first-time buyers; returning buyers use your existing password)</span></p>
+                      <div className="bg-[var(--canvas)] p-4 border border-[var(--rule)] text-xs font-mono-tech space-y-1.5 text-[var(--ink)]">
+                        <p><span className="text-[var(--ink-muted)]">PORTAL URL :</span> <a href="https://canvas.subqi.com" target="_blank" rel="noopener noreferrer" className="underline font-semibold !text-[var(--accent)]">https://canvas.subqi.com</a></p>
+                        <p><span className="text-[var(--ink-muted)]">USERNAME   :</span> <span className="font-semibold text-[var(--ink)]">{email}</span></p>
+                        <p><span className="text-[var(--ink-muted)]">ORDER ID   :</span> <span className="font-semibold text-[var(--ink)]">{successfulOrderId || orderId}</span> <span className="text-[var(--ink-muted)] text-[10px]">(Initial password for first-time buyers; returning buyers use your existing password)</span></p>
                       </div>
 
-                      <div className="space-y-2 pt-2 text-xs font-mono">
-                        <p className="font-semibold uppercase tracking-wider text-[var(--ink)]">VAULT PERKS INCLUDED:</p>
-                        <ul className="space-y-1.5 list-disc list-inside opacity-90">
-                          <li><strong className="font-semibold">Auto-Unlocked Fonts:</strong> All fonts you purchased are automatically unlocked in Canvas.</li>
-                          <li><strong className="font-semibold">Free Extras & Dingbats:</strong> Full free access to all font extras, ornaments & exclusive dingbats catalog-wide.</li>
-                          <li><strong className="font-semibold">Full Pro Creator Suite:</strong> Unrestricted access to locked features (Export, Save, Import & more).</li>
+                      <div className="space-y-2 pt-1 text-xs font-sans text-[var(--ink-secondary)]">
+                        <p className="font-mono-tech text-[11px] font-semibold uppercase tracking-wider text-[var(--ink)]">Vault Perks Included:</p>
+                        <ul className="space-y-1.5 list-disc list-inside">
+                          <li><strong className="text-[var(--ink)]">Auto-Unlocked Fonts:</strong> All fonts you purchased are automatically unlocked in Canvas.</li>
+                          <li><strong className="text-[var(--ink)]">Free Extras &amp; Dingbats:</strong> Full free access to all font extras, ornaments &amp; exclusive dingbats catalog-wide.</li>
+                          <li><strong className="text-[var(--ink)]">Full Pro Creator Suite:</strong> Unrestricted access to locked features (Export, Save, Import &amp; more).</li>
                         </ul>
                       </div>
                     </div>
                   )}
 
                   <Link 
-                    to="/user/auth"
-                    className="w-full mt-4 bg-transparent border-2 border-[var(--rule)] text-[var(--ink)] py-5 text-center text-sm font-semibold tracking-[0.2em] hover:bg-[var(--accent)] hover:text-white transition-all flex items-center justify-center gap-4 group"
+                    to={`/user/auth${email ? `?email=${encodeURIComponent(email)}` : ''}`}
+                    className="w-full mt-2 bg-[var(--canvas)] border border-[var(--rule)] !text-[var(--ink)] py-4 text-center font-mono-tech text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:!text-[var(--on-accent)] transition-colors flex items-center justify-center gap-3 group"
                   >
-                    LOGIN TO ACCESS FULL LIBRARY <Plus size={18} className="group-hover:rotate-90 transition-transform"/>
+                    Sign In to Access Full Library <Plus size={16} className="group-hover:rotate-90 transition-transform"/>
                   </Link>
                 </div>
               </div>
