@@ -65,6 +65,8 @@ const LicenseReceipt = () => {
       restrictions: 'Commercial utilization, business promotion, or revenue-generating activities are strictly prohibited.'
     },
     desktop: 'DESKTOP / PRINT: Install on workstations to create static visual content (PNG, JPG, PDF) for digital and print media.',
+    web: 'WEB LICENSE: Embed font software on websites using @font-face (WOFF/WOFF2) within the licensed monthly pageview tier.',
+    social: 'SOCIAL MEDIA LICENSE: Use the font in organic and paid social media posts, thumbnails, stories, and video graphics within the licensed follower tier.',
     logo_branding: 'LOGO & BRANDING: Utilize the font as a core element of a visual identity system (Logos, Wordmarks).',
     social_web: 'DIGITAL MEDIA (SOCIAL/WEB): Specifically for digital platforms, including website embedding and social media advertising.',
     app: 'APP / GAME / EBOOK: Embed font software into mobile applications, software, games, or electronic publications.',
@@ -75,13 +77,14 @@ const LicenseReceipt = () => {
 
   // FIXED: Master Tier Labels disesuaikan dengan index.js terbaru
   const MASTER_TIER_LABELS: any = {
-    desktop: { solo: '1 USER ONLY', team: 'UP TO 30 USER', studio: 'UP TO 100 USER', enterprise: 'UNLIMITED USER' },
+    desktop: { solo: '1 WORKSTATION', ws3: 'UP TO 3 WORKSTATIONS', ws10: 'UP TO 10 WORKSTATIONS', team: 'UP TO 30 WORKSTATIONS', studio: 'UP TO 100 WORKSTATIONS', enterprise: 'UNLIMITED WORKSTATIONS' },
+    web: { small_10k: 'UP TO 10K PAGEVIEWS/MO', small_50k: 'UP TO 50K PAGEVIEWS/MO', medium_250k: 'UP TO 250K PAGEVIEWS/MO', medium_500k: 'UP TO 500K PAGEVIEWS/MO', large_2m: 'UP TO 2M PAGEVIEWS/MO', enterprise_unlimited: 'UNLIMITED PAGEVIEWS' },
     social_web: { small_50k: '50K VIEWS', medium_500k: '500K VIEWS', large_5m: '2M VIEWS', enterprise_unlimited: 'UNLIMITED VIEWS' },
     social: { soc_10k: 'UP TO 10K FOLLOWERS', soc_50k: 'UP TO 50K FOLLOWERS', soc_250k: 'UP TO 250K FOLLOWERS', soc_1m: 'UP TO 1M FOLLOWERS', soc_5m: 'UP TO 5M FOLLOWERS', soc_10m: 'UP TO 10M FOLLOWERS', soc_50m: 'UP TO 50M FOLLOWERS', soc_unlimited: 'UNLIMITED FOLLOWERS' },
-    logo_branding: { personal: 'PERSONAL BRANDING', solo: '1-10 EMPLOYEES', team: '11-50 EMPLOYEES', studio: '51-250 EMPLOYEES', enterprise: '251+ EMPLOYEES' },
-    app: { solo: '1 TITLE', team: 'UP TO 10 TITLES', studio: 'UP TO 50 TITLES', enterprise: 'UNLIMITED TITLES' },
+    logo_branding: { personal: 'PERSONAL / SOLO BRAND', solo: '1-10 EMPLOYEES', team: '11-50 EMPLOYEES', studio: '51-250 EMPLOYEES', enterprise: '251+ EMPLOYEES' },
+    app: { app_10k: 'UP TO 10K ACTIVE USERS/MO', app_50k: 'UP TO 50K ACTIVE USERS/MO', app_250k: 'UP TO 250K ACTIVE USERS/MO', app_1m: 'UP TO 1M ACTIVE USERS/MO', solo: '1 TITLE', team: 'UP TO 10 TITLES', studio: 'UP TO 50 TITLES', enterprise: 'UNLIMITED ACTIVE USERS' },
     server: { solo: 'SINGLE', studio: 'UP TO 50 SERVERS', enterprise: 'UNLIMITED' },
-    broadcast: { solo: 'REGIONAL', studio: 'NATIONAL', enterprise: 'WORLDWIDE' }
+    broadcast: { bc_100k: 'UP TO 100K IMPRESSIONS', bc_1m: 'UP TO 1M IMPRESSIONS', bc_5m: 'UP TO 5M IMPRESSIONS', solo: 'REGIONAL', studio: 'NATIONAL', enterprise: 'WORLDWIDE BROADCAST' }
   };
 // --- END FIX ---
 
@@ -153,8 +156,9 @@ const LicenseReceipt = () => {
                 <div className="space-y-6">
                   <span className="text-[10px] font-semibold opacity-40 block uppercase">01. Licensed Usage Terms:</span>
                   {usages.map((u: string, idx: number) => {
-                    // Ambil label spesifik (misal: 1 USER ONLY) berdasarkan kategori penggunaan dan tier
-                    const specificLabel = isTrial ? 'PERSONAL USE ONLY' : (MASTER_TIER_LABELS[u]?.[currentTier.toLowerCase()] || currentTier.toUpperCase());
+                    // Ambil label tier spesifik per kategori dari metadata.selected_scales (fallback currentTier)
+                    const scaleKey = String(item.metadata?.selected_scales?.[u] || currentTier || 'solo').toLowerCase();
+                    const specificLabel = isTrial ? 'PERSONAL USE ONLY' : (MASTER_TIER_LABELS[u]?.[scaleKey] || scaleKey.toUpperCase());
                     
                     return (
                       <div key={idx} className="space-y-4">
