@@ -5592,7 +5592,41 @@ ${fontUrls}
           }
           
           if (Array.isArray(historyRows) && historyRows.length > 0 && historyRows[0].user_id) {
-            const histRow = historyRows[0];
+            // Pilih baris font_history spesifik untuk item ini agar batas 7x klik berlaku PER ITEM (bukan per transaksi)
+            const normReqForEmail = decodeURIComponent(rawFile || '').split('/').pop().toLowerCase();
+            let histRow = historyRows[0];
+            if (normReqForEmail && historyRows.length > 1) {
+              const matchedByStyle = historyRows.find(r => {
+                const sFile = r?.metadata?.selected_style_file;
+                if (!sFile) return false;
+                const sBase = decodeURIComponent(String(sFile)).split('/').pop().toLowerCase();
+                return String(sFile).toLowerCase() === normReqForEmail || sBase === normReqForEmail;
+              });
+              if (matchedByStyle) {
+                histRow = matchedByStyle;
+              } else {
+                const hFontIds = [...new Set(historyRows.map(r => r.font_id).filter(Boolean))];
+                if (hFontIds.length > 0) {
+                  const mfRes = await fetch(
+                    `${supabaseUrl}/rest/v1/fonts?id=in.(${hFontIds.join(',')})&select=id,name,font_files,trial_file_url`,
+                    { headers: { 'apikey': serviceRoleKey, 'Authorization': `Bearer ${serviceRoleKey}` } }
+                  );
+                  const mfRows = mfRes.ok ? await mfRes.json() : [];
+                  const cleanReqName = normReqForEmail.replace(/^\d+-/, '').replace(/\.[^/.]+$/, '');
+                  const matchedFont = (mfRows || []).find(f =>
+                    (f.font_files && f.font_files.some(ff => String(ff).toLowerCase().includes(normReqForEmail))) ||
+                    (f.trial_file_url && String(f.trial_file_url).toLowerCase().includes(normReqForEmail)) ||
+                    (f.name && f.name.toLowerCase() === cleanReqName)
+                  );
+                  if (matchedFont) {
+                    histRow =
+                      historyRows.find(r => r.font_id === matchedFont.id && !r.metadata?.is_single_style) ||
+                      historyRows.find(r => r.font_id === matchedFont.id) ||
+                      histRow;
+                  }
+                }
+              }
+            }
             const targetUserId = histRow.user_id;
             authorizedFontIds = new Set(historyRows.map(r => String(r.font_id)));
 
@@ -5751,7 +5785,10 @@ ${fontUrls}
                     );
                     if (found) {
                       targetFont = found;
-                      matchedTx = txRows.find(r => r.font_id === found.id) || matchedTx;
+                      matchedTx =
+                        txRows.find(r => r.font_id === found.id && !r.metadata?.is_single_style) ||
+                        txRows.find(r => r.font_id === found.id) ||
+                        matchedTx;
                     }
                   }
                 }
@@ -6021,24 +6058,48 @@ ${fontUrls}
 
         const zipData = createMultiZip(validFiles);
 
-        // Simpan license_key ke font_history.metadata untuk pencarian instan di Admin Orders
-        if (transactionId && serviceRoleKey) {
+        // Simpan license_key + increment email_download_count dalam 1 PATCH atomik (anti race-condition)
+        const targetMetaRowId = txData?.id || emailHistoryRecordToUpdate?.id;
+        if (targetMetaRowId && serviceRoleKey) {
           ctx.waitUntil(
             (async () => {
               try {
-                const getRow = await fetch(`${supabaseUrl}/rest/v1/font_history?transaction_id=eq.${encodeURIComponent(transactionId)}&select=id,metadata`, {
+                const getRow = await fetch(`${supabaseUrl}/rest/v1/font_history?id=eq.${encodeURIComponent(targetMetaRowId)}&select=id,metadata`, {
                   headers: { 'apikey': serviceRoleKey, 'Authorization': `Bearer ${serviceRoleKey}` }
                 });
-                const rows = await getRow.json();
-                if (rows?.[0] && (!rows[0].metadata?.license_key || rows[0].metadata?.license_key !== licenseKey)) {
-                  const newMeta = { ...(rows[0].metadata || {}), license_key: licenseKey };
-                  await fetch(`${supabaseUrl}/rest/v1/font_history?id=eq.${rows[0].id}`, {
+                const rows = getRow.ok ? await getRow.json() : [];
+                const existingMeta = (rows?.[0]?.metadata && typeof rows[0].metadata === 'object') ? rows[0].metadata : {};
+                const nextMeta = { ...existingMeta };
+                let shouldPatch = false;
+
+                if (!existingMeta.license_key || existingMeta.license_key !== licenseKey) {
+                  nextMeta.license_key = licenseKey;
+                  shouldPatch = true;
+                }
+                if (emailHistoryRecordToUpdate && String(emailHistoryRecordToUpdate.id) === String(targetMetaRowId)) {
+                  const baseCount = typeof existingMeta.email_download_count === 'number'
+                    ? existingMeta.email_download_count
+                    : emailHistoryRecordToUpdate.currentCount;
+                  nextMeta.email_download_count = baseCount + 1;
+                  nextMeta.last_downloaded_at = new Date().toISOString();
+                  shouldPatch = true;
+                }
+
+                if (shouldPatch) {
+                  await fetch(`${supabaseUrl}/rest/v1/font_history?id=eq.${encodeURIComponent(targetMetaRowId)}`, {
                     method: 'PATCH',
-                    headers: { 'apikey': serviceRoleKey, 'Authorization': `Bearer ${serviceRoleKey}`, 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ metadata: newMeta })
+                    headers: {
+                      'apikey': serviceRoleKey,
+                      'Authorization': `Bearer ${serviceRoleKey}`,
+                      'Content-Type': 'application/json',
+                      'Prefer': 'return=minimal'
+                    },
+                    body: JSON.stringify({ metadata: nextMeta })
                   });
                 }
-              } catch (_) {}
+              } catch (err) {
+                console.error("[download-zip] Atomic metadata patch failed:", err);
+              }
             })()
           );
         }
@@ -6051,27 +6112,6 @@ ${fontUrls}
         headers.set('Access-Control-Allow-Origin', '*');
         headers.set('X-License-Owner', buyerEmail);
         headers.set('X-Order-ID', transactionId || 'N/A');
-        // Jika diunduh via quick-access link email, catat dan tambahkan counter unduhan (+1)
-        if (emailHistoryRecordToUpdate && serviceRoleKey) {
-          ctx.waitUntil((async () => {
-            try {
-              const nextCount = emailHistoryRecordToUpdate.currentCount + 1;
-              const updatedMeta = { ...emailHistoryRecordToUpdate.metadata, email_download_count: nextCount };
-              await fetch(`${supabaseUrl}/rest/v1/font_history?id=eq.${emailHistoryRecordToUpdate.id}`, {
-                method: 'PATCH',
-                headers: {
-                  'apikey': serviceRoleKey,
-                  'Authorization': `Bearer ${serviceRoleKey}`,
-                  'Content-Type': 'application/json',
-                  'Prefer': 'return=minimal'
-                },
-                body: JSON.stringify({ metadata: updatedMeta })
-              });
-            } catch (err) {
-              console.error("Failed to increment email download count:", err);
-            }
-          })());
-        }
 
         return new Response(zipData, { headers });
       } catch (e) {

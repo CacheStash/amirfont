@@ -51,12 +51,12 @@ const MyFontsHistory = () => {
     setLoading(false);
   };
 
-  const handleSecureDownload = async (fileName: string, orderId: string, downloadType: string) => { 
+  const handleSecureDownload = async (fileName: string, orderId: string, downloadType: string, rowId?: string) => { 
     const { data: { session } } = await supabase.auth.getSession();
     
     if (!session) return alert("Session expired. Please login again.");
 
-    dispatchDownload({ type: 'START_DOWNLOAD', target: orderId });
+    dispatchDownload({ type: 'START_DOWNLOAD', target: rowId || orderId });
     try {
       // FIXED: Masukkan &type=${downloadType} ke URL agar Worker langsung tau status filenya
       const res = await fetch(`/api/download-zip?file=${encodeURIComponent(fileName)}&order=${orderId}&type=${downloadType}`, {
@@ -162,12 +162,13 @@ const MyFontsHistory = () => {
                           ? item.metadata.selected_style_file
                           : item.fonts?.font_files?.[0]),
                     item.transaction_id,
-                    item.download_type
+                    item.download_type,
+                    item.id
                   )}
-                  disabled={downloadMachine.status === 'preparing' && downloadMachine.activeTarget === item.transaction_id}
+                  disabled={downloadMachine.status === 'preparing' && downloadMachine.activeTarget === item.id}
                   className="bg-[var(--ink)] text-[var(--canvas)] py-2 px-4 border border-white group-hover:bg-[var(--surface)] group-hover:text-[var(--ink)] transition-all flex items-center gap-2 disabled:opacity-50"
                 >
-                  {downloadMachine.status === 'preparing' && downloadMachine.activeTarget === item.transaction_id ? (
+                  {downloadMachine.status === 'preparing' && downloadMachine.activeTarget === item.id ? (
                     <>
                       <Loader2 size={18} className="animate-spin" />
                       <span className="text-[10px] font-semibold uppercase">Packaging...</span>

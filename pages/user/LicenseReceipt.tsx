@@ -132,9 +132,18 @@ const LicenseReceipt = () => {
 
             return (
               <div key={item.id} className="space-y-8">
-                <div className="flex justify-between items-baseline">
-                  <span className="text-3xl md:text-5xl font-semibold italic tracking-tighter leading-none">{item.fonts.name}</span>
-                  <span className={`text-[10px] font-bold border border-[var(--rule)] px-2 py-1 ${isTrial ? 'bg-[var(--accent)] !text-[var(--on-accent)] !text-[var(--on-accent)]' : 'bg-[var(--ink)] text-[var(--canvas)]'}`}>
+                <div className="flex justify-between items-baseline gap-4">
+                  <div className="flex flex-col gap-1">
+                    <span className="text-3xl md:text-5xl font-semibold italic tracking-tighter leading-none">{item.fonts.name}</span>
+                    {!isTrial && (
+                      <span className="text-[10px] font-bold tracking-widest opacity-60">
+                        {item.metadata?.is_single_style && item.metadata?.selected_style_label
+                          ? `SCOPE: SINGLE STYLE (${item.metadata.selected_style_label})`
+                          : 'SCOPE: FULL FAMILY'}
+                      </span>
+                    )}
+                  </div>
+                  <span className={`text-[10px] font-bold border border-[var(--rule)] px-2 py-1 shrink-0 ${isTrial ? 'bg-[var(--accent)] !text-[var(--on-accent)] !text-[var(--on-accent)]' : 'bg-[var(--ink)] text-[var(--canvas)]'}`}>
                     {isTrial ? 'DEMO' : 'COMMERCIAL'}
                   </span>
                 </div>
