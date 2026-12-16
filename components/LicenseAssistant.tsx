@@ -13,11 +13,11 @@ const USE_CASES = [
   {
     id: 'desktop',
     label: 'Print, Packaging, Merch or Client Artwork',
-    question: 'How many workstations will install the font?',
+    question: 'What is your estimated print / merchandise production volume?',
     options: [
-      { label: '1 workstation (Solo)', rec: { category: 'PRINT / DESKTOP LICENSE', tier: '1 WORKSTATION', summary: 'Covers commercial print, packaging, posters, and static graphics on a single workstation.', note: 'Available for Full Family or Individual Single Style.' } },
-      { label: 'Small team (Up to 3 or 10 workstations)', rec: { category: 'PRINT / DESKTOP LICENSE', tier: 'UP TO 3 / 10 WORKSTATIONS', summary: 'Covers small design studios and agencies across unlimited commercial print projects.', note: 'Includes full character set and OpenType features.' } },
-      { label: 'Studio / Enterprise (30, 100, or Unlimited)', rec: { category: 'PRINT / DESKTOP LICENSE', tier: '30 / 100 / UNLIMITED', summary: 'Built for large design departments and multi-seat production teams.', note: 'For unlimited seats across all 6 media categories, choose Corporate All-In-One.' } },
+      { label: 'Up to 1,000 or 10,000 copies / units', rec: { category: 'PRINT & MERCH LICENSE', tier: '1K / 10K COPIES', summary: 'Covers commercial print, packaging, posters, and merchandise runs. 1 PC/Mac device installation is included automatically.', note: 'Need more computers? Select Up to 3, 10, 30, 100, or Unlimited Devices in Step 02.' } },
+      { label: 'Up to 50,000 or 250,000 copies / units', rec: { category: 'PRINT & MERCH LICENSE', tier: '50K / 250K COPIES', summary: 'Built for retail packaging, apparel drops, and medium-to-large commercial print campaigns.', note: '1 Device included; upgrade team installation seats in Step 02 if needed.' } },
+      { label: 'Up to 1M or Unlimited Print & Merch', rec: { category: 'PRINT & MERCH LICENSE', tier: '1M / UNLIMITED PRINT', summary: 'High-volume global print, packaging, and commercial merchandise distribution.', note: 'For unlimited devices across all 6 media categories, choose Corporate All-In-One.' } },
     ]
   },
   {
@@ -26,7 +26,7 @@ const USE_CASES = [
     question: 'What is your estimated monthly website traffic?',
     options: [
       { label: 'Up to 10k or 50k Pageviews/Mo', rec: { category: 'WEB LICENSE', tier: '10K / 50K PAGEVIEWS', summary: 'Self-hosted CSS @font-face embedding for portfolios, landing pages, and boutique online stores.', note: 'One-time perpetual payment—no annual traffic renewals.' } },
-      { label: 'Up to 250k or 500k Pageviews/Mo', rec: { category: 'WEB LICENSE', tier: '250K / 500K PAGEVIEWS', summary: 'Designed for growing commercial websites, SaaS marketing sites, and active e-commerce stores.', note: 'Combine with Print / Desktop if you also produce printed collateral.' } },
+      { label: 'Up to 250k or 500k Pageviews/Mo', rec: { category: 'WEB LICENSE', tier: '250K / 500K PAGEVIEWS', summary: 'Designed for growing commercial websites, SaaS marketing sites, and active e-commerce stores.', note: '1 Device (PC/Mac) installation is already included; add Print & Merch only for physical production.' } },
       { label: '2M or Unlimited Pageviews/Mo', rec: { category: 'WEB LICENSE', tier: '2M / UNLIMITED PAGEVIEWS', summary: 'High-traffic digital platforms, media publishers, and global web properties.', note: 'Bundle 3+ qualifying tiers ($250+ each) for up to 25% off.' } },
     ]
   },
@@ -35,9 +35,9 @@ const USE_CASES = [
     label: 'Social Media Channels & Paid Ads',
     question: 'What is the total follower count across your channels?',
     options: [
-      { label: 'Up to 10k or 50k Followers', rec: { category: 'SOCIAL MEDIA LICENSE', tier: '10K / 50K FOLLOWERS', summary: 'Covers monetized creator channels, thumbnails, brand posts, and paid social graphics.', note: 'Priced strictly by follower scale with zero recurring fees.' } },
-      { label: 'Up to 250k or 1M Followers', rec: { category: 'SOCIAL MEDIA LICENSE', tier: '250K / 1M FOLLOWERS', summary: 'Covers established creator brands, agencies, and high-reach social video campaigns.', note: 'Add Logo & Branding if used as your channel wordmark.' } },
-      { label: 'Unlimited Followers', rec: { category: 'SOCIAL MEDIA LICENSE', tier: 'UNLIMITED FOLLOWERS', summary: 'Unlimited commercial social media and creator campaign distribution worldwide.', note: 'Consider Corporate All-In-One if pairing with Web, Logo & Broadcast.' } },
+      { label: 'Up to 10k, 50k, or 250k Followers', rec: { category: 'SOCIAL MEDIA LICENSE', tier: '10K / 50K / 250K FOLLOWERS', summary: 'Covers monetized creator channels, thumbnails, brand posts, and paid social graphics. 1 Device installation included.', note: 'Priced strictly by follower scale with zero recurring fees.' } },
+      { label: 'Up to 1M, 5M, or 10M Followers', rec: { category: 'SOCIAL MEDIA LICENSE', tier: '1M / 5M / 10M FOLLOWERS', summary: 'Covers established creator brands, agencies, and high-reach social video campaigns.', note: 'Add Logo & Branding if used as your channel wordmark.' } },
+      { label: 'Up to 50M or Unlimited Followers', rec: { category: 'SOCIAL MEDIA LICENSE', tier: '50M / UNLIMITED FOLLOWERS', summary: 'Mega-creator and global brand social media distribution worldwide.', note: 'Consider Corporate All-In-One if pairing with Web, Logo & Broadcast.' } },
     ]
   },
   {
@@ -45,7 +45,7 @@ const USE_CASES = [
     label: 'Logo, Wordmark or Brand Identity',
     question: 'What is the size of the brand / client organization?',
     options: [
-      { label: 'Personal / Solo Brand', rec: { category: 'LOGO & BRANDING LICENSE', tier: 'PERSONAL / SOLO', summary: 'Covers permanent wordmarks and core visual identity for solo creators and freelancers.', note: 'Add Print / Desktop if you also install the font for general layout work.' } },
+      { label: 'Personal / Solo Brand', rec: { category: 'LOGO & BRANDING LICENSE', tier: 'PERSONAL / SOLO', summary: 'Covers permanent wordmarks and core visual identity for solo creators and freelancers. 1 Device installation included.', note: 'Add Print & Merch if you also produce commercial packaging or apparel.' } },
       { label: '1–10 or 11–50 Employees', rec: { category: 'LOGO & BRANDING LICENSE', tier: '1–10 / 11–50 EMPLOYEES', summary: 'Commercial trademarked logo and brand identity rights for small to mid-sized businesses.', note: 'Bundle 3+ qualifying tiers ($250+ each) for 15%–25% off.' } },
       { label: '51–250 or 251+ Employees', rec: { category: 'LOGO & BRANDING LICENSE', tier: '51–250 / 251+ EMPLOYEES', summary: 'Enterprise brand identity coverage for large organizations and retail rollouts.', note: 'Corporate All-In-One is often better value if you need all 6 categories.' } },
     ]
@@ -76,7 +76,7 @@ const USE_CASES = [
     directRec: {
       category: 'CORPORATE ALL-IN-ONE PACKAGE',
       tier: 'UNLIMITED GLOBAL SUITE',
-      summary: 'One flat license covering Print/Desktop, Web, Social Media, Logo & Branding, App/Game, and Broadcast with unlimited global scale.',
+      summary: 'One flat license covering Unlimited Devices, Print & Merch, Web, Social Media, Logo & Branding, App/Game, and Worldwide Broadcast.',
       note: 'Best value for agencies, enterprise teams, and multi-channel brand rollouts.'
     }
   }

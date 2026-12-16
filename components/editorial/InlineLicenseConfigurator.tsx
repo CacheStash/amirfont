@@ -23,17 +23,26 @@ interface LicenseRowDef {
   scales: ScaleOption[];
 }
 
+const DEVICE_TIERS: ScaleOption[] = [
+  { key: 'dev_1', label: '1 Device (Included)', multiplier: 0 },
+  { key: 'dev_3', label: 'Up to 3 Devices', multiplier: 1.5 },
+  { key: 'dev_10', label: 'Up to 10 Devices', multiplier: 4 },
+  { key: 'dev_30', label: 'Up to 30 Devices', multiplier: 8 },
+  { key: 'dev_100', label: 'Up to 100 Devices', multiplier: 14 },
+  { key: 'dev_unlimited', label: 'Unlimited Devices', multiplier: 22 },
+];
+
 const LICENSE_ROWS: LicenseRowDef[] = [
   {
     id: 'desktop',
-    label: 'Print / Desktop License',
+    label: 'Print & Merch License',
     scales: [
-      { key: 'solo', label: '1 workstation', multiplier: 1 },
-      { key: 'ws3', label: 'Up to 3 workstations', multiplier: 2.5 },
-      { key: 'ws10', label: 'Up to 10 workstations', multiplier: 5 },
-      { key: 'team', label: 'Up to 30 workstations', multiplier: 9 },
-      { key: 'studio', label: 'Up to 100 workstations', multiplier: 15 },
-      { key: 'enterprise', label: 'Unlimited workstations', multiplier: 24 },
+      { key: 'solo', label: 'Up to 1,000 copies / units', multiplier: 1 },
+      { key: 'ws3', label: 'Up to 10,000 copies / units', multiplier: 2.5 },
+      { key: 'ws10', label: 'Up to 50,000 copies / units', multiplier: 5 },
+      { key: 'team', label: 'Up to 250,000 copies / units', multiplier: 9 },
+      { key: 'studio', label: 'Up to 1M copies / units', multiplier: 15 },
+      { key: 'enterprise', label: 'Unlimited Print & Merch', multiplier: 24 },
     ],
   },
   {
@@ -149,6 +158,8 @@ export const InlineLicenseConfigurator: React.FC<InlineLicenseConfiguratorProps>
 
   // Step 1: Full Family vs Individual Style
   const [selectedPackage, setSelectedPackage] = useState<string>('full_family');
+  // Step 2: Installation Devices (PC / Mac) — 1 Device included in every commercial license
+  const [selectedDeviceTier, setSelectedDeviceTier] = useState<string>('dev_1');
   const [isCorporate, setIsCorporate] = useState(false);
   const [licensedTo, setLicensedTo] = useState('');
   const [addedFeedback, setAddedFeedback] = useState(false);
@@ -181,12 +192,19 @@ export const InlineLicenseConfigurator: React.FC<InlineLicenseConfiguratorProps>
     ? computeSingleStyleBase(fullFamilyBase, selectedPackage, font.name, fontFiles, font)
     : fullFamilyBase;
 
+  const activeDeviceOption = useMemo(
+    () => DEVICE_TIERS.find((d) => d.key === selectedDeviceTier) || DEVICE_TIERS[0],
+    [selectedDeviceTier]
+  );
+  const deviceAddonPrice = isCorporate ? 0 : Math.round(effectiveBase * activeDeviceOption.multiplier);
+
   // Dynamic Allowed vs Not Allowed buyer clarity breakdown
   const coverageBreakdown = useMemo(() => {
     if (isCorporate) {
       return {
         allowed: [
-          'Unlimited desktop seats, print, packaging & commercial graphics',
+          'Install on Unlimited Devices (PC / Mac — OTF / TTF)',
+          'Unlimited commercial print, packaging, merchandise & static graphics',
           'Brand logos, wordmarks & trademarked identity systems',
           'Unlimited web (@font-face), social/video channels, apps, games & global broadcast',
         ],
@@ -195,10 +213,14 @@ export const InlineLicenseConfigurator: React.FC<InlineLicenseConfiguratorProps>
     }
     const allowed: string[] = [];
     const notAllowed: string[] = [];
+    const hasAnyUsage = Object.values(selectedScales).some(Boolean);
+    if (hasAnyUsage) {
+      allowed.push(`Install on ${activeDeviceOption.label.replace(' (Included)', '')} (PC / Mac — OTF / TTF)`);
+    }
     if (selectedScales.desktop) {
-      allowed.push('Desktop installation, print, packaging & commercial graphics');
+      allowed.push('Commercial print, packaging, posters & merchandise production');
     } else {
-      notAllowed.push('Desktop installation & print/packaging (add Print / Desktop)');
+      notAllowed.push('Commercial print runs, packaging & merchandise (add Print & Merch)');
     }
     if (selectedScales.web || selectedScales.social) {
       allowed.push('Website embedding & commercial social/video content');
@@ -221,7 +243,7 @@ export const InlineLicenseConfigurator: React.FC<InlineLicenseConfiguratorProps>
       notAllowed.push('TV & broadcast advertising (add Broadcast)');
     }
     return { allowed, notAllowed };
-  }, [isCorporate, selectedScales]);
+  }, [isCorporate, selectedScales, activeDeviceOption]);
 
   const getRowPrice = (row: LicenseRowDef, scaleKey: string): number => {
     const opt = row.scales.find((s) => s.key === scaleKey);
@@ -262,15 +284,19 @@ export const InlineLicenseConfigurator: React.FC<InlineLicenseConfiguratorProps>
         if (p >= 250) qualifying++;
       }
     });
+    if (count > 0 && deviceAddonPrice > 0) {
+      sum += deviceAddonPrice;
+    }
     const bundleRate = qualifying === 3 ? 0.15 : qualifying === 4 ? 0.2 : qualifying >= 5 ? 0.25 : 0;
     const afterBundle = sum * (1 - bundleRate);
-    const finalVal = activeDiscount > 0 ? afterBundle * (1 - activeDiscount / 100) : afterBundle;
+    const cappedPreDiscount = Math.min(afterBundle, corporateBase);
+    const finalVal = activeDiscount > 0 ? cappedPreDiscount * (1 - activeDiscount / 100) : cappedPreDiscount;
     return {
       subtotal: Math.round(finalVal),
       bundleSavings: Math.round(sum - afterBundle),
       activeCount: count,
     };
-  }, [isCorporate, selectedScales, effectiveBase, corporateBase, activeDiscount]);
+  }, [isCorporate, selectedScales, effectiveBase, corporateBase, activeDiscount, deviceAddonPrice]);
 
   const handleCommit = (goToCheckout: boolean) => {
     if (!isCorporate && activeCount === 0) return;
@@ -315,13 +341,15 @@ export const InlineLicenseConfigurator: React.FC<InlineLicenseConfiguratorProps>
       font_files: chosenFiles.length > 0 ? chosenFiles : fontFiles,
       trialFileUrl: font.trial_file_url || '',
       metadata: {
-        mpv: usageSummaryParts.join(' · '),
+        mpv: (isCorporate ? usageSummaryParts : [`Devices: ${activeDeviceOption.label.replace(' (Included)', '')}`, ...usageSummaryParts]).join(' · '),
         ...(licensedTo.trim() ? { licensed_to: licensedTo.trim() } : {}),
         package_label: packageLabel,
         is_single_style: isSingleStyle,
         selected_style_file: isSingleStyle ? selectedPackage : null,
         selected_style_label: isSingleStyle ? cleanStyleLabel(selectedPackage, font.name) : null,
         is_corporate: isCorporate,
+        device_tier: isCorporate ? 'dev_unlimited' : selectedDeviceTier,
+        device_label: isCorporate ? 'Unlimited Devices' : activeDeviceOption.label,
         selected_scales: isCorporate ? null : selectedScales,
       } as any,
     });
@@ -391,14 +419,54 @@ export const InlineLicenseConfigurator: React.FC<InlineLicenseConfiguratorProps>
               </div>
             </div>
 
-            {/* STEP 2: 6 COMPACT LICENSE & SCALE ROWS */}
+            {/* STEP 2: INSTALLATION DEVICES (PC / MAC) */}
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
                   <span className="w-6 h-6 rounded-full bg-[#f2f0ea] text-[#0d0d0c] font-mono-tech text-xs font-bold flex items-center justify-center">
                     2
                   </span>
-                  <span className="text-sm font-medium text-[#f2f0ea]">Choose Licenses &amp; Usage Scale</span>
+                  <span className="text-sm font-medium text-[#f2f0ea]">Installation Devices (PC / Mac)</span>
+                </div>
+                <span className="font-mono-tech text-[11px] text-[#8a877e] hidden sm:inline">
+                  1 device included with every commercial license
+                </span>
+              </div>
+
+              <div className="relative">
+                <select
+                  aria-label="Installation devices"
+                  value={isCorporate ? 'dev_unlimited' : selectedDeviceTier}
+                  onChange={(e) => {
+                    setIsCorporate(false);
+                    setSelectedDeviceTier(e.target.value);
+                  }}
+                  className="w-full h-11 pl-4 pr-11 appearance-none bg-[#151513] text-[#f2f0ea] font-mono-tech text-xs border border-[#282724] hover:border-[var(--accent)]/60 focus:border-[var(--accent)] outline-none cursor-pointer transition-colors"
+                >
+                  {DEVICE_TIERS.map((d) => {
+                    const addon = Math.round(effectiveBase * d.multiplier);
+                    return (
+                      <option key={d.key} value={d.key} className="bg-[#151513] text-[#f2f0ea]">
+                        {d.label}{addon > 0 ? ` (+$${addon})` : ''}
+                      </option>
+                    );
+                  })}
+                </select>
+                <ChevronDown
+                  size={15}
+                  className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#8a877e]"
+                />
+              </div>
+            </div>
+
+            {/* STEP 3: 6 COMPACT LICENSE & SCALE ROWS */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-6 h-6 rounded-full bg-[#f2f0ea] text-[#0d0d0c] font-mono-tech text-xs font-bold flex items-center justify-center">
+                    3
+                  </span>
+                  <span className="text-sm font-medium text-[#f2f0ea]">Choose Licenses &amp; Production Scale</span>
                 </div>
                 <span className="font-mono-tech text-[11px] text-[#8a877e] hidden sm:inline">
                   Bundle 3+ tiers (&ge; $250 each) for up to 25% off
@@ -497,7 +565,7 @@ export const InlineLicenseConfigurator: React.FC<InlineLicenseConfiguratorProps>
                         Corporate All-in-One Package
                       </span>
                       <span className="block text-xs text-[#8a877e]">
-                        Unlimited workstations, worldwide web, social, logos, apps, servers &amp; broadcast
+                        Unlimited devices, unlimited print/merch, web, social, logos, apps &amp; worldwide broadcast
                       </span>
                     </div>
                   </div>
