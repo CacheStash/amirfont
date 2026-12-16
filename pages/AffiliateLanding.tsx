@@ -1128,7 +1128,7 @@ const AffiliateLanding: React.FC = () => {
                       type="text" 
                       required
                       value={fullName} 
-                      onChange={(e) => setFullName(e.target.value)}
+                      onChange={(e) => setFullName(e.target.value.replace(/(^|\s)([a-z])/g, (_, s, c) => s + c.toUpperCase()))}
                       placeholder="e.g. Johnathan Doe" 
                       className="w-full border border-[var(--rule)] px-4 py-3 font-sans text-sm bg-[var(--surface-opaque)] backdrop-blur-sm outline-none"
                     />
