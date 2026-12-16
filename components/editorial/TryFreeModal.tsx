@@ -24,11 +24,12 @@ export const TryFreeModal: React.FC<TryFreeModalProps> = ({ font, onClose }) => 
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
   const [subscribe, setSubscribe] = useState(true);
-  type Claim = { status: 'idle' | 'claiming' | 'success' } | { status: 'error'; message: string };
+  type Claim = { status: 'idle' | 'claiming' | 'downloading' | 'success' } | { status: 'error'; message: string; alreadyClaimed?: boolean };
   const [claim, setClaim] = useState<Claim>({ status: 'idle' });
-  const loading = claim.status === 'claiming';
+  const loading = claim.status === 'claiming' || claim.status === 'downloading';
   const error = claim.status === 'error' ? claim.message : null;
-  const setError = (message: string) => setClaim({ status: 'error', message });
+  const isAlreadyClaimedError = claim.status === 'error' && Boolean(claim.alreadyClaimed);
+  const setError = (message: string, alreadyClaimed = false) => setClaim({ status: 'error', message, alreadyClaimed });
   const channel = useOperation();
   useClaimEffect(() => {
     setClaim({ status: 'idle' });
@@ -93,7 +94,8 @@ export const TryFreeModal: React.FC<TryFreeModalProps> = ({ font, onClose }) => 
       const result = await op.wait(res.json()) as { error?: string };
       if (!res.ok) {
         if (result.error === 'TRIAL_ALREADY_CLAIMED') {
-          throw new Error('You have already claimed this trial with this email. Sign in to your User Dashboard to re-download it anytime.');
+          setError('You have already claimed this trial with this email. Sign in to your User Dashboard to re-download it anytime.', true);
+          return;
         }
         throw new Error(result.error || 'Could not unlock trial download. Please try again.');
       }
@@ -108,6 +110,34 @@ export const TryFreeModal: React.FC<TryFreeModalProps> = ({ font, onClose }) => 
           .select()).then(({ error }) => {
             if (error) console.warn('Trial subscription', error);
           }).catch(error => console.warn('Trial subscription', error));
+      }
+
+      // Langsung proses auto-download ZIP trial begitu claim valid (fallback button tetap tersedia di /checkout)
+      if (op.current()) {
+        setClaim({ status: 'downloading' });
+        try {
+          const targetFile = trialItem.trialFileUrl || trialItem.name;
+          const dlUrl = `/api/download-zip?file=${encodeURIComponent(targetFile)}&order=${encodeURIComponent(orderId)}&type=trial&email=${encodeURIComponent(cleanedEmail)}`;
+          const dlRes = await op.wait(fetch(dlUrl, { signal: op.signal }), 30000);
+          if (dlRes.ok) {
+            const blob = await op.wait(dlRes.blob(), 60000);
+            const urlBlob = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = urlBlob;
+            const cd = dlRes.headers.get('Content-Disposition');
+            let downloadName = `SQ_${font.name.replace(/\s+/g, '_')}_Trial.zip`;
+            if (cd && cd.includes('filename=')) {
+              downloadName = cd.split('filename=')[1].split(';')[0].replace(/["']/g, '').trim();
+            }
+            a.download = downloadName;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => window.URL.revokeObjectURL(urlBlob), 4000);
+          }
+        } catch (dlErr) {
+          console.warn('Auto trial download fallback to checkout button:', dlErr);
+        }
       }
 
       if (!op.current()) return;
@@ -196,8 +226,20 @@ export const TryFreeModal: React.FC<TryFreeModalProps> = ({ font, onClose }) => 
           </label>
 
           {error && (
-            <div className="p-3 border border-red-500/40 bg-red-500/10 text-red-400 text-xs font-mono-tech">
-              {error}
+            <div className="p-3 border border-red-500/40 bg-red-500/10 text-red-400 text-xs font-mono-tech space-y-2.5">
+              <p>{error}</p>
+              {isAlreadyClaimedError && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    navigate(`/user/auth?email=${encodeURIComponent(email.trim().toLowerCase())}`);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[var(--accent)] text-[var(--on-accent)] text-[10px] font-semibold uppercase tracking-widest cursor-pointer hover:opacity-90"
+                >
+                  Sign In to User Vault <ArrowRight size={12} />
+                </button>
+              )}
             </div>
           )}
 
@@ -208,7 +250,7 @@ export const TryFreeModal: React.FC<TryFreeModalProps> = ({ font, onClose }) => 
           >
             {loading ? (
               <>
-                <Loader2 size={15} className="animate-spin" /> Preparing Trial...
+                <Loader2 size={15} className="animate-spin" /> {claim.status === 'downloading' ? 'Downloading Trial ZIP...' : 'Preparing Trial...'}
               </>
             ) : (
               <>
