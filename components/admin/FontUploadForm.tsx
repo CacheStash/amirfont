@@ -1,7 +1,7 @@
 import { useOperation } from '../../lib/useOperation';
 import { appendMetricProjectionParam, loadProtectedFontFace, projectDisplayText } from '../../utils/secureFontLoader';
 import React, { useState, useReducer, useEffect } from 'react';
-import { Plus, Loader2 } from 'lucide-react';
+import { Plus, Loader2, GripVertical } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { uploadMachineReducer, initialUploadMachineState } from '../../lib/machines/uploadMachine';
 
@@ -218,6 +218,7 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
   }, [isLayered, defaultLayerStack, existingFontFiles, fontFiles]);
 
   const [draggedImgIndex, setDraggedImgIndex] = useState<number | null>(null);
+  const [draggedStackIndex, setDraggedStackIndex] = useState<number | null>(null);
 
   // Helper Autocomplete untuk Classification Tags (Root Scope)
   const currentTagQuery = tags.split(',').pop()?.trimStart() || '';
@@ -955,9 +956,37 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
                 {defaultLayerStack.map((item, idx) => (
                   <div
                     key={`stack-${idx}`}
-                    className="flex flex-wrap items-center justify-between gap-2 p-2.5 border border-[var(--rule)] bg-[var(--surface)]"
+                    draggable
+                    onDragStart={() => setDraggedStackIndex(idx)}
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      if (draggedStackIndex === null || draggedStackIndex === idx) return;
+                      setDefaultLayerStack((prev) => {
+                        const copy = [...prev];
+                        const [moved] = copy.splice(draggedStackIndex, 1);
+                        copy.splice(idx, 0, moved);
+                        return copy;
+                      });
+                      setDraggedStackIndex(idx);
+                    }}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      setDraggedStackIndex(null);
+                    }}
+                    onDragEnd={() => setDraggedStackIndex(null)}
+                    className={`flex flex-wrap items-center justify-between gap-2 p-2.5 border transition-colors ${
+                      draggedStackIndex === idx
+                        ? 'border-[var(--accent)] bg-[var(--accent)]/10 opacity-80'
+                        : 'border-[var(--rule)] bg-[var(--surface)]'
+                    }`}
                   >
                     <div className="flex items-center gap-2 min-w-0 flex-1">
+                      <span
+                        className="text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-grab active:cursor-grabbing shrink-0"
+                        title="Drag to reorder layer"
+                      >
+                        <GripVertical size={14} />
+                      </span>
                       <span className="font-mono-tech text-[10px] text-[var(--accent)] font-bold w-5 shrink-0">
                         #{idx + 1}
                       </span>
