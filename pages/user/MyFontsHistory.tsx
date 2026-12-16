@@ -60,7 +60,7 @@ const MyFontsHistory = () => {
     dispatchDownload({ type: 'START_DOWNLOAD', target: rowId || orderId });
     try {
       // FIXED: Masukkan &type=${downloadType} ke URL agar Worker langsung tau status filenya
-      const res = await fetch(`/api/download-zip?file=${encodeURIComponent(fileName)}&order=${orderId}&type=${downloadType}`, {
+      const res = await fetch(`/api/download-zip?file=${encodeURIComponent(fileName)}&order=${encodeURIComponent(orderId)}&type=${encodeURIComponent(downloadType)}`, {
         headers: {
           'Authorization': `Bearer ${session.access_token}`
         }

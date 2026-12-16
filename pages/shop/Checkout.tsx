@@ -349,8 +349,9 @@ const Checkout: React.FC = () => {
         })
       }), 30000);
 
-      const result = await op.wait(response.json()) as { error?: string };
+      const result = await op.wait(response.json()) as { error?: string; transactionId?: string };
       if (!response.ok) throw new Error(result.error || "API_CHECKOUT_FAILED");
+      const serverOrderId = result.transactionId || finalOrderId;
 
       if (!op.current()) return false;
       if (subscribe) {
@@ -369,7 +370,7 @@ const Checkout: React.FC = () => {
         }).catch(error => console.warn('Subscriber update', error));
       }
 
-      dispatchMachine({ type: 'SETTLEMENT_SUCCESS', orderId: finalOrderId, items: [...cart] });
+      dispatchMachine({ type: 'SETTLEMENT_SUCCESS', orderId: serverOrderId, items: [...cart] });
       clearCart();
       setPendingPromoCode(null);
 
@@ -408,11 +409,23 @@ const Checkout: React.FC = () => {
       const { data: { session } } = await op.wait(supabase.auth.getSession());
       const url = `/api/download-zip?file=${encodeURIComponent(fileName)}&order=${encodeURIComponent(targetOrder)}&type=${type}&email=${encodeURIComponent(email)}`;
       
+      const fetchHeaders: Record<string, string> = {};
+      if (session?.access_token) {
+        fetchHeaders['Authorization'] = `Bearer ${session.access_token}`;
+      }
       const res = await op.wait(fetch(url, {
         signal: op.signal,
-        headers: { 'Authorization': session ? `Bearer ${session.access_token}` : '' }
+        headers: fetchHeaders
       }), 30000);
-      if (!res.ok) throw new Error("UNAUTHORIZED_OR_FILE_NOT_FOUND");
+      if (!res.ok) {
+        let serverErr = "UNAUTHORIZED_OR_FILE_NOT_FOUND";
+        try {
+          const errText = await res.text();
+          const parsed = JSON.parse(errText);
+          serverErr = parsed?.message || parsed?.error || serverErr;
+        } catch (_) {}
+        throw new Error(serverErr);
+      }
       const blob = await op.wait(res.blob(), 120000);
       if (!op.current()) return;
       const urlBlob = window.URL.createObjectURL(blob);
@@ -478,8 +491,9 @@ const Checkout: React.FC = () => {
         })
       }), 30000);
 
-      const result = await op.wait(response.json()) as { error?: string };
+      const result = await op.wait(response.json()) as { error?: string; transactionId?: string };
       if (!response.ok) throw new Error(result.error || "API_TRIAL_FAILED");
+      const serverOrderId = result.transactionId || orderId;
 
       if (!op.current()) return false;
       if (subscribe) {
@@ -498,7 +512,7 @@ const Checkout: React.FC = () => {
         }).catch(error => console.warn('Subscriber update', error));
       }
 
-      dispatchMachine({ type: 'SETTLEMENT_SUCCESS', orderId, items: [...cart] });
+      dispatchMachine({ type: 'SETTLEMENT_SUCCESS', orderId: serverOrderId, items: [...cart] });
       clearCart();
       
     } catch (err: any) {
