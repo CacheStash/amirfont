@@ -219,6 +219,15 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
 
   const [draggedImgIndex, setDraggedImgIndex] = useState<number | null>(null);
   const [draggedStackIndex, setDraggedStackIndex] = useState<number | null>(null);
+  const [singleStylePrices, setSingleStylePrices] = useState<Record<string, string>>(() => {
+    const raw = initialData?.metadata?.single_style_prices;
+    if (!raw || typeof raw !== 'object') return {};
+    const out: Record<string, string> = {};
+    for (const [k, v] of Object.entries(raw)) {
+      if (v !== null && v !== undefined && String(v).trim() !== '') out[k] = String(v);
+    }
+    return out;
+  });
 
   // Helper Autocomplete untuk Classification Tags (Root Scope)
   const currentTagQuery = tags.split(',').pop()?.trimStart() || '';
@@ -509,6 +518,11 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
         metadata: {
           ...initialData?.metadata,
           trial_files: mergedTrialFiles,
+          single_style_prices: Object.fromEntries(
+            Object.entries(singleStylePrices)
+              .map(([k, v]) => [k, Math.round(Number(v))])
+              .filter(([, n]) => Number.isFinite(n as number) && (n as number) > 0)
+          ),
           primary_font_index: primaryFontIndex,
           is_layered: isLayered,
           layer_font_indices: isLayered 
@@ -1174,14 +1188,98 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
         </div>
       </div>
 
-      {/* TRIAL FILES (MULTIPLE SUPPORT) */}
+      {/* SINGLE-STYLE PRICING OVERRIDES (AUTO FORMULA + MANUAL EDIT) */}
+      {existingFontFiles.length > 1 && (() => {
+        const familyBase = Math.max(10, Number(price || 25));
+        const calcAutoPrice = (file: string) => {
+          const clean = String(file).split('/').pop()?.replace(/^\d{10,}-/, '').replace(/\.[^/.]+$/, '') || file;
+          if (/(\bvar\b|\bvariable\b|\bvf\b|-var\b|_var\b)/i.test(clean)) return familyBase;
+          if (/(shadow|extrude|outline|inline|bevel|shade|3d|inner|layer|deco|fill|engraved|drop)/i.test(clean)) return Math.max(10, Math.round(familyBase * 0.48));
+          if (/(thin|hairline|extralight|ultralight|light)/i.test(clean)) return Math.max(10, Math.round(familyBase * 0.48));
+          if (/(medium|semibold|demibold|demi)/i.test(clean)) return Math.max(11, Math.round(familyBase * 0.62));
+          if (/(regular|bold|black|heavy|ultra|book|roman|rough|base|solid|italic)/i.test(clean)) return Math.max(12, Math.round(familyBase * 0.74));
+          return Math.max(10, Math.round(familyBase * 0.55));
+        };
+        return (
+          <div className="p-5 border border-[var(--rule)] bg-[var(--surface-subtle)] space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--rule)] pb-3">
+              <div>
+                <span className="font-mono-tech font-bold text-xs uppercase tracking-wider text-[var(--ink)] block">
+                  Single-Style Pricing (Auto Formula + Manual Override)
+                </span>
+                <p className="text-[11px] text-[var(--ink-muted)] mt-0.5">
+                  Leave blank to use automatic weight-tiered pricing, or type a custom USD price for any individual style.
+                </p>
+              </div>
+              {Object.keys(singleStylePrices).length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setSingleStylePrices({})}
+                  className="text-[10px] font-mono-tech uppercase px-2.5 py-1 border border-[var(--rule)] text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer"
+                >
+                  Reset All to Auto
+                </button>
+              )}
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+              {existingFontFiles.map((file, idx) => {
+                const label = String(file).split('/').pop()?.replace(/^\d{10,}-/, '').replace(/\.[^/.]+$/, '') || file;
+                const autoVal = calcAutoPrice(file);
+                const manualVal = singleStylePrices[file] ?? '';
+                return (
+                  <div key={`ssp-${idx}`} className="flex items-center justify-between gap-3 p-2.5 border border-[var(--rule)] bg-[var(--surface)]">
+                    <div className="min-w-0">
+                      <span className="block text-xs font-mono-tech text-[var(--ink)] truncate">{label}</span>
+                      <span className="block text-[10px] font-mono-tech text-[var(--ink-muted)]">
+                        Auto: ${autoVal} {manualVal ? `· Custom: $${manualVal}` : ''}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <span className="text-xs font-mono-tech text-[var(--ink-muted)]">$</span>
+                      <input
+                        type="number"
+                        min="1"
+                        step="1"
+                        placeholder={String(autoVal)}
+                        value={manualVal}
+                        onChange={(e) => {
+                          const v = e.target.value;
+                          setSingleStylePrices((prev) => {
+                            const next = { ...prev };
+                            if (v.trim() === '') delete next[file];
+                            else next[file] = v;
+                            return next;
+                          });
+                        }}
+                        className="w-20 h-8 px-2 bg-[var(--canvas)] border border-[var(--rule)] focus:border-[var(--accent)] text-xs font-mono-tech text-[var(--ink)] outline-none"
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* TRIAL FILES (DRAG & DROP + MULTIPLE SUPPORT) */}
       <div className="space-y-2">
         <label className="block font-bold text-xs uppercase tracking-wider text-[var(--ink-muted)]">
           Trial / Demo Files (.otf, .ttf, .woff2, .zip — Multiple Supported)
         </label>
-        <div className="border border-[var(--rule)] p-4 bg-[var(--surface-subtle)] relative space-y-3">
-          <input 
-            type="file" 
+        <div
+          onDragOver={handleDragOver}
+          onDrop={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const dropped = Array.from(e.dataTransfer.files || []);
+            if (dropped.length > 0) setTrialFiles((prev) => [...prev, ...dropped]);
+          }}
+          className="border-2 border-dashed border-[var(--rule)] p-6 text-center hover:bg-[var(--surface-subtle)] transition-colors bg-[var(--surface-subtle)]/50 relative space-y-3"
+        >
+          <input
+            type="file"
+            id="trialFilesInput"
             multiple
             accept=".zip,.ttf,.otf,.woff2"
             onChange={(e) => {
@@ -1189,10 +1287,16 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
               if (picked.length > 0) setTrialFiles((prev) => [...prev, ...picked]);
               e.target.value = '';
             }}
-            className="w-full text-[10px] font-mono cursor-pointer"
+            className="hidden"
           />
+          <label htmlFor="trialFilesInput" className="cursor-pointer block py-2">
+            <Plus className="mx-auto mb-2 text-[var(--ink-muted)]" />
+            <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--ink-muted)]">
+              Drag &amp; Drop or Click to Add Trial Fonts (Multiple Supported)
+            </p>
+          </label>
           {(existingTrialFiles.length > 0 || trialFiles.length > 0) && (
-            <div className="space-y-1.5 pt-2 border-t border-[var(--rule)]">
+            <div className="space-y-1.5 pt-3 border-t border-[var(--rule)] text-left">
               {existingTrialFiles.map((file, idx) => (
                 <div key={`ex-trial-${idx}`} className="flex justify-between items-center gap-2 text-[10px] font-mono">
                   <span className="truncate text-[var(--ink)]">

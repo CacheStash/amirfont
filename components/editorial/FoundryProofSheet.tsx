@@ -27,8 +27,12 @@ const DEFAULT_PANGRAMS = [
 ];
 
 const getPrimaryFontFile = (font: any): string | null => {
-  if (Array.isArray(font?.font_files) && font.font_files.length > 0 && font.font_files[0]) {
-    return font.font_files[0];
+  if (Array.isArray(font?.font_files) && font.font_files.length > 0) {
+    const rawIdx = Number(font?.metadata?.primary_font_index);
+    const safeIdx =
+      Number.isInteger(rawIdx) && rawIdx >= 0 && rawIdx < font.font_files.length ? rawIdx : 0;
+    if (font.font_files[safeIdx]) return font.font_files[safeIdx];
+    if (font.font_files[0]) return font.font_files[0];
   }
   if (font?.file_url) return font.file_url;
   return null;
