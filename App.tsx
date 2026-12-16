@@ -9,6 +9,7 @@ import Footer from './components/Footer';
 import CartCard from './components/CartCard';
 import { ScrollConstellation } from './components/editorial/ScrollConstellation';
 import { Preloader } from './components/editorial/Preloader';
+import { SubqiPolygonalLoader } from './components/SubqiPolygonalLoader';
 import { CartProvider, useCart } from './context/CartContext';
 import { AdminProvider } from './context/AdminContext';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
@@ -111,11 +112,7 @@ const LiveConstellation: React.FC = () => {
 };
 
 const PageLoader: React.FC = () => (
-  <div className="w-full min-h-[40vh] flex flex-col items-center justify-center p-8 space-y-3">
-    <div className="font-mono text-xs uppercase tracking-[0.3em] text-neutral-500 animate-pulse font-bold">
-      Loading...
-    </div>
-  </div>
+  <SubqiPolygonalLoader label="Loading" />
 );
 
 // Graceful 301/SPA redirect for legacy product URLs indexed by Googlebot or external backlinks

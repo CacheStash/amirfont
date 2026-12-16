@@ -650,3 +650,46 @@ body {
 .editorial-dashboard select option,
 .editorial-cms select option { background-color: var(--surface); color: var(--ink); }
 .dark select { color-scheme: dark; }
+
+@keyframes subqiPolyHeartbeat {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.78;
+  }
+  14% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+  28% {
+    transform: scale(1.01);
+    opacity: 0.85;
+  }
+  42% {
+    transform: scale(1.07);
+    opacity: 1;
+  }
+  60% {
+    transform: scale(1);
+    opacity: 0.78;
+  }
+}
+
+.subqi-poly-heart {
+  animation: subqiPolyHeartbeat 1.55s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes subqiLineNodePulse {
+  0%, 100% {
+    opacity: 0.28;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+.subqi-line-node {
+  animation: subqiLineNodePulse 1.3s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}

@@ -3,6 +3,7 @@ import { supabase } from '../../lib/supabase';
 import { Link, useNavigate } from 'react-router-dom';
 import { Download, Info, ShoppingBag, Loader2, Sparkles } from 'lucide-react';
 import { downloadMachineReducer, initialDownloadMachineState } from '../../lib/machines/downloadMachine';
+import { SubqiPolygonalLoader } from '../../components/SubqiPolygonalLoader';
 import { useCart } from '../../context/CartContext';
 import { getFontSlug } from '../../utils/fontCache';
 import { TRIAL_UPGRADE_CODE, TRIAL_UPGRADE_DISCOUNT } from '../../utils/promoSchedule';
@@ -94,7 +95,7 @@ const MyFontsHistory = () => {
     }
   };
 
-  if (loading) return <div className="text-[10px] font-bold animate-pulse">LOADING_DATABASE...</div>;
+  if (loading) return <SubqiPolygonalLoader label="Loading Library" compact />;
 
   return (
     <div className="space-y-8 font-mono">

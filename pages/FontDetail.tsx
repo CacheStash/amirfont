@@ -11,6 +11,7 @@ import { TryFreeModal } from '../components/editorial/TryFreeModal';
 import { SlotRollText } from '../components/editorial/SlotRollText';
 import { PreviewCardDeck } from '../components/editorial/PreviewCardDeck';
 import { FontDetailSmartShowcase } from '../components/editorial/FontDetailSmartShowcase';
+import { SubqiPolygonalLoader } from '../components/SubqiPolygonalLoader';
 import { PerspectiveShowcase } from '../components/editorial/PerspectiveShowcase';
 
 const resolvePreviewUrl = (filename: string) => {
@@ -184,7 +185,7 @@ const FontDetail: React.FC = () => {
     };
   }, [font, basePrice, discountPrice, fontPreviews]);
 
-  if (loading) return <div className="p-20 text-center uppercase font-bold animate-pulse tracking-widest">Loading Font Details...</div>;
+  if (loading) return <SubqiPolygonalLoader label="Loading Font Details" />;
   if (!font) return <div className="p-20 text-center uppercase font-bold">Font not found.</div>;
 
   return (

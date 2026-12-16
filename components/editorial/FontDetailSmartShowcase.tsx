@@ -443,8 +443,9 @@ const FontDetailLayeredCard: React.FC<{ font: any }> = ({ font }) => {
   const verticalStepPx = eased * (layerCount >= 5 ? 26 : layerCount >= 3 ? 32 : 38);
   const depthStepPx = eased * 28;
 
-  // Stage paper matches Home's crisp specimen sheet look in Dark mode (light paper with subtle dots)
-  // and rich dark obsidian sheet in Light mode? Better: follow theme cleanly while keeping 100% contrast!
+  const allLayersLoaded =
+    renderLayers.length > 0 && renderLayers.every((l) => Boolean(loadedMap[l.fontIndex]));
+
   const dotColor = dark ? 'rgba(255,255,255,0.16)' : 'rgba(17,17,16,0.16)';
 
   return (
@@ -513,9 +514,35 @@ const FontDetailLayeredCard: React.FC<{ font: any }> = ({ font }) => {
               }}
             />
 
+            {/* Horizontal Hairline + Pulsing Dots Preloader (fades out once all layers finish loading) */}
+            <div
+              aria-hidden={allLayersLoaded}
+              className={`pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 transition-opacity duration-500 ${
+                allLayersLoaded ? 'opacity-0' : 'opacity-100'
+              }`}
+            >
+              <div className="relative flex items-center justify-between w-56 sm:w-72">
+                <span className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-px bg-[var(--ink)]/20" />
+                {[0, 1, 2, 3, 4].map((dotIdx) => (
+                  <span
+                    key={dotIdx}
+                    style={{ animationDelay: `${dotIdx * 140}ms` }}
+                    className={`relative z-10 w-2 h-2 rounded-full subqi-line-node ${
+                      dotIdx === 2 ? 'bg-[var(--accent)]' : 'bg-[var(--ink)]/75'
+                    }`}
+                  />
+                ))}
+              </div>
+              <span className="font-mono-tech text-[10px] uppercase tracking-[0.24em] text-[var(--ink-muted)]">
+                Syncing {topToBottomStack.length} Chromatic Layers
+              </span>
+            </div>
+
             {/* Stacked Chromatic Plates inside Parent-Rotated 3D Frame (Matches Home 1:1) */}
             <div
-              className="relative inline-grid place-items-center -translate-y-4 transition-transform duration-150 ease-out"
+              className={`relative inline-grid place-items-center -translate-y-4 transition-[transform,opacity] duration-500 ease-out ${
+                allLayersLoaded ? 'opacity-100' : 'opacity-0'
+              }`}
               style={{
                 transformStyle: 'preserve-3d',
                 transform: `rotateX(${rotateX}deg)`,
@@ -540,7 +567,7 @@ const FontDetailLayeredCard: React.FC<{ font: any }> = ({ font }) => {
                       fontSize: 'clamp(3.2rem, 8.8vw, 8.6rem)',
                       lineHeight: 1,
                       letterSpacing: '0.01em',
-                      opacity: !isShown ? 0 : !loadedMap[layer.fontIndex] ? 0.35 : isDimmed ? 0.16 : 1,
+                      opacity: !isShown ? 0 : isDimmed ? 0.16 : 1,
                       transform: `translate3d(0, ${ty.toFixed(1)}px, ${tz.toFixed(1)}px)`,
                     }}
                     className="whitespace-nowrap transition-[transform,opacity] duration-150 ease-out will-change-transform pointer-events-none block"
