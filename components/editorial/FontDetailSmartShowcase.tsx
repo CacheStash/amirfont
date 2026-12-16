@@ -364,6 +364,7 @@ const FontDetailLayeredCard: React.FC<{ font: any }> = ({ font }) => {
   const [userEdited, setUserEdited] = useState(false);
   const [viewMode, setViewMode] = useState<'scroll' | 'exploded' | 'flat'>('scroll');
   const [hiddenIndices, setHiddenIndices] = useState<Record<number, boolean>>({});
+  const [soloLayerIdx, setSoloLayerIdx] = useState<number | null>(null);
   const [loadedMap, setLoadedMap] = useState<Record<number, boolean>>({});
 
   const files: string[] = Array.isArray(font?.font_files) ? font.font_files : [];
@@ -407,10 +408,21 @@ const FontDetailLayeredCard: React.FC<{ font: any }> = ({ font }) => {
 
   useEffect(() => {
     const onScroll = () => {
-      // Strictly flat (0) until user actively scrolls past 35px from top of FontDetail
+      // Symmetrical FontDetail scroll curve:
+      // 0..35px: strictly flat (0)
+      // 35..300px: smoothly explode (0 -> 1)
+      // 300..650px: hold at full exploded (1) while showcase is visible on screen
+      // 650..850px: gently fold back (1 -> 0) as it scrolls past
       const y = window.scrollY || 0;
-      const p = Math.max(0, Math.min(1, (y - 35) / 360));
-      setScrollExplodeP(p);
+      let p = 0;
+      if (y > 35 && y < 300) {
+        p = (y - 35) / 265;
+      } else if (y >= 300 && y <= 650) {
+        p = 1;
+      } else if (y > 650 && y < 850) {
+        p = 1 - (y - 650) / 200;
+      }
+      setScrollExplodeP(Math.max(0, Math.min(1, p)));
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -420,16 +432,16 @@ const FontDetailLayeredCard: React.FC<{ font: any }> = ({ font }) => {
   const rawExplode =
     viewMode === 'flat'
       ? 0
-      : viewMode === 'exploded'
+      : viewMode === 'exploded' || soloLayerIdx !== null
         ? 1
         : scrollExplodeP;
   const eased = rawExplode * rawExplode * (3 - 2 * rawExplode);
-  const rotateX = eased * 44;
+  const rotateX = Number((eased * 44).toFixed(2));
   const layerCount = Math.max(1, renderLayers.length);
   const mid = (layerCount - 1) / 2;
-  // Exact 1:1 Home 3D explode separation (26px vertical, 28px depth per plate)
-  const maxStepY = layerCount >= 5 ? 26 : layerCount >= 3 ? 32 : 38;
-  const maxStepZ = 28;
+  // Exact 1:1 Home 3D explode separation inside rotated parent frame
+  const verticalStepPx = eased * (layerCount >= 5 ? 26 : layerCount >= 3 ? 32 : 38);
+  const depthStepPx = eased * 28;
 
   // Stage paper matches Home's crisp specimen sheet look in Dark mode (light paper with subtle dots)
   // and rich dark obsidian sheet in Light mode? Better: follow theme cleanly while keeping 100% contrast!
@@ -483,60 +495,55 @@ const FontDetailLayeredCard: React.FC<{ font: any }> = ({ font }) => {
             </div>
           </div>
 
-          {/* 3D Perspective Stage with Tilting Dot-Grid (Exact Home 3D Depth & Height) */}
+          {/* 3D Perspective Stage with Tilting Dot-Grid (Exact 1:1 Home 900px Parent-Rotated 3D Geometry) */}
           <div
             ref={stageBoxRef}
-            className="relative w-full min-h-[340px] sm:min-h-[450px] lg:min-h-[500px] flex items-center justify-center overflow-hidden px-4 py-14"
-            style={{ perspective: '1100px' }}
+            className="relative w-full h-[380px] sm:h-[470px] lg:h-[510px] flex items-center justify-center overflow-hidden px-6 pb-8 select-none"
+            style={{ perspective: '900px' }}
           >
             {/* Perspective Dot Grid */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-[-20%] transition-transform duration-150 ease-out"
+              className="pointer-events-none absolute -inset-24 transition-transform duration-150 ease-out will-change-transform"
               style={{
-                backgroundImage: `radial-gradient(${dotColor} 1.35px, transparent 1.35px)`,
-                backgroundSize: '24px 24px',
-                transform: `rotateX(${rotateX.toFixed(1)}deg) translateY(${(eased * 14).toFixed(1)}px)`,
-                transformOrigin: 'center center',
+                transformStyle: 'preserve-3d',
+                backgroundImage: `radial-gradient(circle, ${dotColor} 1.25px, transparent 1.25px)`,
+                backgroundSize: '22px 22px',
+                transform: `rotateX(${rotateX}deg) translateZ(${(-depthStepPx * 3.4).toFixed(1)}px)`,
               }}
             />
 
-            {/* Stacked Chromatic Plates */}
+            {/* Stacked Chromatic Plates inside Parent-Rotated 3D Frame (Matches Home 1:1) */}
             <div
-              className="relative flex items-center justify-center w-full text-center select-none"
+              className="relative inline-grid place-items-center -translate-y-4 transition-transform duration-150 ease-out"
               style={{
                 transformStyle: 'preserve-3d',
-                minHeight: '1.35em',
-                fontSize: 'clamp(2.7rem, 8.2vw, 7.6rem)',
+                transform: `rotateX(${rotateX}deg)`,
               }}
             >
-              <span
-                aria-hidden="true"
-                className="invisible block leading-none whitespace-nowrap px-4"
-                style={{ fontFamily: `"fd-lay-${font.id}-${topToBottomStack[0]?.fontIndex ?? 0}", serif` }}
-              >
-                {text || displayTitle}
-              </span>
-
               {renderLayers.map((layer, rIdx) => {
-                if (hiddenIndices[layer.fontIndex]) return null;
+                const isShown = !hiddenIndices[layer.fontIndex];
+                const isDimmed = soloLayerIdx !== null && soloLayerIdx !== layer.fontIndex;
                 const depth = rIdx - mid;
-                const offsetY = -depth * maxStepY * eased;
-                const offsetZ = depth * maxStepZ * eased;
+                const ty = -depth * verticalStepPx;
+                const tz = depth * depthStepPx;
                 const file = files[layer.fontIndex];
                 const displayStr = projectDisplayText(text || displayTitle, file);
 
                 return (
                   <span
                     key={`${layer.fontIndex}-${rIdx}`}
-                    className="absolute inset-0 flex items-center justify-center leading-none whitespace-nowrap pointer-events-none transition-opacity duration-300"
                     style={{
-                      fontFamily: `"fd-lay-${font.id}-${layer.fontIndex}", serif`,
+                      gridArea: '1 / 1',
+                      fontFamily: `"fd-lay-${font.id}-${layer.fontIndex}", Georgia, serif`,
                       color: layer.color,
-                      opacity: loadedMap[layer.fontIndex] ? 1 : 0.35,
-                      transform: `translate3d(0, ${offsetY.toFixed(1)}px, ${offsetZ.toFixed(1)}px) rotateX(${rotateX.toFixed(1)}deg)`,
-                      zIndex: 10 + rIdx,
+                      fontSize: 'clamp(3.2rem, 8.8vw, 8.6rem)',
+                      lineHeight: 1,
+                      letterSpacing: '0.01em',
+                      opacity: !isShown ? 0 : !loadedMap[layer.fontIndex] ? 0.35 : isDimmed ? 0.16 : 1,
+                      transform: `translate3d(0, ${ty.toFixed(1)}px, ${tz.toFixed(1)}px)`,
                     }}
+                    className="whitespace-nowrap transition-[transform,opacity] duration-150 ease-out will-change-transform pointer-events-none block"
                   >
                     {displayStr}
                   </span>
@@ -545,13 +552,14 @@ const FontDetailLayeredCard: React.FC<{ font: any }> = ({ font }) => {
             </div>
           </div>
 
-          {/* Bottom Plate Legend Cards (Responsive for any layer count: 2..7+) */}
+          {/* Bottom Plate Legend Cards (Hover to Solo-Isolate Layer, Click to Toggle Visibility) */}
           <div
             className="p-4 sm:p-5 border-t border-[var(--rule)] bg-[var(--surface-subtle)] grid gap-2.5"
             style={{ gridTemplateColumns: `repeat(auto-fit, minmax(150px, 1fr))` }}
           >
             {topToBottomStack.map((layer, idx) => {
               const isHidden = Boolean(hiddenIndices[layer.fontIndex]);
+              const isSolo = soloLayerIdx === layer.fontIndex;
               return (
                 <button
                   key={`${layer.fontIndex}-${idx}`}
@@ -559,10 +567,14 @@ const FontDetailLayeredCard: React.FC<{ font: any }> = ({ font }) => {
                   onClick={() =>
                     setHiddenIndices((prev) => ({ ...prev, [layer.fontIndex]: !prev[layer.fontIndex] }))
                   }
+                  onMouseEnter={() => setSoloLayerIdx(layer.fontIndex)}
+                  onMouseLeave={() => setSoloLayerIdx(null)}
                   className={`p-3 border text-left transition-all cursor-pointer flex flex-col justify-between gap-2 ${
-                    isHidden
-                      ? 'opacity-40 border-[var(--rule)] bg-transparent'
-                      : 'border-[var(--rule)] bg-[var(--surface)] hover:border-[var(--accent)]'
+                    isSolo
+                      ? 'border-[var(--accent)] bg-[var(--accent-tint)]'
+                      : isHidden
+                        ? 'opacity-40 border-[var(--rule)] bg-transparent'
+                        : 'border-[var(--rule)] bg-[var(--surface)] hover:border-[var(--accent)]'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1.5">
