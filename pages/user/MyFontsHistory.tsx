@@ -37,6 +37,7 @@ const MyFontsHistory = () => {
         transaction_id, 
         download_type,
         download_date,
+        metadata,
         fonts (
           name,
           trial_file_url,
@@ -128,7 +129,14 @@ const MyFontsHistory = () => {
             <div key={item.id} className="border border-[var(--rule)] p-6 bg-[var(--surface)] flex flex-col md:flex-row md:justify-between md:items-center gap-6 group hover:bg-[var(--accent)] hover:text-white transition-all">
               <div className="flex flex-col gap-2">
                 {/* 1. Font Name (Top) */}
-                <h3 className="text-2xl font-semibold italic">{item.fonts.name}</h3>
+                <h3 className="text-2xl font-semibold italic">
+                  {item.fonts.name}
+                  {item.download_type !== 'trial' && item.metadata?.is_single_style && item.metadata?.selected_style_label && (
+                    <span className="ml-2 text-xs font-mono not-italic uppercase px-2 py-0.5 border border-[var(--rule)] opacity-80">
+                      {item.metadata.selected_style_label}
+                    </span>
+                  )}
+                </h3>
                 
                 {/* 2. Info Labels (Below Name) */}
                 <div className="flex flex-wrap items-center gap-3">
@@ -148,7 +156,11 @@ const MyFontsHistory = () => {
               <div className="flex flex-wrap items-center gap-3 md:gap-4">
                 <button 
                   onClick={() => handleSecureDownload(
-                    item.download_type === 'trial' ? (item.fonts?.trial_file_url || item.fonts?.name) : item.fonts?.font_files?.[0],
+                    item.download_type === 'trial'
+                      ? (item.fonts?.trial_file_url || item.fonts?.name)
+                      : ((item.metadata?.is_single_style && item.metadata?.selected_style_file)
+                          ? item.metadata.selected_style_file
+                          : item.fonts?.font_files?.[0]),
                     item.transaction_id,
                     item.download_type
                   )}

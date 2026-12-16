@@ -880,7 +880,9 @@ const Checkout: React.FC = () => {
                       onClick={() => handleSecureDownload(
                         Number(item.price) === 0 
                           ? (item.trialFileUrl || item.trial_file_url || item.name) 
-                          : (item.font_files?.[0] || 'null'), 
+                          : ((item.metadata?.is_single_style && item.metadata?.selected_style_file)
+                              ? item.metadata.selected_style_file
+                              : (item.font_files?.[0] || 'null')), 
                         Number(item.price) === 0 ? 'trial' : 'full'
                       )}
                       className="bg-[var(--ink)] text-[var(--canvas)] px-8 py-5 font-semibold tracking-[0.2em] hover:bg-green-600 transition-all flex items-center justify-center gap-4"
