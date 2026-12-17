@@ -615,7 +615,15 @@ const FontDetailLayeredCard: React.FC<{ font: any }> = ({ font }) => {
                     {isHidden ? <EyeOff size={11} className="text-[var(--ink-muted)]" /> : <Eye size={11} className="text-[var(--ink-muted)]" />}
                   </div>
                   <div>
-                    <div className="text-xs font-medium text-[var(--ink)] truncate">{layer.label}</div>
+                    <div className="text-xs font-medium text-[var(--ink)] truncate">
+                      {(() => {
+                        const base = String(font?.name || displayTitle || '').trim();
+                        if (!base) return layer.label;
+                        const escaped = base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '[\\s_-]+');
+                        const stripped = String(layer.label || '').replace(new RegExp(`^${escaped}[\\s_-]*`, 'i'), '').trim();
+                        return stripped || layer.label || 'Regular';
+                      })()}
+                    </div>
                     <div className="font-mono-tech text-[10px] text-[var(--ink-muted)] uppercase mt-0.5">
                       {layer.color}
                     </div>
