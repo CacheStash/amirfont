@@ -464,6 +464,9 @@ export const InlineLicenseConfigurator: React.FC<InlineLicenseConfiguratorProps>
                   className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#8a877e]"
                 />
               </div>
+              <p className="text-[11px] leading-relaxed text-[#8a877e]">
+                <strong className="text-[#c7c3b8] font-medium">Internal seats only.</strong> Device seats cover computers owned or controlled by a single licensee (individual or company) and <strong className="text-[#c7c3b8] font-medium">do not</strong> expand your selected usage limits (e.g., Personal Logo, Web traffic, or Print caps) or permit sharing font files with external clients or third parties.
+              </p>
             </div>
 
             {/* STEP 3: 6 COMPACT LICENSE & SCALE ROWS */}

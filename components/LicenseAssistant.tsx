@@ -96,6 +96,10 @@ const QUICK_FAQS = [
     a: 'All commercial licenses are one-time perpetual purchases with no recurring renewal fees, and include VIP access to canvas.subqi.com.'
   },
   {
+    q: 'If I add Unlimited Devices to a smaller license (like Personal Logo or 10K Webviews), does it upgrade my usage rights?',
+    a: 'No. Installation Devices strictly control how many internal computers belonging to your single organization may install the font files. Your commercial usage limits (Personal Logo scope, print units, web pageviews, social followers, etc.) remain governed by the Usage Tiers you selected, and font files cannot be shared with external clients or third parties.'
+  },
+  {
     q: 'How do bundle & promo discounts work?',
     a: 'Combining 3+ qualifying tiers ($250+ each) automatically unlocks 15%–25% off, and you can also apply active storewide promo codes at checkout.'
   }
