@@ -277,10 +277,28 @@ const TypeTester: React.FC<TypeTesterProps> = ({
   const [hoveredGlyphIdx, setHoveredGlyphIdx] = useState<number | null>(null);
   const [themeTick, setThemeTick] = useState(0);
 
-  // Glyph map selalu mengikuti style yang aktif di textarea (layer teratas saat Layer Mode)
-  const glyphSourceIndex = isLayeredMode
-    ? (layers[0]?.fontIndex ?? config.metadata?.primary_font_index ?? 0)
-    : activeStyleIndex;
+  // Glyph map: saat Layered Mode ON, prioritaskan style Regular/Base agar jelas terbaca (bukan layer efek tipis seperti Inner Highlight);
+  // saat Layered Mode OFF, ikuti style aktif yang dipilih user di TypeTester.
+  const layeredRegularIndex = React.useMemo(() => {
+    const files: string[] = Array.isArray(config.font_files) ? config.font_files : [];
+    const EFFECT_RE = /(engraved|highlight|contour|outline|extrude|shadow|inline|bevel|shade|gradient|accent|3d|drop)/i;
+    const REGULAR_RE = /(regular|base|solid|roman|normal|book)/i;
+    const regIdx = files.findIndex((f, i) => {
+      const hint = `${f || ''} ${detectedStyleNames[i] || ''}`;
+      return REGULAR_RE.test(hint) && !EFFECT_RE.test(hint);
+    });
+    if (regIdx !== -1) return regIdx;
+    const nonEffectIdx = files.findIndex((f, i) => {
+      const hint = `${f || ''} ${detectedStyleNames[i] || ''}`;
+      return !EFFECT_RE.test(hint);
+    });
+    if (nonEffectIdx !== -1) return nonEffectIdx;
+    const pIdx = Number(config.metadata?.primary_font_index);
+    if (Number.isInteger(pIdx) && pIdx >= 0 && pIdx < files.length) return pIdx;
+    return layers[0]?.fontIndex ?? 0;
+  }, [config.font_files, config.metadata?.primary_font_index, detectedStyleNames, layers]);
+
+  const glyphSourceIndex = isLayeredMode ? layeredRegularIndex : activeStyleIndex;
 
   // Warna kanvas glyph harus nilai konkret: baca dari CSS variable tema aktif
   useEffect(() => {
