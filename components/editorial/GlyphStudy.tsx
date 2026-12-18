@@ -14,6 +14,12 @@ export default function GlyphStudy({ fonts }: { fonts: Family[] }) {
   const font = fonts.find((f) => String(f.id) === selected) ?? fonts[0];
   const seed = identity(String(font?.id || 'studio'));
   const ref = useRef<HTMLCanvasElement>(null);
+  const turnRef = useRef(turn);
+  const redrawRef = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    turnRef.current = turn;
+    redrawRef.current?.();
+  }, [turn]);
   useEffect(() => {
     const canvas = ref.current!,
       ctx = canvas.getContext('2d');
@@ -56,7 +62,7 @@ export default function GlyphStudy({ fonts }: { fonts: Family[] }) {
       rx += (px - rx) * 0.16;
       ry += (py - ry) * 0.16;
       const a =
-        (turn * Math.PI) / 180 -
+        (turnRef.current * Math.PI) / 180 -
         0.36 +
         progress * 1.75 +
         (reduced.matches ? 0 : rx * 0.58 + 0.06 * Math.sin(time * 0.0007));
@@ -89,6 +95,7 @@ export default function GlyphStudy({ fonts }: { fonts: Family[] }) {
     function schedule() {
       if (!frame && visible && !document.hidden) frame = requestAnimationFrame(render);
     }
+    redrawRef.current = schedule;
     const view = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
       schedule();
@@ -111,6 +118,7 @@ export default function GlyphStudy({ fonts }: { fonts: Family[] }) {
     document.addEventListener('visibilitychange', schedule);
     reduced.addEventListener('change', schedule);
     return () => {
+      redrawRef.current = null;
       cancelAnimationFrame(frame);
       view.disconnect();
       resize.disconnect();
@@ -120,7 +128,7 @@ export default function GlyphStudy({ fonts }: { fonts: Family[] }) {
       document.removeEventListener('visibilitychange', schedule);
       reduced.removeEventListener('change', schedule);
     };
-  }, [seed, turn]);
+  }, [seed]);
   return (
     <section aria-label="Glyph sculpture" className="border-b border-[var(--rule)]">
       <div className="mx-auto max-w-[1600px] px-6 md:px-12 grid md:grid-cols-[1fr_2fr] items-center gap-4 py-10">

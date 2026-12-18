@@ -227,9 +227,18 @@ export const HandpickedCardDeck: React.FC<HandpickedCardDeckProps> = ({ fonts, o
                   />
                 )}
 
-                <svg aria-hidden="true" className="absolute top-0 right-0 w-2/3 text-white opacity-25 group-hover:opacity-50 pointer-events-none" viewBox="0 0 160 130" fill="none" stroke="currentColor" strokeWidth=".65">
-                    {Array.from({length:15},(_,i)=><ellipse key={i} cx="126" cy="32" rx={40+identity(String(font.id))%49} ry={14+i*2} transform={'rotate('+(i*(3+identity(String(font.id))%9))+' 126 32)'}/>)}
-                  </svg>
+                {(() => {
+                  const cardSeed = identity(String(font.id));
+                  const rx = 40 + (cardSeed % 49);
+                  const stepDeg = 3 + (cardSeed % 9);
+                  return (
+                    <svg aria-hidden="true" className="absolute top-0 right-0 w-2/3 text-white opacity-25 group-hover:opacity-50 pointer-events-none" viewBox="0 0 160 130" fill="none" stroke="currentColor" strokeWidth=".65">
+                      {Array.from({ length: 15 }, (_, i) => (
+                        <ellipse key={i} cx="126" cy="32" rx={rx} ry={14 + i * 2} transform={`rotate(${i * stepDeg} 126 32)`} />
+                      ))}
+                    </svg>
+                  );
+                })()}
                   {/* Permanent Protective Dark Transparent Scrim (always legible at rest; hover only adds blur/zoom) */}
                 <div className="absolute inset-0 bg-black/52 bg-gradient-to-t from-black/95 via-black/62 to-black/45 group-hover:bg-black/58 transition-colors duration-300" />
 

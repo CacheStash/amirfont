@@ -863,7 +863,7 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
             },
           ]);
         };
-        const previewSample = adminPreviewText.trim() || (name ? name.split(/\s+/).map((w: string) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ') : 'Layer Preview');
+        const previewSample = adminPreviewText.trim() || (fontName ? fontName.split(/\s+/).map((w: string) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ') : 'Layer Preview');
         const renderOrder = [...defaultLayerStack].reverse();
         return (
           <div className="p-4 border border-[var(--rule)] bg-[var(--surface-subtle)] space-y-4">
