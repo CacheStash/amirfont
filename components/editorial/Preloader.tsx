@@ -84,9 +84,17 @@ export const Preloader: React.FC = () => {
   const [done, setDone] = useState(false);
 
   useEffect(() => {
+    const markPreloaderComplete = () => {
+      try {
+        (window as unknown as { __SUBQI_PRELOADER_DONE__?: boolean }).__SUBQI_PRELOADER_DONE__ = true;
+        window.dispatchEvent(new CustomEvent('subqi:preloader-done'));
+      } catch (_) {}
+    };
+
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) {
       setDone(true);
+      markPreloaderComplete();
       return;
     }
 
@@ -188,7 +196,10 @@ export const Preloader: React.FC = () => {
       } else if (!exited) {
         exited = true;
         window.setTimeout(() => setExiting(true), 140);
-        window.setTimeout(() => setDone(true), 740);
+        window.setTimeout(() => {
+          setDone(true);
+          markPreloaderComplete();
+        }, 740);
       }
     };
 

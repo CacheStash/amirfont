@@ -5,6 +5,7 @@ import { Tag, Check, Copy, X } from 'lucide-react';
 import { getActiveStorePromo } from '../utils/promoSchedule';
 import { useCart } from '../context/CartContext';
 import { SlotRollText } from './editorial/SlotRollText';
+import { PROMO_MODAL_EVENT, shouldDeferStickyPromoBar } from './PromoModal';
 
 /**
  * Sticky Promo Bar pinned underneath Navbar (and underneath inline Search Panel when open).
@@ -19,8 +20,21 @@ const StickyPromoBar: React.FC = () => {
   const [copied, copy] = useClipboard(2400);
   const [isCompact, setIsCompact] = useState(false);
   const [hiddenByHomeSection, setHiddenByHomeSection] = useState(false);
+  const [hiddenByModal, setHiddenByModal] = useState<boolean>(() =>
+    shouldDeferStickyPromoBar(pathname, Boolean(pendingPromoCode))
+  );
 
   const promo = useMemo(() => getActiveStorePromo(), []);
+
+  useEffect(() => {
+    setHiddenByModal(shouldDeferStickyPromoBar(pathname, Boolean(pendingPromoCode)));
+    const onModalState = (e: Event) => {
+      const detail = (e as CustomEvent<{ active?: boolean }>).detail;
+      setHiddenByModal(Boolean(detail?.active));
+    };
+    window.addEventListener(PROMO_MODAL_EVENT, onModalState);
+    return () => window.removeEventListener(PROMO_MODAL_EVENT, onModalState);
+  }, [pathname, pendingPromoCode]);
 
   useEffect(() => {
     const onScroll = () => setIsCompact(window.scrollY > 40);
@@ -72,7 +86,7 @@ const StickyPromoBar: React.FC = () => {
   if (dismissed || isHiddenRoute) return null;
 
   const isApplied = Boolean(pendingPromoCode);
-  const shouldCollapse = hiddenByHomeSection || isApplied;
+  const shouldCollapse = hiddenByModal || hiddenByHomeSection || isApplied;
 
   const handleApplyAndCopy = () => {
     setPendingPromoCode(promo.code);

@@ -7,6 +7,7 @@ import Navbar from './components/Navbar';
 import BackToTop from './components/BackToTop';
 import Footer from './components/Footer';
 import CartCard from './components/CartCard';
+import PromoModal from './components/PromoModal';
 import { ScrollConstellation } from './components/editorial/ScrollConstellation';
 import { Preloader } from './components/editorial/Preloader';
 import { SubqiPolygonalLoader } from './components/SubqiPolygonalLoader';
@@ -358,6 +359,7 @@ const App: React.FC = () => {
             </main>
 
             <CartConfiguratorModal />
+            <PromoModal />
 
             {!isNavActive && <BackToTop />}
             {!isNavActive && (
