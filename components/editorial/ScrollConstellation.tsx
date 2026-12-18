@@ -189,6 +189,8 @@ export function ScrollConstellation({ dark }: { dark: boolean }) {
         Boolean(blueRect && y >= blueRect.top && y <= blueRect.bottom)
 
       // Compute gently drifting world-space positions & decay random scroll glows
+      const yaw = prefersReduced ? 0 : smoothScrollY * .00045 + (pointerX<0?0:(pointerX/vw-.5)*.28)
+      const pitch = prefersReduced || pointerY<0 ? 0 : (pointerY/vh-.5)*.23
       const coords = WORLD_CONSTELLATION.nodes.map((n) => {
         if (n.glow > 0.005) {
           n.glow *= 0.968 // smooth ~1.2s fade-out
@@ -200,9 +202,11 @@ export function ScrollConstellation({ dark }: { dark: boolean }) {
         const baseY = n.ny * worldSpan - smoothScrollY * n.parallax
         const driftX = prefersReduced ? 0 : Math.sin(t * n.speedX + n.phase) * n.ampX
         const driftY = prefersReduced ? 0 : Math.cos(t * n.speedY + n.phase) * n.ampY
+        const depth = (n.parallax-.65)*Math.min(vw,850)*.24
+        const perspective = 1 + depth*(Math.cos(yaw)-1)/3800
         return {
-          x: n.nx * vw + driftX,
-          y: baseY + driftY,
+          x: vw/2 + (n.nx-.5)*vw*perspective + driftX + depth*Math.sin(yaw),
+          y: baseY + driftY + Math.max(-vh,Math.min(vh,baseY-vh/2))*(perspective-1)+depth*Math.sin(pitch),
         }
       })
 
@@ -323,6 +327,7 @@ export function ScrollConstellation({ dark }: { dark: boolean }) {
       else draw(performance.now())
     }
 
+    const clearPointer=()=>{pointerX=pointerY=-999}
     const onMove = (e: PointerEvent) => {
       pointerX = e.clientX
       pointerY = e.clientY
@@ -332,11 +337,13 @@ export function ScrollConstellation({ dark }: { dark: boolean }) {
     rafId = requestAnimationFrame(draw)
 
     window.addEventListener('scroll', onScroll, { passive: true })
+    document.documentElement.addEventListener('pointerleave',clearPointer)
     window.addEventListener('pointermove', onMove, { passive: true })
     window.addEventListener('resize', resize, { passive: true })
     return () => {
       cancelAnimationFrame(rafId)
       window.removeEventListener('scroll', onScroll)
+      document.documentElement.removeEventListener('pointerleave',clearPointer)
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('resize', resize)
     }

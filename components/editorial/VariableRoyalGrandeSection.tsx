@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Pause, Play } from 'lucide-react';
 import { FOUNDRY_FONT_SPECS, fetchDisplayBuffer } from '../../utils/displayMetricsLoader';
@@ -13,7 +13,7 @@ function getResponsiveRoyalText() {
   return 'Royal Grande Type';
 }
 
-type DriveMode = 'scroll' | 'wave' | 'manual';
+type DriveMode = 'scroll' | 'wave' | 'manual' | 'pointer';
 
 interface VariableRoyalGrandeSectionProps {
   font?: any;
@@ -137,7 +137,7 @@ export const VariableRoyalGrandeSection: React.FC<VariableRoyalGrandeSectionProp
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => setMode((m) => (m === 'scroll' ? 'wave' : 'scroll'))}
+              onClick={() => setMode((m) => (m === 'scroll' ? 'wave' : m==='wave' ? 'pointer':'scroll'))}
               className="group inline-flex items-center gap-2 h-10 px-4 border border-white/35 bg-white/10 hover:bg-white hover:text-[#0044ff] text-xs font-mono-tech transition-colors cursor-pointer"
             >
               {mode === 'wave' ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
@@ -147,7 +147,7 @@ export const VariableRoyalGrandeSection: React.FC<VariableRoyalGrandeSectionProp
                     ? 'Mode: Scroll'
                     : mode === 'wave'
                       ? 'Mode: Auto-Wave'
-                      : 'Resume Scroll'
+                      : mode==='pointer' ? 'Mode: Pointer' : 'Resume Scroll'
                 }
               />
             </button>
@@ -176,6 +176,13 @@ export const VariableRoyalGrandeSection: React.FC<VariableRoyalGrandeSectionProp
               </label>
               <input
                 id="vf-sample"
+                  title={mode==='pointer'?'Move horizontally for weight and vertically for slant':undefined}
+                  onPointerMove={e=>{
+                    if(mode!=='pointer'||e.pointerType!=='mouse'||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+                    const box=e.currentTarget.getBoundingClientRect();
+                    setWght(Math.round(100+850*Math.max(0,Math.min(1,(e.clientX-box.left)/box.width))));
+                    setSlnt(+((1-Math.max(0,Math.min(1,(e.clientY-box.top)/box.height)))*8).toFixed(1));
+                  }}
                 type="text"
                 value={text}
                 onChange={(e) => {
