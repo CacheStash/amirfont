@@ -349,11 +349,13 @@ const Checkout: React.FC = () => {
         })
       }), 30000);
 
-      const result = await op.wait(response.json()) as { error?: string; transactionId?: string };
-      if (!response.ok) throw new Error(result.error || "API_CHECKOUT_FAILED");
-      const serverOrderId = result.transactionId || finalOrderId;
-
+      const result = await op.wait(response.json()) as { success?: boolean; error?: string; transactionId?: string };
+      if (!response.ok || result?.success !== true || typeof result.transactionId !== 'string' || !result.transactionId.trim()) {
+        throw new Error(result?.error || 'Order confirmation unavailable.');
+      }
+      const serverOrderId = result.transactionId.trim();
       if (!op.current()) return false;
+
       if (subscribe) {
         void Promise.resolve(supabase
           .from('fontsubscribers')
@@ -1050,11 +1052,13 @@ const Checkout: React.FC = () => {
                           try {
                             const details = await op.wait(Promise.resolve(actions.order?.capture()), 60000);
                             if (!op.current()) return;
-                            if (details && details.status === "COMPLETED") {
+                            if (details?.status === "COMPLETED" && details.id) {
                               const capture = details?.purchase_units?.[0]?.payments?.captures?.[0];
                               const breakdown = capture?.seller_receivable_breakdown;
                               if (!await handlePurchaseSuccess(orderId, breakdown, details.id, capture?.id)) return;
                               alert(`TRANSACTION SUCCESSFUL! WELCOME, ${details?.payer?.name?.given_name || 'BUYER'}.`);
+                            } else {
+                              alert('Payment could not be confirmed. Check your order before paying again.');
                             }
                           } catch (captureError) {
                             console.error("Capture Error:", captureError);
