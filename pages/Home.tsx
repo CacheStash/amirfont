@@ -1,4 +1,3 @@
-import GlyphStudy from '../components/editorial/GlyphStudy';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -372,7 +371,6 @@ const Home: React.FC = () => {
       </section>
 
       {/* 6. VARIABLE FONT SYSTEM SHOWCASE — Royal Grande Variable */}
-      <GlyphStudy fonts={fonts} />
       <VariableRoyalGrandeSection font={royalGrandeFont} />
 
       {/* 7. LAYERED CHROMATIC SYSTEM SHOWCASE — Rotten Banquet (7 Registered Cuts) */}

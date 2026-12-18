@@ -1,4 +1,5 @@
 ﻿import React, { useEffect, useRef, useState } from 'react';
+import GlyphStudy from './GlyphStudy';
 
 const MANIFESTO_WORDS = [
   'Crafted',
@@ -80,27 +81,33 @@ export const ScrollManifesto: React.FC = () => {
           </span>
         </div>
 
-        <p className="text-[2rem] sm:text-5xl lg:text-[4.25rem] font-medium tracking-[-0.035em] leading-[1.1] max-w-[24ch] flex flex-wrap gap-x-[0.26em] gap-y-[0.08em]">
-          {MANIFESTO_WORDS.map((word, idx) => {
-            const threshold = idx / MANIFESTO_WORDS.length;
-            const lit = progress >= threshold;
-            const isAccent = ACCENT_WORDS.has(word);
-            return (
-              <span
-                key={`${word}-${idx}`}
-                className={`transition-all duration-300 ${
-                  lit
-                    ? isAccent
-                      ? 'text-[#4d88ff] font-serif-display italic font-normal'
-                      : 'text-[#f2f0ea]'
-                    : 'text-[#2c2b28]'
-                }`}
-              >
-                {word}
-              </span>
-            );
-          })}
-        </p>
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(280px,420px)] xl:grid-cols-[minmax(0,1fr)_minmax(340px,480px)] items-center gap-10 lg:gap-12">
+          <p className="text-[2rem] sm:text-5xl lg:text-[4.25rem] font-medium tracking-[-0.035em] leading-[1.1] max-w-[24ch] flex flex-wrap gap-x-[0.26em] gap-y-[0.08em]">
+            {MANIFESTO_WORDS.map((word, idx) => {
+              const threshold = idx / MANIFESTO_WORDS.length;
+              const lit = progress >= threshold;
+              const isAccent = ACCENT_WORDS.has(word);
+              return (
+                <span
+                  key={`${word}-${idx}`}
+                  className={`transition-all duration-300 ${
+                    lit
+                      ? isAccent
+                        ? 'text-[#4d88ff] font-serif-display italic font-normal'
+                        : 'text-[#f2f0ea]'
+                      : 'text-[#2c2b28]'
+                  }`}
+                >
+                  {word}
+                </span>
+              );
+            })}
+          </p>
+
+          <div className="w-full flex items-center justify-center lg:justify-end">
+            <GlyphStudy className="w-full max-w-[460px] h-[260px] sm:h-[320px] lg:h-[380px] text-[#4d88ff]" />
+          </div>
+        </div>
 
         <div className="mt-14 pt-8 border-t border-[#262522] grid grid-cols-1 sm:grid-cols-3 gap-6 text-sm">
           <div>
