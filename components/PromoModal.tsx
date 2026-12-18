@@ -152,14 +152,14 @@ const PromoModal: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-[1100] flex items-end sm:items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-[2px] animate-in fade-in duration-200 print:hidden"
+      className="fixed inset-0 z-[1100] flex items-end sm:items-center justify-center p-4 sm:p-6 bg-black/75 backdrop-blur-sm animate-in fade-in duration-200 print:hidden"
       role="dialog"
       aria-modal="true"
       aria-labelledby="sq-promo-modal-title"
       onClick={handleClose}
     >
       <div
-        className="relative w-full max-w-md bg-[var(--bg)] text-[var(--ink)] border-2 border-[var(--ink)] shadow-[6px_6px_0px_0px_rgba(0,0,0,0.45)] overflow-hidden animate-in zoom-in-95 slide-in-from-bottom-3 duration-200"
+        className="relative w-full max-w-md bg-[var(--surface)] text-[var(--ink)] border-2 border-[var(--ink)] shadow-[6px_6px_0px_0px_rgba(0,0,0,0.55)] overflow-hidden animate-in zoom-in-95 slide-in-from-bottom-3 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Cobalt Header Strip matching StickyPromoBar */}
@@ -188,7 +188,7 @@ const PromoModal: React.FC = () => {
               <span className="text-4xl sm:text-5xl font-bold tracking-[-0.04em] leading-none text-[var(--ink)]">
                 {promo.discountPercent}% OFF
               </span>
-              <span className="text-[10px] font-mono-tech uppercase tracking-wider text-[var(--ink)]/70 border border-[var(--ink)]/30 px-2.5 py-1">
+              <span className="text-[10px] font-mono-tech uppercase tracking-wider text-[var(--ink-secondary)] border border-[var(--rule)] bg-[var(--surface-subtle)] px-2.5 py-1">
                 {promo.endsLabel}
               </span>
             </div>
@@ -198,15 +198,15 @@ const PromoModal: React.FC = () => {
             >
               {promo.title}
             </h2>
-            <p className="text-xs sm:text-[13px] leading-relaxed text-[var(--ink)]/75">
+            <p className="text-xs sm:text-[13px] leading-relaxed text-[var(--ink-secondary)]">
               {promo.subtitle}. Copy &amp; apply the code below for instant checkout savings.
             </p>
           </div>
 
           {/* Code Box */}
-          <div className="flex items-center justify-between gap-3 px-4 py-3 bg-[var(--ink)]/[0.04] border border-[var(--ink)]/25">
+          <div className="flex items-center justify-between gap-3 px-4 py-3 bg-[var(--surface-subtle)] border border-[var(--rule)]">
             <div>
-              <span className="block text-[9px] font-mono-tech uppercase tracking-widest text-[var(--ink)]/55">
+              <span className="block text-[9px] font-mono-tech uppercase tracking-widest text-[var(--ink-muted)]">
                 Promo Code
               </span>
               <code className="font-mono-tech text-sm sm:text-base font-semibold tracking-wider text-[var(--ink)]">
@@ -233,14 +233,14 @@ const PromoModal: React.FC = () => {
           </div>
 
           {/* Footer Action */}
-          <div className="flex items-center justify-between pt-2 border-t border-[var(--ink)]/15">
-            <span className="text-[10px] font-mono-tech text-[var(--ink)]/55">
+          <div className="flex items-center justify-between pt-2 border-t border-[var(--rule)]">
+            <span className="text-[10px] font-mono-tech text-[var(--ink-muted)]">
               Single active offer · Non-stackable
             </span>
             <button
               type="button"
               onClick={handleClose}
-              className="inline-flex items-center gap-1 text-[10px] font-mono-tech font-semibold uppercase tracking-wider text-[var(--ink)]/75 hover:text-[var(--ink)] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 text-[10px] font-mono-tech font-semibold uppercase tracking-wider text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors cursor-pointer"
             >
               Continue <ArrowRight size={11} />
             </button>
