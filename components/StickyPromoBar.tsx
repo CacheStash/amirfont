@@ -110,24 +110,26 @@ const StickyPromoBar: React.FC = () => {
       />
 
       <div
-        className={`w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1.5 pr-10 font-sans relative z-10 transition-all duration-300 ${
-          isCompact ? 'py-1.5 text-[11px]' : 'py-3 text-xs'
+        className={`w-full max-w-[1680px] mx-auto pl-3 pr-9 sm:px-8 lg:px-12 flex flex-nowrap sm:flex-wrap items-center justify-center gap-x-2 sm:gap-x-3.5 gap-y-1.5 font-sans relative z-10 transition-all duration-300 ${
+          isCompact ? 'py-1.5 text-[11px]' : 'py-2 sm:py-3 text-[11px] sm:text-xs'
         }`}
       >
-        <span className="inline-flex items-center gap-1.5 font-mono-tech font-semibold uppercase tracking-wider text-white">
-          <Tag size={isCompact ? 12 : 13} /> {promo.discountPercent}% OFF · {promo.title}
+        <span className="inline-flex items-center gap-1.5 font-mono-tech font-semibold uppercase tracking-wider text-white whitespace-nowrap shrink-0">
+          <Tag size={isCompact ? 12 : 13} className="shrink-0" />
+          <span>{promo.discountPercent}% OFF</span>
+          <span className="hidden sm:inline">· {promo.title}</span>
         </span>
-        <span className="text-white/85 hidden sm:inline">
+        <span className="text-white/85 hidden md:inline">
           All fonts &amp; commercial licenses · {promo.endsLabel}
         </span>
-        <span className="inline-flex items-center gap-2">
-          <code className="px-2 py-0.5 bg-black/25 border border-white/30 font-mono-tech text-[10px] font-semibold tracking-wider text-white">
+        <span className="inline-flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <code className="px-1.5 sm:px-2 py-0.5 bg-black/25 border border-white/30 font-mono-tech text-[10px] font-semibold tracking-wider text-white whitespace-nowrap">
             {promo.code}
           </code>
           <button
             type="button"
             onClick={handleApplyAndCopy}
-            className="group px-3 py-1 bg-white text-[#0044ff] text-[10px] font-mono-tech font-semibold uppercase tracking-wider hover:bg-white/90 transition-colors inline-flex items-center gap-1 cursor-pointer"
+            className="group px-2 sm:px-3 py-0.5 sm:py-1 bg-white text-[#0044ff] text-[10px] font-mono-tech font-semibold uppercase tracking-wider hover:bg-white/90 transition-colors inline-flex items-center gap-1 whitespace-nowrap cursor-pointer"
           >
             {copied || isApplied ? (
               <>
@@ -137,7 +139,10 @@ const StickyPromoBar: React.FC = () => {
             ) : (
               <>
                 <Copy size={10} />
-                <SlotRollText text="Copy & Apply" />
+                <span className="sm:hidden">Apply</span>
+                <span className="hidden sm:inline">
+                  <SlotRollText text="Copy & Apply" />
+                </span>
               </>
             )}
           </button>
@@ -146,7 +151,7 @@ const StickyPromoBar: React.FC = () => {
         <button
           type="button"
           onClick={() => setDismissed(true)}
-          className="absolute right-4 top-1/2 -translate-y-1/2 p-1 text-white/70 hover:text-white transition-colors cursor-pointer"
+          className="absolute right-2.5 sm:right-4 top-1/2 -translate-y-1/2 p-1 text-white/70 hover:text-white transition-colors cursor-pointer"
           aria-label="Dismiss announcement"
         >
           <X size={13} />

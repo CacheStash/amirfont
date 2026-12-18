@@ -105,18 +105,35 @@ export const HandpickedCardDeck: React.FC<HandpickedCardDeckProps> = ({ fonts, o
       setActiveIdx((prev) => (prev === latestLanded ? prev : latestLanded));
     };
 
+    const onResize = () => {
+      const desktopNow = window.innerWidth >= 1024;
+      setIsDesktop((prev) => (prev === desktopNow ? prev : desktopNow));
+      if (!desktopNow) {
+        for (const el of cardRefs.current) {
+          if (!el) continue;
+          el.style.transform = '';
+          el.style.opacity = '';
+        }
+      } else {
+        cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(applyLayout);
+      }
+    };
+
     const onScroll = () => {
+      // Never touch DOM transforms during mobile vertical sticky scroll (prevents iOS/mobile jitter)
+      if (window.innerWidth < 1024) return;
       cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(applyLayout);
     };
 
     applyLayout();
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
     return () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('resize', onResize);
     };
   }, [items.length]);
 
@@ -208,21 +225,21 @@ export const HandpickedCardDeck: React.FC<HandpickedCardDeckProps> = ({ fonts, o
                   cardRefs.current[idx] = el;
                 }}
                 style={cardStyle}
-                className="group sticky lg:absolute w-full lg:w-[32%] min-h-[360px] lg:min-h-[420px] border border-white/15 hover:border-[var(--accent)] bg-[#0f0f0e] text-[#f2f0ea] overflow-hidden flex flex-col justify-between will-change-transform transition-[border-color,box-shadow] duration-300 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.65)]"
+                className="group sticky lg:absolute w-full lg:w-[32%] min-h-[360px] lg:min-h-[420px] border border-white/15 hover:border-[var(--accent)] bg-[#0f0f0e] text-[#f2f0ea] overflow-hidden flex flex-col justify-between lg:will-change-transform transition-[border-color,box-shadow] duration-300 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.65)]"
               >
                 {/* Top Accent Bar on Hover */}
                 <span
                   aria-hidden="true"
-                  className="absolute inset-x-0 top-0 h-[3px] z-20 bg-[var(--accent)] transition-transform duration-300 origin-left scale-x-0 group-hover:scale-x-100"
+                  className="absolute inset-x-0 top-0 h-[3px] z-20 bg-[var(--accent)] transition-transform duration-300 origin-left scale-x-0 [@media(hover:hover)]:group-hover:scale-x-100"
                 />
 
-                {/* Full-bleed Preview Artwork with Hover Zoom & Subtle Blur */}
+                {/* Full-bleed Preview Artwork with Hover Zoom & Subtle Blur (desktop hover only to prevent mobile scroll flicker) */}
                 {previewUrl && (
                   <img
                     src={previewUrl}
                     alt={font.name}
                     loading="lazy"
-                    className="absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-out group-hover:scale-105 group-hover:blur-[2.5px]"
+                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out [@media(hover:hover)]:group-hover:scale-105 [@media(hover:hover)]:group-hover:blur-[2.5px]"
                   />
                 )}
 
@@ -232,7 +249,7 @@ export const HandpickedCardDeck: React.FC<HandpickedCardDeckProps> = ({ fonts, o
                 {/* Top Meta Row */}
                 <div className="relative z-10 p-5 sm:p-6 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-mono-tech text-[10px] uppercase tracking-wider px-2 py-0.5 bg-black/75 backdrop-blur-sm border border-white/20 text-white">
+                    <span className="font-mono-tech text-[10px] uppercase tracking-wider px-2 py-0.5 bg-black/85 lg:bg-black/75 lg:backdrop-blur-sm border border-white/20 text-white">
                       0{idx + 1} · {stylesCount} {stylesCount === 1 ? 'Style' : 'Styles'}
                     </span>
                     {badge && (
@@ -241,7 +258,7 @@ export const HandpickedCardDeck: React.FC<HandpickedCardDeckProps> = ({ fonts, o
                       </span>
                     )}
                   </div>
-                  <span className="font-mono-tech text-[11px] px-2.5 py-0.5 bg-black/75 backdrop-blur-sm border border-white/20 text-white shrink-0">
+                  <span className="font-mono-tech text-[11px] px-2.5 py-0.5 bg-black/85 lg:bg-black/75 lg:backdrop-blur-sm border border-white/20 text-white shrink-0">
                     From ${font.price || 29}
                   </span>
                 </div>
