@@ -27,6 +27,8 @@ function seededRandom(seed: number) {
   }
 }
 
+const WORLD_ASPECT = 5.2
+
 function buildWorldConstellation(count: number): { nodes: WorldNode[]; edges: Edge[] } {
   const rand = seededRandom(4096)
   const nodes: WorldNode[] = []
@@ -37,7 +39,7 @@ function buildWorldConstellation(count: number): { nodes: WorldNode[]; edges: Ed
     for (let c = 0; c < cols; c++) {
       if (nodes.length >= count) break
       const nx = -0.14 + ((c + 0.1 + rand() * 0.8) / cols) * 1.28
-      const ny = -0.02 + ((r + 0.1 + rand() * 0.8) / rows) * 1.05
+      const ny = (r + 0.1 + rand() * 0.8) / rows
       const isNear = rand() > 0.42
       nodes.push({
         nx,
@@ -63,7 +65,7 @@ function buildWorldConstellation(count: number): { nodes: WorldNode[]; edges: Ed
       if (i === j) continue
       if (Math.abs(nodes[i].parallax - nodes[j].parallax) > 0.1) continue
       const dx = nodes[i].nx - nodes[j].nx
-      const dy = (nodes[i].ny - nodes[j].ny) * 5.2
+      const dy = (nodes[i].ny - nodes[j].ny) * WORLD_ASPECT
       const d = Math.hypot(dx, dy)
       if (d < 0.34) dists.push({ j, d })
     }
@@ -104,7 +106,8 @@ export function ScrollConstellation({ dark }: { dark: boolean }) {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     let vw = window.innerWidth
     let vh = window.innerHeight
-    let docH = Math.max(vh * 2, document.documentElement.scrollHeight)
+    let scaleX = Math.max(vw, 720)
+    let tileH = scaleX * WORLD_ASPECT
     let targetScrollY = window.scrollY
     let smoothScrollY = window.scrollY
     let lastScrollY = window.scrollY
@@ -116,10 +119,17 @@ export function ScrollConstellation({ dark }: { dark: boolean }) {
     let cachedWhiteRect: DOMRect | null = null
     let cachedBlueRect: DOMRect | null = null
 
+    const getWrappedY = (n: WorldNode, scrollY: number) => {
+      const rawY = n.ny * tileH - scrollY * n.parallax
+      return ((((rawY + 180) % tileH) + tileH) % tileH) - 180
+    }
+
     const resize = () => {
       vw = window.innerWidth
       vh = window.innerHeight
-      docH = Math.max(vh * 2, document.documentElement.scrollHeight)
+      // Keep aspect ratio isotropic regardless of document height or loading state
+      scaleX = Math.max(vw, 720)
+      tileH = scaleX * WORLD_ASPECT
       const dpr = vw < 768
         ? Math.min(window.devicePixelRatio || 1, 1.25)
         : Math.min(window.devicePixelRatio || 1, 1.75)
@@ -138,8 +148,7 @@ export function ScrollConstellation({ dark }: { dark: boolean }) {
       const visibleIndices: number[] = []
       for (let i = 0; i < WORLD_CONSTELLATION.nodes.length; i++) {
         const n = WORLD_CONSTELLATION.nodes[i]
-        const worldSpan = docH * n.parallax + vh * (1 - n.parallax)
-        const sy = n.ny * worldSpan - smoothScrollY * n.parallax
+        const sy = getWrappedY(n, smoothScrollY)
         if (sy > -20 && sy < vh + 20 && n.glow < 0.35) {
           visibleIndices.push(i)
         }
@@ -198,14 +207,13 @@ export function ScrollConstellation({ dark }: { dark: boolean }) {
           n.glow = 0
         }
 
-        const worldSpan = docH * n.parallax + vh * (1 - n.parallax)
-        const baseY = n.ny * worldSpan - smoothScrollY * n.parallax
+        const baseY = getWrappedY(n, smoothScrollY)
         const driftX = prefersReduced ? 0 : Math.sin(t * n.speedX + n.phase) * n.ampX
         const driftY = prefersReduced ? 0 : Math.cos(t * n.speedY + n.phase) * n.ampY
         const depth = (n.parallax-.65)*Math.min(vw,850)*.24
         const perspective = 1 + depth*(Math.cos(yaw)-1)/3800
         return {
-          x: vw/2 + (n.nx-.5)*vw*perspective + driftX + depth*Math.sin(yaw),
+          x: vw/2 + (n.nx-.5)*scaleX*perspective + driftX + depth*Math.sin(yaw),
           y: baseY + driftY + Math.max(-vh,Math.min(vh,baseY-vh/2))*(perspective-1)+depth*Math.sin(pitch),
         }
       })
@@ -215,6 +223,8 @@ export function ScrollConstellation({ dark }: { dark: boolean }) {
       for (const edge of WORLD_CONSTELLATION.edges) {
         const a = coords[edge.a]
         const b = coords[edge.b]
+        // Skip edges split across the vertical wrap seam
+        if (Math.abs(a.y - b.y) > tileH * 0.25) continue
         if ((a.y < -140 && b.y < -140) || (a.y > vh + 140 && b.y > vh + 140)) continue
 
         const na = WORLD_CONSTELLATION.nodes[edge.a]
@@ -322,7 +332,6 @@ export function ScrollConstellation({ dark }: { dark: boolean }) {
       const delta = nextY - lastScrollY
       lastScrollY = nextY
       targetScrollY = nextY
-      docH = Math.max(vh * 2, document.documentElement.scrollHeight)
       if (!prefersReduced) triggerRandomScrollSparks(delta)
       else draw(performance.now())
     }
