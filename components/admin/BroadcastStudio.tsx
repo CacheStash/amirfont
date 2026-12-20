@@ -2049,35 +2049,35 @@ export default function BroadcastStudio() {
                 <button
                   type="button"
                   onClick={() => addBlock('heading')}
-                  className="p-2 border border-[var(--rule)] bg-zinc-100 hover:bg-[var(--accent)] hover:!text-[var(--on-accent)] font-semibold text-[11px] uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="p-2 border border-[var(--rule)] bg-[var(--surface-subtle)] text-[var(--ink)] hover:bg-[var(--accent)] hover:!text-[var(--on-accent)] font-semibold text-[11px] uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Type size={13} /> + Heading
                 </button>
                 <button
                   type="button"
                   onClick={() => addBlock('text')}
-                  className="p-2 border border-[var(--rule)] bg-zinc-100 hover:bg-[var(--accent)] hover:!text-[var(--on-accent)] font-semibold text-[11px] uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="p-2 border border-[var(--rule)] bg-[var(--surface-subtle)] text-[var(--ink)] hover:bg-[var(--accent)] hover:!text-[var(--on-accent)] font-semibold text-[11px] uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <AlignLeft size={13} /> + Message
                 </button>
                 <button
                   type="button"
                   onClick={() => addBlock('coupon')}
-                  className="p-2 border border-[var(--rule)] bg-zinc-100 hover:bg-[var(--accent)] hover:!text-[var(--on-accent)] font-semibold text-[11px] uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="p-2 border border-[var(--rule)] bg-[var(--surface-subtle)] text-[var(--ink)] hover:bg-[var(--accent)] hover:!text-[var(--on-accent)] font-semibold text-[11px] uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Tag size={13} /> + Coupon
                 </button>
                 <button
                   type="button"
                   onClick={() => addBlock('button')}
-                  className="p-2 border border-[var(--rule)] bg-zinc-100 hover:bg-[var(--accent)] hover:!text-[var(--on-accent)] font-semibold text-[11px] uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="p-2 border border-[var(--rule)] bg-[var(--surface-subtle)] text-[var(--ink)] hover:bg-[var(--accent)] hover:!text-[var(--on-accent)] font-semibold text-[11px] uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <ExternalLink size={13} /> + CTA Button
                 </button>
                 <button
                   type="button"
                   onClick={() => addBlock('image')}
-                  className="p-2 border border-[var(--rule)] bg-zinc-100 hover:bg-[var(--accent)] hover:!text-[var(--on-accent)] font-semibold text-[11px] uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="p-2 border border-[var(--rule)] bg-[var(--surface-subtle)] text-[var(--ink)] hover:bg-[var(--accent)] hover:!text-[var(--on-accent)] font-semibold text-[11px] uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <ImageIcon size={13} /> + Image
                 </button>
@@ -2091,7 +2091,7 @@ export default function BroadcastStudio() {
               ) : (
                 <div className="space-y-4 pt-2">
                   {blocks.map((block, idx) => (
-                    <div key={block.id} className="border border-[var(--rule)] p-4 bg-zinc-50 space-y-3">
+                    <div key={block.id} className="border border-[var(--rule)] p-4 bg-[var(--surface-subtle)] space-y-3">
                       {/* Block Header */}
                       <div className="flex items-center justify-between border-b border-[var(--rule)] pb-2">
                         <div className="flex items-center gap-2">
@@ -2828,39 +2828,39 @@ export default function BroadcastStudio() {
             <div className="bg-[var(--surface)] border-3 border-[var(--rule)] w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in duration-200">
               
               {/* Modal Header */}
-              <div className="p-4 sm:p-5 border-b-3 border-[var(--rule)] bg-[var(--ink)] text-[var(--canvas)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+              <div className="p-4 sm:p-5 border-b border-[var(--rule)] bg-[var(--surface-subtle)] text-[var(--ink)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="text-[10px] font-mono uppercase px-2 py-0.5 bg-[var(--accent)] !text-[var(--on-accent)] font-semibold">
                       DELIVERED BROADCAST
                     </span>
-                    <span className="font-mono text-xs font-semibold tracking-wider text-white">
+                    <span className="font-mono text-xs font-semibold tracking-wider text-[var(--ink)]">
                       {selectedLog.campaignTitle}
                     </span>
                   </div>
-                  <div className="text-xs font-sans mt-1 opacity-90 flex flex-wrap items-center gap-x-3 gap-y-1 font-bold">
-                    <span>Recipient: <strong>{selectedLog.email}</strong></span>
-                    <span>•</span>
-                    <span>Sender: <strong className="text-yellow-300 font-mono">{selectedLog.gas}</strong></span>
-                    <span>•</span>
-                    <span>Sent: <strong>{new Date(selectedLog.sent_at).toLocaleString()}</strong></span>
+                  <div className="text-xs font-sans mt-1 text-[var(--ink-secondary)] flex flex-wrap items-center gap-x-3 gap-y-1 font-medium">
+                    <span>Recipient: <strong className="text-[var(--ink)]">{selectedLog.email}</strong></span>
+                    <span className="opacity-50">•</span>
+                    <span>Sender: <strong className="text-[var(--accent)] font-mono">{selectedLog.gas}</strong></span>
+                    <span className="opacity-50">•</span>
+                    <span>Sent: <strong className="text-[var(--ink)]">{new Date(selectedLog.sent_at).toLocaleString()}</strong></span>
                   </div>
                 </div>
 
                 {/* View Controls & Close */}
                 <div className="flex items-center gap-2 self-end sm:self-auto">
-                  <div className="flex items-center border border-white p-0.5 bg-zinc-800">
+                  <div className="flex items-center border border-[var(--rule)] p-0.5 bg-[var(--surface)]">
                     <button
                       type="button"
                       onClick={() => setLogPreviewDevice('desktop')}
-                      className={`px-2.5 py-1 text-[10px] uppercase font-semibold transition-all cursor-pointer ${ logPreviewDevice === 'desktop' ? 'bg-[var(--surface)] text-[var(--ink)]' : 'text-[var(--ink-muted)] hover:text-white' }`}
+                      className={`px-2.5 py-1 text-[10px] uppercase font-semibold transition-all cursor-pointer ${ logPreviewDevice === 'desktop' ? 'bg-[var(--ink)] text-[var(--canvas)]' : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]' }`}
                     >
                       Desktop
                     </button>
                     <button
                       type="button"
                       onClick={() => setLogPreviewDevice('mobile')}
-                      className={`px-2.5 py-1 text-[10px] uppercase font-semibold transition-all cursor-pointer ${ logPreviewDevice === 'mobile' ? 'bg-[var(--surface)] text-[var(--ink)]' : 'text-[var(--ink-muted)] hover:text-white' }`}
+                      className={`px-2.5 py-1 text-[10px] uppercase font-semibold transition-all cursor-pointer ${ logPreviewDevice === 'mobile' ? 'bg-[var(--ink)] text-[var(--canvas)]' : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]' }`}
                     >
                       Mobile
                     </button>
@@ -2868,7 +2868,7 @@ export default function BroadcastStudio() {
 
                   <button
                     onClick={() => setSelectedLog(null)}
-                    className="p-1.5 hover:bg-zinc-800 border border-white text-white cursor-pointer ml-1"
+                    className="p-1.5 border border-[var(--rule)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--ink)] hover:text-[var(--canvas)] transition-colors cursor-pointer ml-1"
                     title="Close preview"
                   >
                     <X size={18} />
@@ -2877,7 +2877,7 @@ export default function BroadcastStudio() {
               </div>
 
               {/* Modal Body: Authentic Rendered Broadcast Container */}
-              <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-zinc-900 flex justify-center min-h-[500px]">
+              <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-[var(--canvas)] flex justify-center min-h-[500px]">
                 <div 
                   className={`transition-all duration-300 bg-[var(--surface)] border border-[var(--rule)] p-6 sm:p-8 font-sans text-[var(--ink)] ${ logPreviewDevice === 'desktop' ? 'w-full max-w-[620px]' : 'w-[375px]' }`}
                 >
@@ -2889,7 +2889,7 @@ export default function BroadcastStudio() {
                     <div className="font-semibold text-2xl tracking-tight uppercase">
                       SUBQI STUDIO
                     </div>
-                    <div className="text-[9px] font-mono tracking-widest text-zinc-600 uppercase mt-1">
+                    <div className="text-[9px] font-mono tracking-widest text-[var(--ink-muted)] uppercase mt-1">
                       CONTEMPORARY &amp; EDITORIAL TYPE DESIGN
                     </div>
                   </div>
@@ -2913,7 +2913,7 @@ export default function BroadcastStudio() {
 
                     if (block.type === 'text') {
                       return (
-                        <div key={block.id || idx} className="text-xs leading-relaxed text-zinc-800 whitespace-pre-line my-4 font-normal">
+                        <div key={block.id || idx} className="text-xs leading-relaxed text-[var(--ink-secondary)] whitespace-pre-line my-4 font-normal">
                           {block.text || tData.bodyText || "Broadcast message content."}
                         </div>
                       );
@@ -2937,7 +2937,7 @@ export default function BroadcastStudio() {
                             <img src={img} alt={block.imageCaption || "Specimen image"} className="w-full h-auto object-cover" />
                           </div>
                           {block.imageCaption && (
-                            <div className="text-[10px] font-mono text-zinc-600 mt-1">
+                            <div className="text-[10px] font-mono text-[var(--ink-muted)] mt-1">
                               {block.imageCaption}
                             </div>
                           )}
@@ -2952,7 +2952,7 @@ export default function BroadcastStudio() {
                         const pScope = block.promoTarget === 'bundle' ? 'ON SELECTED EDITORIAL TYPEFACES' : 'STORE-WIDE ON ALL TYPEFACES';
                         const pUrgency = block.promoEndDate ? `Valid until ${new Date(block.promoEndDate).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}` : '';
                         return (
-                          <div key={block.id || idx} className="border border-[var(--rule)] bg-zinc-50 p-6 text-center my-6">
+                          <div key={block.id || idx} className="border border-[var(--rule)] bg-[var(--surface-subtle)] p-6 text-center my-6">
                             <div className="text-[10px] uppercase tracking-[0.25em] text-[var(--accent)] font-semibold mb-3">
                               {pName}
                             </div>
@@ -2964,11 +2964,11 @@ export default function BroadcastStudio() {
                             <div className="text-xs font-semibold uppercase tracking-wider text-[var(--ink)] mt-3.5 mb-1">
                               {pScope}
                             </div>
-                            <div className="text-[11px] font-mono font-bold text-zinc-600 mt-1 uppercase tracking-wide">
+                            <div className="text-[11px] font-mono font-bold text-[var(--ink-muted)] mt-1 uppercase tracking-wide">
                               No coupon code required.
                             </div>
                             {pUrgency && (
-                              <div className="mt-3 text-[10px] font-semibold text-[var(--ink)] bg-[var(--accent-tint)] text-[var(--accent)] inline-block px-3 py-1 border border-[var(--rule)]">
+                              <div className="mt-3 text-[10px] font-semibold bg-[var(--accent-tint)] text-[var(--accent)] inline-block px-3 py-1 border border-[var(--rule)]">
                                 ⏳ {pUrgency}
                               </div>
                             )}
@@ -2979,7 +2979,7 @@ export default function BroadcastStudio() {
                       const cDiscount = block.couponDiscount ? `${block.couponDiscount}% OFF` : '';
                       const cUrgency = block.couponUrgencyText || '';
                       return (
-                        <div key={block.id || idx} className="border border-dashed border-[var(--rule)] bg-[var(--surface)] p-5 text-center my-6">
+                        <div key={block.id || idx} className="border border-dashed border-[var(--rule)] bg-[var(--surface-subtle)] p-5 text-center my-6">
                           <div className="text-[9px] uppercase tracking-[0.2em] text-[var(--accent)] font-semibold mb-1">
                             EXCLUSIVE PRIVILEGE VOUCHER
                           </div>
@@ -2988,14 +2988,14 @@ export default function BroadcastStudio() {
                               {cDiscount}
                             </div>
                           )}
-                          <div className="font-mono text-xl font-semibold text-[var(--ink)] bg-[var(--accent-tint)] text-[var(--accent)] inline-block px-4 py-1.5 border border-[var(--rule)] tracking-widest my-1">
+                          <div className="font-mono text-xl font-semibold bg-[var(--accent-tint)] text-[var(--accent)] inline-block px-4 py-1.5 border border-[var(--rule)] tracking-widest my-1">
                             {cCode}
                           </div>
-                          <div className="text-[10px] font-bold text-zinc-600 mt-1.5">
+                          <div className="text-[10px] font-bold text-[var(--ink-muted)] mt-1.5">
                             Apply this token at checkout to claim your archival discount.
                           </div>
                           {cUrgency && (
-                            <div className="mt-2 text-[9px] font-semibold text-[var(--ink)] bg-zinc-100 inline-block px-2.5 py-1 border border-[var(--rule)]">
+                            <div className="mt-2 text-[9px] font-semibold text-[var(--ink)] bg-[var(--surface)] inline-block px-2.5 py-1 border border-[var(--rule)]">
                               {cUrgency}
                             </div>
                           )}
@@ -3006,7 +3006,7 @@ export default function BroadcastStudio() {
                   })}
 
                   {/* Footer */}
-                  <div className="text-center pt-4 border-t border-[var(--rule)] text-[10px] text-zinc-600 font-bold leading-relaxed">
+                  <div className="text-center pt-4 border-t border-[var(--rule)] text-[10px] text-[var(--ink-muted)] font-medium leading-relaxed">
                     <div className="font-semibold text-[var(--ink)] uppercase tracking-wider mb-0.5">
                       Subqi Studio
                     </div>
