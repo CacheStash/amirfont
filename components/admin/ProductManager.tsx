@@ -110,11 +110,48 @@ const ProductManager = () => {
   const handleDelete = async (id: string) => {
     if (!confirm("Hapus font ini selamanya?")) return;
     try {
-      const { error } = await supabase.from('fonts').delete().eq('id', id);
+      const targetFont = fonts.find(f => f.id === id);
+
+      if (targetFont) {
+        const filesToDelete: string[] = [
+          ...(Array.isArray(targetFont.font_files) ? targetFont.font_files : []),
+          ...(Array.isArray(targetFont.preview_images) ? targetFont.preview_images : []),
+          ...(targetFont.trial_file_url ? [targetFont.trial_file_url] : [])
+        ].filter(f => f && !/^[a-zA-Z0-9_-]{25,}$/.test(f)); // Hanya file R2
+
+        if (filesToDelete.length > 0) {
+          const { data: { session } } = await supabase.auth.getSession();
+          if (!session) {
+            throw new Error("Sesi admin habis, silakan login ulang sebelum menghapus font.");
+          }
+          const r2Res = await fetch('/api/admin/delete-batch', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${session.access_token}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ fileNames: filesToDelete })
+          });
+          if (!r2Res.ok) {
+            const errBody = await r2Res.json().catch(() => ({} as any));
+            throw new Error(responseMessage(errBody, `Gagal menghapus file dari R2 (HTTP ${r2Res.status}).`));
+          }
+        }
+      }
+
+      const { data: deletedRows, error } = await supabase
+        .from('fonts')
+        .delete()
+        .eq('id', id)
+        .select('id');
       if (error) throw error;
-      setFonts(fonts.filter(f => f.id !== id));
+      if (!deletedRows || deletedRows.length === 0) {
+        throw new Error("Font tidak terhapus dari Supabase (0 baris terpengaruh — cek sesi atau izin admin).");
+      }
+
+      setFonts(prev => prev.filter(f => f.id !== id));
       setSelectedFontIds(prev => prev.filter(x => x !== id));
-      alert("Font berhasil dihapus.");
+      alert("Font berhasil dihapus dari Supabase beserta aset R2-nya.");
     } catch (err: any) { alert("Error: " + err.message); }
   };
 
