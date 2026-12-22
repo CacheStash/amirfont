@@ -186,10 +186,15 @@ const FontDetail: React.FC = () => {
   }, [font, basePrice, discountPrice, fontPreviews]);
 
   if (loading) return <SubqiPolygonalLoader label="Loading Font Details" />;
-  if (!font) return <div className="p-20 text-center uppercase font-bold">Font not found.</div>;
+  if (!font || (font.metadata?.is_draft && !isAdmin)) return <div className="p-20 text-center uppercase font-bold">Font not found.</div>;
 
   return (
     <div className="relative z-10 text-[var(--ink)] font-sans min-h-screen bg-transparent overflow-x-clip">
+      {font.metadata?.is_draft && isAdmin && (
+        <div className="w-full bg-amber-500 text-black px-5 py-2.5 text-center font-mono-tech text-[11px] font-bold uppercase tracking-widest border-b border-black">
+          Draft Preview — Hidden from Public Catalog · Publish Live from Admin Dashboard
+        </div>
+      )}
       {/* 1. CLEAN EDITORIAL HEADER (NO GRID-BG, PIXEL-ALIGNED WITH TYPETESTER CONTAINER) */}
       <header className="relative w-full border-b border-[var(--rule)] bg-transparent overflow-hidden">
         <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-[1fr_340px] relative z-10">

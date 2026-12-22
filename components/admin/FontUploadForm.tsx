@@ -156,6 +156,21 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
     }
     return initialData?.trial_file_url ? [initialData.trial_file_url] : [];
   });
+  const [trialDriveZipInput, setTrialDriveZipInput] = useState<string>(initialData?.metadata?.trial_drive_zip_id || '');
+  const [isDraft, setIsDraft] = useState<boolean>(Boolean(initialData?.metadata?.is_draft));
+
+  const extractDriveFileId = (raw: string): string => {
+    const v = String(raw || '').trim();
+    if (!v) return '';
+    const fileMatch = v.match(/\/file\/d\/([a-zA-Z0-9_-]{20,60})/);
+    if (fileMatch) return fileMatch[1];
+    const idParam = v.match(/[?&]id=([a-zA-Z0-9_-]{20,60})/);
+    if (idParam) return idParam[1];
+    if (/^[a-zA-Z0-9_-]{20,60}$/.test(v)) return v;
+    return '';
+  };
+  const extractedTrialDriveZipId = extractDriveFileId(trialDriveZipInput);
+  const previewSlug = String(fontName || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
   // --- DETERMINISTIC STATE MACHINE ---
   const [uploadMachine, dispatchUpload] = useReducer(uploadMachineReducer, initialUploadMachineState);
@@ -368,6 +383,8 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
           : (initialData.trial_file_url ? [initialData.trial_file_url] : [])
       );
       setTrialFiles([]);
+      setTrialDriveZipInput(initialData?.metadata?.trial_drive_zip_id || '');
+      setIsDraft(Boolean(initialData?.metadata?.is_draft));
       setPrimaryFontIndex(initialData?.metadata?.primary_font_index || 0);
       setIsLayered(initialData?.metadata?.is_layered || false);
       setLayerFontIndices(
@@ -499,8 +516,9 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
   };
 
   // Handler Upload & Save
-  const handleSaveProduct = async (e: React.FormEvent) => {
+  const handleSaveProduct = async (e: React.FormEvent, draftOverride?: boolean) => {
     e.preventDefault();
+    const targetDraft = typeof draftOverride === 'boolean' ? draftOverride : isDraft;
     if (!initialData && fontFiles.length === 0 && existingFontFiles.length === 0) {
       return alert("Upload file font dulu (Local atau Drive)!");
     }
@@ -538,9 +556,11 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
         font_files: [...existingFontFiles, ...uploadedFontUrls],
         preview_images: [...existingPreviewImages, ...uploadedPreviewUrls],
         trial_file_url: uploadedTrialUrl,
-        has_trial: mergedTrialFiles.length > 0,
+        has_trial: mergedTrialFiles.length > 0 || Boolean(extractedTrialDriveZipId),
         metadata: {
           ...initialData?.metadata,
+          is_draft: targetDraft,
+          trial_drive_zip_id: extractedTrialDriveZipId || null,
           trial_files: mergedTrialFiles,
           single_style_prices: Object.fromEntries(
             Object.entries(singleStylePrices)
@@ -576,7 +596,11 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
       committed = true;
       if (!op.current()) return;
       dispatchUpload({ type: 'SAVE_SUCCESS' });
-      alert(initialData?.id ? 'Font updated.' : 'Font published.');
+      alert(
+        targetDraft
+          ? (initialData?.id ? 'Font saved as Draft (admin preview only).' : 'Font saved as Draft (hidden from public).')
+          : (initialData?.id ? 'Font updated & live.' : 'Font published live.')
+      );
       onSuccess?.();
     } catch (err: any) {
       if (committed) { console.error('After font save', err); return; }
@@ -842,6 +866,31 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
               ))}
             </div>
           )}
+        </div>
+
+        {/* Google Drive Pre-Zipped Trial Archive (Saves R2 storage & 0 GAS quota) */}
+        <div className="p-4 border border-[var(--rule)] bg-[var(--surface-subtle)] space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label htmlFor="trialDriveZipInput" className="font-mono-tech font-bold text-[10px] uppercase tracking-wider text-[var(--ink)]">
+              Or Attach Pre-Zipped Trial from Google Drive (.zip — Saves R2, 0 GAS Quota)
+            </label>
+            {extractedTrialDriveZipId && (
+              <span className="px-2 py-0.5 text-[9px] font-mono font-bold uppercase bg-emerald-500/15 text-emerald-500 border border-emerald-500/40">
+                Ready · ID {extractedTrialDriveZipId.slice(0, 8)}…
+              </span>
+            )}
+          </div>
+          <input
+            id="trialDriveZipInput"
+            type="text"
+            value={trialDriveZipInput}
+            onChange={(e) => setTrialDriveZipInput(e.target.value)}
+            placeholder="Paste Drive sharing link (Anyone with link) or File ID..."
+            className="w-full border border-[var(--rule)] bg-[var(--surface)] text-[var(--ink)] px-3 py-2 text-xs font-mono outline-none focus:border-[var(--accent)]"
+          />
+          <p className="text-[10px] text-[var(--ink-muted)] leading-relaxed">
+            Upload your ready-made trial <span className="font-mono">.zip</span> (including <span className="font-mono">LICENSE.txt</span>) to Drive with link sharing set to <strong>Anyone with the link</strong>. Downloads stream directly through the Worker without re-zipping, without using R2 storage, and without consuming GAS invocation quota.
+          </p>
         </div>
       </div>
 
@@ -1230,6 +1279,31 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
             </div>
           )}
         </div>
+
+        {/* Google Drive Pre-Zipped Trial Archive (Saves R2 storage & 0 GAS quota) */}
+        <div className="p-4 border border-[var(--rule)] bg-[var(--surface-subtle)] space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label htmlFor="trialDriveZipInput" className="font-mono-tech font-bold text-[10px] uppercase tracking-wider text-[var(--ink)]">
+              Or Attach Pre-Zipped Trial from Google Drive (.zip — Saves R2, 0 GAS Quota)
+            </label>
+            {extractedTrialDriveZipId && (
+              <span className="px-2 py-0.5 text-[9px] font-mono font-bold uppercase bg-emerald-500/15 text-emerald-500 border border-emerald-500/40">
+                Ready · ID {extractedTrialDriveZipId.slice(0, 8)}…
+              </span>
+            )}
+          </div>
+          <input
+            id="trialDriveZipInput"
+            type="text"
+            value={trialDriveZipInput}
+            onChange={(e) => setTrialDriveZipInput(e.target.value)}
+            placeholder="Paste Drive sharing link (Anyone with link) or File ID..."
+            className="w-full border border-[var(--rule)] bg-[var(--surface)] text-[var(--ink)] px-3 py-2 text-xs font-mono outline-none focus:border-[var(--accent)]"
+          />
+          <p className="text-[10px] text-[var(--ink-muted)] leading-relaxed">
+            Upload your ready-made trial <span className="font-mono">.zip</span> (including <span className="font-mono">LICENSE.txt</span>) to Drive with link sharing set to <strong>Anyone with the link</strong>. Downloads stream directly through the Worker without re-zipping, without using R2 storage, and without consuming GAS invocation quota.
+          </p>
+        </div>
       </div>
 
       {/* SINGLE-STYLE PRICING OVERRIDES (AUTO FORMULA + MANUAL EDIT) */}
@@ -1375,6 +1449,31 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
             </div>
           )}
         </div>
+
+        {/* Google Drive Pre-Zipped Trial Archive (Saves R2 storage & 0 GAS quota) */}
+        <div className="p-4 border border-[var(--rule)] bg-[var(--surface-subtle)] space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label htmlFor="trialDriveZipInput" className="font-mono-tech font-bold text-[10px] uppercase tracking-wider text-[var(--ink)]">
+              Or Attach Pre-Zipped Trial from Google Drive (.zip — Saves R2, 0 GAS Quota)
+            </label>
+            {extractedTrialDriveZipId && (
+              <span className="px-2 py-0.5 text-[9px] font-mono font-bold uppercase bg-emerald-500/15 text-emerald-500 border border-emerald-500/40">
+                Ready · ID {extractedTrialDriveZipId.slice(0, 8)}…
+              </span>
+            )}
+          </div>
+          <input
+            id="trialDriveZipInput"
+            type="text"
+            value={trialDriveZipInput}
+            onChange={(e) => setTrialDriveZipInput(e.target.value)}
+            placeholder="Paste Drive sharing link (Anyone with link) or File ID..."
+            className="w-full border border-[var(--rule)] bg-[var(--surface)] text-[var(--ink)] px-3 py-2 text-xs font-mono outline-none focus:border-[var(--accent)]"
+          />
+          <p className="text-[10px] text-[var(--ink-muted)] leading-relaxed">
+            Upload your ready-made trial <span className="font-mono">.zip</span> (including <span className="font-mono">LICENSE.txt</span>) to Drive with link sharing set to <strong>Anyone with the link</strong>. Downloads stream directly through the Worker without re-zipping, without using R2 storage, and without consuming GAS invocation quota.
+          </p>
+        </div>
       </div>
 
       {/* PREVIEW IMAGES */}
@@ -1456,6 +1555,31 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
             </label>
           )}
         </div>
+
+        {/* Google Drive Pre-Zipped Trial Archive (Saves R2 storage & 0 GAS quota) */}
+        <div className="p-4 border border-[var(--rule)] bg-[var(--surface-subtle)] space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label htmlFor="trialDriveZipInput" className="font-mono-tech font-bold text-[10px] uppercase tracking-wider text-[var(--ink)]">
+              Or Attach Pre-Zipped Trial from Google Drive (.zip — Saves R2, 0 GAS Quota)
+            </label>
+            {extractedTrialDriveZipId && (
+              <span className="px-2 py-0.5 text-[9px] font-mono font-bold uppercase bg-emerald-500/15 text-emerald-500 border border-emerald-500/40">
+                Ready · ID {extractedTrialDriveZipId.slice(0, 8)}…
+              </span>
+            )}
+          </div>
+          <input
+            id="trialDriveZipInput"
+            type="text"
+            value={trialDriveZipInput}
+            onChange={(e) => setTrialDriveZipInput(e.target.value)}
+            placeholder="Paste Drive sharing link (Anyone with link) or File ID..."
+            className="w-full border border-[var(--rule)] bg-[var(--surface)] text-[var(--ink)] px-3 py-2 text-xs font-mono outline-none focus:border-[var(--accent)]"
+          />
+          <p className="text-[10px] text-[var(--ink-muted)] leading-relaxed">
+            Upload your ready-made trial <span className="font-mono">.zip</span> (including <span className="font-mono">LICENSE.txt</span>) to Drive with link sharing set to <strong>Anyone with the link</strong>. Downloads stream directly through the Worker without re-zipping, without using R2 storage, and without consuming GAS invocation quota.
+          </p>
+        </div>
       </div>
 
       <div className="space-y-2">
@@ -1468,15 +1592,41 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
         />
       </div>
 
-      <button 
-        type="submit"
-        disabled={isUploading || uploadMachine.phase === 'searching_drive'}
-        className="w-full bg-[var(--ink)] text-[var(--canvas)] p-5 font-bold uppercase tracking-[0.2em] text-xs hover:translate-x-[2px] hover:translate-y-[2px] transition-all disabled:bg-gray-400 disabled:cursor-not-allowed flex justify-center items-center gap-2"
-      >
-        {isUploading ? (
-          <><Loader2 className="animate-spin" /> Processing...</>
-        ) : initialData ? "Update Typeface" : "Save & Publish Product"}
-      </button>
+      <div className="space-y-3 pt-2 border-t border-[var(--rule)]">
+        {previewSlug && (
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[var(--ink-muted)]">
+            <span>
+              Status: <strong className={isDraft ? 'text-amber-500' : 'text-emerald-500'}>{isDraft ? 'DRAFT (Admin Preview Only)' : 'LIVE (Public)'}</strong>
+            </span>
+            <a
+              href={`/font/${previewSlug}`}
+              target="_blank"
+              rel="noreferrer"
+              className="text-[var(--accent)] hover:underline"
+            >
+              /font/{previewSlug} ↗
+            </a>
+          </div>
+        )}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button
+            type="button"
+            disabled={isUploading || uploadMachine.phase === 'searching_drive'}
+            onClick={(e) => { setIsDraft(true); handleSaveProduct(e as any, true); }}
+            className="w-full border border-[var(--rule)] bg-[var(--surface-subtle)] text-[var(--ink)] p-4 font-bold uppercase tracking-[0.18em] text-xs hover:border-amber-500 hover:text-amber-500 transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex justify-center items-center gap-2 cursor-pointer"
+          >
+            {isUploading && isDraft ? <><Loader2 className="animate-spin" size={14} /> Saving Draft...</> : (initialData ? "Save as Draft" : "Save as Draft")}
+          </button>
+          <button
+            type="button"
+            disabled={isUploading || uploadMachine.phase === 'searching_drive'}
+            onClick={(e) => { setIsDraft(false); handleSaveProduct(e as any, false); }}
+            className="w-full bg-[var(--ink)] text-[var(--canvas)] p-4 font-bold uppercase tracking-[0.2em] text-xs hover:opacity-90 transition-all disabled:bg-gray-400 disabled:cursor-not-allowed flex justify-center items-center gap-2 cursor-pointer"
+          >
+            {isUploading && !isDraft ? <><Loader2 className="animate-spin" size={14} /> Publishing...</> : (initialData ? (isDraft ? "Publish Live" : "Update Live Product") : "Save & Publish Live")}
+          </button>
+        </div>
+      </div>
     </form>
   );
 };

@@ -26,8 +26,9 @@ const Fonts: React.FC = () => {
           .order('display_order', { ascending: true })
           .order('created_at', { ascending: false });
         if (data) {
-          setFonts(data);
-          setCachedFonts(data);
+          const publicFonts = data.filter((f: any) => !f.metadata?.is_draft);
+          setFonts(publicFonts);
+          setCachedFonts(publicFonts);
         }
       } catch (err) {
         console.error('Failed to load fonts:', err);

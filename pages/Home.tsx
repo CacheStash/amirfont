@@ -107,8 +107,9 @@ const Home: React.FC = () => {
           supabase.from('promotions').select('*').eq('is_active', true),
         ]);
         if (fontsRes.data) {
-          setFonts(fontsRes.data);
-          setCachedFonts(fontsRes.data);
+          const publicFonts = fontsRes.data.filter((f: any) => !f.metadata?.is_draft);
+          setFonts(publicFonts);
+          setCachedFonts(publicFonts);
         }
         if (promosRes.data) {
           setCachedPromos(promosRes.data);

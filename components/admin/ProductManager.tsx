@@ -107,6 +107,13 @@ const ProductManager = () => {
     await supabase.from('fonts').update({ metadata: nextMeta }).eq('id', font.id);
   };
 
+  const handleToggleDraft = async (font: any) => {
+    const nextDraft = !Boolean(font.metadata?.is_draft);
+    const nextMeta = { ...(font.metadata || {}), is_draft: nextDraft };
+    setFonts((prev) => prev.map((x) => (x.id === font.id ? { ...x, metadata: nextMeta } : x)));
+    await supabase.from('fonts').update({ metadata: nextMeta }).eq('id', font.id);
+  };
+
   const handleDelete = async (id: string) => {
     if (!confirm("Hapus font ini selamanya?")) return;
     try {
@@ -519,6 +526,11 @@ const ProductManager = () => {
                           <Star size={12} fill={f.metadata?.is_handpicked ? 'currentColor' : 'none'} />
                         </button>
                         <span>{f.name}</span>
+                        {f.metadata?.is_draft && (
+                          <span className="px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase bg-amber-500/15 text-amber-500 border border-amber-500/40">
+                            DRAFT
+                          </span>
+                        )}
                         <select
                           aria-label={`Status badge for ${f.name}`}
                           value={f.metadata?.badge || 'NONE'}
@@ -538,7 +550,24 @@ const ProductManager = () => {
                     <td className="p-3 text-right font-mono font-bold text-sm">
                       ${Number(f.price || 0).toFixed(2)}
                     </td>
-                    <td className="p-3 text-right space-x-4">
+                    <td className="p-3 text-right space-x-3 whitespace-nowrap">
+                      <a
+                        href={`/font/${String(f.name || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-[var(--ink-secondary)] font-bold uppercase text-xs hover:underline inline-flex items-center gap-1"
+                        title="Open font page (Admin preview works even for drafts)"
+                      >
+                        View ↗
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => handleToggleDraft(f)}
+                        className={`font-bold uppercase text-xs hover:underline inline-flex items-center gap-1 cursor-pointer ${f.metadata?.is_draft ? 'text-emerald-500' : 'text-amber-500'}`}
+                        title={f.metadata?.is_draft ? 'Publish this font live to public catalog' : 'Move this font to draft (hide from public)'}
+                      >
+                        {f.metadata?.is_draft ? 'Publish' : 'Draft'}
+                      </button>
                       <button 
                         type="button" 
                         disabled={downloadingId === f.id} 
