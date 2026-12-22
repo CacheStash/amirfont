@@ -107,7 +107,7 @@ const LICENSE_ROWS: LicenseRowDef[] = [
 ];
 
 function cleanStyleLabel(fileName: string, fontName: string): string {
-  const noPrefix = String(fileName || '').replace(/^\d{10,}-/, '').replace(/\.[^/.]+$/, '');
+  const noPrefix = String(fileName || '').replace(/^(?:\d{10,}-|ingest-[a-f0-9-]{36}-)/i, '').replace(/\.[^/.]+$/, '');
   const stripped = noPrefix.replace(new RegExp(`^${fontName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[-_\\s]*`, 'i'), '').trim();
   return stripped || noPrefix || 'Regular';
 }

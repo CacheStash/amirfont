@@ -867,7 +867,7 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
       {/* DEFAULT LAYERED STACKING & COLOR PRESET (Admin Showcase & TypeTester Default) */}
       {isLayered && (existingFontFiles.length + fontFiles.length) >= 2 && (() => {
         const allStyleLabels = [
-          ...existingFontFiles.map((f) => (f.includes('-') ? f.replace(/^\d{10,}-/, '') : f).replace(/\.[^/.]+$/, '')),
+          ...existingFontFiles.map((f) => String(f || '').split('/').pop()?.replace(/^(?:\d{10,}-|ingest-[a-f0-9-]{36}-)/i, '').replace(/\.[^/.]+$/, '') || String(f)),
           ...fontFiles.map((f) => f.name.replace(/\.[^/.]+$/, '')),
         ];
         const moveStack = (idx: number, dir: -1 | 1) => {
@@ -1152,14 +1152,22 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
                       {primaryFontIndex === i ? <span className="text-yellow-400">★</span> : <span className="opacity-30 hover:opacity-100">☆</span>}
                     </button>
 
-                    <span>{f.includes('-') ? f.replace(/^\d{10,}-/, '') : f}</span>
+                    <span>{String(f || '').split('/').pop()?.replace(/^(?:\d{10,}-|ingest-[a-f0-9-]{36}-)/i, '') || f}</span>
 
                     {/* Toggle Layer vs Pairing */}
                     {isLayered && (
                       <button
                         type="button"
                         onClick={(e) => { e.stopPropagation(); toggleLayerIndex(i); }}
-                        className={`px-2 py-0.5 text-[8px] font-mono font-bold uppercase transition-all border ${ isPartOfLayer ? (primaryFontIndex === i ? 'bg-[var(--surface)] text-[var(--ink)] border-white' : 'bg-[var(--ink)] text-[var(--canvas)] border-[var(--rule)]') : (primaryFontIndex === i ? 'bg-transparent text-white/70 border-white/40 hover:text-white' : 'bg-[var(--surface)] text-[var(--ink-secondary)] border-[var(--rule)] hover:text-[var(--ink)] hover:border-[var(--rule)]') }`}
+                        className={`px-2 py-0.5 text-[8px] font-mono font-bold uppercase transition-all border ${
+                          isPartOfLayer
+                            ? (primaryFontIndex === i
+                                ? 'bg-[var(--canvas)] text-[var(--ink)] border-[var(--canvas)]'
+                                : 'bg-[var(--ink)] text-[var(--canvas)] border-[var(--rule)]')
+                            : (primaryFontIndex === i
+                                ? 'bg-transparent text-[var(--canvas)]/80 border-[var(--canvas)]/40 hover:text-[var(--canvas)] hover:border-[var(--canvas)]'
+                                : 'bg-[var(--surface)] text-[var(--ink-secondary)] border-[var(--rule)] hover:text-[var(--ink)] hover:border-[var(--ink)]')
+                        }`}
                         title={isPartOfLayer ? "Click to set as Pairing" : "Click to include in Layered Stack"}
                       >
                         {isPartOfLayer ? '● LAYER' : '○ PAIRING'}
@@ -1177,7 +1185,7 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
                 return (
                   <span 
                     key={`new-f-${i}`} 
-                    className={`text-[9px] px-2.5 py-1.5 uppercase flex items-center gap-2 transition-all select-none ${primaryFontIndex === combinedIdx ? 'bg-[var(--ink)] text-[var(--canvas)] border border-[var(--rule)]' : 'bg-[var(--ink)] text-gray-300 border border-transparent'}`}
+                    className={`border text-[9px] px-2.5 py-1.5 uppercase flex items-center gap-2 transition-all select-none ${primaryFontIndex === combinedIdx ? 'bg-[var(--ink)] text-[var(--canvas)] border-[var(--rule)]' : 'bg-[var(--surface-subtle)] text-[var(--ink)] border-[var(--rule)]'}`}
                   >
                     <button
                       type="button"
@@ -1185,7 +1193,7 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
                       className="hover:scale-110 transition-transform"
                       title="Set as Primary Font"
                     >
-                      {primaryFontIndex === combinedIdx ? <span className="text-yellow-400">★</span> : <span className="opacity-30 hover:opacity-100">☆</span>}
+                      {primaryFontIndex === combinedIdx ? <span className="text-yellow-400">★</span> : <span className="opacity-40 hover:opacity-100">☆</span>}
                     </button>
 
                     <span>{f.name}</span>
@@ -1194,7 +1202,15 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
                       <button
                         type="button"
                         onClick={(e) => { e.stopPropagation(); toggleLayerIndex(combinedIdx); }}
-                        className={`px-2 py-0.5 text-[8px] font-mono font-bold uppercase transition-all border ${ isPartOfLayer ? 'bg-[var(--surface)] text-[var(--ink)] border-white' : 'bg-[var(--ink)] text-gray-300 border-gray-600 hover:text-white hover:border-white' }`}
+                        className={`px-2 py-0.5 text-[8px] font-mono font-bold uppercase transition-all border ${
+                          isPartOfLayer
+                            ? (primaryFontIndex === combinedIdx
+                                ? 'bg-[var(--canvas)] text-[var(--ink)] border-[var(--canvas)]'
+                                : 'bg-[var(--ink)] text-[var(--canvas)] border-[var(--rule)]')
+                            : (primaryFontIndex === combinedIdx
+                                ? 'bg-transparent text-[var(--canvas)]/80 border-[var(--canvas)]/40 hover:text-[var(--canvas)] hover:border-[var(--canvas)]'
+                                : 'bg-[var(--surface)] text-[var(--ink-secondary)] border-[var(--rule)] hover:text-[var(--ink)] hover:border-[var(--ink)]')
+                        }`}
                         title={isPartOfLayer ? "Click to set as Pairing" : "Click to include in Layered Stack"}
                       >
                         {isPartOfLayer ? '● LAYER' : '○ PAIRING'}
@@ -1204,7 +1220,7 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
                     <button 
                       type="button" 
                       onClick={(e) => { e.stopPropagation(); setFontFiles(prev => prev.filter((_, idx) => idx !== i)); }} 
-                      className="text-red-400 font-bold hover:text-red-200 transition-colors ml-1"
+                      className="text-red-500 font-bold hover:scale-125 transition-transform ml-1"
                     >
                       ×
                     </button>
@@ -1220,7 +1236,7 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
       {existingFontFiles.length > 1 && (() => {
         const familyBase = Math.max(10, Number(price || 25));
         const calcAutoPrice = (file: string) => {
-          const clean = String(file).split('/').pop()?.replace(/^\d{10,}-/, '').replace(/\.[^/.]+$/, '') || file;
+          const clean = String(file).split('/').pop()?.replace(/^(?:\d{10,}-|ingest-[a-f0-9-]{36}-)/i, '').replace(/\.[^/.]+$/, '') || file;
           if (/(\bvar\b|\bvariable\b|\bvf\b|-var\b|_var\b)/i.test(clean)) return familyBase;
           if (/(shadow|extrude|outline|inline|bevel|shade|3d|inner|layer|deco|fill|engraved|drop)/i.test(clean)) return Math.max(10, Math.round(familyBase * 0.48));
           if (/(thin|hairline|extralight|ultralight|light)/i.test(clean)) return Math.max(10, Math.round(familyBase * 0.48));
@@ -1251,7 +1267,7 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               {existingFontFiles.map((file, idx) => {
-                const label = String(file).split('/').pop()?.replace(/^\d{10,}-/, '').replace(/\.[^/.]+$/, '') || file;
+                const label = String(file).split('/').pop()?.replace(/^(?:\d{10,}-|ingest-[a-f0-9-]{36}-)/i, '').replace(/\.[^/.]+$/, '') || file;
                 const autoVal = calcAutoPrice(file);
                 const manualVal = singleStylePrices[file] ?? '';
                 return (
@@ -1328,7 +1344,7 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
               {existingTrialFiles.map((file, idx) => (
                 <div key={`ex-trial-${idx}`} className="flex justify-between items-center gap-2 text-[10px] font-mono">
                   <span className="truncate text-[var(--ink)]">
-                    EXISTING [{idx + 1}]: {String(file).split('/').pop()}
+                    EXISTING [{idx + 1}]: {String(file).split('/').pop()?.replace(/^(?:\d{10,}-|ingest-[a-f0-9-]{36}-)/i, '') || file}
                   </span>
                   <button
                     type="button"

@@ -269,7 +269,7 @@ const TypeTester: React.FC<TypeTesterProps> = ({
     const clean = String(file || '')
       .split('/')
       .pop()
-      ?.replace(/^\d{10,}-/, '')
+      ?.replace(/^(?:\d{10,}-|ingest-[a-f0-9-]{36}-)/i, '')
       .replace(/\.[^/.]+$/, '') || '';
     const escaped = String(fontName || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const stripped = escaped

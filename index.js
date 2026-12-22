@@ -3619,11 +3619,11 @@ ${fontUrls}
           const fileData = await fetchFileBuffer(fName, env);
           if (!fileData) return null;
 
-          const isR2File = /^\d{10,}-/.test(fName);
+          const isR2File = /^(?:\d{10,}-|ingest-[a-f0-9-]{36}-)/i.test(fName);
           let finalFileName = "";
 
           if (isR2File) {
-            finalFileName = fName.replace(/^\d+-/, '');
+            finalFileName = fName.replace(/^(?:\d+-|ingest-[a-f0-9-]{36}-)/i, '');
           } else {
             const ext = fileData.contentType?.includes('ttf') ? 'ttf' : 'otf';
             const cleanBase = (font.name || "Font").replace(/\s+/g, '_');
@@ -5712,7 +5712,7 @@ ${fontUrls}
                     { headers: { 'apikey': serviceRoleKey, 'Authorization': `Bearer ${serviceRoleKey}` } }
                   );
                   const mfRows = mfRes.ok ? await mfRes.json() : [];
-                  const cleanReqName = normReqForEmail.replace(/^\d+-/, '').replace(/\.[^/.]+$/, '');
+                  const cleanReqName = normReqForEmail.replace(/^(?:\d+-|ingest-[a-f0-9-]{36}-)/i, '').replace(/\.[^/.]+$/, '');
                   const matchedFont = (mfRows || []).find(f =>
                     (f.font_files && f.font_files.some(ff => String(ff).toLowerCase().includes(normReqForEmail))) ||
                     (f.trial_file_url && String(f.trial_file_url).toLowerCase().includes(normReqForEmail)) ||
@@ -5841,7 +5841,7 @@ ${fontUrls}
 
         // 2. Ekstrak dan Bersihkan Nama File (AGAR TIDAK REFERENCE ERROR)
         const fontFile = decodeURIComponent(rawFile).split('/').pop();
-        const cleanFontName = fontFile.replace(/^\d+-/, ''); 
+        const cleanFontName = fontFile.replace(/^(?:\d+-|ingest-[a-f0-9-]{36}-)/i, ''); 
         let txData = {};
         let targetFont = null;
 
@@ -6211,12 +6211,12 @@ ${fontUrls}
           if (!fileData) return null;
           
           // DETEKSI R2: Harus diawali timestamp (10+ angka) diikuti tanda hubung
-          const isR2File = /^\d{10,}-/.test(fName);
+          const isR2File = /^(?:\d{10,}-|ingest-[a-f0-9-]{36}-)/i.test(fName);
           const cleanBase = (txData.actual_name || cleanFontName.replace(/\.[^/.]+$/, '') || "Font").replace(/\s+/g, '_');
           let finalFileName = "";
 
           if (isR2File) {
-            finalFileName = fName.replace(/^\d+-/, '');
+            finalFileName = fName.replace(/^(?:\d+-|ingest-[a-f0-9-]{36}-)/i, '');
           } else {
             // JIKA DRIVE ID: Gunakan nama Typeface asli + Indeks
             // Paksa extension .ttf jika tipe generic untuk mendukung Variable Font di OS
