@@ -160,11 +160,22 @@ const Home: React.FC = () => {
     [fonts]
   );
 
-  const rottenCapsuleSrc = useMemo(() => {
-    const img = rottenBanquetFont?.preview_images?.[0];
-    if (img) return img.startsWith('http') ? img : `/api/images/${img}`;
-    return '';
-  }, [rottenBanquetFont]);
+  const recentCapsuleFonts = useMemo(() => {
+    return [...fonts]
+      .filter((f) => Array.isArray(f?.preview_images) && Boolean(f.preview_images[0]))
+      .sort((a, b) => {
+        const ta = a?.created_at ? new Date(a.created_at).getTime() : 0;
+        const tb = b?.created_at ? new Date(b.created_at).getTime() : 0;
+        return tb - ta;
+      })
+      .slice(0, 2);
+  }, [fonts]);
+
+  const resolveCapsuleSrc = (font?: any) => {
+    const img = font?.preview_images?.[0];
+    if (!img) return '';
+    return img.startsWith('http') ? img : `/api/images/${img}`;
+  };
 
   const copyContactEmail = async () => {
     try {
@@ -190,8 +201,18 @@ const Home: React.FC = () => {
               </div>
 
               <HeroHeadline
-                secondCapsuleSrc={rottenCapsuleSrc}
-                secondCapsuleAlt="Rotten Banquet typeface preview by Subqi Studio"
+                firstCapsuleSrc={resolveCapsuleSrc(recentCapsuleFonts[0])}
+                firstCapsuleAlt={
+                  recentCapsuleFonts[0]?.name
+                    ? `${recentCapsuleFonts[0].name} typeface preview by Subqi Studio`
+                    : 'Latest typeface preview by Subqi Studio'
+                }
+                secondCapsuleSrc={resolveCapsuleSrc(recentCapsuleFonts[1])}
+                secondCapsuleAlt={
+                  recentCapsuleFonts[1]?.name
+                    ? `${recentCapsuleFonts[1].name} typeface preview by Subqi Studio`
+                    : 'Recent typeface preview by Subqi Studio'
+                }
               />
 
               <p className="mt-8 max-w-2xl text-base sm:text-lg text-[var(--ink-secondary)] leading-relaxed">

@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 interface HeroHeadlineProps {
+  firstCapsuleSrc?: string;
+  firstCapsuleAlt?: string;
   secondCapsuleSrc?: string;
   secondCapsuleAlt?: string;
 }
@@ -20,8 +22,10 @@ interface TokenItem {
  * - Opposing horizontal scroll drift across the 3 lines
  */
 export const HeroHeadline: React.FC<HeroHeadlineProps> = ({
+  firstCapsuleSrc,
+  firstCapsuleAlt = 'Latest typeface preview by Subqi Studio',
   secondCapsuleSrc,
-  secondCapsuleAlt = 'Rotten Banquet typeface preview by Subqi Studio',
+  secondCapsuleAlt = 'Recent typeface preview by Subqi Studio',
 }) => {
   const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null);
   const [scrollShift, setScrollShift] = useState(0);
@@ -32,11 +36,15 @@ export const HeroHeadline: React.FC<HeroHeadlineProps> = ({
       drift: -1,
       tokens: [
         { kind: 'word', text: 'Typefaces' },
-        {
-          kind: 'capsule',
-          src: '/previews/kovanov-capsule.webp',
-          alt: 'Kovanov typeface preview by Subqi Studio',
-        },
+        ...(firstCapsuleSrc
+          ? [
+              {
+                kind: 'capsule' as const,
+                src: firstCapsuleSrc,
+                alt: firstCapsuleAlt,
+              },
+            ]
+          : []),
       ],
     },
     {
