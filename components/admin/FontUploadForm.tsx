@@ -179,6 +179,11 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
   const isSearchingDrive = uploadMachine.phase === 'searching_drive';
 
   const [driveResults, setDriveResults] = useState<{images: any[], fonts: any[], trial: any[]} | null>(null);
+  const [previewCacheBust, setPreviewCacheBust] = useState<number>(0);
+  const [driveSyncStatus, setDriveSyncStatus] = useState<string | null>(null);
+
+  const isDriveFileId = (val: string) =>
+    /^[a-zA-Z0-9_-]{25,45}$/.test(String(val || '')) && !String(val || '').includes('.');
   
   // Layer & Primary States
   const [primaryFontIndex, setPrimaryFontIndex] = useState<number>(initialData?.metadata?.primary_font_index || 0);
@@ -356,6 +361,56 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
           fonts: sortedFonts,
           trial: sortedTrial
         });
+
+        // Auto-sync preview images from Drive to existing font + purge Cloudflare edge cache
+        if (initialData?.id && sortedImages.length > 0) {
+          const syncedDriveIds = sortedImages.map((img) => img.id).filter(Boolean);
+          const prevDriveIds = existingPreviewImages.filter((id) => isDriveFileId(id));
+          const r2Previews = existingPreviewImages.filter((id) => !isDriveFileId(id));
+          const nextPreviews = [...syncedDriveIds, ...r2Previews].slice(0, 20);
+          const idsChanged =
+            nextPreviews.length !== existingPreviewImages.length ||
+            nextPreviews.some((id, idx) => id !== existingPreviewImages[idx]);
+
+          setExistingPreviewImages(nextPreviews);
+          setPreviewCacheBust(Date.now());
+
+          const { error: syncDbErr } = await op.wait(
+            supabase
+              .from('fonts')
+              .update({ preview_images: nextPreviews })
+              .eq('id', initialData.id)
+              .select('id')
+          );
+
+          let cachePurgedCount = 0;
+          try {
+            const purgeTargets = Array.from(new Set([...syncedDriveIds, ...prevDriveIds]));
+            const purgeRes = await fetch('/api/admin/purge-image-cache', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${session?.access_token}`
+              },
+              body: JSON.stringify({ ids: purgeTargets })
+            });
+            if (purgeRes.ok) {
+              const purgeData = (await purgeRes.json()) as { purged?: number };
+              cachePurgedCount = purgeData.purged || 0;
+            }
+          } catch (_) {}
+
+          if (syncDbErr) {
+            setDriveSyncStatus(`Synced ${syncedDriveIds.length} preview(s) from Drive locally — click Update to save (${syncDbErr.message}).`);
+          } else {
+            const changeLabel = idsChanged ? 'font previews updated' : 'previews refreshed';
+            setDriveSyncStatus(`Synced ${syncedDriveIds.length} preview(s) from Drive · ${changeLabel} · ${cachePurgedCount} edge cache entry purged.`);
+          }
+        } else if (sortedImages.length === 0) {
+          setDriveSyncStatus('No preview images found in Drive for this font name. Existing previews kept.');
+        } else {
+          setDriveSyncStatus(`Found ${sortedImages.length} preview(s) in Drive. Click Select All to attach.`);
+        }
       }
       dispatchUpload({ type: 'DRIVE_SEARCH_DONE' });
     } catch (err) {
@@ -1433,7 +1488,12 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
 
       {/* PREVIEW IMAGES */}
       <div className="space-y-2">
-        <label className="block font-bold text-xs uppercase tracking-wider text-[var(--ink-muted)]">Preview Images (Max 20)</label>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <label className="block font-bold text-xs uppercase tracking-wider text-[var(--ink-muted)]">Preview Images (Max 20)</label>
+          {driveSyncStatus && (
+            <span className="text-[10px] font-mono text-emerald-500">{driveSyncStatus}</span>
+          )}
+        </div>
         <div 
           onDragOver={handleDragOver}
           onDrop={(e) => handleDropFiles(e, 'previews')}
@@ -1469,7 +1529,7 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
               onDrop={() => handleDrop(i)}
               className={`aspect-square bg-[var(--surface)] border border-[var(--rule)] relative group overflow-hidden cursor-move transition-opacity ${draggedImgIndex === i ? 'opacity-30' : 'opacity-100'}`}
             >
-              <img src={`/api/images/${url}`} className="w-full h-full object-cover" alt="preview" />
+              <img src={`/api/images/${url}${previewCacheBust ? `?v=${previewCacheBust}` : ''}`} className="w-full h-full object-cover" alt="preview" />
               <button 
                 type="button" 
                 onClick={() => removeExistingPreview(i)}
