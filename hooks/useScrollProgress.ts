@@ -3,19 +3,24 @@ import { useEffect, useState, type RefObject } from 'react'
 /**
  * Returns a normalized 0..1 progress as an element scrolls through the viewport.
  * 0 = element top enters bottom of viewport, 1 = element passes upper viewport.
+ * Responds live to prefers-reduced-motion changes without requiring a reload.
  */
-export function useElementScrollProgress(ref: RefObject<HTMLElement | null>, initial = 0) {
+export function useElementScrollProgress(
+  ref: RefObject<HTMLElement | null>,
+  initial = 0,
+  reducedFallback = 1,
+) {
   const [progress, setProgress] = useState(initial)
 
   useEffect(() => {
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (prefersReduced) {
-      setProgress(1)
-      return
-    }
-
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
     let rafId = 0
+
     const compute = () => {
+      if (mq.matches) {
+        setProgress(reducedFallback)
+        return
+      }
       if (!ref.current) return
       const rect = ref.current.getBoundingClientRect()
       const vh = window.innerHeight || 800
@@ -25,19 +30,31 @@ export function useElementScrollProgress(ref: RefObject<HTMLElement | null>, ini
     }
 
     const onScroll = () => {
+      if (mq.matches) return
       cancelAnimationFrame(rafId)
       rafId = requestAnimationFrame(compute)
+    }
+
+    const onMotionChange = () => {
+      cancelAnimationFrame(rafId)
+      compute()
     }
 
     compute()
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll, { passive: true })
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', onMotionChange)
+    }
     return () => {
       cancelAnimationFrame(rafId)
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
+      if (typeof mq.removeEventListener === 'function') {
+        mq.removeEventListener('change', onMotionChange)
+      }
     }
-  }, [ref])
+  }, [ref, reducedFallback])
 
   return progress
 }
@@ -49,8 +66,8 @@ export function useInViewOnce(ref: RefObject<HTMLElement | null>, threshold = 0.
   const [inView, setInView] = useState(false)
 
   useEffect(() => {
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (prefersReduced) {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    if (mq.matches) {
       setInView(true)
       return
     }
@@ -67,7 +84,22 @@ export function useInViewOnce(ref: RefObject<HTMLElement | null>, threshold = 0.
       { threshold },
     )
     obs.observe(el)
-    return () => obs.disconnect()
+
+    const onMotionChange = () => {
+      if (mq.matches) {
+        setInView(true)
+        obs.disconnect()
+      }
+    }
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', onMotionChange)
+    }
+    return () => {
+      obs.disconnect()
+      if (typeof mq.removeEventListener === 'function') {
+        mq.removeEventListener('change', onMotionChange)
+      }
+    }
   }, [ref, threshold])
 
   return inView

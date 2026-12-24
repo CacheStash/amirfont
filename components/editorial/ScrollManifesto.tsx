@@ -36,14 +36,14 @@ export const ScrollManifesto: React.FC = () => {
   const [progress, setProgress] = useState(0.25);
 
   useEffect(() => {
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) {
-      setProgress(1);
-      return;
-    }
-
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     let rafId = 0;
+
     const compute = () => {
+      if (mq.matches) {
+        setProgress(1);
+        return;
+      }
       if (!sectionRef.current) return;
       const rect = sectionRef.current.getBoundingClientRect();
       const vh = window.innerHeight || 800;
@@ -54,17 +54,29 @@ export const ScrollManifesto: React.FC = () => {
     };
 
     const onScroll = () => {
+      if (mq.matches) return;
       cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(compute);
+    };
+
+    const onMotionChange = () => {
+      cancelAnimationFrame(rafId);
+      compute();
     };
 
     compute();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', onMotionChange);
+    }
     return () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
+      if (typeof mq.removeEventListener === 'function') {
+        mq.removeEventListener('change', onMotionChange);
+      }
     };
   }, []);
 

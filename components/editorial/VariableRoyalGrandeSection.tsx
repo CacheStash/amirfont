@@ -26,7 +26,8 @@ interface VariableRoyalGrandeSectionProps {
  */
 export const VariableRoyalGrandeSection: React.FC<VariableRoyalGrandeSectionProps> = ({ font }) => {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const scrollProgress = useElementScrollProgress(sectionRef, 0.35);
+  // In reduced-motion mode, hold a balanced hero composition (wght ~530, slnt ~7.8deg) instead of clamping to 940 / 0deg
+  const scrollProgress = useElementScrollProgress(sectionRef, 0.35, 0.5);
 
   const [text, setText] = useState<string>(getResponsiveRoyalText);
   const [userEdited, setUserEdited] = useState(false);

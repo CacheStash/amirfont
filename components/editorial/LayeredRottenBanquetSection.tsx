@@ -104,7 +104,8 @@ function getResponsiveBanquetText() {
 export const LayeredRottenBanquetSection: React.FC<{ font?: any }> = ({ font }) => {
   const targetHref = font ? `/font/${getFontSlug(font)}` : '/font/rotten-banquet';
   const stageBoxRef = useRef<HTMLDivElement | null>(null);
-  const scrollProgress = useElementScrollProgress(stageBoxRef, 0);
+  // In reduced-motion mode, show a subtle static layered tilt (~0.56 -> rotX ~24deg) instead of falling past 0.98 into flat 0
+  const scrollProgress = useElementScrollProgress(stageBoxRef, 0, 0.56);
 
   const [text, setText] = useState<string>(getResponsiveBanquetText);
   const [userEdited, setUserEdited] = useState(false);
