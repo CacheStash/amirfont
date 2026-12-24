@@ -23,10 +23,11 @@ function easeOutCubic(t: number): number {
   return 1 - (1 - c) * (1 - c) * (1 - c);
 }
 
-const resolvePreviewUrl = (filename?: string) => {
+const resolvePreviewUrl = (filename?: string, version?: number | string) => {
   if (!filename) return null;
   if (filename.startsWith('http')) return filename;
-  return `/api/images/${filename}`;
+  const v = version ? `?v=${version}` : '';
+  return `/api/images/${filename}${v}`;
 };
 
 const getFontBadge = (font: any): string | null => {
@@ -201,7 +202,7 @@ export const HandpickedCardDeck: React.FC<HandpickedCardDeckProps> = ({ fonts, o
           {items.map((font, idx) => {
             const slot = DECK_SLOTS[idx];
             const slug = getFontSlug(font);
-            const previewUrl = resolvePreviewUrl(font.preview_images?.[0]);
+            const previewUrl = resolvePreviewUrl(font.preview_images?.[0], font?.metadata?.preview_version);
             const badge = getFontBadge(font);
             const stylesCount = Array.isArray(font.font_files) ? font.font_files.length : 1;
 

@@ -3,6 +3,7 @@
 interface PreviewCardDeckProps {
   images: string[];
   fontName: string;
+  version?: number | string;
 }
 
 function easeOutCubic(t: number): number {
@@ -10,10 +11,11 @@ function easeOutCubic(t: number): number {
   return 1 - (1 - c) * (1 - c) * (1 - c);
 }
 
-const resolvePreviewUrl = (filename?: string) => {
+const resolvePreviewUrl = (filename?: string, version?: number | string) => {
   if (!filename) return null;
   if (filename.startsWith('http')) return filename;
-  return `/api/images/${filename}`;
+  const v = version ? `?v=${version}` : '';
+  return `/api/images/${filename}${v}`;
 };
 
 /**
@@ -25,10 +27,10 @@ const resolvePreviewUrl = (filename?: string) => {
  * - Numbered step pills (01..NN) at top — click any number to smoothly jump straight to that preview
  * - Sticky vertical stack on mobile/tablet (< 1024px)
  */
-export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontName }) => {
+export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontName, version }) => {
   const validUrls = useMemo(
-    () => images.map((img) => resolvePreviewUrl(img)).filter(Boolean) as string[],
-    [images]
+    () => images.map((img) => resolvePreviewUrl(img, version)).filter(Boolean) as string[],
+    [images, version]
   );
 
   const trackRef = useRef<HTMLDivElement | null>(null);

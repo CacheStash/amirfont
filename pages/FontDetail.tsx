@@ -14,10 +14,11 @@ import { FontDetailSmartShowcase } from '../components/editorial/FontDetailSmart
 import { SubqiPolygonalLoader } from '../components/SubqiPolygonalLoader';
 import { PerspectiveShowcase } from '../components/editorial/PerspectiveShowcase';
 
-const resolvePreviewUrl = (filename: string) => {
+const resolvePreviewUrl = (filename: string, version?: number | string) => {
   if (!filename) return null;
   if (filename.startsWith('http')) return filename;
-  return `/api/images/${filename}`; 
+  const v = version ? `?v=${version}` : '';
+  return `/api/images/${filename}${v}`;
 };
 
 const FontDetail: React.FC = () => {
@@ -177,7 +178,7 @@ const FontDetail: React.FC = () => {
     }
 
     const currentUrl = window.location.href.split('?')[0];
-    const primaryImage = fontPreviews.length > 0 ? resolvePreviewUrl(fontPreviews[0]) : null;
+    const primaryImage = fontPreviews.length > 0 ? resolvePreviewUrl(fontPreviews[0], font?.metadata?.preview_version) : null;
     const absoluteImage = primaryImage?.startsWith('http') 
       ? primaryImage 
       : (primaryImage ? `${window.location.origin}${primaryImage}` : undefined);
@@ -343,7 +344,7 @@ const FontDetail: React.FC = () => {
         </section>
 
         {/* 3. SCROLL-AWARE PREVIEW IMAGES DECK (Horizontal Stacking Desktop / Vertical Mobile) */}
-        <PreviewCardDeck images={fontPreviews} fontName={font.name} />
+        <PreviewCardDeck images={fontPreviews} fontName={font.name} version={font?.metadata?.preview_version} />
 
         {/* 3.5 TYPEFACE OVERVIEW / DESCRIPTION */}
         {font.description && (

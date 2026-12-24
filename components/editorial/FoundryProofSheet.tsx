@@ -132,10 +132,11 @@ const getFontBadge = (font: any): string | null => {
   return null;
 };
 
-const resolvePreviewUrl = (filename?: string): string | null => {
+const resolvePreviewUrl = (filename?: string, version?: number | string): string | null => {
   if (!filename) return null;
   if (filename.startsWith('http')) return filename;
-  return `/api/images/${filename}`;
+  const v = version ? `?v=${version}` : '';
+  return `/api/images/${filename}${v}`;
 };
 
 /**
@@ -168,7 +169,7 @@ const ProofCard: React.FC<ProofCardProps> = ({ font, index, loaded, onTryFree })
   const family = `sq-proof-${id}`;
   const stylesCount = Array.isArray(font.font_files) ? font.font_files.length : 1;
   const badge = getFontBadge(font);
-  const coverUrl = resolvePreviewUrl(font.preview_images?.[0]);
+  const coverUrl = resolvePreviewUrl(font.preview_images?.[0], font?.metadata?.preview_version);
 
   const sampleRaw = getConciseSample(font, index);
   const displayAa = loaded && file ? projectDisplayText('Aa', file) : 'Aa';
@@ -444,7 +445,7 @@ export const FoundryProofSheet: React.FC<FoundryProofSheetProps> = ({
             const family = `sq-proof-${id}`;
             const stylesCount = Array.isArray(font.font_files) ? font.font_files.length : 1;
             const badge = getFontBadge(font);
-            const coverUrl = resolvePreviewUrl(font.preview_images?.[0]);
+            const coverUrl = resolvePreviewUrl(font.preview_images?.[0], font?.metadata?.preview_version);
             const stripRaw = 'AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTt';
             const displayStrip = loaded && file ? projectDisplayText(stripRaw, file) : stripRaw;
 
