@@ -198,9 +198,14 @@ export const LayeredRottenBanquetSection: React.FC<{ font?: any }> = ({ font }) 
         : scrollCurve;
 
   // Straight-on deep frontal perspective (NO sideways skew/tilt)
-  const rotX = Number((explodeFactor * 44).toFixed(2));
-  const verticalStepPx = explodeFactor * 26;
-  const depthStepPx = explodeFactor * 28;
+  // Keep vertical/depth steps compact enough on touch/iPad screens so exploded plates stay inside the stage
+  const isScrollDriven = viewMode === 'scroll' && soloLayer === null;
+  const isCompactStage = typeof window !== 'undefined' && window.innerWidth < 1024;
+  const rotX = Number((explodeFactor * (isCompactStage ? 34 : 44)).toFixed(2));
+  const verticalStepPx = explodeFactor * (isCompactStage ? 18 : 24);
+  const depthStepPx = explodeFactor * (isCompactStage ? 18 : 26);
+  const transitionClass = isScrollDriven ? '' : 'transition-transform duration-300 ease-out';
+  const plateTransitionClass = isScrollDriven ? 'transition-opacity duration-150' : 'transition-[transform,opacity] duration-300 ease-out';
 
   const toggleLayer = (key: LayerKey) => {
     setVisible((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -277,9 +282,10 @@ export const LayeredRottenBanquetSection: React.FC<{ font?: any }> = ({ font }) 
             {/* Subtle Architectural Dot-Grid tilting in 3D perspective together with the exploded plates */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -inset-24 transition-transform duration-150 ease-out will-change-transform"
+              className={`pointer-events-none absolute -inset-24 ${transitionClass} will-change-transform`}
               style={{
                 transformStyle: 'preserve-3d',
+                WebkitTransformStyle: 'preserve-3d',
                 transform: `rotateX(${rotX}deg) translateZ(${(-depthStepPx * 3.4).toFixed(1)}px)`,
                 backgroundImage:
                   'radial-gradient(circle, rgba(17, 17, 16, 0.22) 1.2px, transparent 1.2px)',
@@ -288,9 +294,10 @@ export const LayeredRottenBanquetSection: React.FC<{ font?: any }> = ({ font }) 
             />
 
             <div
-              className="relative inline-grid place-items-center -translate-y-4 transition-transform duration-150 ease-out"
+              className={`relative inline-grid place-items-center translate-y-4 ${transitionClass}`}
               style={{
                 transformStyle: 'preserve-3d',
+                WebkitTransformStyle: 'preserve-3d',
                 transform: `rotateX(${rotX}deg)`,
               }}
             >
@@ -312,17 +319,19 @@ export const LayeredRottenBanquetSection: React.FC<{ font?: any }> = ({ font }) 
                       gridArea: '1 / 1',
                       fontFamily: `'${activeFamily}', Georgia, serif`,
                       color: layer.color,
-                      fontSize: 'clamp(3.6rem, 8.8vw, 8.6rem)',
+                      fontSize: 'clamp(3.2rem, 8.4vw, 8.6rem)',
                       lineHeight: 1,
                       letterSpacing: '0.01em',
                       opacity: !isShown ? 0 : isDimmed ? 0.16 : 1,
                       transform: `translate3d(0, ${ty.toFixed(1)}px, ${tz.toFixed(1)}px)`,
+                      WebkitBackfaceVisibility: 'hidden',
+                      backfaceVisibility: 'hidden',
                       textShadow:
                         layer.key === 'extrude' && explodeFactor > 0.1
                           ? '0 16px 28px rgba(16,9,108,0.28)'
                           : 'none',
                     }}
-                    className="whitespace-nowrap transition-[transform,opacity] duration-150 ease-out will-change-transform pointer-events-none block"
+                    className={`whitespace-nowrap ${plateTransitionClass} will-change-transform pointer-events-none block`}
                   >
                     {renderedText}
                   </span>
