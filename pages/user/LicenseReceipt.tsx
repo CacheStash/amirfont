@@ -10,23 +10,29 @@ const LicenseReceipt = () => {
   const [userEmail, setUserEmail] = useState('');
   const [buyerInfo, setBuyerInfo] = useState<{name: string, address: string}>({ name: 'N/A', address: 'N/A' });
   const [isAdmin, setIsAdmin] = useState(false);
+  const [accessState, setAccessState] = useState<'ok' | 'unauthenticated' | 'denied'>('ok');
 
   useEffect(() => {
     const fetchReceipt = async () => {
       // 1. Ambil email user aktif & cek status admin
       const { data: { user } } = await supabase.auth.getUser();
-      if (user?.email) setUserEmail(user.email);
-      if (user) {
-        const { data: adminData } = await supabase
-          .from('fontadmin')
-          .select('id')
-          .eq('id', user.id)
-          .maybeSingle();
-        setIsAdmin(!!adminData);
+      if (!user) {
+        setAccessState('unauthenticated');
+        setLoading(false);
+        return;
       }
+      if (user.email) setUserEmail(user.email);
+
+      const { data: adminData } = await supabase
+        .from('fontadmin')
+        .select('id')
+        .eq('id', user.id)
+        .maybeSingle();
+      const userIsAdmin = !!adminData;
+      setIsAdmin(userIsAdmin);
 
       // 2. Ambil detail transaksi + Data Pembeli (Join fontbuyer)
-      const { data, error } = await supabase
+      let query = supabase
         .from('font_history')
         .select(`
           *, 
@@ -34,8 +40,20 @@ const LicenseReceipt = () => {
           fontbuyer(full_name, address, email)
         `)
         .eq('transaction_id', orderId);
+
+      if (!userIsAdmin) {
+        query = query.eq('user_id', user.id);
+      }
+
+      const { data, error } = await query;
       
       if (!error && data && data.length > 0) {
+        const isAuthorized = userIsAdmin || data.every((r: any) => r.user_id === user.id);
+        if (!isAuthorized) {
+          setAccessState('denied');
+          setLoading(false);
+          return;
+        }
         setData(data);
         // Ambil info pembeli dari baris pertama (fontbuyer adalah relasi object)
         const buyer = data[0].fontbuyer;
@@ -48,6 +66,8 @@ const LicenseReceipt = () => {
             setUserEmail(buyer.email);
           }
         }
+      } else {
+        setAccessState('denied');
       }
       setLoading(false);
     };
@@ -55,6 +75,34 @@ const LicenseReceipt = () => {
   }, [orderId]);
 
   if (loading) return <div className="p-10 font-mono">LOADING_RECEIPT...</div>;
+
+  if (accessState === 'unauthenticated') {
+    return (
+      <div className="min-h-[60vh] flex flex-col items-center justify-center px-6 py-20 text-center space-y-4 font-mono">
+        <h1 className="text-3xl font-semibold uppercase tracking-tight">Sign In Required</h1>
+        <p className="text-xs text-[var(--ink-secondary)] max-w-md normal-case font-sans">
+          Please sign in with the account that purchased this order to view the license certificate.
+        </p>
+        <Link to="/user/auth" className="inline-flex items-center gap-2 bg-[var(--ink)] text-[var(--canvas)] px-6 py-2.5 text-[10px] font-semibold uppercase tracking-widest border border-black hover:bg-[var(--accent)] hover:border-[var(--accent)] transition-colors">
+          Sign In
+        </Link>
+      </div>
+    );
+  }
+
+  if (accessState === 'denied' || data.length === 0) {
+    return (
+      <div className="min-h-[60vh] flex flex-col items-center justify-center px-6 py-20 text-center space-y-4 font-mono">
+        <h1 className="text-3xl font-semibold uppercase tracking-tight">Access Denied</h1>
+        <p className="text-xs text-[var(--ink-secondary)] max-w-md normal-case font-sans">
+          You do not have permission to view this license certificate, or order <span className="font-mono font-bold">{orderId}</span> was not found in your account.
+        </p>
+        <Link to={isAdmin ? "/backstage" : "/user/dashboard"} className="inline-flex items-center gap-2 bg-[var(--ink)] text-[var(--canvas)] px-6 py-2.5 text-[10px] font-semibold uppercase tracking-widest border border-black hover:bg-[var(--accent)] hover:border-[var(--accent)] transition-colors">
+          <ArrowLeft size={14} /> {isAdmin ? "Back to Admin" : "Back to Dashboard"}
+        </Link>
+      </div>
+    );
+  }
 
   // DATABASE TEKS LISENSI STATIS
   const LICENSE_DB: any = {
