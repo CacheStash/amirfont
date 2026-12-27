@@ -166,7 +166,10 @@ const FontDetail: React.FC = () => {
     if (!font?.name) return;
 
     const originalTitle = document.title;
-    document.title = `${font.name} Font Family — Official Commercial Typeface | Subqi Studio`;
+    const seoTagline = typeof font?.metadata?.seo_tagline === 'string' ? font.metadata.seo_tagline.trim() : '';
+    document.title = seoTagline
+      ? `${font.name} — ${seoTagline} | Subqi Studio`
+      : `${font.name} Font Family — Official Commercial Typeface | Subqi Studio`;
 
     const scriptId = 'subqi-font-product-jsonld';
     let scriptTag = document.getElementById(scriptId) as HTMLScriptElement | null;
@@ -187,7 +190,7 @@ const FontDetail: React.FC = () => {
       "@context": "https://schema.org",
       "@type": "Product",
       "name": `${font.name} Typeface`,
-      "description": font.description || `${font.name} digital font family designed by Amir Subqi Setiaji.`,
+      "description": font.description || (seoTagline ? `${font.name}: ${seoTagline}. Designed by Amir Subqi Setiaji.` : `${font.name} digital font family designed by Amir Subqi Setiaji.`),
       "image": absoluteImage,
       "brand": {
         "@type": "Brand",
@@ -265,6 +268,11 @@ const FontDetail: React.FC = () => {
             <h1 className="text-5xl sm:text-7xl lg:text-8xl font-medium tracking-[-0.04em] leading-[0.95] text-[var(--ink)] break-words">
               {font.name}
             </h1>
+            {typeof font.metadata?.seo_tagline === 'string' && font.metadata.seo_tagline.trim() && (
+              <p className="text-base sm:text-lg lg:text-xl font-normal text-[var(--ink-secondary)] mt-3 leading-snug max-w-2xl">
+                {font.metadata.seo_tagline.trim()}
+              </p>
+            )}
             <span className="block font-mono-tech text-xs sm:text-sm uppercase tracking-widest mt-5 text-[var(--ink-secondary)]">
               {styleCount} {styleCount === 1 ? 'Style' : 'Styles'} Available
               {activePromo && ` · ${activePromo.name} (${activePromo.discount_percent}% OFF)`}

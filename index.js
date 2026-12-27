@@ -2070,7 +2070,7 @@ Sitemap: ${url.origin}/sitemap.xml
       try {
         let fontUrls = '';
         if (env.VITE_SUPABASE_URL && env.VITE_SUPABASE_ANON_KEY) {
-          const res = await fetch(`${env.VITE_SUPABASE_URL}/rest/v1/fonts?select=id,name,created_at,updated_at`, {
+          const res = await fetch(`${env.VITE_SUPABASE_URL}/rest/v1/fonts?select=id,name,created_at,metadata`, {
             headers: {
               'apikey': env.VITE_SUPABASE_ANON_KEY,
               'Authorization': `Bearer ${env.VITE_SUPABASE_ANON_KEY}`
@@ -2079,19 +2079,21 @@ Sitemap: ${url.origin}/sitemap.xml
           if (res.ok) {
             const fonts = await res.json();
             if (Array.isArray(fonts)) {
-              fontUrls = fonts.map(f => {
-                const slug = f.name 
-                  ? f.name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') 
-                  : f.id;
-                const rawDate = f.updated_at || f.created_at;
-                const date = rawDate ? rawDate.split('T')[0] : '2026-10-20';
-                return `  <url>
+              fontUrls = fonts
+                .filter(f => !f?.metadata?.is_draft)
+                .map(f => {
+                  const slug = f.name 
+                    ? f.name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') 
+                    : f.id;
+                  const rawDate = f.created_at;
+                  const date = rawDate ? rawDate.split('T')[0] : '2026-10-20';
+                  return `  <url>
     <loc>${url.origin}/font/${slug}</loc>
     <lastmod>${date}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>`;
-              }).join('\n');
+                }).join('\n');
             }
           }
         }
@@ -2114,6 +2116,31 @@ Sitemap: ${url.origin}/sitemap.xml
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>${url.origin}/sale</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>${url.origin}/insights</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>${url.origin}/about</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>${url.origin}/affiliate</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>${url.origin}/contact</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>${url.origin}/license</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
@@ -2124,14 +2151,9 @@ Sitemap: ${url.origin}/sitemap.xml
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>${url.origin}/affiliate</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>${url.origin}/sale</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
+    <loc>${url.origin}/policy</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
   </url>
 ${fontUrls}
 </urlset>`;
@@ -7109,7 +7131,7 @@ ${fontUrls}
               const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(fontSlug);
               const filterQuery = isUuid ? `id=eq.${fontSlug}` : `name=ilike.${encodeURIComponent(cleanName)}`;
               
-              const fontRes = await fetch(`${env.VITE_SUPABASE_URL}/rest/v1/fonts?${filterQuery}&select=id,name,description,preview_images,price&limit=1`, {
+              const fontRes = await fetch(`${env.VITE_SUPABASE_URL}/rest/v1/fonts?${filterQuery}&select=id,name,description,preview_images,price,metadata&limit=1`, {
                 headers: {
                   'apikey': env.VITE_SUPABASE_ANON_KEY,
                   'Authorization': `Bearer ${env.VITE_SUPABASE_ANON_KEY}`
@@ -7139,7 +7161,7 @@ ${fontUrls}
                     ? allFonts.find(f => f.name && f.name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') === targetSlug)
                     : null;
                   if (matched) {
-                    const detailRes = await fetch(`${env.VITE_SUPABASE_URL}/rest/v1/fonts?id=eq.${matched.id}&select=id,name,description,preview_images,price&limit=1`, {
+                    const detailRes = await fetch(`${env.VITE_SUPABASE_URL}/rest/v1/fonts?id=eq.${matched.id}&select=id,name,description,preview_images,price,metadata&limit=1`, {
                       headers: {
                         'apikey': env.VITE_SUPABASE_ANON_KEY,
                         'Authorization': `Bearer ${env.VITE_SUPABASE_ANON_KEY}`
@@ -7170,8 +7192,14 @@ ${fontUrls}
 
                   let html = await response.text();
 
-                  const fontTitle = `${font.name} Font Family — Official Commercial Typeface | Subqi Studio`;
-                  const fontDesc = (font.description || `${font.name} font family designed by Amir Subqi Setiaji. Distinctive display typeface with complete OpenType character set.`).slice(0, 280);
+                  const seoTagline = typeof font.metadata?.seo_tagline === 'string' ? font.metadata.seo_tagline.trim() : '';
+                  const fontTitle = seoTagline
+                    ? `${font.name} — ${seoTagline} | Subqi Studio`
+                    : `${font.name} Font Family — Official Commercial Typeface | Subqi Studio`;
+                  const fallbackDesc = seoTagline
+                    ? `${font.name}: ${seoTagline}. Official commercial typeface designed by Amir Subqi Setiaji with complete OpenType character set and free personal trial.`
+                    : `${font.name} font family designed by Amir Subqi Setiaji. Distinctive display typeface with complete OpenType character set.`;
+                  const fontDesc = (font.description || fallbackDesc).slice(0, 280);
                   const fontCanonical = `${url.origin}/font/${fontSlug}`;
                   const primaryImg = Array.isArray(font.preview_images) && font.preview_images[0] 
                     ? (font.preview_images[0].startsWith('http') ? font.preview_images[0] : `${url.origin}/api/images/${font.preview_images[0]}`)
@@ -7233,13 +7261,63 @@ ${fontUrls}
           }
         }
 
-        // Self-Referencing Canonical for Public Non-Font Routes
-        const publicPaths = ['/fonts', '/canvas', '/sale', '/license', '/faq', '/policy', '/contact', '/affiliate'];
-        if (publicPaths.includes(url.pathname)) {
+        // Self-Referencing Canonical & Unique Meta Tags for Public Non-Font Routes
+        const publicMetaMap = {
+          '/fonts': {
+            title: 'Font Catalog — Commercial Display & Editorial Typefaces | Subqi Studio',
+            desc: 'Browse the complete Subqi Studio font catalog. Test live OpenType features, download free personal trials, and license commercial typefaces by Amir Subqi Setiaji.'
+          },
+          '/canvas': {
+            title: 'Subqi Canvas — Browser Specimen & Poster Studio | Subqi Studio',
+            desc: 'Create high-impact typographic specimens, brand mockups, and editorial posters directly in your browser using Subqi Studio typefaces.'
+          },
+          '/sale': {
+            title: 'Special Offers & Typeface Deals | Subqi Studio',
+            desc: 'Limited-time discounts on Subqi Studio commercial font families. Get pro licensing for branding, packaging, web, and display typography.'
+          },
+          '/insights': {
+            title: 'Insights — Type Design & Typography Notes | Subqi Studio',
+            desc: 'Essays, specimen breakdowns, and practical notes on typeface engineering, OpenType craft, and visual identity from Subqi Studio.'
+          },
+          '/about': {
+            title: 'About Amir Subqi Setiaji & Subqi Studio | Type Foundry',
+            desc: 'Learn about independent type foundry Subqi Studio and founder Amir Subqi Setiaji — crafting distinctive display typefaces and bespoke typography.'
+          },
+          '/license': {
+            title: 'Font Licensing & EULA Guide | Subqi Studio',
+            desc: 'Clear commercial font licensing options for Desktop, Logo & Branding, Web & Social, App, Broadcast, Server, and Corporate Full Suite.'
+          },
+          '/faq': {
+            title: 'Frequently Asked Questions | Subqi Studio',
+            desc: 'Answers about free personal trials, commercial licensing upgrades, font file formats, OpenType features, and instant downloads.'
+          },
+          '/affiliate': {
+            title: 'Creator Affiliate Program — 20% Commission | Subqi Studio',
+            desc: 'Partner with Subqi Studio and earn 20% net commission on font sales with a 30-day attribution window, milestone discounts, and PayPal payouts.'
+          },
+          '/contact': {
+            title: 'Contact & Custom Type Commissions | Subqi Studio',
+            desc: 'Get in touch for licensing support, enterprise quotes, or bespoke typeface design commissions with Subqi Studio.'
+          },
+          '/policy': {
+            title: 'Privacy Policy & Terms | Subqi Studio',
+            desc: 'Privacy policy, refund terms, and data handling practices for Subqi Studio Type Foundry.'
+          }
+        };
+        if (publicMetaMap[url.pathname]) {
           let html = await response.text();
           const pageCanonical = `${url.origin}${url.pathname}`;
+          const { title: pTitle, desc: pDesc } = publicMetaMap[url.pathname];
+          const safeDesc = pDesc.replace(/"/g, '&quot;');
+          const safeTitle = pTitle.replace(/"/g, '&quot;');
+          html = html.replace(/<title>.*?<\/title>/i, `<title>${pTitle}</title>`);
+          html = html.replace(/<meta name="description" content=".*?" \/>/i, `<meta name="description" content="${safeDesc}" />`);
           html = html.replace(/<link rel="canonical" href=".*?" \/>/i, `<link rel="canonical" href="${pageCanonical}" />`);
+          html = html.replace(/<meta property="og:title" content=".*?" \/>/i, `<meta property="og:title" content="${safeTitle}" />`);
+          html = html.replace(/<meta property="og:description" content=".*?" \/>/i, `<meta property="og:description" content="${safeDesc}" />`);
           html = html.replace(/<meta property="og:url" content=".*?" \/>/i, `<meta property="og:url" content="${pageCanonical}" />`);
+          html = html.replace(/<meta name="twitter:title" content=".*?" \/>/i, `<meta name="twitter:title" content="${safeTitle}" />`);
+          html = html.replace(/<meta name="twitter:description" content=".*?" \/>/i, `<meta name="twitter:description" content="${safeDesc}" />`);
           const newHeaders = new Headers(response.headers);
           newHeaders.set('Content-Type', 'text/html; charset=utf-8');
           newHeaders.set('Cache-Control', 'public, max-age=0, must-revalidate');

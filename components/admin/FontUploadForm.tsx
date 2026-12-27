@@ -113,6 +113,7 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
   ];
   
   const [description, setDescription] = useState(initialData?.description || '');
+  const [seoTagline, setSeoTagline] = useState<string>(initialData?.metadata?.seo_tagline || '');
   const [tags, setTags] = useState<string>(initialData?.tags?.join(', ') || '');
   
   // Matriks Harga sesuai EULA 2026 (User Seats, Traffic Tiers, & Corporate)
@@ -435,6 +436,7 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
     if (initialData) {
       setFontName(initialData.name || '');
       setDescription(initialData.description || '');
+      setSeoTagline(initialData?.metadata?.seo_tagline || '');
       setPrice(initialData.price?.toString() || '');
       setLicensePrices(initialData.license_prices || licensePrices);
       setTags(initialData.tags?.join(', ') || '');
@@ -623,6 +625,7 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
         has_trial: mergedTrialFiles.length > 0 || Boolean(extractedTrialDriveZipId),
         metadata: {
           ...initialData?.metadata,
+          seo_tagline: seoTagline.trim() || null,
           is_draft: targetDraft,
           preview_version: previewCacheBust || Number(initialData?.metadata?.preview_version) || 0,
           trial_drive_zip_id: extractedTrialDriveZipId || null,
@@ -746,6 +749,29 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
             placeholder="25" 
           />
         </div>
+      </div>
+
+      {/* SEO TAGLINE / SUBTITLE (does not alter URL slug) */}
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between">
+          <label className="block font-bold text-xs uppercase tracking-wider text-[var(--ink-muted)]">
+            SEO Tagline / Subtitle <span className="font-normal normal-case text-[var(--ink-muted)]">(Optional)</span>
+          </label>
+          <span className="text-[10px] font-mono-tech text-[var(--ink-muted)]">
+            {seoTagline.length}/70 · URL stays <code className="text-[var(--ink)]">/font/{previewSlug || 'font-name'}</code>
+          </span>
+        </div>
+        <input
+          type="text"
+          maxLength={70}
+          value={seoTagline}
+          onChange={(e) => setSeoTagline(e.target.value)}
+          className="w-full border border-[var(--rule)] p-3 outline-none text-sm focus:border-[var(--accent)] transition-colors bg-[var(--surface)]"
+          placeholder="e.g. Bold Vintage Serif Font for Branding & Packaging"
+        />
+        <p className="text-[10px] text-[var(--ink-muted)] leading-snug">
+          Appears as the subtitle under the font name and in Google search titles. Does not change your existing font/trial URL.
+        </p>
       </div>
 
       {/* PRICING PREVIEW & TAGS INPUT */}
