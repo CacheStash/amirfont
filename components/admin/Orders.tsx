@@ -1,7 +1,7 @@
 import { deliverySender, responseMessage } from '../../lib/adminResponses';
 import React, { useState, useEffect, useReducer } from 'react';
 import { supabase } from '../../lib/supabase';
-import { Search, ChevronLeft, ChevronRight, Download, FileText, ShieldCheck, Mail } from 'lucide-react';
+import { Search, ChevronLeft, ChevronRight, Download, FileText, ShieldCheck, Mail, Receipt } from 'lucide-react';
 import { downloadMachineReducer, initialDownloadMachineState } from '../../lib/machines/downloadMachine';
 
 const GAS_MAP: Record<string, string> = {
@@ -669,6 +669,16 @@ const fetchOrders = async () => {
                     >
                       <ShieldCheck size={12} />
                       <span>VIEW</span>
+                    </a>
+                    <a 
+                      href={`/user/invoice/${order.transaction_id}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="View / Download Invoice PDF"
+                      className="px-2.5 py-1 border border-[var(--rule)] bg-[var(--surface)] hover:bg-[var(--ink)] hover:text-[var(--canvas)] text-[var(--ink)] text-[9px] font-semibold tracking-wider transition-all flex items-center gap-1 group"
+                    >
+                      <Receipt size={12} />
+                      <span>INV</span>
                     </a>
                   </div>
                 </td>

@@ -1,0 +1,487 @@
+import React, { useEffect, useState } from 'react';
+import { useParams, Link } from 'react-router-dom';
+import { supabase } from '../../lib/supabase';
+import { Printer, ArrowLeft, ShieldCheck, Pencil, Check } from 'lucide-react';
+
+const formatCurrency = (amount: number): string => {
+  const safe = Number.isFinite(amount) ? amount : 0;
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(safe);
+};
+
+const InvoiceReceipt: React.FC = () => {
+  const { orderId } = useParams();
+  const [data, setData] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [isEditingBilling, setIsEditingBilling] = useState(false);
+
+  const [buyerEmail, setBuyerEmail] = useState('');
+  const [billingName, setBillingName] = useState('');
+  const [billingCompany, setBillingCompany] = useState('');
+  const [billingAddress, setBillingAddress] = useState('');
+  const [billingTaxId, setBillingTaxId] = useState('');
+
+  useEffect(() => {
+    const fetchInvoice = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user?.email) setBuyerEmail(user.email);
+      if (user) {
+        const { data: adminData } = await supabase
+          .from('fontadmin')
+          .select('id')
+          .eq('id', user.id)
+          .maybeSingle();
+        setIsAdmin(!!adminData);
+      }
+
+      const { data: rows, error } = await supabase
+        .from('font_history')
+        .select(`
+          *,
+          fonts(name),
+          fontbuyer(full_name, address, email)
+        `)
+        .eq('transaction_id', orderId);
+
+      if (!error && rows && rows.length > 0) {
+        setData(rows);
+        const buyer = rows[0].fontbuyer;
+        if (buyer) {
+          setBillingName(buyer.full_name || '');
+          setBillingAddress(buyer.address || '');
+          if (buyer.email) setBuyerEmail(buyer.email);
+        }
+      }
+      setLoading(false);
+    };
+
+    fetchInvoice();
+  }, [orderId]);
+
+  if (loading) {
+    return (
+      <div className="p-20 text-center font-mono text-xs uppercase tracking-widest opacity-60">
+        Loading invoice...
+      </div>
+    );
+  }
+
+  if (data.length === 0) {
+    return (
+      <div className="min-h-[60vh] flex flex-col items-center justify-center px-6 py-20 text-center space-y-4 font-mono">
+        <h1 className="text-3xl font-semibold uppercase tracking-tight">Invoice Not Found</h1>
+        <p className="text-xs text-[var(--ink-secondary)] max-w-md normal-case font-sans">
+          We could not find an invoice for order <span className="font-mono font-bold">{orderId}</span>. Please make sure you are signed in with the account that placed this order.
+        </p>
+        <Link
+          to={isAdmin ? '/backstage' : '/user/dashboard'}
+          className="inline-flex items-center gap-2 bg-[var(--ink)] text-[var(--canvas)] px-6 py-2.5 text-[10px] font-semibold uppercase tracking-widest border border-black hover:bg-[var(--accent)] hover:border-[var(--accent)] transition-colors"
+        >
+          <ArrowLeft size={14} /> {isAdmin ? 'Back to Admin' : 'Back to Dashboard'}
+        </Link>
+      </div>
+    );
+  }
+
+  const firstRow = data[0];
+  const isTrialOrder = data.every((item) => item.download_type === 'trial');
+  const issueDate = firstRow?.download_date
+    ? new Date(firstRow.download_date).toLocaleDateString('en-US', {
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric',
+      })
+    : 'N/A';
+
+  const invoiceNumber = `INV-${orderId || 'ORDER'}`;
+  const paypalOrderId = firstRow?.metadata?.paypal_order_id || firstRow?.metadata?.paypal_capture_id || '';
+  const couponCode = firstRow?.metadata?.coupon_code || '';
+  const milestoneDiscount = firstRow?.metadata?.creator_milestone_discount || '';
+
+  const lineItems = data.map((item) => {
+    const isTrial = item.download_type === 'trial';
+    const rawPrice = Number(item.metadata?.price_at_purchase ?? 0);
+    const unitPrice = Number.isFinite(rawPrice) ? rawPrice : 0;
+    const scopeLabel = isTrial
+      ? 'Personal Use / Demo'
+      : item.metadata?.is_single_style && item.metadata?.selected_style_label
+        ? `Single Style (${item.metadata.selected_style_label})`
+        : 'Full Family';
+    const deviceLabel = isTrial
+      ? null
+      : item.tier === 'CORPORATE' || item.metadata?.is_corporate
+        ? 'Unlimited Devices'
+        : item.metadata?.device_label || '1 Device (Included)';
+    const usages = isTrial
+      ? ['DEMO']
+      : (Array.isArray(item.usages) && item.usages.length > 0 ? item.usages : ['desktop']).map((u: string) =>
+          u.replace(/_/g, ' & ').toUpperCase()
+        );
+
+    return {
+      id: item.id,
+      fontName: item.fonts?.name || 'Font License',
+      isTrial,
+      scopeLabel,
+      deviceLabel,
+      usages,
+      tier: isTrial ? 'DEMO' : String(item.tier || 'SOLO').toUpperCase(),
+      qty: 1,
+      unitPrice,
+    };
+  });
+
+  const subtotal = lineItems.reduce((sum, item) => sum + item.unitPrice * item.qty, 0);
+  const totalPaid = subtotal;
+
+  const paymentMethod = isTrialOrder
+    ? 'Complimentary / Demo'
+    : paypalOrderId
+      ? 'PayPal'
+      : 'Online Payment';
+
+  const handlePrintPdf = () => {
+    const prevTitle = document.title;
+    document.title = `SubqiStudio_${invoiceNumber}`;
+    window.print();
+    setTimeout(() => {
+      document.title = prevTitle;
+    }, 500);
+  };
+
+  return (
+    <div className="min-h-screen bg-[#EDEBE6] py-10 px-4 text-black selection:bg-black selection:text-white">
+      <style
+        dangerouslySetInnerHTML={{
+          __html: `
+            @media print {
+              nav, footer, header:not(.invoice-header), .print\\:hidden { display: none !important; }
+              body { background: #ffffff !important; margin: 0 !important; }
+              .min-h-screen { min-height: 0 !important; padding: 0 !important; background: #ffffff !important; }
+              .invoice-sheet {
+                border: none !important;
+                margin: 0 auto !important;
+                padding: 24px 28px !important;
+                background: #ffffff !important;
+                max-width: 100% !important;
+              }
+            }
+          `,
+        }}
+      />
+
+      {/* TOOLBAR */}
+      <div className="max-w-3xl mx-auto mb-6 flex flex-wrap justify-between items-center gap-3 print:hidden font-mono">
+        <Link
+          to={isAdmin ? '/backstage' : '/user/dashboard'}
+          className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-widest hover:text-[#FF5C00] transition-colors"
+        >
+          <ArrowLeft size={14} /> {isAdmin ? 'Back to Admin' : 'Back to Dashboard'}
+        </Link>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setIsEditingBilling((v) => !v)}
+            className="bg-white text-black border border-black hover:border-[#FF5C00] hover:text-[#FF5C00] px-4 py-2 text-[10px] font-semibold uppercase tracking-wider flex items-center gap-2 transition-colors cursor-pointer"
+          >
+            {isEditingBilling ? <Check size={13} /> : <Pencil size={13} />}
+            {isEditingBilling ? 'Done Editing' : 'Edit Billing Details'}
+          </button>
+
+          <Link
+            to={`/user/receipt/${orderId}`}
+            className="bg-white text-black border border-black hover:border-[#FF5C00] hover:text-[#FF5C00] px-4 py-2 text-[10px] font-semibold uppercase tracking-wider flex items-center gap-2 transition-colors"
+          >
+            <ShieldCheck size={13} /> License Certificate
+          </Link>
+
+          <button
+            type="button"
+            onClick={handlePrintPdf}
+            className="bg-black text-white border border-black hover:bg-[#FF5C00] hover:border-[#FF5C00] px-5 py-2 text-[10px] font-semibold uppercase tracking-wider flex items-center gap-2 transition-colors cursor-pointer"
+          >
+            <Printer size={13} /> Download Invoice PDF
+          </button>
+        </div>
+      </div>
+
+      {/* OPTIONAL BILLING EDITOR */}
+      {isEditingBilling && (
+        <div className="max-w-3xl mx-auto mb-6 p-5 bg-white border border-black print:hidden space-y-4 font-mono">
+          <div className="flex items-center justify-between border-b border-black pb-2">
+            <h2 className="text-xs font-semibold uppercase tracking-widest">
+              Customize Billing Details for PDF
+            </h2>
+            <span className="text-[10px] opacity-60 font-sans normal-case">
+              Updates this preview only before saving PDF
+            </span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <label className="space-y-1">
+              <span className="text-[10px] font-semibold uppercase tracking-wider opacity-70 block">
+                Full Name
+              </span>
+              <input
+                type="text"
+                value={billingName}
+                onChange={(e) => setBillingName(e.target.value)}
+                placeholder="Customer Name"
+                className="w-full border border-black px-3 py-2 bg-[#EDEBE6]/40 outline-none focus:border-[#FF5C00] font-sans"
+              />
+            </label>
+            <label className="space-y-1">
+              <span className="text-[10px] font-semibold uppercase tracking-wider opacity-70 block">
+                Company / Studio (Optional)
+              </span>
+              <input
+                type="text"
+                value={billingCompany}
+                onChange={(e) => setBillingCompany(e.target.value)}
+                placeholder="Company or Studio Name"
+                className="w-full border border-black px-3 py-2 bg-[#EDEBE6]/40 outline-none focus:border-[#FF5C00] font-sans"
+              />
+            </label>
+            <label className="space-y-1 md:col-span-2">
+              <span className="text-[10px] font-semibold uppercase tracking-wider opacity-70 block">
+                Billing Address
+              </span>
+              <textarea
+                rows={2}
+                value={billingAddress}
+                onChange={(e) => setBillingAddress(e.target.value)}
+                placeholder="Street address, City, Postal Code, Country"
+                className="w-full border border-black px-3 py-2 bg-[#EDEBE6]/40 outline-none focus:border-[#FF5C00] font-sans"
+              />
+            </label>
+            <label className="space-y-1">
+              <span className="text-[10px] font-semibold uppercase tracking-wider opacity-70 block">
+                VAT / SIRET / Tax ID (Optional)
+              </span>
+              <input
+                type="text"
+                value={billingTaxId}
+                onChange={(e) => setBillingTaxId(e.target.value)}
+                placeholder="e.g. FRXX 123456789 / SIRET"
+                className="w-full border border-black px-3 py-2 bg-[#EDEBE6]/40 outline-none focus:border-[#FF5C00] font-mono"
+              />
+            </label>
+            <label className="space-y-1">
+              <span className="text-[10px] font-semibold uppercase tracking-wider opacity-70 block">
+                Billing Email
+              </span>
+              <input
+                type="email"
+                value={buyerEmail}
+                onChange={(e) => setBuyerEmail(e.target.value)}
+                className="w-full border border-black px-3 py-2 bg-[#EDEBE6]/40 outline-none focus:border-[#FF5C00] font-sans"
+              />
+            </label>
+          </div>
+        </div>
+      )}
+
+      {/* INVOICE SHEET */}
+      <article className="invoice-sheet max-w-3xl mx-auto bg-white border border-black p-8 md:p-14">
+        {/* HEADER */}
+        <header className="invoice-header flex flex-col sm:flex-row justify-between items-start gap-6 border-b border-black pb-8 mb-8">
+          <div className="space-y-3">
+            <img
+              src="/Logo.png"
+              alt="Subqi Studio"
+              className="h-8 md:h-9 w-auto object-contain"
+            />
+            <div className="text-xs font-mono text-black/70 leading-relaxed">
+              <p className="font-semibold text-black">Subqi Studio Type Foundry</p>
+              <p>https://subqi.com</p>
+              <p>subqistudio@gmail.com</p>
+            </div>
+          </div>
+
+          <div className="sm:text-right space-y-2 font-mono">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-[#FF5C00]">
+              Official Billing Document
+            </p>
+            <h1 className="text-4xl font-semibold uppercase tracking-tight leading-none text-black">
+              Invoice
+            </h1>
+            <div className="pt-1 flex sm:justify-end">
+              <span
+                className={`inline-block px-3 py-0.5 text-[10px] font-semibold uppercase tracking-widest border border-black ${
+                  isTrialOrder ? 'bg-[#FF5C00] text-white border-[#FF5C00]' : 'bg-black text-white'
+                }`}
+              >
+                {isTrialOrder ? 'Free / Demo' : 'Paid'}
+              </span>
+            </div>
+          </div>
+        </header>
+
+        {/* BILL TO & INVOICE META */}
+        <section className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10 text-xs">
+          <div className="space-y-2">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-black/50">
+              Billed To
+            </p>
+            <div className="space-y-1 font-sans">
+              {billingCompany && <p className="font-bold text-sm text-black">{billingCompany}</p>}
+              <p className={billingCompany ? 'text-black/85' : 'font-bold text-sm text-black'}>
+                {billingName || 'Valued Customer'}
+              </p>
+              {buyerEmail && <p className="text-black/75">{buyerEmail}</p>}
+              {billingAddress && (
+                <p className="text-black/75 whitespace-pre-line leading-relaxed pt-0.5">
+                  {billingAddress}
+                </p>
+              )}
+              {billingTaxId && (
+                <p className="font-mono text-[11px] text-black pt-1">
+                  VAT / SIRET: {billingTaxId}
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="space-y-2 md:pl-8 font-mono">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-black/50">
+              Invoice Details
+            </p>
+            <div className="space-y-1.5 border border-black p-4 bg-[#EDEBE6]/40">
+              <div className="flex justify-between gap-4">
+                <span className="text-black/60 uppercase text-[10px]">Invoice No.</span>
+                <span className="font-semibold text-black">{invoiceNumber}</span>
+              </div>
+              <div className="flex justify-between gap-4">
+                <span className="text-black/60 uppercase text-[10px]">Order ID</span>
+                <span className="text-black">{orderId}</span>
+              </div>
+              <div className="flex justify-between gap-4">
+                <span className="text-black/60 uppercase text-[10px]">Issue Date</span>
+                <span className="text-black">{issueDate}</span>
+              </div>
+              <div className="flex justify-between gap-4">
+                <span className="text-black/60 uppercase text-[10px]">Payment</span>
+                <span className="text-black">{paymentMethod}</span>
+              </div>
+              {paypalOrderId && (
+                <div className="flex justify-between gap-4">
+                  <span className="text-black/60 uppercase text-[10px]">Payment Ref</span>
+                  <span className="text-[10px] text-black/80 truncate max-w-[160px]" title={paypalOrderId}>
+                    {paypalOrderId}
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* LINE ITEMS */}
+        <section className="mb-8 overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-y border-black text-[10px] font-mono font-semibold uppercase tracking-widest text-black bg-[#EDEBE6]">
+                <th className="py-3 px-3">Item & License Description</th>
+                <th className="py-3 px-3 text-center w-16">Qty</th>
+                <th className="py-3 px-3 text-right w-28">Unit Price</th>
+                <th className="py-3 px-3 text-right w-28">Amount</th>
+              </tr>
+            </thead>
+            <tbody className="text-xs divide-y divide-black/15">
+              {lineItems.map((item) => (
+                <tr key={item.id}>
+                  <td className="py-4 px-3 align-top space-y-1">
+                    <p className="font-sans text-base font-bold text-black leading-tight">
+                      {item.fontName}
+                    </p>
+                    <p className="text-[11px] font-mono text-black/75">
+                      {item.scopeLabel}
+                      {item.deviceLabel ? ` · ${item.deviceLabel}` : ''}
+                    </p>
+                    <div className="flex flex-wrap gap-1.5 pt-1 font-mono">
+                      {item.usages.map((u: string, idx: number) => (
+                        <span
+                          key={idx}
+                          className="text-[9px] font-semibold uppercase px-2 py-0.5 border border-black/30 bg-[#EDEBE6]/60 text-black"
+                        >
+                          {u}
+                        </span>
+                      ))}
+                      {!item.isTrial && (
+                        <span className="text-[9px] uppercase px-2 py-0.5 border border-black/30 text-[#FF5C00] font-semibold">
+                          Tier: {item.tier}
+                        </span>
+                      )}
+                    </div>
+                  </td>
+                  <td className="py-4 px-3 text-center align-top font-mono text-black">
+                    {item.qty}
+                  </td>
+                  <td className="py-4 px-3 text-right align-top font-mono text-black/80">
+                    {formatCurrency(item.unitPrice)}
+                  </td>
+                  <td className="py-4 px-3 text-right align-top font-mono font-semibold text-black">
+                    {formatCurrency(item.unitPrice * item.qty)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+
+        {/* TOTALS */}
+        <section className="flex justify-end mb-12 font-mono">
+          <div className="w-full sm:w-72 space-y-2 text-xs">
+            <div className="flex justify-between text-black/75">
+              <span>Subtotal</span>
+              <span>{formatCurrency(subtotal)}</span>
+            </div>
+            {(couponCode || milestoneDiscount) && (
+              <div className="flex justify-between text-[#FF5C00]">
+                <span>Discount</span>
+                <span className="font-semibold">{couponCode || `${milestoneDiscount} OFF`}</span>
+              </div>
+            )}
+            <div className="flex justify-between text-black/75">
+              <span>Tax / VAT</span>
+              <span>{formatCurrency(0)}</span>
+            </div>
+            <div className="flex justify-between items-baseline border-t border-black pt-3 mt-2">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-black">
+                {isTrialOrder ? 'Total Due' : 'Total Paid (USD)'}
+              </span>
+              <span className="text-xl font-semibold text-black">
+                {formatCurrency(totalPaid)}
+              </span>
+            </div>
+          </div>
+        </section>
+
+        {/* FOOTER NOTES */}
+        <footer className="border-t border-black pt-6 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 text-[10px] font-mono text-black/65 leading-relaxed">
+          <div className="space-y-1 max-w-md normal-case font-sans">
+            <p className="font-mono font-semibold uppercase tracking-wider text-black text-[10px]">
+              Notes
+            </p>
+            <p>
+              Digital font software delivery — no physical shipment. Thank you for your purchase!
+              For billing inquiries, contact subqistudio@gmail.com.
+            </p>
+            <p className="text-[10px] opacity-80">
+              This invoice is generated electronically and is valid without a handwritten signature.
+            </p>
+          </div>
+          <div className="sm:text-right shrink-0">
+            <p className="uppercase tracking-widest text-black font-semibold">subqi.com</p>
+          </div>
+        </footer>
+      </article>
+    </div>
+  );
+};
+
+export default InvoiceReceipt;

@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useReducer } from 'react';
 import { supabase } from '../../lib/supabase';
 import { Link, useNavigate } from 'react-router-dom';
-import { Download, Info, ShoppingBag, Loader2, Sparkles } from 'lucide-react';
+import { Download, Info, ShoppingBag, Loader2, Sparkles, Receipt } from 'lucide-react';
 import { downloadMachineReducer, initialDownloadMachineState } from '../../lib/machines/downloadMachine';
 import { SubqiPolygonalLoader } from '../../components/SubqiPolygonalLoader';
 import { useCart } from '../../context/CartContext';
@@ -189,6 +189,15 @@ const MyFontsHistory = () => {
                 >
                   <Info size={18} />
                   <span className="text-[10px] font-semibold uppercase">License Details</span>
+                </Link>
+
+                <Link 
+                  to={`/user/invoice/${item.transaction_id}`}
+                  className="bg-[var(--surface)] text-[var(--ink)] py-2 px-4 border border-[var(--rule)] hover:bg-[var(--ink)] hover:text-[var(--canvas)] transition-all flex items-center gap-2"
+                  title="View / Download Invoice PDF"
+                >
+                  <Receipt size={18} />
+                  <span className="text-[10px] font-semibold uppercase">Invoice</span>
                 </Link>
 
                 {item.download_type === 'trial' && item.fonts?.name && !fullOwnedFontNames.has(String(item.fonts.name).toLowerCase()) && (
