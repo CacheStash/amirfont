@@ -4,6 +4,7 @@ import React, { useState, useReducer, useEffect } from 'react';
 import { Plus, Loader2, GripVertical } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { uploadMachineReducer, initialUploadMachineState } from '../../lib/machines/uploadMachine';
+import { GeminiSeoAssistant } from './GeminiSeoAssistant';
 
 // Definisi tipe untuk hasil API agar TypeScript tidak error
 interface UploadResponse {
@@ -772,6 +773,16 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
         <p className="text-[10px] text-[var(--ink-muted)] leading-snug">
           Appears as the subtitle under the font name and in Google search titles. Does not change your existing font/trial URL.
         </p>
+        <GeminiSeoAssistant
+          fontName={fontName}
+          tags={tags}
+          styleCount={existingFontFiles.length + fontFiles.length}
+          previewSource={previewImages[0] || existingPreviewImages[0] || null}
+          onApply={({ tagline, description: nextDesc }) => {
+            if (tagline) setSeoTagline(tagline);
+            if (nextDesc) setDescription(nextDesc);
+          }}
+        />
       </div>
 
       {/* PRICING PREVIEW & TAGS INPUT */}
