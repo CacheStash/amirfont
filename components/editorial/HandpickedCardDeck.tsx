@@ -57,6 +57,7 @@ export const HandpickedCardDeck: React.FC<HandpickedCardDeckProps> = ({ fonts, o
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let rafId = 0;
+    let lastP = -1;
 
     const applyLayout = () => {
       const track = trackRef.current;
@@ -66,6 +67,7 @@ export const HandpickedCardDeck: React.FC<HandpickedCardDeckProps> = ({ fonts, o
       setIsDesktop((prev) => (prev === desktopNow ? prev : desktopNow));
 
       if (!desktopNow) {
+        lastP = -1;
         for (const el of cardRefs.current) {
           if (!el) continue;
           el.style.transform = '';
@@ -78,6 +80,8 @@ export const HandpickedCardDeck: React.FC<HandpickedCardDeckProps> = ({ fonts, o
       const vh = window.innerHeight || 800;
       const travel = Math.max(1, track.offsetHeight - vh);
       const p = prefersReduced ? 1 : Math.max(0, Math.min(1, -rect.top / travel));
+      if (Math.abs(p - lastP) < 0.0004) return;
+      lastP = p;
 
       let latestLanded = 0;
       for (let i = 0; i < items.length; i++) {
@@ -152,7 +156,7 @@ export const HandpickedCardDeck: React.FC<HandpickedCardDeckProps> = ({ fonts, o
   if (items.length === 0) return null;
 
   return (
-    <div ref={trackRef} className="relative mt-10 lg:h-[265vh] overflow-x-clip">
+    <div ref={trackRef} className="relative mt-10 lg:h-[265vh]">
       <div className="lg:sticky lg:top-28 lg:h-[calc(100vh-7.5rem)] lg:flex lg:flex-col lg:justify-between">
         {/* Top Deck Step Pills (Desktop) */}
         <div className="hidden lg:flex items-center justify-between gap-4 pb-4">
@@ -207,16 +211,22 @@ export const HandpickedCardDeck: React.FC<HandpickedCardDeckProps> = ({ fonts, o
             const stylesCount = Array.isArray(font.font_files) ? font.font_files.length : 1;
 
             // Only apply desktop absolute slot coordinates when >= 1024px;
-            // on mobile/tablet use sticky vertical stacking with clean offset
+            // on mobile/tablet use GPU-composited sticky vertical stacking with clean offset below navbar
             const cardStyle: React.CSSProperties = isDesktop
               ? {
                   left: `${slot.leftPct}%`,
                   top: `${slot.topPct}%`,
                   zIndex: 10 + idx,
+                  WebkitBackfaceVisibility: 'hidden',
+                  backfaceVisibility: 'hidden',
                 }
               : {
-                  top: `${76 + idx * 14}px`,
+                  top: `${112 + idx * 12}px`,
                   zIndex: 10 + idx,
+                  transform: 'translate3d(0, 0, 0)',
+                  WebkitBackfaceVisibility: 'hidden',
+                  backfaceVisibility: 'hidden',
+                  contain: 'layout paint',
                 };
 
             return (
@@ -226,7 +236,7 @@ export const HandpickedCardDeck: React.FC<HandpickedCardDeckProps> = ({ fonts, o
                   cardRefs.current[idx] = el;
                 }}
                 style={cardStyle}
-                className="group sticky lg:absolute w-full lg:w-[32%] min-h-[360px] lg:min-h-[420px] border border-white/15 hover:border-[var(--accent)] bg-[#0f0f0e] text-[#f2f0ea] overflow-hidden flex flex-col justify-between lg:will-change-transform transition-[border-color,box-shadow] duration-300 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.65)]"
+                className="group sticky lg:absolute w-full lg:w-[32%] min-h-[340px] lg:min-h-[420px] border border-white/15 hover:border-[var(--accent)] bg-[#0f0f0e] text-[#f2f0ea] overflow-hidden flex flex-col justify-between lg:will-change-transform transition-[border-color] duration-300 lg:shadow-[0_24px_60px_-24px_rgba(0,0,0,0.65)]"
               >
                 {/* Top Accent Bar on Hover */}
                 <span
@@ -288,7 +298,7 @@ export const HandpickedCardDeck: React.FC<HandpickedCardDeckProps> = ({ fonts, o
                     <button
                       type="button"
                       onClick={() => onTryFree(font)}
-                      className="h-9 px-3.5 border border-white/45 bg-black/65 backdrop-blur-sm text-white hover:bg-white hover:text-[#111110] font-mono-tech text-[11px] font-medium uppercase tracking-wider inline-flex items-center justify-center transition-colors cursor-pointer"
+                      className="h-9 px-3.5 border border-white/45 bg-black/80 lg:bg-black/65 lg:backdrop-blur-sm text-white hover:bg-white hover:text-[#111110] font-mono-tech text-[11px] font-medium uppercase tracking-wider inline-flex items-center justify-center transition-colors cursor-pointer"
                     >
                       <SlotRollText text="Try Free" />
                     </button>
