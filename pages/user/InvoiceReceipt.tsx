@@ -27,6 +27,13 @@ const InvoiceReceipt: React.FC = () => {
   const [billingTaxId, setBillingTaxId] = useState('');
 
   useEffect(() => {
+    document.body.classList.add('allow-invoice-print');
+    return () => {
+      document.body.classList.remove('allow-invoice-print');
+    };
+  }, []);
+
+  useEffect(() => {
     const fetchInvoice = async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (user?.email) setBuyerEmail(user.email);
@@ -160,13 +167,13 @@ const InvoiceReceipt: React.FC = () => {
         dangerouslySetInnerHTML={{
           __html: `
             @media print {
-              nav, footer, header:not(.invoice-header), .print\\:hidden { display: none !important; }
-              body { background: #ffffff !important; margin: 0 !important; }
+              nav, footer:not(.invoice-footer), header:not(.invoice-header), .print\\:hidden { display: none !important; }
+              body { display: block !important; background: #ffffff !important; margin: 0 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
               .min-h-screen { min-height: 0 !important; padding: 0 !important; background: #ffffff !important; }
               .invoice-sheet {
                 border: none !important;
                 margin: 0 auto !important;
-                padding: 24px 28px !important;
+                padding: 20px 24px !important;
                 background: #ffffff !important;
                 max-width: 100% !important;
               }
@@ -462,7 +469,7 @@ const InvoiceReceipt: React.FC = () => {
         </section>
 
         {/* FOOTER NOTES */}
-        <footer className="border-t border-black pt-6 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 text-[10px] font-mono text-black/65 leading-relaxed">
+        <footer className="invoice-footer border-t border-black pt-6 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 text-[10px] font-mono text-black/65 leading-relaxed">
           <div className="space-y-1 max-w-md normal-case font-sans">
             <p className="font-mono font-semibold uppercase tracking-wider text-black text-[10px]">
               Notes
