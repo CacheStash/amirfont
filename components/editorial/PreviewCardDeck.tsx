@@ -76,6 +76,7 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let rafId = 0;
+    let lastP = -1;
 
     const applyLayout = () => {
       const track = trackRef.current;
@@ -87,6 +88,7 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
       const stageW = stageRef.current?.clientWidth || 0;
 
       if (!desktopNow) {
+        lastP = -1;
         for (const el of cardRefs.current) {
           if (!el) continue;
           el.style.left = '';
@@ -113,6 +115,8 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
       const vh = window.innerHeight || 800;
       const travel = Math.max(1, track.offsetHeight - vh);
       const p = prefersReduced ? 1 : Math.max(0, Math.min(1, -rect.top / travel));
+      if (Math.abs(p - lastP) < 0.0004) return;
+      lastP = p;
 
       const fallbackW = cardRefs.current[0]?.offsetWidth || Math.round(stageW * (cardWidthPct / 100));
       let latestLanded = 0;
@@ -160,6 +164,13 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
     };
 
     const onScroll = () => {
+      if (window.innerWidth < 1024) return;
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(applyLayout);
+    };
+
+    const onResize = () => {
+      lastP = -1;
       cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(applyLayout);
     };
@@ -167,14 +178,14 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
     applyLayoutRef.current = applyLayout;
     applyLayout();
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
-    const ro = stageRef.current ? new ResizeObserver(onScroll) : null;
+    window.addEventListener('resize', onResize, { passive: true });
+    const ro = stageRef.current ? new ResizeObserver(onResize) : null;
     if (ro && stageRef.current) ro.observe(stageRef.current);
     return () => {
       cancelAnimationFrame(rafId);
       ro?.disconnect();
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('resize', onResize);
     };
   }, [count, slots]);
 
@@ -247,10 +258,16 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
                         maxWidth: `${cardWidthPct}%`,
                         width: 'fit-content',
                         zIndex: 10 + idx,
+                        WebkitBackfaceVisibility: 'hidden',
+                        backfaceVisibility: 'hidden',
                       }
                     : {
-                        top: `${76 + idx * 12}px`,
+                        top: `${112 + idx * 12}px`,
                         zIndex: 10 + idx,
+                        transform: 'translate3d(0, 0, 0)',
+                        WebkitBackfaceVisibility: 'hidden',
+                        backfaceVisibility: 'hidden',
+                        contain: 'layout paint',
                       };
 
                 return (
@@ -262,7 +279,7 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
                     style={cardStyle}
                     className={`group sticky lg:absolute w-fit max-w-full border ${
                       isFocused ? 'border-[var(--accent)]' : 'border-[var(--rule)]'
-                    } bg-[#0f0f0e] overflow-hidden will-change-transform transition-[border-color,box-shadow,filter] duration-300 shadow-[0_32px_80px_-24px_rgba(0,0,0,0.75)]`}
+                    } bg-[#0f0f0e] overflow-hidden lg:will-change-transform transition-[border-color] duration-300 lg:shadow-[0_32px_80px_-24px_rgba(0,0,0,0.75)]`}
                   >
                     <div className="relative bg-[#0f0f0e]">
                       <img
@@ -277,7 +294,7 @@ export const PreviewCardDeck: React.FC<PreviewCardDeckProps> = ({ images, fontNa
                             : 'blur-0 brightness-100'
                         }`}
                       />
-                      <span className="absolute top-3 left-3 px-2.5 py-0.5 bg-black/80 backdrop-blur-sm border border-white/25 font-mono-tech text-[10px] text-white">
+                      <span className="absolute top-3 left-3 px-2.5 py-0.5 bg-black/85 lg:bg-black/80 lg:backdrop-blur-sm border border-white/25 font-mono-tech text-[10px] text-white">
                         {String(idx + 1).padStart(2, '0')}
                       </span>
                     </div>
