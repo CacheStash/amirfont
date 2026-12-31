@@ -452,6 +452,222 @@ export const BLOG_POSTS: BlogPost[] = [
       },
     ],
   },
+  {
+    slug: 'best-signature-and-calligraphy-scripts-for-luxury-branding',
+    title: 'Best Signature & Calligraphy Script Fonts for Luxury Branding, Weddings, and Skincare',
+    seoTitle: 'Best Signature & Calligraphy Script Fonts for Luxury Brands | Subqi Studio',
+    excerpt:
+      'Compare flowing signature pens, delicate calligraphy loops, organic monoline scripts, and sweeping swash logotypes — all with free* personal-use trials.',
+    category: 'Font Guides',
+    publishedAt: '2026-12-31',
+    updatedAt: '2026-12-31',
+    readTime: '6 min read',
+    tags: ['signature', 'calligraphy', 'script', 'wedding', 'luxury', 'skincare', 'elegant'],
+    featuredFonts: ['sholaria', 'wiltasso', 'bathagor', 'katteline-rumadhon', 'almanor-peninsula', 'crumble'],
+    freebiesLabel: 'Try All 6 Signature & Script Fonts Free*',
+    freebiesUrl: '/freebies?fonts=sholaria,wiltasso,bathagor,katteline-rumadhon,almanor-peninsula,crumble',
+    sections: [
+      {
+        heading: 'Choosing the Right Script Voice for Premium Identities',
+        paragraphs: [
+          'Luxury script typography succeeds when restraint meets confident movement. Thin hairlines communicate elegance on foil-stamped wedding suites, while thicker swash curves hold up better on glass skincare bottles and embossed retail boxes.',
+        ],
+        bullets: [
+          'Check legibility at small physical print sizes (under 24pt on labels or business cards).',
+          'Pair an expressive signature wordmark with generous tracking in clean uppercase sans captions.',
+          'Always test your real client name in a trial file to verify ascender/descender balance.',
+        ],
+      },
+      {
+        heading: '1. Sholaria — Delicate Calligraphy for Weddings & Cosmetics',
+        paragraphs: [
+          'Sholaria balances fine hairlines, poised loops, and smooth ligature connections tailored for wedding stationery, luxury beauty packaging, and editorial monograms.',
+        ],
+        fontSlug: 'sholaria',
+      },
+      {
+        heading: '2. Wiltasso — Modern Signature Script with Custom Ligatures',
+        paragraphs: [
+          'With sweeping loops, crisp thick-thin contrast, and over twenty custom ligatures, Wiltasso gives boutique logos and personal brands an authentic designer-signed finish.',
+        ],
+        fontSlug: 'wiltasso',
+      },
+      {
+        heading: '3. Bathagor & Katteline Rumadhon — Natural Penmanship & Organic Monoline',
+        paragraphs: [
+          'Bathagor delivers tall, effortless fashion-label penmanship, while Katteline Rumadhon offers clean, airy monoline spacing suited to skincare, lifestyle blogs, and minimal invitations.',
+        ],
+        fontSlug: 'bathagor',
+      },
+      {
+        heading: '4. Almanor Peninsula & Crumble — Bold Swash Scripts',
+        paragraphs: [
+          'When you need stronger shelf weight, Almanor Peninsula brings bold sweeping swashes for beverage packaging and logotypes, while Crumble pairs hand-inked charm with smooth connected letterforms.',
+        ],
+        fontSlug: 'almanor-peninsula',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Which script font is best for a foil-stamped wedding invitation?',
+        a: 'Sholaria and Wiltasso both offer graceful contrast and refined loops that look crisp on cotton paper and foil stamping.',
+      },
+      {
+        q: 'Which script stays readable on small skincare jars?',
+        a: 'Katteline Rumadhon features even monoline stroke weight, making it the easiest to read at compact packaging dimensions.',
+      },
+    ],
+  },
+  {
+    slug: 'best-fonts-for-food-cafe-and-packaging-brands',
+    title: 'Best Fonts for Café, Beverage, and Food Packaging Brands',
+    seoTitle: 'Best Fonts for Food, Café & Packaging Brands | Subqi Studio',
+    excerpt:
+      'From bouncy display serifs and chunky playful hand-lettering to coffee-roaster badge scripts — choose packaging typefaces built to stand out on the shelf.',
+    category: 'Font Guides',
+    publishedAt: '2026-12-31',
+    updatedAt: '2026-12-31',
+    readTime: '5 min read',
+    tags: ['food', 'cafe', 'coffee', 'packaging', 'bouncy', 'playful', 'beverage', 'label'],
+    featuredFonts: ['galisteo', 'hzoland', 'loguetown', 'crumble', 'guzttass'],
+    freebiesLabel: 'Try All 5 Packaging Fonts Free*',
+    freebiesUrl: '/freebies?fonts=galisteo,hzoland,loguetown,crumble,guzttass',
+    sections: [
+      {
+        heading: 'Shelf Impact Starts With Silhouette Clarity',
+        paragraphs: [
+          'Shoppers scan crowded shelves in under two seconds. Friendly baseline bounce, sturdy stroke thickness, and distinctive terminals help a snack pouch, coffee bag, or bakery box stick in memory without clutter.',
+        ],
+      },
+      {
+        heading: '1. Galisteo — Playful Bouncy Display Serif',
+        paragraphs: [
+          'Galisteo brings lively baseline rhythm and crisp serif terminals designed specifically for food packaging, editorial titles, and upbeat brand identities.',
+        ],
+        fontSlug: 'galisteo',
+      },
+      {
+        heading: '2. Hzoland — Chunky Rounded Display for Snacks & Kids Brands',
+        paragraphs: [
+          'Thick, friendly strokes and rounded proportions make Hzoland ideal for kid-friendly packaging, playful posters, and approachable retail marks.',
+        ],
+        fontSlug: 'hzoland',
+      },
+      {
+        heading: '3. Loguetown & Crumble — Coffee Roasters & Boutique Cafés',
+        paragraphs: [
+          'Loguetown locks solidly onto compact horizontal labels for coffee tins and craft bags, while Crumble adds warm hand-inked swash character for café menus and pastry boxes.',
+        ],
+        fontSlug: 'loguetown',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Can I preview my product name in these packaging fonts before buying?',
+        a: 'Yes. Open the filtered Freebies link below to type your product name live in each typeface and download free* personal-use trials for mockup testing.',
+      },
+    ],
+  },
+  {
+    slug: 'best-blackletter-and-gothic-fonts-for-tattoo-and-apparel',
+    title: 'Best Modern Blackletter & Gothic Fonts for Tattoo Art, Apparel, and Music Covers',
+    seoTitle: 'Best Blackletter & Gothic Fonts for Tattoo & Apparel | Subqi Studio',
+    excerpt:
+      'Compare variable modern blackletter, two-tone textured Fraktur, and raw urban line-script for dark apparel, tattoo flash, and album artwork.',
+    category: 'Font Guides',
+    publishedAt: '2026-12-31',
+    updatedAt: '2026-12-31',
+    readTime: '5 min read',
+    tags: ['blackletter', 'gothic', 'fraktur', 'tattoo', 'apparel', 'old english', 'music'],
+    featuredFonts: ['royal-grande', 'twilight-rune', 'rotten-banquet', 'rattem-hullax'],
+    freebiesLabel: 'Try All 4 Gothic & Street Fonts Free*',
+    freebiesUrl: '/freebies?fonts=royal-grande,twilight-rune,rotten-banquet,rattem-hullax',
+    sections: [
+      {
+        heading: 'Modernizing Blackletter Beyond Heavy Clichés',
+        paragraphs: [
+          'Contemporary blackletter balances medieval diamond terminals with cleaner spacing and smarter weight control so words remain readable on chest prints, woven tags, and streaming cover thumbnails.',
+        ],
+      },
+      {
+        heading: '1. Royal Grande — Variable Modern Blackletter',
+        paragraphs: [
+          'Spanning thirteen styles plus continuous weight and slant variable axes, Royal Grande adapts smoothly from razor-sharp editorial masts to bold gothic apparel lockups.',
+        ],
+        fontSlug: 'royal-grande',
+      },
+      {
+        heading: '2. Twilight Rune — Two-Tone Textured Blackletter',
+        paragraphs: [
+          'Twilight Rune adds eight coordinated regular, rough, paper, and dual gradient grain cuts — ideal for screen-printed merch, dark fantasy covers, and tattoo flash headings.',
+        ],
+        fontSlug: 'twilight-rune',
+      },
+      {
+        heading: '3. Rattem Hullax — Raw Urban Accent for Music & Tags',
+        paragraphs: [
+          'Pair structured blackletter headlines with Rattem Hullax’s swift, angled line-script energy on tour posters, album inserts, and apparel neck tags.',
+        ],
+        fontSlug: 'rattem-hullax',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Which blackletter font works best for variable web headlines?',
+        a: 'Royal Grande includes full Variable Font support across both weight and slant axes, making it ideal for responsive web headlines and motion graphics.',
+      },
+    ],
+  },
+  {
+    slug: 'best-bold-display-fonts-for-logos-and-sports-merch',
+    title: 'Best Bold Display Fonts for Logos, Badges, and Sports Merchandise',
+    seoTitle: 'Best Bold Display Fonts for Logos & Sports Merch | Subqi Studio',
+    excerpt:
+      'High-impact geometric sans, muscular sports scripts, and compact badge logotypes built to command jerseys, patches, packaging, and bold identity marks.',
+    category: 'Font Guides',
+    publishedAt: '2026-12-31',
+    updatedAt: '2026-12-31',
+    readTime: '5 min read',
+    tags: ['bold', 'logo', 'sports', 'merch', 'badge', 'sans', 'display'],
+    featuredFonts: ['kovanov', 'axettac', 'loguetown', 'battams'],
+    freebiesLabel: 'Try All 4 Bold Logo Fonts Free*',
+    freebiesUrl: '/freebies?fonts=kovanov,axettac,loguetown,battams',
+    sections: [
+      {
+        heading: 'What Gives a Wordmark Instant Authority?',
+        paragraphs: [
+          'Strong logos hold their shape at both billboard scale and 16px favicon scale. Tight internal counters, crisp angled terminals, and balanced horizontal rhythm keep bold lettering sharp across jerseys, stickers, and digital avatars.',
+        ],
+      },
+      {
+        heading: '1. Kovanov — 14-Style Architectural Display Sans',
+        paragraphs: [
+          'Defined by sharp, angled terminals and architectural precision, Kovanov spans hairline Thin to heavy Black weights with expressive swash alternates — built for flagship wordmarks and editorial campaigns.',
+        ],
+        fontSlug: 'kovanov',
+      },
+      {
+        heading: '2. Axettac — Muscular Heavy Script for Sports & Merch',
+        paragraphs: [
+          'Axettac packs bold visual weight and tight curves tailored for team apparel, esports jerseys, merchandise drops, and high-energy title cards.',
+        ],
+        fontSlug: 'axettac',
+      },
+      {
+        heading: '3. Loguetown & Battams — Compact Badge & Heritage Marks',
+        paragraphs: [
+          'When you need compact horizontal lockups for embroidered patches, storefront signs, or drink badges, Loguetown and Battams give you sturdy retro geometry out of the box.',
+        ],
+        fontSlug: 'battams',
+      },
+    ],
+    faqs: [
+      {
+        q: 'Do I need a Logo license to use these fonts in a commercial brand mark?',
+        a: 'Yes. Commercial brand marks and company wordmarks require the Logo & Branding license tier. You can test drafts locally with the free* personal trial first.',
+      },
+    ],
+  },
 ];
 
 export function getBlogPostBySlug(slug?: string): BlogPost | undefined {

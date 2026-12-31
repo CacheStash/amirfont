@@ -16,11 +16,8 @@ import { RecentBlogSection } from '../components/editorial/RecentBlogSection';
 import { VariableRoyalGrandeSection } from '../components/editorial/VariableRoyalGrandeSection';
 import { LayeredRottenBanquetSection } from '../components/editorial/LayeredRottenBanquetSection';
 import { BezierSpecimen } from '../components/editorial/BezierSpecimen';
-import { VectorTraceSlider } from '../components/editorial/VectorTraceSlider';
-import { KerningLab } from '../components/editorial/KerningLab';
 import { TryFreeModal } from '../components/editorial/TryFreeModal';
 import { SlotRollText } from '../components/editorial/SlotRollText';
-import { ScrollManifesto } from '../components/editorial/ScrollManifesto';
 import HomePromoSection from '../components/HomePromoSection';
 
 const CONTACT_EMAIL = 'subqistudio@gmail.com';
@@ -113,11 +110,6 @@ const Home: React.FC = () => {
 
   const royalGrandeFont = useMemo(
     () => fonts.find((f) => String(f.name || '').toLowerCase().includes('royal grande')) || null,
-    [fonts]
-  );
-
-  const kovanovFont = useMemo(
-    () => fonts.find((f) => String(f.name || '').toLowerCase().includes('kovanov')) || null,
     [fonts]
   );
 
@@ -314,59 +306,13 @@ const Home: React.FC = () => {
       {/* 7. LAYERED CHROMATIC SYSTEM SHOWCASE — Rotten Banquet (7 Registered Cuts) */}
       <LayeredRottenBanquetSection font={rottenBanquetFont} />
 
-      {/* 8. EDITORIAL SCROLL MANIFESTO */}
-      <ScrollManifesto />
-
-      {/* 9. CONTOUR PRECISION & OPTICAL CRAFT (VectorTraceSlider + KerningLab) */}
-      <section id="craft" className="border-b border-[var(--rule)]">
-        <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 py-16 sm:py-24">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12">
-            <div className="max-w-2xl">
-              <span className="font-mono-tech text-xs uppercase tracking-wider text-[var(--accent)] block mb-3">
-                06 / FONT CRAFTSMANSHIP
-              </span>
-              <h2 className="text-3xl sm:text-5xl font-medium tracking-[-0.03em] leading-[1.06]">
-                Clean vector curves &amp;{' '}
-                <span className="font-serif-display italic font-normal text-[var(--accent)]">
-                  balanced spacing.
-                </span>
-              </h2>
-            </div>
-
-            <div className="flex items-center gap-2.5 shrink-0">
-              <Link
-                to={kovanovFont ? `/font/${getFontSlug(kovanovFont)}` : '/fonts'}
-                className="group h-10 px-5 bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent-hover)] font-mono-tech text-xs font-semibold uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors"
-              >
-                <SlotRollText text="Explore Kovanov" />
-                <ArrowUpRight size={14} />
-              </Link>
-              {kovanovFont && (
-                <button
-                  type="button"
-                  onClick={() => setTryFreeFont(kovanovFont)}
-                  className="group h-10 px-4 border border-[var(--rule)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:border-[var(--ink)] hover:text-[var(--ink)] font-mono-tech text-xs font-semibold uppercase tracking-wider inline-flex items-center justify-center transition-colors cursor-pointer"
-                >
-                  <SlotRollText text="Try Free" />
-                </button>
-              )}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <VectorTraceSlider />
-            <KerningLab />
-          </div>
-        </div>
-      </section>
-
-      {/* 10. LICENSING WORKFLOW (Scroll-linked 4-Step Flow) */}
+      {/* 8. LICENSING WORKFLOW (Scroll-linked 4-Step Flow) */}
       <section id="process" className="border-b border-[var(--rule)]">
         <div ref={flowRef} className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 py-16 sm:py-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
             <div className="lg:col-span-4 lg:sticky lg:top-28 self-start">
               <span className="font-mono-tech text-xs uppercase tracking-wider text-[var(--accent)] block mb-3">
-                07 / HOW LICENSING WORKS
+                06 / HOW LICENSING WORKS
               </span>
               <h2 className="text-3xl sm:text-4xl font-medium tracking-[-0.03em] leading-[1.06]">
                 From concept pitch to{' '}

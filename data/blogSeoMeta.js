@@ -67,4 +67,40 @@ export const BLOG_SEO_META = [
     publishedAt: '2026-12-30',
     updatedAt: '2026-12-31',
   },
+  {
+    slug: 'best-signature-and-calligraphy-scripts-for-luxury-branding',
+    title: 'Best Signature & Calligraphy Script Fonts for Luxury Brands | Subqi Studio',
+    headline: 'Best Signature & Calligraphy Script Fonts for Luxury Branding, Weddings, and Skincare',
+    description:
+      'Compare flowing signature pens, delicate calligraphy loops, organic monoline scripts, and sweeping swash logotypes — all with free* personal-use trials.',
+    publishedAt: '2026-12-31',
+    updatedAt: '2026-12-31',
+  },
+  {
+    slug: 'best-fonts-for-food-cafe-and-packaging-brands',
+    title: 'Best Fonts for Food, Café & Packaging Brands | Subqi Studio',
+    headline: 'Best Fonts for Café, Beverage, and Food Packaging Brands',
+    description:
+      'From bouncy display serifs and chunky playful hand-lettering to coffee-roaster badge scripts — choose packaging typefaces built to stand out on the shelf.',
+    publishedAt: '2026-12-31',
+    updatedAt: '2026-12-31',
+  },
+  {
+    slug: 'best-blackletter-and-gothic-fonts-for-tattoo-and-apparel',
+    title: 'Best Blackletter & Gothic Fonts for Tattoo & Apparel | Subqi Studio',
+    headline: 'Best Modern Blackletter & Gothic Fonts for Tattoo Art, Apparel, and Music Covers',
+    description:
+      'Compare variable modern blackletter, two-tone textured Fraktur, and raw urban line-script for dark apparel, tattoo flash, and album artwork.',
+    publishedAt: '2026-12-31',
+    updatedAt: '2026-12-31',
+  },
+  {
+    slug: 'best-bold-display-fonts-for-logos-and-sports-merch',
+    title: 'Best Bold Display Fonts for Logos & Sports Merch | Subqi Studio',
+    headline: 'Best Bold Display Fonts for Logos, Badges, and Sports Merchandise',
+    description:
+      'High-impact geometric sans, muscular sports scripts, and compact badge logotypes built to command jerseys, patches, packaging, and bold identity marks.',
+    publishedAt: '2026-12-31',
+    updatedAt: '2026-12-31',
+  },
 ];
