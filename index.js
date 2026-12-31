@@ -7300,7 +7300,8 @@ ${fontUrls}
                   "dateModified": blogPost.updatedAt,
                   "author": { "@type": "Person", "name": "Amir Subqi Setiaji", "url": url.origin },
                   "publisher": { "@type": "Organization", "name": "Subqi Studio Type Foundry", "url": url.origin },
-                  "mainEntityOfPage": postUrl
+                  "mainEntityOfPage": postUrl,
+                  "image": `${url.origin}/blog-covers/${blogPost.slug}.jpg`
                 },
                 {
                   "@type": "BreadcrumbList",
@@ -7318,11 +7319,11 @@ ${fontUrls}
     <meta property="og:title" content="${esc(blogPost.title)}" />
     <meta property="og:description" content="${esc(blogPost.description)}" />
     <meta property="og:url" content="${postUrl}" />
-    <meta property="og:image" content="${url.origin}/Logo.png" />
+    <meta property="og:image" content="${url.origin}/blog-covers/${blogPost.slug}.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${esc(blogPost.title)}" />
     <meta name="twitter:description" content="${esc(blogPost.description)}" />
-    <meta name="twitter:image" content="${url.origin}/Logo.png" />
+    <meta name="twitter:image" content="${url.origin}/blog-covers/${blogPost.slug}.jpg" />
     <script type="application/ld+json" id="edge-blog-jsonld">${blogSchema}</script>
   </head>`);
             const injectedHeaders = new Headers(response.headers);

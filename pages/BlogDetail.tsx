@@ -50,13 +50,7 @@ const BlogDetail: React.FC = () => {
 
   useEffect(() => {
     if (!post) return;
-    const leadFont = fontBySlug.get(post.featuredFonts[0]);
-    const leadImage = resolvePreviewUrl(leadFont?.preview_images?.[0]);
-    const absoluteOgImage = leadImage
-      ? leadImage.startsWith('http')
-        ? leadImage
-        : `https://subqi.com${leadImage}`
-      : 'https://subqi.com/Logo.png';
+    const absoluteOgImage = `https://subqi.com/blog-covers/${post.slug}.jpg`;
 
     const graph: Record<string, any>[] = [
       {
@@ -248,6 +242,15 @@ const BlogDetail: React.FC = () => {
 
         {/* BODY */}
         <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 py-12 sm:py-16 space-y-12">
+          {/* Custom Editorial Cover */}
+          <div className="border border-[var(--rule)] bg-[var(--canvas)] overflow-hidden">
+            <img
+              src={`/blog-covers/${post.slug}.jpg`}
+              alt={`${post.title} — Subqi Studio Editorial Cover`}
+              className="w-full aspect-[16/10] max-h-[560px] object-cover"
+            />
+          </div>
+
           {/* Disclaimer bar */}
           <div className="border border-[var(--rule)] bg-[var(--surface-opaque)] px-5 py-3.5 text-xs font-mono-tech text-[var(--ink-secondary)] leading-relaxed">
             <strong className="text-[var(--ink)] uppercase tracking-wider mr-2">*Trial Notice:</strong>

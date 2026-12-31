@@ -142,8 +142,7 @@ const Blog: React.FC = () => {
       <section className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 py-12 sm:py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredPosts.map((post) => {
-            const leadFont = fontBySlug.get(post.featuredFonts[0]);
-            const thumbUrl = resolvePreviewUrl(leadFont?.preview_images?.[0]);
+            const thumbUrl = `/blog-covers/${post.slug}.jpg`;
 
             return (
               <article
@@ -151,20 +150,12 @@ const Blog: React.FC = () => {
                 className="group border border-[var(--rule)] bg-[var(--surface-opaque)] hover:border-[var(--accent)] transition-colors flex flex-col overflow-hidden"
               >
                 <Link to={`/blog/${post.slug}`} className="block aspect-[16/10] bg-[var(--canvas)] border-b border-[var(--rule)] overflow-hidden relative">
-                  {thumbUrl ? (
-                    <img
-                      src={thumbUrl}
-                      alt={`${post.title} — ${leadFont?.name || 'Subqi Studio'}`}
-                      loading="lazy"
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center p-6 text-center">
-                      <span className="font-mono-tech text-xs uppercase tracking-widest text-[var(--ink-muted)]">
-                        {post.category}
-                      </span>
-                    </div>
-                  )}
+                  <img
+                    src={thumbUrl}
+                    alt={`${post.title} — Subqi Studio Editorial Cover`}
+                    loading="lazy"
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
                   <span className="absolute top-3 left-3 px-2.5 py-1 bg-black/65 backdrop-blur-md border border-white/20 font-mono-tech text-[10px] uppercase tracking-wider text-white">
                     {post.category}
                   </span>
