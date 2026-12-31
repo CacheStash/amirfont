@@ -165,7 +165,7 @@ const Blog: React.FC = () => {
                       </span>
                     </div>
                   )}
-                  <span className="absolute top-3 left-3 px-2.5 py-1 bg-[var(--canvas)]/90 border border-[var(--rule)] font-mono-tech text-[10px] uppercase tracking-wider text-[var(--ink)]">
+                  <span className="absolute top-3 left-3 px-2.5 py-1 bg-black/65 backdrop-blur-md border border-white/20 font-mono-tech text-[10px] uppercase tracking-wider text-white">
                     {post.category}
                   </span>
                 </Link>

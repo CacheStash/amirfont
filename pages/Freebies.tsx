@@ -55,14 +55,23 @@ const SingleLinePangram: React.FC<{ font: any; globalText: string }> = ({ font, 
   const [localText, setLocalText] = useState<string | null>(null);
 
   const primaryFile = useMemo(() => getPrimaryFontFile(font), [font]);
-  const familyName = useMemo(() => `sq_free_${getFontSlug(font).replace(/[^a-z0-9]/gi, '_')}`, [font]);
-  const isProjected = useMemo(() => {
-    if (!primaryFile) return false;
-    return /\.(otf|ttf)$/i.test(primaryFile);
-  }, [primaryFile]);
+  const familyName = useMemo(() => `sq-free-${font?.id || getFontSlug(font)}`.replace(/[^a-z0-9_-]/gi, '_'), [font]);
+  const version = useMemo(
+    () => new Date(font?.updated_at || font?.created_at || 0).getTime() || 1,
+    [font?.updated_at, font?.created_at]
+  );
+  const { fontUrl, isProjected } = useMemo(() => {
+    if (!primaryFile) return { fontUrl: '', isProjected: false };
+    const baseUrl =
+      primaryFile.startsWith('http') || primaryFile.startsWith('/')
+        ? primaryFile
+        : `/api/fonts/${primaryFile}?v=s4_${version}`;
+    const projected = appendMetricProjectionParam(baseUrl, primaryFile);
+    return { fontUrl: projected, isProjected: projected !== baseUrl };
+  }, [primaryFile, version]);
 
   const activeText = (localText !== null ? localText : globalText) || DEFAULT_PANGRAM;
-  const renderedText = isProjected && ready ? projectDisplayText(activeText) : activeText;
+  const renderedText = isProjected && ready ? projectDisplayText(activeText, primaryFile || undefined) : activeText;
 
   useEffect(() => {
     const el = hostRef.current;
@@ -81,12 +90,8 @@ const SingleLinePangram: React.FC<{ font: any; globalText: string }> = ({ font, 
   }, [inView]);
 
   useEffect(() => {
-    if (!inView || !primaryFile) return;
+    if (!inView || !fontUrl) return;
     let cancelled = false;
-    const rawUrl = primaryFile.startsWith('http')
-      ? primaryFile
-      : `/api/font-proxy?file=${encodeURIComponent(primaryFile)}`;
-    const fontUrl = isProjected ? appendMetricProjectionParam(rawUrl) : rawUrl;
 
     loadProtectedFontFace(familyName, fontUrl)
       .then(() => {
@@ -99,18 +104,18 @@ const SingleLinePangram: React.FC<{ font: any; globalText: string }> = ({ font, 
     return () => {
       cancelled = true;
     };
-  }, [inView, primaryFile, familyName, isProjected]);
+  }, [inView, fontUrl, familyName]);
 
   return (
     <div
       ref={hostRef}
-      className="relative h-12 px-3.5 border border-[var(--rule)] bg-[var(--canvas)] flex items-center overflow-hidden focus-within:border-[var(--accent)] transition-colors"
+      className="relative h-14 px-3.5 border border-[var(--rule)] bg-[var(--canvas)] flex items-center overflow-hidden focus-within:border-[var(--accent)] transition-colors"
       title="Type to preview a single line in this typeface"
     >
       <span
         aria-hidden="true"
         style={{ fontFamily: ready ? `"${familyName}", sans-serif` : 'inherit' }}
-        className={`block w-full truncate whitespace-nowrap text-xl leading-none select-none pointer-events-none transition-opacity duration-200 ${
+        className={`block w-full truncate whitespace-nowrap text-2xl leading-[1.35] select-none pointer-events-none transition-opacity duration-200 ${
           ready ? 'text-[var(--ink)] opacity-100' : 'text-[var(--ink-muted)] opacity-60'
         }`}
       >
@@ -124,7 +129,7 @@ const SingleLinePangram: React.FC<{ font: any; globalText: string }> = ({ font, 
         placeholder={DEFAULT_PANGRAM}
         spellCheck={false}
         autoComplete="off"
-        className="absolute inset-0 w-full h-full px-3.5 bg-transparent text-transparent caret-[var(--accent)] focus:outline-none text-xl"
+        className="absolute inset-0 w-full h-full px-3.5 bg-transparent text-transparent caret-[var(--accent)] focus:outline-none text-2xl"
       />
     </div>
   );
@@ -380,7 +385,7 @@ const Freebies: React.FC = () => {
                         {font.name}
                       </div>
                     )}
-                    <span className="absolute top-3 left-3 px-2 py-0.5 bg-[var(--canvas)]/90 border border-[var(--rule)] font-mono-tech text-[10px] uppercase tracking-wider text-[var(--ink)]">
+                    <span className="absolute top-3 left-3 px-2.5 py-1 bg-black/65 backdrop-blur-md border border-white/20 font-mono-tech text-[10px] uppercase tracking-wider text-white">
                       Trial · Personal*
                     </span>
                   </div>
