@@ -4,19 +4,15 @@ import {
   ArrowUpRight,
   Check,
   Copy,
-  ShieldCheck,
-  Sparkles,
-  Download,
-  Layers,
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { getFontSlug, setCachedFonts, setCachedPromos } from '../utils/fontCache';
-import { useElementScrollProgress, useInViewOnce } from '../hooks/useScrollProgress';
+import { useElementScrollProgress } from '../hooks/useScrollProgress';
 import { HeroHeadline } from '../components/editorial/HeroHeadline';
 import { ReactiveMarquee } from '../components/editorial/ReactiveMarquee';
 import { HandpickedCardDeck } from '../components/editorial/HandpickedCardDeck';
-import { PerspectiveShowcase } from '../components/editorial/PerspectiveShowcase';
-import { FoundryProofSheet } from '../components/editorial/FoundryProofSheet';
+import { FontPreviewBrowser } from '../components/editorial/FontPreviewBrowser';
+import { RecentBlogSection } from '../components/editorial/RecentBlogSection';
 import { VariableRoyalGrandeSection } from '../components/editorial/VariableRoyalGrandeSection';
 import { LayeredRottenBanquetSection } from '../components/editorial/LayeredRottenBanquetSection';
 import { BezierSpecimen } from '../components/editorial/BezierSpecimen';
@@ -28,33 +24,6 @@ import { ScrollManifesto } from '../components/editorial/ScrollManifesto';
 import HomePromoSection from '../components/HomePromoSection';
 
 const CONTACT_EMAIL = 'subqistudio@gmail.com';
-
-const LICENSING_PILLARS = [
-  {
-    icon: ShieldCheck,
-    code: '01 · DIRECT LICENSE',
-    title: 'Direct Foundry Licensing',
-    body: 'License straight from the type designer with transparent usage tiers across Desktop, Web, Social, App, Broadcast, Logo, and Corporate deployments.',
-  },
-  {
-    icon: Sparkles,
-    code: '02 · FULL OPENTYPE',
-    title: 'Complete Glyph & Feature Sets',
-    body: 'Every release ships with full Latin Pro support, stylistic alternates, ligatures, ornaments, and carefully spaced kerning pairs — never stripped down.',
-  },
-  {
-    icon: Layers,
-    code: '03 · MODERN FORMATS',
-    title: 'Variable & Chromatic Systems',
-    body: 'Engineered for contemporary art direction with smooth variable axes and multi-layer chromatic cuts that align cleanly out of the box.',
-  },
-  {
-    icon: Download,
-    code: '04 · INSTANT DELIVERY',
-    title: 'Immediate Files & Canvas Access',
-    body: 'Download OTF/TTF binaries and your commercial EULA certificate immediately after checkout, plus permanent 24/7 library re-downloads and FontCanvas VIP.',
-  },
-];
 
 const PURCHASE_FLOW = [
   {
@@ -92,9 +61,6 @@ const Home: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [tryFreeFont, setTryFreeFont] = useState<any | null>(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
-
-  const pillarsRef = useRef<HTMLDivElement | null>(null);
-  const pillarsVisible = useInViewOnce(pillarsRef, 0.35);
 
   const flowRef = useRef<HTMLDivElement | null>(null);
   const flowProgress = useElementScrollProgress(flowRef, 0);
@@ -259,13 +225,53 @@ const Home: React.FC = () => {
       {/* 2. SCROLL-REACTIVE FONT CATALOG MARQUEE */}
       <ReactiveMarquee items={marqueeItems} />
 
-      {/* 3. HANDPICKED FONTS — Exact Pinned Scroll-Aware Sequential Card Deck */}
+      {/* 3. BROWSE ALL FONTS — Freebies-style Thumbnail + Single-Line Live Tester (9 per page, single mode) */}
+      <section id="catalog" className="border-b border-[var(--rule)]">
+        <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 py-16 sm:py-24">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+            <div>
+              <span className="font-mono-tech text-xs uppercase tracking-wider text-[var(--accent)] block mb-3">
+                01 / FONT CATALOG
+              </span>
+              <h2 className="text-3xl sm:text-5xl font-medium tracking-[-0.03em] leading-[1.04]">
+                Browse All{' '}
+                <span className="font-serif-display italic font-normal text-[var(--accent)]">
+                  Fonts.
+                </span>
+              </h2>
+            </div>
+
+            <Link
+              to="/fonts"
+              className="group inline-flex items-center gap-2 font-mono-tech text-xs uppercase tracking-wider text-[var(--ink-secondary)] hover:text-[var(--accent)] transition-colors"
+            >
+              <SlotRollText text="Browse All Releases" />
+              <ArrowUpRight size={14} />
+            </Link>
+          </div>
+
+          <FontPreviewBrowser
+            fonts={fonts}
+            loading={loading}
+            onTryFree={setTryFreeFont}
+            perPage={9}
+            searchPlaceholder="Search fonts by name, style, or tag..."
+            metaLabel="price"
+            primaryActionLabel="Try Free*"
+          />
+        </div>
+      </section>
+
+      {/* 3.5 STORE PROMOTION BANNER */}
+      <HomePromoSection />
+
+      {/* 4. HANDPICKED FONTS — Swapped below Browse All Fonts */}
       <section id="handpicked" className="border-b border-[var(--rule)]">
         <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 py-16 sm:py-24">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div>
               <span className="font-mono-tech text-xs uppercase tracking-wider text-[var(--accent)] block mb-3">
-                01 / CURATED SELECTION
+                02 / CURATED SELECTION
               </span>
               <h2 className="text-3xl sm:text-5xl font-medium tracking-[-0.03em] leading-[1.04]">
                 Handpicked{' '}
@@ -299,98 +305,8 @@ const Home: React.FC = () => {
         </div>
       </section>
 
-      {/* 3.5 DUPLICATE STORE PROMOTION BANNER (Below Handpicked Fonts, with Scramble + Sheen) */}
-      <HomePromoSection />
-
-      {/* 4. COMPLETE ARCHIVE / FOUNDRY PROOF SHEET — Wrapped in 3D PerspectiveShowcase */}
-      <section id="catalog" className="border-b border-[var(--rule)]">
-        <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 py-16 sm:py-24">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
-            <div>
-              <span className="font-mono-tech text-xs uppercase tracking-wider text-[var(--accent)] block mb-3">
-                02 / FONT CATALOG
-              </span>
-              <h2 className="text-3xl sm:text-5xl font-medium tracking-[-0.03em] leading-[1.04]">
-                Browse All{' '}
-                <span className="font-serif-display italic font-normal text-[var(--accent)]">
-                  Fonts.
-                </span>
-              </h2>
-            </div>
-
-            <Link
-              to="/fonts"
-              className="group inline-flex items-center gap-2 font-mono-tech text-xs uppercase tracking-wider text-[var(--ink-secondary)] hover:text-[var(--accent)] transition-colors"
-            >
-              <SlotRollText text="Browse All Releases" />
-              <ArrowUpRight size={14} />
-            </Link>
-          </div>
-
-          <PerspectiveShowcase>
-            <FoundryProofSheet
-              fonts={fonts}
-              perPage={10}
-              loading={loading}
-              onTryFree={setTryFreeFont}
-              title="Subqi Studio Catalog"
-            />
-          </PerspectiveShowcase>
-        </div>
-      </section>
-
-      {/* 5. DIRECT COMMERCIAL LICENSING — Fast 1-by-1 Scroll-Aware Stagger Reveal (4 Cards) */}
-      <section className="border-b border-[var(--rule)]">
-        <div ref={pillarsRef} className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 py-16 sm:py-24">
-          <div className="max-w-2xl mb-12">
-            <span className="font-mono-tech text-xs uppercase tracking-wider text-[var(--accent)] block mb-3">
-              03 / DIRECT COMMERCIAL LICENSING
-            </span>
-            <h2 className="text-3xl sm:text-5xl font-medium tracking-[-0.03em] leading-[1.06]">
-              Built for working studios,{' '}
-              <span className="font-serif-display italic font-normal text-[var(--accent)]">
-                licensed directly.
-              </span>
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {LICENSING_PILLARS.map((pillar, idx) => {
-              const Icon = pillar.icon;
-              return (
-                <div
-                  key={pillar.code}
-                  style={{
-                    transitionDelay: pillarsVisible ? `${idx * 220}ms` : '0ms',
-                  }}
-                  className={`border border-[var(--rule)] bg-[var(--surface-opaque)] backdrop-blur-sm p-6 sm:p-7 flex flex-col justify-between gap-6 hover:border-[var(--accent)] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
-                    pillarsVisible
-                      ? 'opacity-100 translate-y-0 scale-100'
-                      : 'opacity-0 translate-y-12 scale-[0.97]'
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono-tech text-[10px] uppercase tracking-wider text-[var(--accent)]">
-                      {pillar.code}
-                    </span>
-                    <div className="w-9 h-9 border border-[var(--rule)] bg-[var(--canvas)] flex items-center justify-center text-[var(--accent)]">
-                      <Icon size={16} />
-                    </div>
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-medium tracking-[-0.02em] text-[var(--ink)]">
-                      {pillar.title}
-                    </h3>
-                    <p className="mt-2.5 text-sm text-[var(--ink-secondary)] leading-relaxed">
-                      {pillar.body}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+      {/* 5. RECENT BLOG POSTS (Replaced "Built for working studios, licensed directly.") */}
+      <RecentBlogSection fonts={fonts} />
 
       {/* 6. VARIABLE FONT SYSTEM SHOWCASE — Royal Grande Variable */}
       <VariableRoyalGrandeSection font={royalGrandeFont} />
