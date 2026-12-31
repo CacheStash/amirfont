@@ -212,7 +212,7 @@ const BlogDetail: React.FC = () => {
       {/* HEADER */}
       <article>
         <header className="border-b border-[var(--rule)]">
-          <div className="w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-12 py-12 sm:py-16">
+          <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 py-12 sm:py-16">
             <nav aria-label="Breadcrumb" className="mb-8 flex flex-wrap items-center gap-2 font-mono-tech text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
               <Link to="/" className="hover:text-[var(--ink)]">Home</Link>
               <span>/</span>
@@ -221,11 +221,11 @@ const BlogDetail: React.FC = () => {
               <span className="text-[var(--accent)]">{post.category}</span>
             </nav>
 
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-medium tracking-[-0.03em] leading-[1.06] max-w-4xl">
+            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-medium tracking-[-0.03em] leading-[1.06] max-w-5xl">
               {post.title}
             </h1>
 
-            <p className="mt-5 text-base sm:text-lg text-[var(--ink-secondary)] leading-relaxed max-w-3xl">
+            <p className="mt-5 text-base sm:text-lg text-[var(--ink-secondary)] leading-relaxed max-w-4xl">
               {post.excerpt}
             </p>
 
@@ -247,7 +247,7 @@ const BlogDetail: React.FC = () => {
         </header>
 
         {/* BODY */}
-        <div className="w-full max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-12 py-12 sm:py-16 space-y-12">
+        <div className="w-full max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-12 py-12 sm:py-16 space-y-12">
           {/* Disclaimer bar */}
           <div className="border border-[var(--rule)] bg-[var(--surface-opaque)] px-5 py-3.5 text-xs font-mono-tech text-[var(--ink-secondary)] leading-relaxed">
             <strong className="text-[var(--ink)] uppercase tracking-wider mr-2">*Trial Notice:</strong>
@@ -255,7 +255,7 @@ const BlogDetail: React.FC = () => {
           </div>
 
           {/* Sections */}
-          <div className="space-y-12 max-w-4xl">
+          <div className="space-y-12 w-full">
             {post.sections.map((section, idx) => {
               const sectionFont = section.fontSlug ? fontBySlug.get(section.fontSlug) : null;
               return (
@@ -334,7 +334,7 @@ const BlogDetail: React.FC = () => {
 
           {/* FAQ SECTION */}
           {post.faqs.length > 0 && (
-            <section className="space-y-5 pt-4 max-w-4xl">
+            <section className="space-y-5 pt-4 w-full">
               <h2 className="text-2xl font-medium tracking-[-0.02em] border-b border-[var(--rule)] pb-3">
                 Frequently Asked Questions
               </h2>
