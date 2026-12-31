@@ -1166,7 +1166,7 @@ const TypeTester: React.FC<TypeTesterProps> = ({
           : `${featureStr}, ${globalActiveFeatureString}`;
       }
 
-      const isCurrentActiveLayer = isLayered
+      const isCurrentActiveLayer = isLayeredMode
         ? fontIdx === (layers[0]?.fontIndex ?? activeStyleIndex)
         : fontIdx === activeStyleIndex;
       const isSelected = selectionRange 
