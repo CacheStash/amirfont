@@ -10,9 +10,16 @@ const VARIABLE_FILE_RE = /(\bvar\b|\bvariable\b|\bvf\b|-var\b|_var\b)/i;
 export function isFontLayered(font: any): boolean {
   const files: string[] = Array.isArray(font?.font_files) ? font.font_files : [];
   if (files.length < 2) return false;
-  if (font?.metadata?.is_layered) return true;
+  if (font?.metadata?.is_layered === false) return false;
+  if (font?.metadata?.is_layered === true) return true;
   if (Array.isArray(font?.metadata?.default_layer_stack) && font.metadata.default_layer_stack.length >= 2) return true;
-  return files.some((f) => LAYER_EFFECT_RE.test(String(f)));
+  return files.some((f) => {
+    const cleanName = String(f || '')
+      .split('/')
+      .pop()
+      ?.replace(/^(?:\d{10,}-|ingest-[a-f0-9-]{36}-)/i, '') || '';
+    return LAYER_EFFECT_RE.test(cleanName);
+  });
 }
 
 export function isFontVariable(font: any): boolean {
