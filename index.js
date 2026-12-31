@@ -1,4 +1,5 @@
 import opentype from 'opentype.js';
+import { BLOG_SEO_META } from './data/blogSeoMeta.js';
 
 function subsetFontBuffer(fontBuffer, mode) {
   try {
@@ -2040,6 +2041,9 @@ export default {
 Allow: /
 Allow: /fonts
 Allow: /font/*
+Allow: /freebies
+Allow: /blog
+Allow: /blog/*
 Allow: /canvas
 Allow: /sale
 Allow: /license
@@ -2111,6 +2115,22 @@ Sitemap: ${url.origin}/sitemap.xml
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>${url.origin}/freebies</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>${url.origin}/blog</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+${BLOG_SEO_META.map(p => `  <url>
+    <loc>${url.origin}/blog/${p.slug}</loc>
+    <lastmod>${p.updatedAt}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>`).join('\n')}
+  <url>
     <loc>${url.origin}/canvas</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -2119,11 +2139,6 @@ Sitemap: ${url.origin}/sitemap.xml
     <loc>${url.origin}/sale</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>${url.origin}/insights</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
   </url>
   <url>
     <loc>${url.origin}/about</loc>
@@ -7261,8 +7276,73 @@ ${fontUrls}
           }
         }
 
+        // --- 8.1.b. Edge Dynamic Meta Injection for /blog/:slug (Instant SEO & AI Overview Crawlability) ---
+        if (url.pathname.startsWith('/blog/')) {
+          const blogSlug = url.pathname.slice(6).split('/')[0].trim().toLowerCase();
+          const blogPost = BLOG_SEO_META.find(p => p.slug === blogSlug);
+          if (blogPost) {
+            let html = await response.text();
+            const postUrl = `${url.origin}/blog/${blogPost.slug}`;
+            const esc = (s) => String(s || '').replace(/"/g, '&quot;');
+            html = html.replace(/<title>.*?<\/title>/i, `<title>${esc(blogPost.title)}</title>`);
+            html = html.replace(/<meta name="description" content=".*?" \/>/i, `<meta name="description" content="${esc(blogPost.description)}" />`);
+            html = html.replace(/<link rel="canonical" href=".*?" \/>/i, `<link rel="canonical" href="${postUrl}" />`);
+            html = html.replace(/<meta property="og:[^"]+" content=".*?" \/>\s*/gi, '');
+            html = html.replace(/<meta name="twitter:[^"]+" content=".*?" \/>\s*/gi, '');
+            const blogSchema = JSON.stringify({
+              "@context": "https://schema.org",
+              "@graph": [
+                {
+                  "@type": "BlogPosting",
+                  "headline": blogPost.headline,
+                  "description": blogPost.description,
+                  "datePublished": blogPost.publishedAt,
+                  "dateModified": blogPost.updatedAt,
+                  "author": { "@type": "Person", "name": "Amir Subqi Setiaji", "url": url.origin },
+                  "publisher": { "@type": "Organization", "name": "Subqi Studio Type Foundry", "url": url.origin },
+                  "mainEntityOfPage": postUrl
+                },
+                {
+                  "@type": "BreadcrumbList",
+                  "itemListElement": [
+                    { "@type": "ListItem", "position": 1, "name": "Home", "item": `${url.origin}/` },
+                    { "@type": "ListItem", "position": 2, "name": "Blog", "item": `${url.origin}/blog` },
+                    { "@type": "ListItem", "position": 3, "name": blogPost.headline, "item": postUrl }
+                  ]
+                }
+              ]
+            });
+            html = html.replace('</head>', `
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Subqi Studio Type Foundry" />
+    <meta property="og:title" content="${esc(blogPost.title)}" />
+    <meta property="og:description" content="${esc(blogPost.description)}" />
+    <meta property="og:url" content="${postUrl}" />
+    <meta property="og:image" content="${url.origin}/Logo.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="${esc(blogPost.title)}" />
+    <meta name="twitter:description" content="${esc(blogPost.description)}" />
+    <meta name="twitter:image" content="${url.origin}/Logo.png" />
+    <script type="application/ld+json" id="edge-blog-jsonld">${blogSchema}</script>
+  </head>`);
+            const injectedHeaders = new Headers(response.headers);
+            injectedHeaders.set('Content-Type', 'text/html; charset=utf-8');
+            injectedHeaders.set('Cache-Control', 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400');
+            injectedHeaders.set('X-Edge-Prerender-SEO', 'Injected-Blog');
+            return new Response(html, { status: 200, headers: injectedHeaders });
+          }
+        }
+
         // Self-Referencing Canonical & Unique Meta Tags for Public Non-Font Routes
         const publicMetaMap = {
+          '/freebies': {
+            title: 'Freebies — Free* Trial Display Font Downloads | Subqi Studio',
+            desc: 'Download free* personal-use trial fonts from Subqi Studio. Preview a single-line pangram live, unlock via email, or visit the full font page. *Personal use only, limited glyph set.'
+          },
+          '/blog': {
+            title: 'Blog — Type Guides, Layered Tutorials & Free* Trial Fonts | Subqi Studio',
+            desc: 'Typography guides, horror & vintage font roundups, layered chromatic tutorials, variable font deep dives, and curated free* personal-use trial fonts.'
+          },
           '/fonts': {
             title: 'Font Catalog — Commercial Display & Editorial Typefaces | Subqi Studio',
             desc: 'Browse the complete Subqi Studio font catalog. Test live OpenType features, download free personal trials, and license commercial typefaces by Amir Subqi Setiaji.'

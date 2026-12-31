@@ -57,6 +57,8 @@ const Footer: React.FC = () => {
 
   const indexLinks = [
     { label: 'Fonts', to: '/fonts' },
+    { label: 'Freebies', to: '/freebies' },
+    { label: 'Blog', to: '/blog' },
     { label: 'Canvas', to: '/canvas' },
     { label: 'License', to: '/license' },
     { label: 'Affiliate', to: '/affiliate' },

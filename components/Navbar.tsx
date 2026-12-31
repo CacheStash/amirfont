@@ -36,6 +36,8 @@ const Navbar: React.FC<NavbarProps> = ({ onStateChange }) => {
 
   const menuItems = [
     { label: 'Fonts', to: '/fonts' },
+    { label: 'Freebies', to: '/freebies' },
+    { label: 'Blog', to: '/blog' },
     { label: 'Canvas', to: '/canvas', badge: 'BETA' },
     { label: 'License', to: '/license' },
     { label: 'FAQ', to: '/faq' },
@@ -45,6 +47,8 @@ const Navbar: React.FC<NavbarProps> = ({ onStateChange }) => {
 
   const drawerLinks = [
     { label: 'Fonts', to: '/fonts' },
+    { label: 'Freebies', to: '/freebies' },
+    { label: 'Blog', to: '/blog' },
     { label: 'Canvas', to: '/canvas' },
     { label: 'License', to: '/license' },
     { label: 'Affiliate', to: '/affiliate' },
