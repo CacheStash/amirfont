@@ -274,28 +274,34 @@ export const GeminiSeoAssistant: React.FC<GeminiSeoAssistantProps> = ({
         parts.push({ inline_data: { mime_type: imgPart.mimeType, data: imgPart.data } });
       }
 
-      const generationConfig: Record<string, any> = {
-        temperature: 0.4,
-        maxOutputTokens: 900,
-        responseMimeType: 'application/json',
-      };
-      if (model.includes('2.5')) {
-        generationConfig.thinkingConfig = { thinkingBudget: 0 };
-      }
-
-      const resp = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(trimmed)}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts }],
-            generationConfig,
-          }),
+      const callGemini = async (includeThinkingZero: boolean) => {
+        const generationConfig: Record<string, any> = {
+          temperature: 0.4,
+          maxOutputTokens: 900,
+          responseMimeType: 'application/json',
+        };
+        if (includeThinkingZero) {
+          generationConfig.thinkingConfig = { thinkingBudget: 0 };
         }
-      );
+        const r = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(trimmed)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts }],
+              generationConfig,
+            }),
+          }
+        );
+        const data = await r.json().catch(() => null);
+        return { r, data };
+      };
 
-      const json = await resp.json().catch(() => null);
+      let { r: resp, data: json } = await callGemini(true);
+      if (!resp.ok && resp.status === 400 && /thinking/i.test(String(json?.error?.message || ''))) {
+        ({ r: resp, data: json } = await callGemini(false));
+      }
       if (!resp.ok) {
         const msg = json?.error?.message || `HTTP ${resp.status}`;
         setStatus('error');
