@@ -651,8 +651,8 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
       saving = true;
       dispatchUpload({ type: 'SAVE_DATABASE' });
       const query = initialData?.id
-        ? supabase.from('fonts').update(payload).eq('id', initialData.id).select('id')
-        : supabase.from('fonts').insert([payload]).select('id');
+        ? supabase.from('fonts').update(payload).eq('id', initialData.id).select('*')
+        : supabase.from('fonts').insert([payload]).select('*');
       const { data: savedRows, error, status } = await op.wait(query.abortSignal(op.signal), 30000);
       if (error) {
         rejected = status >= 400 && status < 500 && status !== 408;
@@ -670,7 +670,7 @@ const FontUploadForm = ({ initialData, onSuccess }: { initialData?: any, onSucce
           ? (initialData?.id ? 'Font saved as Draft (admin preview only).' : 'Font saved as Draft (hidden from public).')
           : (initialData?.id ? 'Font updated & live.' : 'Font published live.')
       );
-      onSuccess?.();
+      onSuccess?.(savedRows[0]);
     } catch (err: any) {
       if (committed) { console.error('After font save', err); return; }
       // Never remove assets if the database write may have committed.

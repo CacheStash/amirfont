@@ -337,7 +337,11 @@ const ProductManager = () => {
           <FontUploadForm
             key={editingFont?.id ?? 'new'}
             initialData={editingFont}
-            onSuccess={() => { setShowForm(false); setEditingFont(null); fetchFonts(); }}
+            onSuccess={(savedFont?: any) => {
+              if (savedFont) setEditingFont(savedFont);
+              setShowForm(true);
+              fetchFonts();
+            }}
           />
         </div>
       </div>
